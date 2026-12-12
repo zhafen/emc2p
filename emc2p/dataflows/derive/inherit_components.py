@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How do component definitions inherit fields from their parents?
+- how: How do child definitions get the fields their parents declare?
 - how_parent: emc2p_derivation
 """
 import pandas as pd

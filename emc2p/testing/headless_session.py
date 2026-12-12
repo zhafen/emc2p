@@ -468,7 +468,7 @@ class HeadlessSession:
 
         Components
         ----------
-        - how: How is one turn sent and answered?
+        - how: How does a prompt get a reply in an ongoing conversation?
         """
         assert self.proc is not None and self.proc.stdin is not None
         prepared = self.provider.prepare_prompt(

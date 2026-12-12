@@ -181,7 +181,7 @@ class RegistrarSessions:
         there (see `_export_registry`), not just this initial seed.
         """
         __iacs__ = {
-            "how": "How is a session's registry opened?",
+            "how": "How does a session get a registry to work on?",
         }
         registrar = Registrar.load(database_url)
         if manifest_dir and not registrar.registry.component_types:

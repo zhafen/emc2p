@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How is every component checked against its declared schema?
+- how: How is every fact checked against its declared schema?
 - how_parent: emc2p_derivation
 """
 import ast
@@ -77,7 +77,7 @@ def field(components: dict) -> ir.Table:
 
     Components
     ----------
-    - how: How does the field schema describe itself?
+    - how: How does the column schema describe itself?
     """
     return components["field"]
 

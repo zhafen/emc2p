@@ -98,7 +98,7 @@ def write_time(registrar: "Registrar", component_type: str, alias: str) -> float
 
     Components
     ----------
-    - how: How is a component's last write time found?
+    - how: How is a component's most recent update moment found?
     """
     df = registrar.view(component_type, alias).to_pandas()
     if df.empty:

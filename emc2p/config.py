@@ -7,7 +7,7 @@ a numpy-style section header: a "Components" line underlined with dashes.
 
 Components
 ----------
-- how: How are tunable settings configured?
+- how: How are tunable settings kept in one place?
 - how_parent: emc2p_derivation
 """
 

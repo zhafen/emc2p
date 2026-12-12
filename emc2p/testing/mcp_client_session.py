@@ -286,7 +286,7 @@ class McpClientSession:
 
         Components
         ----------
-        - how: How is one turn sent and answered?
+        - how: How does a prompt get a reply in an ongoing conversation?
         """
         assert self._session_deadline is not None
         turn_deadline = time.monotonic() + self.turn_timeout

@@ -46,7 +46,7 @@ def get_id(filepath: str, path: str) -> str:
 
     Components
     ----------
-    - how: How does an entity get its id?
+    - how: How is an entity's hash computed?
     """
 
     return dhash(f"{filepath}:{path}")

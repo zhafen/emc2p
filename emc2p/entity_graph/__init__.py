@@ -6,7 +6,7 @@ view matches the running state without re-ingesting a manifest.
 
 Components
 ----------
-- how: How does a registry become a browsable graph?
+- how: How do people browse what a registry holds?
 - how_parent: emc2p_visualization
 """
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -108,13 +109,15 @@ def _is_validated_location(loc: str | None) -> bool:
 
 def _py_module(key: str, filepath: str) -> str:
     """The module part of a Python entity's dotted `key`, matched against its `filepath`."""
-    dotted = filepath[:-3].replace("/", ".")
-    if key == dotted or key.startswith(dotted + "."):
-        return dotted
-    parts = key.split(".")
+    bare = key.lstrip("/.")  # keys of absolute paths can start with "/."
+    off = len(key) - len(bare)
+    dotted = filepath[:-3].replace("/", ".").lstrip(".")
+    if bare == dotted or bare.startswith(dotted + "."):
+        return key[:off + len(dotted)]
+    parts = bare.split(".")
     for i in range(len(parts), 0, -1):
         if dotted.endswith(".".join(parts[:i])):
-            return ".".join(parts[:i])
+            return key[:off + len(".".join(parts[:i]))]
     return key
 
 
@@ -148,7 +151,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     ``tests`` components (owned by the test, ``value`` = what it tests;
     hand-written) become each node's ``tests`` list; the hand-written ones
     are also listed in ``hand_tests``. `root` is an entity key (e.g.
-    ``how_chain_mission``) or a list of them; by default, every entity
+    ``emc2p_mission``) or a list of them; by default, every entity
     with children but no parent. Several roots hang under one virtual
     root node, ``__how_root__``.
 
@@ -251,6 +254,90 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
         stack.extend(reversed(children.get(n, [])))
     return dict(root=root_id, nodes=nodes)
+
+
+_HOW_STOPWORDS = {"a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "by", "is", "it", "py"}
+
+
+_IRREGULAR = {"found": "find", "made": "make", "built": "build", "ran": "run", "written": "write",
+              "wrote": "write", "chosen": "choose", "chose": "choose", "kept": "keep", "held": "hold",
+              "got": "get", "gotten": "get", "saw": "see", "seen": "see", "sent": "send", "told": "tell"}
+
+
+def _stem(word: str) -> str:
+    """Base form for irregular verbs (``found`` -> ``find``); other words pass through."""
+    return _IRREGULAR.get(word, word)
+
+
+def _same_word(a: str, b: str) -> bool:
+    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one)."""
+    if a == b:
+        return True
+    shorter = min(len(a), len(b))
+    if shorter < 3:
+        return False
+    return len(os.path.commonprefix([a, b])) >= min(5, shorter)
+
+
+def _words(text: str) -> list[str]:
+    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes."""
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+    return [w for w in re.split(r"[^a-z0-9]+", text.lower()) if w]
+
+
+def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
+    """Significant stems of a how-tree node's own name, project prefix removed."""
+    name = node["name"]
+    if name == "__init__" and node.get("location"):
+        name = Path(node["location"].split("::")[0]).parent.name
+    name = name.rsplit(".", 1)[-1].rsplit("__", 1)[-1]
+    if name + "_" in prefixes:  # a package named after its own project
+        return set()
+    for p in prefixes:
+        if name.startswith(p) and len(name) > len(p):
+            name = name[len(p):]
+            break
+    return {_stem(w) for w in _words(name) if w not in _HOW_STOPWORDS}
+
+
+def audit_how_tree(tree: dict) -> list[dict]:
+    """Check every ``how`` question in `tree` (from `registry_to_how_tree`) against the how rules.
+
+    1. ``how_form``: a question starts with "How" and ends with one "?" --
+       it asks how an outside need gets met.
+    2. ``self_reference`` / ``child_reference``: a question never names its
+       own entity or one of its children (every significant word of the
+       name appearing, as the same word or one sharing its first five
+       letters, e.g. ``save``/``saved``) -- the need comes from outside, so
+       naming the answer would loop back on itself.
+
+    Names are compared without their project prefix, taken from each root
+    (``acme_mission`` -> ``acme_``). Returns one dict per violation:
+    ``id``, ``name``, ``question``, ``rule`` and ``detail``.
+    """
+    nodes = tree["nodes"]
+    roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
+    prefixes = tuple(sorted({nodes[r]["name"].rsplit("_", 1)[0] + "_" for r in roots if "_" in nodes[r]["name"]},
+                            key=len, reverse=True))
+    out = []
+    for i, n in nodes.items():
+        q = n.get("question")
+        if not q:
+            continue
+        if not q.startswith("How ") or not q.endswith("?") or q.count("?") != 1:
+            out.append(dict(id=i, name=n["name"], question=q, rule="how_form",
+                            detail='must start with "How" and end with one "?"'))
+        said = {_stem(w) for w in _words(q)[1:]}  # past the leading "How"
+        def named(stems):
+            return bool(stems) and all(any(_same_word(t, w) for w in said) for t in stems)
+
+        own = _name_stems(n, prefixes)
+        if named(own):
+            out.append(dict(id=i, name=n["name"], question=q, rule="self_reference", detail=n["name"]))
+        for c in n["children"]:
+            if named(_name_stems(nodes[c], prefixes)):
+                out.append(dict(id=i, name=n["name"], question=q, rule="child_reference", detail=nodes[c]["name"]))
+    return out
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:

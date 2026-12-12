@@ -36,7 +36,7 @@ corpus), so an in-memory brute-force comparison is the right-sized tool
 
 Components
 ----------
-- how: How are similar or duplicate entities found?
+- how: How are near-matches and likely repeats found?
 - how_parent: emc2p_ai_access
 """
 
@@ -229,7 +229,7 @@ def pairwise_similarities(
 
     Components
     ----------
-    - how: How similar is every pair?
+    - how: How close is every candidate to every other?
     """
     ids = list(candidates)
     if len(ids) < 2:
@@ -327,7 +327,7 @@ def find_duplicate_entities(
 
     Components
     ----------
-    - how: How are duplicate entities found in a registry?
+    - how: How are likely repeats spotted in a registry?
     """
     candidates = _entity_texts(
         registry, component_type=component_type, field=field, exclude_entity_ids=exclude_entity_ids

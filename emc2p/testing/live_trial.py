@@ -57,7 +57,7 @@ class LiveTrial:
 
     Components
     ----------
-    - how: How does a live-trial test receive its trial?
+    - how: How does a repeated live test see its attempt number and record?
     """
 
     number: int

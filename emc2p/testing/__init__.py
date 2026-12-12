@@ -8,6 +8,6 @@ still has to supply itself.
 
 Components
 ----------
-- how: How is the live-testing kit packaged?
+- how: How is the live-AI toolkit packaged?
 - how_parent: emc2p_live_testing_kit
 """

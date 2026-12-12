@@ -313,7 +313,7 @@ def module_names(parsed_asts: dict[str, ast.Module]) -> dict[str, str]:
 
     Components
     ----------
-    - how: How is each file's module name found?
+    - how: How is each file's dotted import path found?
     """
     return {
         file_id: ".".join(Path(file_id).with_suffix("").parts)

@@ -67,7 +67,7 @@ emc2p_planning_schema:
     - description: >
           Generic component types for requirement/solution architecture and
           decisions, usable by any project, not just infrastructure design.
-    - how: How can any project record its requirements, solutions and decisions?
+    - how: How can any project record its needs, candidate answers and decisions?
     - how_parent: emc2p_data_model
 
 emc2p_ingestion:
@@ -91,7 +91,7 @@ emc2p_export:
 
 emc2p_program_access:
     - description: The Registrar is the one Python entry point for loading, querying, updating and saving.
-    - how: How does code use a registry?
+    - how: How does Python code use stored data?
     - how_parent: emc2p_function
 
 emc2p_ai_access:
@@ -112,7 +112,7 @@ emc2p_how_graph:
           Every entity answers a how question and names the entity it
           serves, from the mission down to single functions, across every
           project built on emc2p.
-    - how: How does a project explain how each piece serves its mission?
+    - how: How does a project explain why each piece exists, all the way up to its mission?
     - how_parent: emc2p_visualization
 
 # ---------------------------------------------------------------------------
@@ -124,7 +124,7 @@ emc2p_live_testing_kit:
           emc2p.testing: drive a real AI (through its CLI or an in-process
           MCP client) against an MCP server, repeat flaky trials, and check
           what it wrote. Offered to every downstream project.
-    - how: How can any MCP project test a live AI against itself?
+    - how: How can any MCP project check a live AI against itself?
     - how_parent: emc2p_quality
 
 emc2p_verification:
@@ -149,7 +149,7 @@ emc2p_ai_access_tests:
 
 emc2p_testing_kit_tests:
     - description: Tests of emc2p.testing itself.
-    - how: How is the live-testing kit checked?
+    - how: How is the live-AI toolkit checked?
     - how_parent: emc2p_verification
 
 emc2p_tooling_tests:
@@ -199,7 +199,7 @@ emc2p_architecture_manifest:
 
 emc2p_def_component:
     - same_as: component
-    - how: How are component types defined?
+    - how: How is the shape of every kind of fact declared?
     - how_parent: emc2p_component_schema
 emc2p_def_tag:
     - same_as: component.tag
@@ -207,7 +207,7 @@ emc2p_def_tag:
     - how_parent: component
 emc2p_def_value:
     - same_as: component.value
-    - how: How is a single value recorded?
+    - how: How is a single datum recorded?
     - how_parent: component
 emc2p_def_relation:
     - same_as: component.relation
@@ -240,11 +240,11 @@ emc2p_def_str:
     - how_parent: base_data_type
 emc2p_def_categorical:
     - same_as: str.categorical
-    - how: How is a value limited to a set of categories?
+    - how: How is a value limited to a fixed set of options?
     - how_parent: base_data_type.str
 emc2p_def_entity_id_type:
     - same_as: str.entity_id
-    - how: How is a field typed as an entity id?
+    - how: How is a field typed as an identifier hash?
     - how_parent: base_data_type.str
 emc2p_def_component_type_type:
     - same_as: entity_id.component_type
@@ -256,7 +256,7 @@ emc2p_def_entity_ref:
     - how_parent: base_data_type.str
 emc2p_def_timestamp:
     - same_as: base_data_type.timestamp
-    - how: How are moments in time typed?
+    - how: How are dates and instants typed?
     - how_parent: base_data_type
 emc2p_def_timedelta:
     - same_as: base_data_type.timedelta
@@ -264,7 +264,7 @@ emc2p_def_timedelta:
     - how_parent: base_data_type
 emc2p_def_rating:
     - same_as: base_data_type.rating
-    - how: How are qualitative ratings typed?
+    - how: How are qualitative scores typed?
     - how_parent: base_data_type
 
 emc2p_def_data_structure:
@@ -277,15 +277,15 @@ emc2p_def_dict:
     - how_parent: data_structure
 emc2p_def_list:
     - same_as: data_structure.list
-    - how: How are lists typed?
+    - how: How are ordered sequences typed?
     - how_parent: data_structure
 emc2p_def_table:
     - same_as: data_structure.table
-    - how: How are tables typed?
+    - how: How is row-and-column data typed?
     - how_parent: data_structure
 emc2p_def_field:
     - same_as: data_structure.field
-    - how: How does a component type declare its fields?
+    - how: How does a component type declare its columns?
     - how_parent: data_structure
 emc2p_def_schema:
     - same_as: data_structure.schema
@@ -294,7 +294,7 @@ emc2p_def_schema:
 
 emc2p_def_emc2p_component:
     - same_as: emc2p_component
-    - how: How are emc2p's own core components defined?
+    - how: How are the facts emc2p itself relies on defined?
     - how_parent: emc2p_component_schema
 emc2p_def_description:
     - same_as: emc2p_component.description
@@ -331,11 +331,11 @@ emc2p_def_requirement_priority:
     - how_parent: emc2p_planning_schema
 emc2p_def_dependence:
     - same_as: dependence
-    - how: How does a chosen solution record what it depends on?
+    - how: How does a chosen solution record what it can't work without?
     - how_parent: emc2p_planning_schema
 emc2p_def_consideration:
     - same_as: consideration
-    - how: How are pros and cons recorded?
+    - how: How are arguments for and against an option recorded?
     - how_parent: emc2p_planning_schema
 emc2p_def_consideration_rating:
     - same_as: consideration_rating
@@ -343,7 +343,7 @@ emc2p_def_consideration_rating:
     - how_parent: consideration
 emc2p_def_question:
     - same_as: question
-    - how: How are open questions tracked until answered?
+    - how: How are open issues tracked until someone answers them?
     - how_parent: emc2p_planning_schema
 
 emc2p_def_how:

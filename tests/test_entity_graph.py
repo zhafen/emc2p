@@ -226,3 +226,40 @@ def test_registry_to_how_tree_joins_projects(tmp_path):
     parents = sorted(nodes[i]["name"] for i, n in nodes.items() if part in n["children"])
     assert parents == ["down_need", "up_mission"]
     assert registry_to_how_tree(reg, root="up_mission")["nodes"][part]["question"] == "How part?"
+
+
+def test_audit_how_tree_flags_form_and_self_references():
+    from emc2p.entity_graph import audit_how_tree
+
+    def node(name, q, children=()):
+        return dict(name=name, question=q, children=list(children))
+
+    tree = {"root": "m", "nodes": {
+        "m": node("acme_mission", "How do people get value?", ["s", "x"]),
+        "s": node("acme_save_file", "How are saved files written for the world?", ["w"]),
+        "w": node("write_world", "How does the world get to disk?"),
+        "x": node("export", "What does export do?"),
+    }}
+    found = {(v["name"], v["rule"]) for v in audit_how_tree(tree)}
+    assert found == {
+        ("acme_save_file", "self_reference"),   # "saved files" names save_file
+        ("acme_save_file", "child_reference"),  # "written ... world" names write_world
+        ("export", "how_form"),
+        ("export", "self_reference"),
+    }
+
+
+@pytest.mark.slow
+def test_emc2p_how_graph_passes_audit():
+    import sys
+    from pathlib import Path
+    from emc2p.entity_graph import audit_how_tree, registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    repo = Path(__file__).parents[1]
+    sys.path.insert(0, str(repo / "apps" / "entity_graph"))
+    from build_how_tree import expand
+
+    paths = expand([str(repo / "docs" / "how_graph")] + [f"py:{repo / d}" for d in ("emc2p", "apps", "tests")])
+    tree = registry_to_how_tree(Registrar.from_manifest(paths).registry, root="emc2p_mission")
+    assert audit_how_tree(tree) == []

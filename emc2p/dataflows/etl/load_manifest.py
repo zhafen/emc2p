@@ -5,7 +5,7 @@ dictionaries, then runs the shared pipeline through to a Registry.
 
 Components
 ----------
-- how: How do authored files become component tables?
+- how: How do authored files become queryable data?
 - how_parent: emc2p_ingestion
 """
 
@@ -264,7 +264,7 @@ def csv_component_tables(raw_csv_data: dict[str, pd.DataFrame]) -> dict[str, ir.
 
     Components
     ----------
-    - how: How do CSV rows become component tables?
+    - how: How do CSV rows become per-type data?
     """
     per_comp_type: dict[str, list[pd.DataFrame]] = {}
     for file_id, df in raw_csv_data.items():
@@ -748,7 +748,7 @@ def component_tables(
 
     Components
     ----------
-    - how: How is one table per component type produced?
+    - how: How is the flattened store split by kind of data?
     """
     df = keyvalue_store.select(
         "entity_id", "component_index", "component_type", "modifier", "field", "value"
@@ -813,7 +813,7 @@ def registry(
 
     Components
     ----------
-    - how: How are the tables assembled into a registry?
+    - how: How are the tables assembled into one queryable store?
     """
     conn = ibis.duckdb.connect()
     conn.create_table("entity_id", entity_id_table.to_pyarrow(), overwrite=True)

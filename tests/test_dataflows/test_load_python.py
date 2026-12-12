@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How is Python loading checked?
+- how: How is reading Python source checked?
 - how_parent: emc2p_pipeline_tests
 """
 

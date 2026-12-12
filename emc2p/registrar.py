@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How does code load, query, update and save a registry?
+- how: How does code load, query, update and save stored data?
 - how_parent: emc2p_program_access
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ class Registrar:
 
     Components
     ----------
-    - how: How does code work with a registry?
+    - how: How does code work with stored data through one object?
     """
 
     @classmethod
@@ -239,7 +239,7 @@ class Registrar:
 
         Components
         ----------
-        - how: How is a registry saved?
+        - how: How is a registry persisted?
         """
         self._registry.to_database(path)
 

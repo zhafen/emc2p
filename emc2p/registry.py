@@ -84,7 +84,7 @@ class GetterResult:
 
         Components
         ----------
-        - how: How is a result kept lazy?
+        - how: How can a caller keep composing a query before it runs?
         """
         return self._table
 
@@ -453,7 +453,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is a registry saved?
+        - how: How is a registry persisted?
         """
         out_con = ibis.connect(str(path))
         for comp_type in self._component_types:
@@ -536,7 +536,7 @@ class Registry:
 
         Components
         ----------
-        - how: How are the component types holding data listed?
+        - how: How are the kinds of data currently held listed?
         """
         return list(self._component_types)
 
@@ -554,7 +554,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is every known component type listed?
+        - how: How is every kind of data the registry has heard of listed?
         """
         return list(self._schemas)
 
