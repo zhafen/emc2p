@@ -106,32 +106,24 @@ def test_registry_to_how_tree(tmp_path):
     from emc2p.registrar import Registrar
 
     (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
-        how:
-            - parent: directed_relation
-            - field:
-                  value: {type: entity_ref}
-                  question: {type: str}
-        how_link:
-            - parent: directed_relation
-            - field:
-                  source: {type: entity_ref}
-                  value: {type: entity_ref}
-                  question: {type: str}
         mission:
             - description: Root.
-            - how:
-                  - value: part_a
-                    question: How A?
-                  - value: part_b
-                    question: How B?
         part_a:
             - description: A.
+            - how: How A?
+            - how_parent: mission
         part_b:
             - description: B.
+            - how: How B?
+            - how_parent: mission
             - tests:
                   value: part_a
         part_c:
             - description: C.
+            - how: How C?
+            - how_parent:
+                  value: part_a
+                  note: Reused.
         test:
             - parent: directed_relation
             - field:
@@ -142,26 +134,38 @@ def test_registry_to_how_tree(tmp_path):
             - field:
                   value: {type: entity_ref}
         index:
-            - how_link:
-                  - source: part_a
-                    value: part_c
-                    question: How C?
             - test:
                   - source: part_b
                     value: part_c
         """))
+    (tmp_path / "m.py").write_text(textwrap.dedent('''\
+        """A module.
+
+        Components
+        ----------
+        - how: How M?
+        - how_parent: part_b
+        """
+
+
+        def f():
+            """A function, under m by containment."""
+        '''))
     tree = registry_to_how_tree(Registrar.from_manifest([str(tmp_path)]).registry)
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
     assert root["name"] == "mission"
     assert [nodes[c]["question"] for c in root["children"]] == ["How A?", "How B?"]
-    a = nodes[root["children"][0]]
+    a, b = (nodes[c] for c in root["children"])
     assert [nodes[c]["name"] for c in a["children"]] == ["part_c"]
-    assert len(nodes) == 4 and all(n["kind"] == "concept" for n in nodes.values())
     c = nodes[a["children"][0]]
+    assert c["note"] == "Reused."
     assert [nodes[t]["name"] for t in c["tests"]] == ["part_b"]
     assert c["hand_tests"] == []
     assert [nodes[t]["name"] for t in a["hand_tests"]] == ["part_b"] == [nodes[t]["name"] for t in a["tests"]]
+    m = nodes[b["children"][0]]
+    assert m["question"] == "How M?"
+    assert [nodes[x]["name"] for x in m["children"]] == ["f"]
     assert "<title>X</title>" in render_how_tree_html(tree, title="X")
 
 

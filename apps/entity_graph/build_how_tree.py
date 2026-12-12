@@ -1,4 +1,4 @@
-"""Build the drill-down how-chain viewer from a registry's how/how_link links.
+"""Build the drill-down how-chain viewer from a registry's how/how_parent components.
 
 Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html ROOT_KEY MANIFEST_DIR [MANIFEST_DIR ...]
 e.g. for story-simulator: ... out.html how_chain_mission

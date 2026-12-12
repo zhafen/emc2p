@@ -115,16 +115,18 @@ def _how_kind(key: str, filepath: str, comps: dict) -> str:
 
 
 def registry_to_how_tree(registry, root: str | None = None) -> dict:
-    """Convert `registry`'s how chain to `{"root": id, "nodes": {id: {...}}}`.
+    """Convert `registry`'s how graph to `{"root": id, "nodes": {id: {...}}}`.
 
-    Edges come from ``how`` components (owner -> ``value``) and ``how_link``
-    components (``source`` -> ``value``), in listed order, each carrying the
-    ``question`` it answers. ``test`` components (``source`` = a test,
-    ``value`` = what it tests) and ``tests`` components (owned by the test,
-    ``value`` = what it tests; hand-written) become each node's ``tests``
-    list; the hand-written ones are also listed in ``hand_tests``. `root` is an entity key (e.g.
-    ``how_chain_mission``); by default, the one entity with outgoing but no
-    incoming how edges.
+    Each entity names its parent with a ``how_parent`` component and its
+    own need with a ``how`` question (shown on its card). A Python entity
+    (class, function) with no ``how_parent`` falls back to the module or
+    class that contains it. Children keep registry row order. ``test``
+    components (``source`` = a test, ``value`` = what it tests) and
+    ``tests`` components (owned by the test, ``value`` = what it tests;
+    hand-written) become each node's ``tests`` list; the hand-written ones
+    are also listed in ``hand_tests``. `root` is an entity key (e.g.
+    ``how_chain_mission``); by default, the first entity with children but
+    no parent.
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -132,18 +134,26 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
         info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
     comps: dict = {}
-    for t in ("description", "source_file"):
+    for t in ("description", "source_file", "how"):
         if t in registry.component_types:
             for row in registry.get(t).to_pandas().to_dict("records"):
                 comps.setdefault(row["entity_id"], {}).setdefault(t, []).append(row)
-    edges = []
-    for t, src in (("how", "entity_id"), ("how_link", "source_eid")):
-        if t in registry.component_types:
-            df = registry.get(t).to_pandas()
-            df = df.sort_values([c for c in ("component_index",) if c in df.columns] or df.columns[:1].tolist(), kind="stable")
-            for row in df.to_dict("records"):
-                if row.get(src) in info and row.get("value_eid") in info:
-                    edges.append((row[src], row["value_eid"], _clean(row.get("question")), _clean(row.get("note"))))
+    parent_of: dict = {}
+    if "how_parent" in registry.component_types:
+        for row in registry.get("how_parent").to_pandas().to_dict("records"):
+            if row["entity_id"] in info and row.get("value_eid") in info:
+                parent_of.setdefault(row["entity_id"], (row["value_eid"], _clean(row.get("note"))))
+    # Code containment as the default parent of a Python class/function.
+    by_key = {(d["file"], d["key"]): i for i, d in info.items() if d["file"].endswith(".py")}
+    for i, d in info.items():
+        if i in parent_of or not d["file"].endswith(".py"):
+            continue
+        parts = d["key"].split(".")
+        for n in range(len(parts) - 1, 0, -1):
+            p = by_key.get((d["file"], ".".join(parts[:n])))
+            if p is not None:
+                parent_of[i] = (p, None)
+                break
     # Validation links: inferred ``test`` rows (source = test) and hand-written
     # ``tests`` components owned by the test itself (e.g. from its docstring).
     tests_of: dict = {}
@@ -156,14 +166,12 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
                     if hand:
                         hand_of.setdefault(row["value_eid"], []).append(row[src])
     children: dict = {}
-    incoming = {}
-    for s, v, q, note in edges:
-        children.setdefault(s, []).append(v)
-        incoming[v] = (q, note)
+    for c, (p, _) in parent_of.items():
+        children.setdefault(p, []).append(c)
     if root is not None:
         root_id = next(i for i, d in info.items() if d["key"] == root)
     else:
-        root_id = next(s for s in children if s not in incoming)
+        root_id = next(p for p in children if p not in parent_of)
     nodes, stack = {}, [root_id]
     while stack:
         n = stack.pop()
@@ -180,10 +188,10 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         else:
             loc = None
         desc = c.get("description", [{}])[-1].get("value") or ""
-        q, note = incoming.get(n, (None, None))
+        q = _clean(c.get("how", [{}])[-1].get("value"))
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1] if d["file"].endswith(".py") else d["key"],
-                        kind=kind, description=_clean(desc), question=q, note=note, location=loc,
-                        children=children.get(n, []), tests=tests_of.get(n, []),
+                        kind=kind, description=_clean(desc), question=q, note=parent_of.get(n, (None, None))[1],
+                        location=loc, children=children.get(n, []), tests=tests_of.get(n, []),
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
         stack.extend(reversed(children.get(n, [])))
     return dict(root=root_id, nodes=nodes)
