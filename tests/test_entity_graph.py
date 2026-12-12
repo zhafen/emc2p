@@ -177,3 +177,38 @@ def test_is_validated_location():
     assert _is_validated_location("tests/test_dataflows/test_human_validated_examples.py")
     assert not _is_validated_location("tests/test_core.py::test_human_validated_thing")
     assert not _is_validated_location(None)
+
+
+@pytest.mark.slow
+def test_registry_to_how_tree_joins_projects(tmp_path):
+    """A downstream project adopts an upstream entity via same_as; several roots get a virtual root."""
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "up").mkdir()
+    (tmp_path / "down").mkdir()
+    (tmp_path / "up" / "u.yaml").write_text(textwrap.dedent("""\
+        up_mission:
+            - description: Up.
+        up_part:
+            - how: How part?
+            - how_parent: up_mission
+        """))
+    (tmp_path / "down" / "d.yaml").write_text(textwrap.dedent("""\
+        down_mission:
+            - description: Down.
+        down_need:
+            - how_parent: down_mission
+        adopt_up_part:
+            - same_as: up_part
+            - how_parent: down_need
+        """))
+    reg = Registrar.from_manifest([str(tmp_path / "up"), str(tmp_path / "down")]).registry
+    tree = registry_to_how_tree(reg)
+    nodes = tree["nodes"]
+    assert tree["root"] == "__how_root__"
+    assert sorted(nodes[r]["name"] for r in nodes["__how_root__"]["children"]) == ["down_mission", "up_mission"]
+    part = next(i for i, n in nodes.items() if n["name"] == "up_part")
+    parents = sorted(nodes[i]["name"] for i, n in nodes.items() if part in n["children"])
+    assert parents == ["down_need", "up_mission"]
+    assert registry_to_how_tree(reg, root="up_mission")["nodes"][part]["question"] == "How part?"

@@ -6,7 +6,9 @@ file_info:
           definitions. Each entity states its own need as a ((how))
           question and names the more abstract entity it serves with
           ((how_parent)). Built-in so every project depending on emc2p
-          (story-simulator, iacs) shares one schema and one graph.
+          shares one schema, and their graphs join into one: a downstream
+          project can hang an emc2p entity under its own needs by adding a
+          ((how_parent)) to it through ((same_as)).
     - file_info
 
 how:
@@ -26,7 +28,8 @@ how_parent:
           up the how graph, toward the mission. Python entities (modules,
           classes, functions) declare it in their docstring's Components
           section; when they don't, their parent in the how graph defaults
-          to the module or class that contains them.
+          to the module or class that contains them. An entity may have
+          several (the graph is a DAG, never a cycle).
     - parent: directed_relation
     - field:
           value:
