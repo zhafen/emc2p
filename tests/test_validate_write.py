@@ -1,4 +1,10 @@
-"""Tests for emc2p.validate_write's mechanical write-safety checks."""
+"""Tests for emc2p.validate_write's mechanical write-safety checks.
+
+Components
+----------
+- how: How are the write-safety checks checked?
+- how_parent: emc2p_ai_access_tests
+"""
 
 import emc2p.validate_write as validate_write
 

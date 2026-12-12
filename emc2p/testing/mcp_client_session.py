@@ -21,6 +21,11 @@ be dropped in wherever a downstream project's own fixture currently
 constructs a `HeadlessSession`. Requires both the `agents` extra
 (`litellm`) and the `mcp` extra (the `mcp` client SDK) -- `pip install
 emc2p[agents,mcp]`.
+
+Components
+----------
+- how: How can a test drive an MCP server without an AI CLI?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -91,6 +96,10 @@ class McpClientSession:
     per request bridges each synchronous public method call back to its
     result, so callers use this class exactly like `HeadlessSession` --
     no `async def test_...` needed.
+
+    Components
+    ----------
+    - how: How is an MCP client and agent loop kept running across turns?
     """
 
     def __init__(
@@ -274,6 +283,10 @@ class McpClientSession:
         Every model response and tool call/result this turn makes is
         appended to `self.trace_path` as it happens, the same debugging
         role `HeadlessSession`'s raw-line trace plays.
+
+        Components
+        ----------
+        - how: How is one turn sent and answered?
         """
         assert self._session_deadline is not None
         turn_deadline = time.monotonic() + self.turn_timeout
@@ -356,6 +369,10 @@ class McpClientSession:
         providers litellm doesn't report them for (most non-Anthropic
         ones, including DeepSeek) -- present for shape-compatibility with
         `HeadlessSession.usage_summary()`, not populated everywhere.
+
+        Components
+        ----------
+        - how: How much has the session cost?
         """
         return {
             "total_cost_usd": self.total_cost_usd,

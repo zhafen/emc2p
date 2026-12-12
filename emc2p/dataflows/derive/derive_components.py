@@ -1,3 +1,10 @@
+"""Derive step: resolve same_as and references, inherit fields, strip whitespace and backfill times.
+
+Components
+----------
+- how: How is everything implied by the raw data filled in?
+- how_parent: emc2p_derivation
+"""
 from typing import Any
 
 import ibis
@@ -22,6 +29,10 @@ def stripped_registry(resolved_registry: Registry) -> Registry:
 
     Strips the ``value`` column of the ``description`` component and any field
     columns in other component tables whose declared type is ``description``.
+
+    Components
+    ----------
+    - how: How is stray whitespace removed from descriptions?
     """
     components = resolved_registry._components
     updated: dict = {}
@@ -105,6 +116,10 @@ def time_filled_registry(
     ------
     ValueError
         If a component type has more than one time_dimension field.
+
+    Components
+    ----------
+    - how: How do missing times get a value?
     """
     if load_time is None:
         return field_derived_registry

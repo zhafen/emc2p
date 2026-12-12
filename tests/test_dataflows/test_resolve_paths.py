@@ -1,4 +1,10 @@
-"""Tests for emc2p.dataflows.derive.resolve_paths."""
+"""Tests for emc2p.dataflows.derive.resolve_paths.
+
+Components
+----------
+- how: How is reference resolution checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 from emc2p.dataflows.derive.resolve_paths import (
     components_with_resolved_paths,

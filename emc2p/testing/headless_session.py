@@ -9,6 +9,11 @@ registry backend, or domain scenarios. A caller supplies `mcp_config`,
 server(s) need (e.g. a database URL derived from a save/workdir the
 caller picked) -- a downstream project typically wraps this in its own
 subclass or fixture that fixes these to its own defaults.
+
+Components
+----------
+- how: How does a test drive a real AI CLI against an MCP server?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -31,7 +36,12 @@ _STRIP_BUILTIN_TOOLS_ARGS = ["--tools", ""]
 
 
 class HeadlessProvider(ABC):
-    """Provider contract for the CLI process `HeadlessSession` drives."""
+    """Provider contract for the CLI process `HeadlessSession` drives.
+
+    Components
+    ----------
+    - how: What must an AI CLI provider supply?
+    """
 
     name = "provider"
 
@@ -100,6 +110,10 @@ class HeadlessProvider(ABC):
                 },
                 "duration_api_ms": int,
             }
+
+        Components
+        ----------
+        - how: How is a provider's final answer recognized?
         """
 
 
@@ -138,6 +152,10 @@ class ClaudeHeadlessProvider(HeadlessProvider):
         of starting a fresh, isolated one. A local terminal invocation
         never has these vars set in the first place, so the hazard is
         specific to running inside a Cloud session.
+
+        Components
+        ----------
+        - how: How is a nested Claude session kept from inheriting this one?
         """
         return {k: v for k, v in env.items() if not k.startswith("CLAUDE") and k != "AI_AGENT"}
 
@@ -199,7 +217,12 @@ class CopilotHeadlessProvider(HeadlessProvider):
 
     def filter_env(self, env: dict[str, str]) -> dict[str, str]:
         """Prevent nested sessions from accidentally inheriting current
-        Copilot/agent runtime session wiring."""
+        Copilot/agent runtime session wiring.
+
+        Components
+        ----------
+        - how: How is a nested Copilot session kept from inheriting this one?
+        """
         blocked_prefixes = ("COPILOT_", "GITHUB_COPILOT_", "AI_AGENT")
         return {k: v for k, v in env.items() if not any(k.startswith(p) for p in blocked_prefixes)}
 
@@ -317,6 +340,10 @@ class HeadlessSession:
     still holding it open, and so the test itself can pace the conversation
     rather than handing the model a single "do everything" prompt with no
     chance to inspect state along the way.
+
+    Components
+    ----------
+    - how: How is one AI CLI process kept running across turns?
     """
 
     def __init__(
@@ -438,6 +465,10 @@ class HeadlessSession:
         failure (or a passing-but-suspicious run) can be inspected after
         the fact instead of only ever seeing the narrated text this method
         returns.
+
+        Components
+        ----------
+        - how: How is one turn sent and answered?
         """
         assert self.proc is not None and self.proc.stdin is not None
         prepared = self.provider.prepare_prompt(
@@ -496,6 +527,10 @@ class HeadlessSession:
         `duration_api_ms` is time actually spent generating (the model's
         own "active" time), not this process's wall-clock time -- the
         metric that maps onto a usage-plan's hours-per-week allotment.
+
+        Components
+        ----------
+        - how: How much has the session cost?
         """
         return {
             "total_cost_usd": self.total_cost_usd,

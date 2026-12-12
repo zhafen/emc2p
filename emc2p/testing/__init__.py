@@ -5,4 +5,9 @@ Nothing here knows about any downstream project's own domain (entities,
 component schemas, MCP tool names) -- see `headless_session.HeadlessSession`
 and `registry_checks` for what's generic versus what a downstream project
 still has to supply itself.
+
+Components
+----------
+- how: How is the live-testing kit packaged?
+- how_parent: emc2p_live_testing_kit
 """

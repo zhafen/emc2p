@@ -1,4 +1,10 @@
-"""Tests for whitespace stripping in the derive_components DAG."""
+"""Tests for whitespace stripping in the derive_components DAG.
+
+Components
+----------
+- how: How is whitespace stripping checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 import pandas as pd
 import ibis

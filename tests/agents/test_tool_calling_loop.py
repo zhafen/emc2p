@@ -3,6 +3,11 @@
 No real model calls: litellm.acompletion is monkeypatched with a queue
 of fake responses, since these are mechanical dispatch/iteration checks,
 not a test of any model's actual judgment quality.
+
+Components
+----------
+- how: How is the tool-calling loop checked?
+- how_parent: emc2p_ai_access_tests
 """
 
 import asyncio

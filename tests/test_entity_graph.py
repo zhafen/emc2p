@@ -1,4 +1,10 @@
-"""Tests for emc2p.entity_graph on a small fake registry (fast, no ETL)."""
+"""Tests for emc2p.entity_graph on a small fake registry (fast, no ETL).
+
+Components
+----------
+- how: How are the graph viewers checked?
+- how_parent: emc2p_tooling_tests
+"""
 
 import json
 import textwrap

@@ -1,4 +1,10 @@
-"""Base class for emc2p systems."""
+"""Base class for emc2p systems.
+
+Components
+----------
+- how: How does code load, query, update and save a registry?
+- how_parent: emc2p_program_access
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,6 +20,10 @@ if TYPE_CHECKING:
 class Registrar:
     """User-facing interface to a registry: loads human/agent-authored
     entries into it, and exposes it for viewing, updating, and exporting.
+
+    Components
+    ----------
+    - how: How does code work with a registry?
     """
 
     @classmethod
@@ -26,6 +36,10 @@ class Registrar:
                 timestamp or date string. If given, any field flagged
                 ``time_dimension: true`` that is still null after loading is
                 filled with this value. See ``load_manifest``.
+
+        Components
+        ----------
+        - how: How is a registry built from files?
         """
         r = cls()
         r.load_manifest(manifest, time=time)
@@ -42,6 +56,10 @@ class Registrar:
 
         Args:
             path: A URL or filesystem path resolvable by ``ibis.connect``.
+
+        Components
+        ----------
+        - how: How is a saved registry reopened?
         """
         from emc2p.registry import Registry
         return cls(Registry.from_database(path))
@@ -85,6 +103,10 @@ class Registrar:
             **inputs: Additional inputs forwarded to ``base_etl``, e.g.
                 ``yaml_strings={"key": "raw yaml text"}`` or
                 ``python_strings={...}``.
+
+        Components
+        ----------
+        - how: How is new data merged in?
         """
         if isinstance(input_dirs, (str, Path)):
             input_dirs = [input_dirs]
@@ -124,6 +146,10 @@ class Registrar:
 
         Returns the set of component types this write references, for a
         caller that wants to show/log them (e.g. a preview step).
+
+        Components
+        ----------
+        - how: How is a write checked before it lands?
         """
         import yaml as _yaml
 
@@ -175,6 +201,10 @@ class Registrar:
             component_type: The component type to replace.
             table: The replacement data, in any form `Registry.update`
                 accepts (e.g. an ibis Table or a pyarrow Table).
+
+        Components
+        ----------
+        - how: How is a whole component table replaced?
         """
         self._registry.update({component_type: table})
 
@@ -189,6 +219,10 @@ class Registrar:
         Args:
             manifest: A file path, directory path, or list of either.
             time: The point in time this manifest represents. See ``update``.
+
+        Components
+        ----------
+        - how: How are more files merged in?
         """
         self.update(manifest, time=time)
 
@@ -202,6 +236,10 @@ class Registrar:
 
         Args:
             path: A URL or filesystem path resolvable by ``ibis.connect``.
+
+        Components
+        ----------
+        - how: How is a registry saved?
         """
         self._registry.to_database(path)
 
@@ -226,6 +264,10 @@ class Registrar:
 
         Returns:
             The filepaths that were written.
+
+        Components
+        ----------
+        - how: How is a registry written back to files?
         """
         kwargs: dict = {"collapse_time_dimension": collapse_time_dimension}
         if output_dir is not None:
@@ -249,6 +291,10 @@ class Registrar:
 
         Raises:
             ValueError: If no matching module is found.
+
+        Components
+        ----------
+        - how: How is a dataflow attached?
         """
         module = resolve_dataflow(name)
         if module not in self._dataflows:
@@ -315,6 +361,10 @@ class Registrar:
                 given the module is auto-loaded and all its outputs are run.
             **inputs: Additional inputs forwarded to the Hamilton driver (e.g.
                 ``output_dir="..."``) to satisfy external-input nodes.
+
+        Components
+        ----------
+        - how: How are dataflow outputs computed?
         """
         if isinstance(final_vars, str):
             try:

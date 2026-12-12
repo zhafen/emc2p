@@ -1,4 +1,10 @@
-"""Tests for the Registrar base class."""
+"""Tests for the Registrar base class.
+
+Components
+----------
+- how: How is the Registrar checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 from pathlib import Path
 

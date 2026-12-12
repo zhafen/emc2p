@@ -1,3 +1,10 @@
+"""Tests for emc2p.utils: id hashing and entity-reference resolution.
+
+Components
+----------
+- how: How are the id and reference helpers checked?
+- how_parent: emc2p_storage_tests
+"""
 import pandas as pd
 import pytest
 

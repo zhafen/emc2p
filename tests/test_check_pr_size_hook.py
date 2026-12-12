@@ -4,6 +4,11 @@ which just calls it).
 Runs the real script as a subprocess against a throwaway git repo, the
 same pattern tests/test_session_checkin_hook.py already uses for
 .claude/hooks/session-checkin.sh.
+
+Components
+----------
+- how: How is the PR-size hook checked?
+- how_parent: emc2p_tooling_tests
 """
 
 import subprocess

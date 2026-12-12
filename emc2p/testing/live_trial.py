@@ -26,6 +26,11 @@ time) and ``pytest_runtest_makereport`` (stashes each phase's
 ``TestReport`` on the item so a fixture can see pass/fail -- exported
 directly since it isn't live-trial-specific) must both be assigned under
 those exact names in a ``conftest.py`` for pytest to discover them as hooks.
+
+Components
+----------
+- how: How are flaky live tests run several times and scored?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -49,6 +54,10 @@ class LiveTrial:
 
     `number` is the 1-indexed trial number. `id`, optionally set by the
     test, is recorded verbatim as the CSV's `live_test_id`.
+
+    Components
+    ----------
+    - how: What does a live-trial test receive?
     """
 
     number: int
@@ -59,6 +68,10 @@ class LiveTrial:
 def pytest_runtest_makereport(item, call):
     """Stash each phase's `TestReport` onto `item` as `rep_<phase>`, so a
     fixture's teardown can read `item.rep_call` for the run outcome.
+
+    Components
+    ----------
+    - how: How does a trial learn whether it passed?
     """
     outcome = yield
     report = outcome.get_result()
@@ -115,6 +128,10 @@ def make_live_trial_fixture(
 
     Both return values must be assigned under exactly those names in a
     project's `conftest.py` -- pytest only discovers `pytest_generate_tests` by that name.
+
+    Components
+    ----------
+    - how: How does a project set up live trials?
     """
 
     def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:

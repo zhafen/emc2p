@@ -3,6 +3,11 @@ as nodes/edges, plus a self-contained mobile HTML viewer for them.
 
 Works on any live registry (e.g. an MCP session's open Registrar), so the
 view matches the running state without re-ingesting a manifest.
+
+Components
+----------
+- how: How does a registry become a browsable graph?
+- how_parent: emc2p_visualization
 """
 
 from __future__ import annotations
@@ -30,6 +35,10 @@ def registry_to_graph(registry) -> dict:
 
     One node per entity (with every component it carries); one edge per
     `*_eid` field pointing at a known entity, typed by its component type.
+
+    Components
+    ----------
+    - how: How does a registry become nodes and edges?
     """
     nodes = {
         r.value: dict(id=r.value, name=r.display_key, alias=_clean(r.display_alias),
@@ -55,14 +64,24 @@ def registry_to_graph(registry) -> dict:
 
 
 def render_graph_html(graph: dict) -> str:
-    """Embed `graph` into the viewer template, returning standalone HTML."""
+    """Embed `graph` into the viewer template, returning standalone HTML.
+
+    Components
+    ----------
+    - how: How is the entity graph viewed?
+    """
     data = json.dumps(graph, default=str).replace("</", "<\\/")
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
 
 
 def write_graph(registry, output_path: str | Path) -> Path:
     """Write `registry`'s graph to `output_path`: JSON if it ends in
-    `.json`, otherwise the HTML viewer."""
+    `.json`, otherwise the HTML viewer.
+
+    Components
+    ----------
+    - how: How is the entity graph saved?
+    """
     path = Path(output_path)
     graph = registry_to_graph(registry)
     text = json.dumps(graph, default=str) if path.suffix == ".json" else render_graph_html(graph)
@@ -130,6 +149,10 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     ``how_chain_mission``) or a list of them; by default, every entity
     with children but no parent. Several roots hang under one virtual
     root node, ``__how_root__``.
+
+    Components
+    ----------
+    - how: How does the how graph become a drill-down tree?
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -212,7 +235,12 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
-    """Embed `tree` into the drill-down viewer, returning standalone HTML."""
+    """Embed `tree` into the drill-down viewer, returning standalone HTML.
+
+    Components
+    ----------
+    - how: How is the how graph viewed?
+    """
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")

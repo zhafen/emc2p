@@ -4,6 +4,11 @@ Only constructor dispatch is under test here -- neither __enter__ (which
 would spawn a real subprocess/MCP server) is exercised. HeadlessSession's
 own timeout/kill mechanics are already covered by test_headless_session.py;
 McpClientSession's own connect/serve loop by test_mcp_client_session.py.
+
+Components
+----------
+- how: How is session-driver selection checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import pytest

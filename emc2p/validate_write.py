@@ -7,6 +7,11 @@ project. The third check this module's callers also rely on --
 `_find_malformed_entities`, the bare-mapping check -- already lives
 natively in `emc2p.dataflows.etl.load_yaml` and runs automatically
 inside `Registrar.update()`'s own ETL, so it isn't duplicated here.
+
+Components
+----------
+- how: How are careless writes caught before they land?
+- how_parent: emc2p_ai_access
 """
 
 import difflib
@@ -43,6 +48,10 @@ def referenced_component_types(parsed: dict) -> set[str]:
     well-formed (no bare-mapping mistakes) -- call this only after
     `load_yaml._find_malformed_entities` finds nothing, e.g. after a
     successful `Registrar.update()`.
+
+    Components
+    ----------
+    - how: Which component types does a write use?
     """
     types: set[str] = set()
 
@@ -73,6 +82,10 @@ def component_types_defined_inline(parsed: dict) -> set[str]:
     `component_type` marker in its own component list, the shape a
     manifest's own builtin component definitions use: `location:\\n    -
     description: ...\\n    - component_type\\n    - field: ...`.
+
+    Components
+    ----------
+    - how: Which component types does a write define itself?
     """
     defined: set[str] = set()
     for alias, value in parsed.items():
@@ -104,6 +117,10 @@ def find_component_named_as_nested_entity(yaml_string: str, known: set[str]) -> 
     one live mistake actually observed -- not a general recursive walk,
     since a collision at a deeper nesting level has no evidence behind it
     yet.
+
+    Components
+    ----------
+    - how: How is a component mistakenly written as an entity caught?
     """
     try:
         parsed = yaml.safe_load(yaml_string)
@@ -141,6 +158,10 @@ def find_unknown_component_types(yaml_string: str, known: set[str]) -> dict[str,
     car's location under `todo` instead of `location` -- both are
     genuine, known component types, so this check has nothing to object
     to).
+
+    Components
+    ----------
+    - how: How are made-up component types caught?
     """
     try:
         parsed = yaml.safe_load(yaml_string)

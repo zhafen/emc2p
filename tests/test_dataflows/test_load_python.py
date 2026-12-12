@@ -1,4 +1,10 @@
-"""Tests for the load_python Hamilton DAG functions."""
+"""Tests for the load_python Hamilton DAG functions.
+
+Components
+----------
+- how: How is Python loading checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 from pathlib import Path
 

@@ -1,3 +1,10 @@
+"""Shared helpers: deterministic entity-id hashing and resolving user-written entity references.
+
+Components
+----------
+- how: How are entity ids made and references resolved?
+- how_parent: emc2p_registry_storage
+"""
 import hashlib
 
 import pandas as pd
@@ -8,7 +15,12 @@ FORMAT_GUIDE_BASENAME = "format_guide.yaml"
 
 
 def non_format_guide_ids(entity_id_table: pd.DataFrame, ids: set) -> set:
-    """Return `ids` with any entity sourced from format_guide.yaml removed."""
+    """Return `ids` with any entity sourced from format_guide.yaml removed.
+
+    Components
+    ----------
+    - how: How is the format guide kept out of project data?
+    """
     if "filepath" not in entity_id_table.columns:
         return ids
     excluded = set(
@@ -21,11 +33,21 @@ def non_format_guide_ids(entity_id_table: pd.DataFrame, ids: set) -> set:
 
 
 def dhash(path: str) -> str:
-    """Return a deterministic 12-char hex hash."""
+    """Return a deterministic 12-char hex hash.
+
+    Components
+    ----------
+    - how: How are ids made deterministic?
+    """
     return hashlib.sha256(path.encode()).hexdigest()[:12]
 
 def get_id(filepath: str, path: str) -> str:
-    """Get the ID from the filepath and path within the file."""
+    """Get the ID from the filepath and path within the file.
+
+    Components
+    ----------
+    - how: How does an entity get its id?
+    """
 
     return dhash(f"{filepath}:{path}")
 
@@ -63,6 +85,10 @@ def flagged_component_type_names(components: dict, flag_column: str) -> set[str]
     flag_column : str
         The boolean column on ``component_type`` to filter by, e.g.
         ``"skip_on_export"``, ``"derived"``, ``"implicit_parent"``.
+
+    Components
+    ----------
+    - how: How are component types with a given schema flag found?
     """
     ct, entity_id = components["component_type"], components["entity_id"]
     flagged = ct.filter(ct.component_type == "component_type", ct[flag_column])
@@ -93,6 +119,10 @@ def candidate_entity_ids(user_path: str, entity_id_table: pd.DataFrame) -> list[
        instead of uniquely to the container.
     3. Every entity ID whose full `path` contains `user_path` as a
        substring.
+
+    Components
+    ----------
+    - how: How is a written reference matched to entities?
     """
     hash_matches = entity_id_table.loc[entity_id_table["value"] == user_path, "value"].tolist()
     if hash_matches:

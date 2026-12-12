@@ -1,4 +1,10 @@
-"""Tests for the validate_components Hamilton DAG functions."""
+"""Tests for the validate_components Hamilton DAG functions.
+
+Components
+----------
+- how: How is schema validation checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 import ibis
 import pandas as pd

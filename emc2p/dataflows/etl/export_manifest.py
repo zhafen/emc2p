@@ -41,6 +41,11 @@ component dicts from ``{type: {field: value}}`` to ``{type: value}``.
 hierarchical_entity_first_data uses the entity_hierarchy to nest child entities
 under their parents and produces the {filepath: {display_key: ...}} structure
 written to YAML.
+
+Components
+----------
+- how: How does a registry turn back into editable EC files?
+- how_parent: emc2p_export
 """
 
 from pathlib import Path
@@ -99,6 +104,10 @@ def components(registry: Registry, collapse_time_dimension: bool = True) -> dict
             kept alongside a collapsed current-state one. The full history is
             always still in the registry itself either way, reachable via
             ``view`` even when this defaults to collapsing the export.
+
+    Components
+    ----------
+    - how: Which tables does export need?
     """
     result = {
         comp_type: (
@@ -148,6 +157,10 @@ def entity_hierarchy(parent: ir.Table, entity_id: ir.Table) -> dict[str, str | N
     dict[str, str | None]
         Mapping of child entity_id → parent entity_id (or None for roots).
         Entities with no parents are NOT included in the dict.
+
+    Components
+    ----------
+    - how: How is each entity's place in the file found?
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
@@ -206,6 +219,10 @@ def non_hierarchy_parents(
         Parent rows (same schema as the parent component table) for all
         parent entries that were not selected as the hierarchy parent.
         Empty table if there are no non-hierarchy parents.
+
+    Components
+    ----------
+    - how: Which parents must be written out explicitly?
     """
     parent_df = parent.execute()
     if parent_df.empty:
@@ -285,6 +302,10 @@ def non_inherited_fields(components: dict) -> ir.Table:
     ir.Table
         The ``field`` table (empty if there is none) with any
         ``is_inherited`` rows dropped.
+
+    Components
+    ----------
+    - how: Which fields must be written out explicitly?
     """
     if "field" not in components:
         return ibis.memtable(pd.DataFrame())
@@ -319,6 +340,10 @@ def components_for_export(
     -------
     dict
         Updated components dict.
+
+    Components
+    ----------
+    - how: How are derived rows left out?
     """
     result = dict(components)
     nhp_df = non_hierarchy_parents.execute()
@@ -359,6 +384,10 @@ def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
         ``{entity_id: [(component_index, entry), ...]}`` — flat, keyed by
         entity_id, with entries not yet sorted (sorting happens in
         ``hierarchical_entity_first_data``).
+
+    Components
+    ----------
+    - how: How are tables turned back into entities?
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
@@ -420,6 +449,10 @@ def condensed_entity_first_data(entity_first_data: dict) -> dict:
     -------
     dict
         Same structure, with single-field component dicts collapsed.
+
+    Components
+    ----------
+    - how: How is the output kept terse?
     """
     result: dict[str, list] = {}
     for eid, entries in entity_first_data.items():
@@ -502,6 +535,10 @@ def hierarchical_entity_first_data(
     dict
         ``{filepath: {display_key: ...}}`` where nested entities are dicts
         containing a ``"data"`` key (own components) and child-entity keys.
+
+    Components
+    ----------
+    - how: How are entities nested back into place?
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
@@ -572,6 +609,10 @@ def exported_manifest_filepaths(hierarchical_entity_first_data: dict, output_dir
     -------
     list[str]
         The saved filepaths, sorted for determinism.
+
+    Components
+    ----------
+    - how: How is each source file rewritten?
     """
     saved = []
     for source_filepath, entities in hierarchical_entity_first_data.items():

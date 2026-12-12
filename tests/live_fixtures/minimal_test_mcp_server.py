@@ -28,6 +28,11 @@ for where this pattern first showed up:
 client's own subagent mechanism, entirely outside this server's control
 -- has something to call that this server can observe in the shared
 trace file.
+
+Components
+----------
+- how: What server do trace tests drive?
+- how_parent: emc2p_testing_kit_tests
 """
 
 from __future__ import annotations

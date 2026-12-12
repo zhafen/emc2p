@@ -1,4 +1,10 @@
-"""Tests for the inherit_components Hamilton DAG functions."""
+"""Tests for the inherit_components Hamilton DAG functions.
+
+Components
+----------
+- how: How is field inheritance checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 import ibis
 import pandas as pd

@@ -10,6 +10,11 @@ project's own domain (story-simulator's "host"/"subagent"/"keyed_subagent"
 is just one such vocabulary). Only the env var name and default are
 project-specific, so those are the factory's own parameters, not baked in
 here.
+
+Components
+----------
+- how: How does a test choose its answering strategy?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -36,6 +41,10 @@ def make_responder_fixture(
     name (matching the module-level variable it's normally assigned to);
     override it if the fixture should be requested under a different name
     than the local variable holding it.
+
+    Components
+    ----------
+    - how: How is a responder fixture built?
     """
 
     def _responder(request: pytest.FixtureRequest) -> str:

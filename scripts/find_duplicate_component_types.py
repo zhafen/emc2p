@@ -13,6 +13,11 @@ duplicates phrased completely differently.
 
 Run from the repo root:
     uv run python scripts/find_duplicate_component_types.py [--offline] [--threshold 0.9]
+
+Components
+----------
+- how: How are duplicate component types spotted?
+- how_parent: emc2p_dev_tooling
 """
 
 from __future__ import annotations
@@ -40,7 +45,12 @@ def _tokenize(text: str) -> list[str]:
 def offline_embed(texts: list[str]) -> list[list[float]]:
     """Bag-of-words fallback: no external calls, no API key needed.
     Catches near-duplicate *wording*, not real semantic paraphrase --
-    use embed_with_litellm (this script's default) for that."""
+    use embed_with_litellm (this script's default) for that.
+
+    Components
+    ----------
+    - how: How can duplicates be found without an API key?
+    """
     tokenized = [_tokenize(t) for t in texts]
     vocab = sorted({word for tokens in tokenized for word in tokens})
     return [[tokens.count(word) for word in vocab] for tokens in tokenized]

@@ -8,6 +8,11 @@ normal test suite.
 mcp_config/allowed_tools/cwd/model are all irrelevant to what's under test
 here (only __enter__ uses them, and __enter__ is bypassed entirely by
 _stub_session below), so dummy values stand in for them.
+
+Components
+----------
+- how: How are headless timeouts checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import subprocess

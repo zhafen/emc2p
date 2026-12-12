@@ -1,4 +1,10 @@
-"""Tests for the load_manifest Hamilton DAG functions."""
+"""Tests for the load_manifest Hamilton DAG functions.
+
+Components
+----------
+- how: How is manifest loading checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 from pathlib import Path
 

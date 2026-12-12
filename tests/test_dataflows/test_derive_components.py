@@ -1,4 +1,10 @@
-"""Tests for time_filled_registry in the derive_components DAG."""
+"""Tests for time_filled_registry in the derive_components DAG.
+
+Components
+----------
+- how: How is time backfilling checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 import pytest
 

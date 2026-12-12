@@ -1,3 +1,10 @@
+"""Validation step: check and coerce each component table against the field schema it declares.
+
+Components
+----------
+- how: How is every component checked against its declared schema?
+- how_parent: emc2p_derivation
+"""
 import ast
 import operator
 
@@ -53,6 +60,10 @@ def components(registry: Registry) -> dict:
 
     Returns all registry components (not just INPUT_COMPONENT_TYPES) so that
     the downstream ``validation_results`` node can validate the full set.
+
+    Components
+    ----------
+    - how: Which tables does validation need?
     """
     return registry._components
 
@@ -63,6 +74,10 @@ def field(components: dict) -> ir.Table:
     A plain passthrough by default. Callers of this dataflow (e.g. base_etl)
     may override this node with a filtered subset if a pass ever needs to
     scope the schema lookup to fewer rows than the full field table.
+
+    Components
+    ----------
+    - how: How does the field schema describe itself?
     """
     return components["field"]
 
@@ -429,6 +444,10 @@ def field_validation_results(
         is the registry's "field" table, type-coerced against its own
         schema, and ``invalid_field_schema`` is an ibis Table of rows that
         failed nullable or range constraints.
+
+    Components
+    ----------
+    - how: How is the field schema itself validated?
     """
     schema = _build_component_schemas(["field"], field, entity_id).get("field", {})
     validated_field, violations = _validate_component("field", components["field"], schema)
@@ -536,6 +555,10 @@ def validation_results(
         ``Registry.declare_schema``, so ``get``/``view``/``view_current``
         can return an empty, correctly-typed result for it instead of
         raising.
+
+    Components
+    ----------
+    - how: How is every other component validated?
     """
     declared_types = _declared_component_types(components)
     existing_field = existing_registry.get("field") if existing_registry is not None else None
@@ -571,7 +594,12 @@ def validated_registry(
     invalid_field_schema: ir.Table,
     declared_schemas: dict,
 ) -> Registry:
-    """Store validated components and constraint violations back into the registry."""
+    """Store validated components and constraint violations back into the registry.
+
+    Components
+    ----------
+    - how: How are valid data and violations stored?
+    """
     registry.update({
         **validated_components,
         "invalid_field": invalid_field.union(invalid_field_schema),

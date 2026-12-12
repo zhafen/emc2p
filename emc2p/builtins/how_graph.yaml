@@ -39,3 +39,20 @@ how_parent:
               description: Optional side note about this link (a caveat, or where else the piece is reused).
               type: str
               nullable: true
+
+source_file:
+    - description: >
+          Repo-relative path (or ``path::name`` for one definition inside
+          it) of a file a how-graph stand-in entity represents: something
+          that isn't itself a loadable entity, like a shell hook or a data
+          file.
+    - field:
+          value:
+              description: The path.
+              type: str
+          kind:
+              description: >
+                  What the path points at (e.g. function), when the viewer
+                  can't tell from the path alone.
+              type: str
+              nullable: true

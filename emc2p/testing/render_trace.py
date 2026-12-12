@@ -19,6 +19,11 @@ not keyed to any one project's token format.
 
 CLI: `uv run python -m emc2p.testing.render_trace trace.jsonl -o report.html`
 Library: `parse_trace()`/`render_html()`.
+
+Components
+----------
+- how: How is a live session's trace read and shown?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -85,6 +90,10 @@ def parse_trace(path: Path) -> list[Turn]:
     `"copilot"`) -- see `single_shared_trace_file` -- so one file can
     genuinely mix both shapes, not just be one or the other. An
     unparseable line is skipped, not fatal.
+
+    Components
+    ----------
+    - how: How is a trace file read?
     """
     lines = [line for line in path.read_text().splitlines() if line.strip()]
     events: list[dict[str, Any]] = []
@@ -106,6 +115,10 @@ def iter_tool_calls(turns: list[Turn]) -> Iterator[ToolCall]:
     flat form only sees a top-level call's own immediate tool_calls,
     silently missing anything nested one level down inside a subtrace --
     exactly where a keyed_subagent-style responder's own calls live.
+
+    Components
+    ----------
+    - how: How are all tool calls listed, subagents included?
     """
     for turn in turns:
         for tc in turn.tool_calls:

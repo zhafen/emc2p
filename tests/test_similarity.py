@@ -8,6 +8,11 @@ litellm.acompletion. These are ranking-mechanics tests, not a test of
 any embedding model's actual semantic judgment. Only
 TestEmbedWithLitellm exercises litellm.embedding's call shape, and only
 with litellm's own call monkeypatched.
+
+Components
+----------
+- how: How is similarity search checked?
+- how_parent: emc2p_ai_access_tests
 """
 
 import pytest

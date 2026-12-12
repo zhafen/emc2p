@@ -20,6 +20,11 @@ wired to its own functions instead of using the default wiring.
 
 Requires the `agents` extra (`litellm`), not a core emc2p dependency --
 most emc2p-based projects have no need for this module at all.
+
+Components
+----------
+- how: How does a model call registry tools without an MCP host?
+- how_parent: emc2p_ai_access
 """
 
 from __future__ import annotations
@@ -178,6 +183,10 @@ async def run_tool_calling_loop(
     Turn.origin. Never folded into `prompt` itself: a caller wanting
     this recorded without it ever reaching the model's own context
     passes it here instead of concatenating it into the prompt text.
+
+    Components
+    ----------
+    - how: How does a model answer by calling tools until done?
     """
     if trace_path is not None:
         event: dict[str, Any] = {"type": "user", "content": prompt}

@@ -10,6 +10,11 @@ with no fixture is simply not checked): the point of this test is proving
 the shared framework itself still works against emc2p's own dataflows and
 examples, not re-covering ground emc2p's other, more targeted dataflow
 tests already own.
+
+Components
+----------
+- how: How are the dataflows checked against hand-validated examples?
+- how_parent: emc2p_pipeline_tests
 """
 
 from pathlib import Path

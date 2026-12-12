@@ -1,4 +1,10 @@
-"""Tests for the export_manifest dataflow."""
+"""Tests for the export_manifest dataflow.
+
+Components
+----------
+- how: How is export checked?
+- how_parent: emc2p_pipeline_tests
+"""
 
 import yaml
 import pytest

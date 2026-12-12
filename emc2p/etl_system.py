@@ -1,4 +1,10 @@
-"""Generic Hamilton-based dataflow execution, decoupled from Registrar."""
+"""Generic Hamilton-based dataflow execution, decoupled from Registrar.
+
+Components
+----------
+- how: How are dataflows found and run?
+- how_parent: emc2p_derivation
+"""
 from __future__ import annotations
 
 import importlib
@@ -20,6 +26,10 @@ def register_dataflow_package(name: str) -> None:
 
     Args:
         name: Fully-qualified package name, e.g. ``"iacs.dataflows"``.
+
+    Components
+    ----------
+    - how: How can a project add its own dataflows?
     """
     if name not in _DATAFLOW_BASE_PACKAGES:
         _DATAFLOW_BASE_PACKAGES.append(name)
@@ -36,6 +46,10 @@ def resolve_dataflow(dataflow: ModuleType | str) -> ModuleType:
     Raises:
         ValueError: If a name is given and no matching module is found in
             any registered base package.
+
+    Components
+    ----------
+    - how: How is a dataflow found by name?
     """
     if isinstance(dataflow, ModuleType):
         return dataflow
@@ -55,6 +69,10 @@ class ETLSystem:
     Stateless: dataflows, adapters, and inputs (including any registry) are
     all supplied per call, since a given system rarely reruns the same
     dataflow/adapter combination.
+
+    Components
+    ----------
+    - how: How are Hamilton dataflows run?
     """
 
     def execute(
@@ -78,6 +96,10 @@ class ETLSystem:
             adapters: Extra Hamilton lifecycle adapters (e.g. for testing).
             **inputs: Runtime inputs forwarded to the Hamilton driver (e.g.
                 ``registry=...``, ``input_dirs=...``).
+
+        Components
+        ----------
+        - how: How is a dataflow run?
         """
         modules = self._resolve_all(dataflows)
 
@@ -99,7 +121,12 @@ class ETLSystem:
         return result[names[0]] if unwrap else result
 
     def outputs(self, dataflows: ModuleType | str | list[ModuleType | str]) -> list[str]:
-        """List the non-input node names available across the given dataflows."""
+        """List the non-input node names available across the given dataflows.
+
+        Components
+        ----------
+        - how: What can a dataflow produce?
+        """
         drv = self._build_driver(self._resolve_all(dataflows), adapters=None)
         return [
             v.name for v in drv.list_available_variables() if not v.is_external_input

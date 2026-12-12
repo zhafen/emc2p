@@ -1,0 +1,360 @@
+file_info:
+    - description: >
+          emc2p's how graph: start at the mission and keep asking how it
+          gets done, until the answers are real files, functions and
+          component definitions. Each entity states its own need as a
+          ((how)) question and names the entity it serves with
+          ((how_parent)) (see builtins/how_graph.yaml). The concept
+          entities here are the upper levels; Python modules, classes and
+          functions carry their own ((how)) and ((how_parent)) in their
+          docstring Components sections (MCP tool methods, whose
+          docstrings are their tool descriptions, in ``__iacs__``), with
+          code containment as the default parent. Builtin component
+          definitions are adopted here through ((same_as)), so the
+          builtins merged into every registry stay free of how-graph data.
+          Files that aren't loadable entities (shell hooks, the
+          architecture manifest) get small stand-ins with a
+          ((source_file)).
+
+          Load with:
+          Registrar.from_manifest(["docs/how_graph", "emc2p", "apps", "scripts", "tests"])
+          (or build the viewer with apps/entity_graph/build_how_tree.py).
+    - file_info
+
+# ---------------------------------------------------------------------------
+# Root and top-level split
+# ---------------------------------------------------------------------------
+
+emc2p_mission:
+    - description: >
+          Be a valuable tool for data-driven MCP servers: a generic
+          entity-component store that people and AI can both read and
+          write, with every fact typed, traceable and kept.
+
+emc2p_function:
+    - description: What emc2p does for a project that uses it.
+    - how: How does emc2p deliver this?
+    - how_parent: emc2p_mission
+
+emc2p_quality:
+    - description: How emc2p checks and maintains itself, and helps projects test theirs.
+    - how: How do we make sure it does that well?
+    - how_parent: emc2p_mission
+
+# ---------------------------------------------------------------------------
+# Function
+# ---------------------------------------------------------------------------
+
+emc2p_data_model:
+    - description: >
+          Entities are just ids; every fact about one is a typed component,
+          and component types are themselves entities defined in the same
+          format.
+    - how: How is any project's data represented?
+    - how_parent: emc2p_function
+
+emc2p_component_schema:
+    - description: The builtin component definitions every registry starts with.
+    - how: How does data describe its own shape?
+    - how_parent: emc2p_data_model
+
+emc2p_registry_storage:
+    - description: One ibis table per component type, saved to a database (DuckDB or Postgres).
+    - how: Where is component data kept, and how is it queried?
+    - how_parent: emc2p_data_model
+
+emc2p_planning_schema:
+    - description: >
+          Generic component types for requirement/solution architecture and
+          decisions, usable by any project, not just infrastructure design.
+    - how: How can any project record its requirements, solutions and decisions?
+    - how_parent: emc2p_data_model
+
+emc2p_ingestion:
+    - description: >
+          Entity-centered (EC) YAML files, Python docstrings/``__iacs__``
+          metadata and CSV tables are flattened into component tables.
+    - how: How does authored data get into a registry?
+    - how_parent: emc2p_function
+
+emc2p_derivation:
+    - description: >
+          Hamilton dataflows resolve references and same_as, inherit
+          fields, backfill times and validate every table against its schema.
+    - how: How does raw data become consistent and checked?
+    - how_parent: emc2p_function
+
+emc2p_export:
+    - description: A registry is written back to EC files, one per original source file.
+    - how: How does data get back out as editable files?
+    - how_parent: emc2p_function
+
+emc2p_program_access:
+    - description: The Registrar is the one Python entry point for loading, querying, updating and saving.
+    - how: How does code use a registry?
+    - how_parent: emc2p_function
+
+emc2p_ai_access:
+    - description: >
+          MCP tools (or an in-process tool loop) let a model view and write
+          a registry, with mechanical checks and duplicate detection
+          keeping its writes tidy.
+    - how: How does an AI read and write a registry?
+    - how_parent: emc2p_function
+
+emc2p_visualization:
+    - description: Standalone HTML viewers -- the entity graph and the how graph.
+    - how: How do people see what's recorded?
+    - how_parent: emc2p_function
+
+emc2p_how_graph:
+    - description: >
+          Every entity answers a how question and names the entity it
+          serves, from the mission down to single functions, across every
+          project built on emc2p.
+    - how: How does a project explain how each piece serves its mission?
+    - how_parent: emc2p_visualization
+
+# ---------------------------------------------------------------------------
+# Quality
+# ---------------------------------------------------------------------------
+
+emc2p_live_testing_kit:
+    - description: >
+          emc2p.testing: drive a real AI (through its CLI or an in-process
+          MCP client) against an MCP server, repeat flaky trials, and check
+          what it wrote. Offered to every downstream project.
+    - how: How can any MCP project test a live AI against itself?
+    - how_parent: emc2p_quality
+
+emc2p_verification:
+    - description: Fast unit tests, slow pipeline tests and live-model tests.
+    - how: How do we know emc2p works?
+    - how_parent: emc2p_quality
+
+emc2p_pipeline_tests:
+    - description: Tests of the load, derive, validate and export dataflows and the Registrar.
+    - how: How is the data pipeline checked?
+    - how_parent: emc2p_verification
+
+emc2p_storage_tests:
+    - description: Tests of the Registry and the id/reference helpers.
+    - how: How is storage checked?
+    - how_parent: emc2p_verification
+
+emc2p_ai_access_tests:
+    - description: Tests of the MCP tools, write checks, similarity search and tool loop, some live.
+    - how: How is AI access checked?
+    - how_parent: emc2p_verification
+
+emc2p_testing_kit_tests:
+    - description: Tests of emc2p.testing itself.
+    - how: How is the live-testing kit checked?
+    - how_parent: emc2p_verification
+
+emc2p_tooling_tests:
+    - description: Tests of the viewers and the git hooks.
+    - how: How are the viewers and hooks checked?
+    - how_parent: emc2p_verification
+
+emc2p_dev_tooling:
+    - description: Scripts, hooks and notes used while developing, not at runtime.
+    - how: How is development kept on track?
+    - how_parent: emc2p_quality
+
+emc2p_pre_commit_hook:
+    - description: Runs the downstream-mentions and PR-size checks before each commit.
+    - source_file: .githooks/pre-commit
+    - how: How are the checks run automatically?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_no_downstream_mentions_hook:
+    - description: Fails a commit that names a specific downstream project.
+    - source_file: scripts/check-no-downstream-mentions.sh
+    - how: How does emc2p stay generic?
+    - how_parent: emc2p_pre_commit_hook
+
+emc2p_pr_size_hook:
+    - description: Warns when a branch's diff grows past a reviewable size.
+    - source_file: scripts/check-pr-size.sh
+    - how: How are PRs kept reviewable?
+    - how_parent: emc2p_pre_commit_hook
+
+emc2p_session_start_hook:
+    - description: Enables the repo's git hooks in every fresh cloud session.
+    - source_file: .claude/hooks/session-start.sh
+    - how: How do the hooks survive a fresh container?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_architecture_manifest:
+    - description: emc2p's own requirements, solutions, discussions and history.
+    - source_file: docs/manifest
+    - how: How are requirements, decisions and history tracked?
+    - how_parent: emc2p_dev_tooling
+
+# ---------------------------------------------------------------------------
+# Builtin component definitions, adopted through same_as. Each one's
+# how_parent mirrors its type hierarchy, under the concept it serves.
+# ---------------------------------------------------------------------------
+
+emc2p_def_component:
+    - same_as: component
+    - how: What is a component type?
+    - how_parent: emc2p_component_schema
+emc2p_def_tag:
+    - same_as: component.tag
+    - how: How is a bare fact (no data) recorded?
+    - how_parent: component
+emc2p_def_value:
+    - same_as: component.value
+    - how: How is a single value recorded?
+    - how_parent: component
+emc2p_def_relation:
+    - same_as: component.relation
+    - how: How are two entities linked?
+    - how_parent: component
+emc2p_def_directed_relation:
+    - same_as: relation.directed_relation
+    - how: How is a link given a direction?
+    - how_parent: component.relation
+emc2p_def_parent:
+    - same_as: directed_relation.parent
+    - how: How do entities and component types form a hierarchy?
+    - how_parent: relation.directed_relation
+
+emc2p_def_base_data_type:
+    - same_as: base_data_type
+    - how: How are field types declared?
+    - how_parent: emc2p_component_schema
+emc2p_def_int:
+    - same_as: base_data_type.int
+    - how: How are whole numbers typed?
+    - how_parent: base_data_type
+emc2p_def_float:
+    - same_as: base_data_type.float
+    - how: How are real numbers typed?
+    - how_parent: base_data_type
+emc2p_def_str:
+    - same_as: base_data_type.str
+    - how: How is text typed?
+    - how_parent: base_data_type
+emc2p_def_categorical:
+    - same_as: str.categorical
+    - how: How is a value limited to a set of categories?
+    - how_parent: base_data_type.str
+emc2p_def_entity_id_type:
+    - same_as: str.entity_id
+    - how: How is a field typed as an entity id?
+    - how_parent: base_data_type.str
+emc2p_def_component_type_type:
+    - same_as: entity_id.component_type
+    - how: How is an entity marked as a component definition, and how is it configured?
+    - how_parent: str.entity_id
+emc2p_def_entity_ref:
+    - same_as: str.entity_ref
+    - how: How can a field point at another entity by name?
+    - how_parent: base_data_type.str
+emc2p_def_timestamp:
+    - same_as: base_data_type.timestamp
+    - how: How are moments in time typed?
+    - how_parent: base_data_type
+emc2p_def_timedelta:
+    - same_as: base_data_type.timedelta
+    - how: How are durations typed?
+    - how_parent: base_data_type
+emc2p_def_rating:
+    - same_as: base_data_type.rating
+    - how: How are qualitative ratings typed?
+    - how_parent: base_data_type
+
+emc2p_def_data_structure:
+    - same_as: data_structure
+    - how: How are structured values typed?
+    - how_parent: emc2p_component_schema
+emc2p_def_dict:
+    - same_as: data_structure.dict
+    - how: How are mappings typed?
+    - how_parent: data_structure
+emc2p_def_list:
+    - same_as: data_structure.list
+    - how: How are lists typed?
+    - how_parent: data_structure
+emc2p_def_table:
+    - same_as: data_structure.table
+    - how: How are tables typed?
+    - how_parent: data_structure
+emc2p_def_field:
+    - same_as: data_structure.field
+    - how: How does a component type declare its fields?
+    - how_parent: data_structure
+emc2p_def_schema:
+    - same_as: data_structure.schema
+    - how: How is a component table's full column list defined?
+    - how_parent: data_structure
+
+emc2p_def_emc2p_component:
+    - same_as: emc2p_component
+    - how: What components does emc2p itself rely on?
+    - how_parent: emc2p_component_schema
+emc2p_def_description:
+    - same_as: emc2p_component.description
+    - how: How does an entity say what it is?
+    - how_parent: emc2p_component
+emc2p_def_entity_id:
+    - same_as: emc2p_component.entity_id
+    - how: How is an entity identified and located in its source?
+    - how_parent: emc2p_component
+emc2p_def_same_as:
+    - same_as: emc2p_component.same_as
+    - how: How can data target an entity that already exists?
+    - how_parent: emc2p_component
+emc2p_def_derived_field:
+    - same_as: emc2p_component.derived_field
+    - how: How are inherited fields kept for validation?
+    - how_parent: emc2p_component
+emc2p_def_invalid_field:
+    - same_as: emc2p_component.invalid_field
+    - how: How are values that fail their schema reported?
+    - how_parent: emc2p_component
+
+emc2p_def_requirement:
+    - same_as: requirement
+    - how: How does an entity say what it needs?
+    - how_parent: emc2p_planning_schema
+emc2p_def_solution:
+    - same_as: solution
+    - how: How does an entity say which requirement it fulfills?
+    - how_parent: emc2p_planning_schema
+emc2p_def_requirement_priority:
+    - same_as: requirement_priority
+    - how: How is a requirement's importance recorded?
+    - how_parent: emc2p_planning_schema
+emc2p_def_dependence:
+    - same_as: dependence
+    - how: How does a chosen solution record what it depends on?
+    - how_parent: emc2p_planning_schema
+emc2p_def_consideration:
+    - same_as: consideration
+    - how: How are pros and cons recorded?
+    - how_parent: emc2p_planning_schema
+emc2p_def_consideration_rating:
+    - same_as: consideration_rating
+    - how: How is a pro or con weighed?
+    - how_parent: consideration
+emc2p_def_question:
+    - same_as: question
+    - how: How are open questions tracked until answered?
+    - how_parent: emc2p_planning_schema
+
+emc2p_def_how:
+    - same_as: how
+    - how: How does an entity state the need it meets?
+    - how_parent: emc2p_how_graph
+emc2p_def_how_parent:
+    - same_as: how_parent
+    - how: How does an entity name what it serves?
+    - how_parent: emc2p_how_graph
+emc2p_def_source_file:
+    - same_as: source_file
+    - how: How does a non-loadable file get a place in the graph?
+    - how_parent: emc2p_how_graph
