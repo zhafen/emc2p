@@ -51,7 +51,7 @@ def referenced_component_types(parsed: dict) -> set[str]:
 
     Components
     ----------
-    - how: Which component types does a write use?
+    - how: How are a write's component types collected?
     """
     types: set[str] = set()
 
@@ -85,7 +85,7 @@ def component_types_defined_inline(parsed: dict) -> set[str]:
 
     Components
     ----------
-    - how: Which component types does a write define itself?
+    - how: How are component types a write defines itself found?
     """
     defined: set[str] = set()
     for alias, value in parsed.items():

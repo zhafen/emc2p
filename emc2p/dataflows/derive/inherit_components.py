@@ -22,7 +22,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: Which tables does inheritance need?
+    - how: How does inheritance get its input tables?
     """
     return {ct: registry.get(ct) for ct in INPUT_COMPONENT_TYPES}
 

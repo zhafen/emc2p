@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -141,7 +142,8 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     have several parents (e.g. one project adopting another's entity via
     ``same_as``), making the graph a DAG. A Python entity (class,
     function) with no ``how_parent`` falls back to the module or class
-    that contains it. Children keep registry row order. ``test``
+    that contains it, as does a stand-in for a Python variable (one whose
+    ``source_file`` is ``path.py::Name``). Children keep registry row order. ``test``
     components (``source`` = a test, ``value`` = what it tests) and
     ``tests`` components (owned by the test, ``value`` = what it tests;
     hand-written) become each node's ``tests`` list; the hand-written ones
@@ -180,6 +182,23 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
             if p is not None:
                 parent_of[i] = [(p, None)]
                 break
+    # ...and of a stand-in for a Python variable (``source_file: f.py::Name``):
+    # the module or class holding it, preferring the stand-in's own project.
+    for i, c in comps.items():
+        loc = _clean(c.get("source_file", [{}])[0].get("value")) or ""
+        if i in parent_of or i not in info or "::" not in loc:
+            continue
+        path, qual = loc.split("::", 1)
+        if not path.endswith(".py"):
+            continue
+        holder = qual.rsplit(".", 1)[0] if "." in qual else ""
+        cands = [j for (f, k), j in by_key.items()
+                 if (f == path or f.endswith("/" + path))
+                 and k == _py_module(k, f) + (f".{holder}" if holder else "")]
+        if cands:
+            own = info[i]["file"]
+            best = max(cands, key=lambda j: len(os.path.commonprefix([own, info[j]["file"]])))
+            parent_of[i] = [(best, None)]
     # Validation links: inferred ``test`` rows (source = test) and hand-written
     # ``tests`` components owned by the test itself (e.g. from its docstring).
     tests_of: dict = {}

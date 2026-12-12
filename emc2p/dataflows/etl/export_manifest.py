@@ -107,7 +107,7 @@ def components(registry: Registry, collapse_time_dimension: bool = True) -> dict
 
     Components
     ----------
-    - how: Which tables does export need?
+    - how: How does export get its input tables?
     """
     result = {
         comp_type: (
@@ -222,7 +222,7 @@ def non_hierarchy_parents(
 
     Components
     ----------
-    - how: Which parents must be written out explicitly?
+    - how: How are parents that must be written out explicitly found?
     """
     parent_df = parent.execute()
     if parent_df.empty:
@@ -305,7 +305,7 @@ def non_inherited_fields(components: dict) -> ir.Table:
 
     Components
     ----------
-    - how: Which fields must be written out explicitly?
+    - how: How are fields that must be written out explicitly found?
     """
     if "field" not in components:
         return ibis.memtable(pd.DataFrame())

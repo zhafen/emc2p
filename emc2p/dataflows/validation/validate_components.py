@@ -63,7 +63,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: Which tables does validation need?
+    - how: How does validation get its input tables?
     """
     return registry._components
 

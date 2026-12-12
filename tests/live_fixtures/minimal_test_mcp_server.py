@@ -31,7 +31,7 @@ trace file.
 
 Components
 ----------
-- how: What server do trace tests drive?
+- how: How do trace tests get a server to drive?
 - how_parent: emc2p_testing_kit_tests
 """
 

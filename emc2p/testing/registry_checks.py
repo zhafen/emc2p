@@ -45,7 +45,7 @@ def schema_exists(dsn: str, schema: str) -> bool:
 
     Components
     ----------
-    - how: Was a save's database namespace created?
+    - how: How is a save's database namespace checked?
     """
     con = ibis.connect(dsn)
     return schema in con.list_databases()
@@ -67,7 +67,7 @@ def unexpected_components(registrar: "Registrar", alias: str, expected: set[str]
 
     Components
     ----------
-    - how: Did the AI record anything it shouldn't have?
+    - how: How are components the AI shouldn't have recorded found?
     """
     row = registrar.safe_view_entities(alias).to_dict()
     present = {
@@ -98,7 +98,7 @@ def write_time(registrar: "Registrar", component_type: str, alias: str) -> float
 
     Components
     ----------
-    - how: When was a component last written?
+    - how: How is a component's last write time found?
     """
     df = registrar.view(component_type, alias).to_pandas()
     if df.empty:

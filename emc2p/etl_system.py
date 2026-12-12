@@ -125,7 +125,7 @@ class ETLSystem:
 
         Components
         ----------
-        - how: What can a dataflow produce?
+        - how: How are a dataflow's possible outputs listed?
         """
         drv = self._build_driver(self._resolve_all(dataflows), adapters=None)
         return [

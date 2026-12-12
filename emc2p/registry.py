@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: Where does component data live, and how is it queried?
+- how: How is component data held and queried?
 - how_parent: emc2p_registry_storage
 """
 from __future__ import annotations
@@ -536,7 +536,7 @@ class Registry:
 
         Components
         ----------
-        - how: Which component types hold data?
+        - how: How are the component types holding data listed?
         """
         return list(self._component_types)
 
@@ -554,7 +554,7 @@ class Registry:
 
         Components
         ----------
-        - how: Which component types exist at all?
+        - how: How is every known component type listed?
         """
         return list(self._schemas)
 

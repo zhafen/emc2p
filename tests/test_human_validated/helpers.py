@@ -6,7 +6,7 @@ directly. Always the "mcp_client" driver; DeepSeek by default.
 
 Components
 ----------
-- how: What do the live write tests share?
+- how: How do the live write tests share setup?
 - how_parent: emc2p_ai_access_tests
 """
 

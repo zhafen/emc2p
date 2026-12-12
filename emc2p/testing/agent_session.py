@@ -39,7 +39,7 @@ class AgentSession(Protocol):
 
     Components
     ----------
-    - how: What shape do all session drivers share?
+    - how: How do all session drivers share one shape?
     """
 
     trace_path: Path

@@ -51,7 +51,7 @@ def example_dirs(examples_dir: Path) -> list:
 
     Components
     ----------
-    - how: Which example manifests are tested?
+    - how: How are the example manifests to test found?
     """
     return [
         pytest.param(example_dir, id=example_dir.name)

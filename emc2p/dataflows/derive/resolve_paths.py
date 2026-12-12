@@ -27,7 +27,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: Which tables does resolution need?
+    - how: How does resolution get its input tables?
     """
     return registry._components
 
@@ -49,7 +49,7 @@ def fields_of_type_entity_ref(entity_id: ir.Table, field: ir.Table) -> dict[str,
 
     Components
     ----------
-    - how: Which fields hold references?
+    - how: How are reference fields found?
     """
     derived_field_df = field.to_pandas()
     entity_id_df = entity_id.to_pandas()
@@ -76,7 +76,7 @@ def implicit_parent_target_types(components: dict) -> set[str]:
 
     Components
     ----------
-    - how: Which references default to the owner's parent?
+    - how: How are references that default to the owner's parent found?
     """
     return flagged_component_type_names(components, "implicit_parent")
 

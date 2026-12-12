@@ -57,7 +57,7 @@ class LiveTrial:
 
     Components
     ----------
-    - how: What does a live-trial test receive?
+    - how: How does a live-trial test receive its trial?
     """
 
     number: int

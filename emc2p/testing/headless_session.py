@@ -40,7 +40,7 @@ class HeadlessProvider(ABC):
 
     Components
     ----------
-    - how: What must an AI CLI provider supply?
+    - how: How does an AI CLI provider plug in?
     """
 
     name = "provider"

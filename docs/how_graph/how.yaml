@@ -60,7 +60,7 @@ emc2p_component_schema:
 
 emc2p_registry_storage:
     - description: One ibis table per component type, saved to a database (DuckDB or Postgres).
-    - how: Where is component data kept, and how is it queried?
+    - how: How is component data kept and queried?
     - how_parent: emc2p_data_model
 
 emc2p_planning_schema:
@@ -199,7 +199,7 @@ emc2p_architecture_manifest:
 
 emc2p_def_component:
     - same_as: component
-    - how: What is a component type?
+    - how: How are component types defined?
     - how_parent: emc2p_component_schema
 emc2p_def_tag:
     - same_as: component.tag
@@ -294,7 +294,7 @@ emc2p_def_schema:
 
 emc2p_def_emc2p_component:
     - same_as: emc2p_component
-    - how: What components does emc2p itself rely on?
+    - how: How are emc2p's own core components defined?
     - how_parent: emc2p_component_schema
 emc2p_def_description:
     - same_as: emc2p_component.description

@@ -156,7 +156,15 @@ def test_registry_to_how_tree(tmp_path):
 
         def f():
             """A function, under m by containment."""
+
+
+        X = 1
         '''))
+    (tmp_path / "v.yaml").write_text(textwrap.dedent("""\
+        m__X:
+            - description: A variable, under m by its source_file.
+            - source_file: m.py::X
+        """))
     tree = registry_to_how_tree(Registrar.from_manifest([str(tmp_path)]).registry)
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
@@ -171,7 +179,7 @@ def test_registry_to_how_tree(tmp_path):
     assert [nodes[t]["name"] for t in a["hand_tests"]] == ["part_b"] == [nodes[t]["name"] for t in a["tests"]]
     m = nodes[b["children"][0]]
     assert m["question"] == "How M?"
-    assert [nodes[x]["name"] for x in m["children"]] == ["f"]
+    assert sorted(nodes[x]["name"] for x in m["children"]) == ["f", "m__X"]
     assert "<title>X</title>" in render_how_tree_html(tree, title="X")
 
 
