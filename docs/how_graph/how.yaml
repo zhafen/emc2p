@@ -346,6 +346,11 @@ emc2p_def_question:
     - how: How are open issues tracked until answered?
     - how_parent: emc2p_planning_schema
 
+emc2p_def_topic:
+    - same_as: topic
+    - how: How are discussed subjects kept from getting lost in chat?
+    - how_parent: emc2p_planning_schema
+
 emc2p_def_how:
     - same_as: how
     - how: How does an entity state the need the entity meets?

@@ -313,3 +313,42 @@ def test_emc2p_how_graph_passes_audit():
     tree, found = audit_how(registry, root="emc2p_mission")
     assert found == []
     assert how_coverage(registry, tree, [repo]) == []
+
+
+def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_path):
+    from emc2p.entity_graph import registry_to_tree, render_tree_html
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "topics.yaml").write_text(textwrap.dedent("""\
+        viewer:
+            data:
+                - description: The viewer.
+                - topic:
+                      prompt: Generalize the viewer.
+                      prompt_time: "2026-12-13T01:00:00Z"
+            status_field:
+                - topic:
+                      prompt: Should status say who responds?
+                      prompt_time: "2026-12-13T01:05:00Z"
+                - question:
+                      value: Keep two statuses?
+                - question:
+                      value: Done already?
+                      answer: Yes.
+                      status: answered
+        """))
+    reg = Registrar.from_manifest([str(tmp_path)]).registry
+    tree = registry_to_tree(reg, subtitle="topic", child_noun="subtopic")
+    nodes = tree["nodes"]
+    root = nodes[tree["root"]]
+    assert root["name"] == "viewer" and root["description"] == "The viewer."
+    assert root["question"] == "Generalize the viewer."
+    assert tree["child_noun"] == "subtopic"
+    (kid,) = root["children"]
+    k = nodes[kid]
+    assert k["name"] == "status_field" and k["open_questions"] == 1
+    (topic,) = k["components"]["topic"]
+    assert topic["prompt_time"] == "2026-12-13T01:05:00Z" and "response" not in topic
+    assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
+    html = render_tree_html(tree, "Topics")
+    assert "<title>Topics</title>" in html and "Should status say who responds?" in html
