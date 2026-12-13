@@ -4,6 +4,11 @@
 Runs the real script as a subprocess against a throwaway git repo, same
 pattern as test_check_pr_size_hook.py. Scoped to the staged diff, not
 the whole tree -- see the script's own comments for why.
+
+Components
+----------
+- how: How is the no-downstream-mentions hook checked?
+- how_parent: emc2p_tooling_tests
 """
 
 import subprocess

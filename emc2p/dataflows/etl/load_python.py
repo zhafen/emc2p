@@ -1,4 +1,10 @@
-"""Hamilton DAG for loading entity-first data from Python source files."""
+"""Hamilton DAG for loading entity-first data from Python source files.
+
+Components
+----------
+- how: How do Python modules, classes and functions become entities?
+- how_parent: emc2p_ingestion
+"""
 
 import ast
 import re
@@ -285,6 +291,10 @@ def parsed_asts(raw_python_strings: dict[str, str]) -> dict[str, ast.Module]:
     dict[str, ast.Module]
         A dict keyed by file identifier, where each value is the parsed AST
         module for that file's source.
+
+    Components
+    ----------
+    - how: How is Python source parsed?
     """
     result = {}
     for file_id, source in raw_python_strings.items():
@@ -300,6 +310,10 @@ def module_names(parsed_asts: dict[str, ast.Module]) -> dict[str, str]:
 
     e.g. ``"emc2p/dataflows/etl/load_python.py"`` becomes
     ``"emc2p.dataflows.etl.load_python"``.
+
+    Components
+    ----------
+    - how: How is each file's dotted import path found?
     """
     return {
         file_id: ".".join(Path(file_id).with_suffix("").parts)
@@ -332,6 +346,10 @@ def raw_entity_first_data(
     dict
         A dict keyed by file identifier, where each value is the entity-first
         dict of entities extracted from that source.
+
+    Components
+    ----------
+    - how: How do docstrings and __iacs__ metadata become components?
     """
     result = {}
     for file_id, tree in parsed_asts.items():

@@ -2,6 +2,11 @@
 
 Coordinates load_yaml and load_python subdags, merges their entity-first
 dictionaries, then runs the shared pipeline through to a Registry.
+
+Components
+----------
+- how: How do authored files become queryable data?
+- how_parent: emc2p_ingestion
 """
 
 import re
@@ -38,6 +43,10 @@ def register_builtins_dir(path: str | Path, tag: str) -> None:
         tag: Prefix used for each included file's identifier. Should be
             distinct from ``"builtins"`` and any other registered tag to
             avoid two directories' same-named files colliding.
+
+    Components
+    ----------
+    - how: How can a downstream project add schema that always loads?
     """
     _BUILTINS_DIRS.append((tag, Path(path)))
 
@@ -49,6 +58,10 @@ def builtins_tags() -> list[str]:
     For a caller that needs to recognize builtins-sourced entities by
     their file identifier prefix (e.g. ``export_manifest``'s exclusion of
     them from manifest export).
+
+    Components
+    ----------
+    - how: How are builtins sources told apart?
     """
     return [tag for tag, _ in _BUILTINS_DIRS]
 
@@ -96,6 +109,10 @@ def raw_strings(
     dict[str, dict[str, str]]
         A dict with keys ``"raw_python_strings"`` and ``"raw_yaml_strings"``,
         each keyed by file identifier with raw source text as values.
+
+    Components
+    ----------
+    - how: How are source files gathered?
     """
     cwd = Path.cwd()
     yaml_files: list[tuple[Path, str]] = []
@@ -159,7 +176,12 @@ def raw_entity_first_data(
     yaml_entity_first_data: dict,
     python_entity_first_data: dict,
 ) -> dict:
-    """Merge entity-first dicts from all source loaders."""
+    """Merge entity-first dicts from all source loaders.
+
+    Components
+    ----------
+    - how: How are YAML and Python sources combined?
+    """
     return {**yaml_entity_first_data, **python_entity_first_data}
 
 
@@ -183,6 +205,10 @@ def raw_csv_data(input_dirs: list[str | Path]) -> dict[str, pd.DataFrame]:
     dict[str, pd.DataFrame]
         A dict keyed by the file path identifier (relative to cwd when possible),
         where each value is a DataFrame of that CSV's rows.
+
+    Components
+    ----------
+    - how: How are CSV files read?
     """
     cwd = Path.cwd()
     all_files: list[tuple[Path, str]] = []
@@ -235,6 +261,10 @@ def csv_component_tables(raw_csv_data: dict[str, pd.DataFrame]) -> dict[str, ir.
         Keys are ``"{stem}_comp"`` component types; each value is an ibis
         Table with columns: entity_id, component_index, modifier, and one
         column per CSV field.
+
+    Components
+    ----------
+    - how: How do CSV rows become per-type data?
     """
     per_comp_type: dict[str, list[pd.DataFrame]] = {}
     for file_id, df in raw_csv_data.items():
@@ -290,6 +320,10 @@ def csv_spine(raw_csv_data: dict[str, pd.DataFrame]) -> ir.Table:
     ir.Table
         Columns: entity_id, display_key, filepath, path. Schema matches the
         subset of ``yaml_spine`` that ``entity_id_table`` derives from.
+
+    Components
+    ----------
+    - how: How does a CSV file become an entity?
     """
     rows = []
     for file_id in raw_csv_data:
@@ -415,6 +449,10 @@ def yaml_spine(raw_entity_first_data: dict) -> ir.Table:
         Columns: entity_id, display_key, entity_path, filepath. Schema matches
         the corresponding subset of ``keyvalue_store`` columns, so it's a
         drop-in replacement that also covers entities with no components.
+
+    Components
+    ----------
+    - how: How does every YAML entity get a row, even an empty container?
     """
     rows = []
     for file_id, entities in raw_entity_first_data.items():
@@ -453,6 +491,10 @@ def pathvalue_pairs(raw_entity_first_data: dict) -> ir.Table:
     -------
     ir.Table
         A table with columns "path" and "value".
+
+    Components
+    ----------
+    - how: How is nested data flattened?
     """
     pairs = []
     for file_id, entities in raw_entity_first_data.items():
@@ -496,6 +538,10 @@ def keyvalue_store(pathvalue_pairs: ir.Table) -> ir.Table:
     ir.Table
         Columns: entity_id, display_key, entity_path, filepath,
         component_index, component_type, modifier, spine_path, field, value.
+
+    Components
+    ----------
+    - how: How are flattened values structured?
     """
     t = pathvalue_pairs.filter(pathvalue_pairs.path.re_search(_PATH_PATTERN))
     t = _with_spine_path(t)
@@ -548,6 +594,10 @@ def entity_id_table(yaml_spine: ir.Table, csv_spine: ir.Table = None) -> ir.Tabl
         (last two dot-segments of the entity path, or just display_key for
         top-level). Display-only -- never unique, never safe to match or
         join on (use entity_id/value itself for that).
+
+    Components
+    ----------
+    - how: How is the entity list built?
     """
     yaml_entities = yaml_spine.select(
         "entity_id", "display_key", "entity_path", "filepath"
@@ -614,6 +664,10 @@ def component_type_table(keyvalue_store: ir.Table) -> ir.Table:
     ir.Table
         Columns: entity_id, component_index, component_type, modifier,
         declares_type_name, plus one column per declared component_type flag.
+
+    Components
+    ----------
+    - how: How are component definitions collected?
     """
     df = keyvalue_store.execute()
 
@@ -691,6 +745,10 @@ def component_tables(
         Keys are component types; each value is an ibis Table with columns
         entity_id, component_index, modifier, and one column per field
         (or "value" for scalar components).
+
+    Components
+    ----------
+    - how: How is the flattened store split by kind of data?
     """
     df = keyvalue_store.select(
         "entity_id", "component_index", "component_type", "modifier", "field", "value"
@@ -752,6 +810,10 @@ def registry(
     -------
     Registry
         A registry object containing the component tables.
+
+    Components
+    ----------
+    - how: How are the tables assembled into one queryable store?
     """
     conn = ibis.duckdb.connect()
     conn.create_table("entity_id", entity_id_table.to_pyarrow(), overwrite=True)

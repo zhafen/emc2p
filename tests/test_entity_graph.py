@@ -1,4 +1,10 @@
-"""Tests for emc2p.entity_graph on a small fake registry (fast, no ETL)."""
+"""Tests for emc2p.entity_graph on a small fake registry (fast, no ETL).
+
+Components
+----------
+- how: How are the graph viewers checked?
+- how_parent: emc2p_tooling_tests
+"""
 
 import json
 import textwrap
@@ -106,32 +112,24 @@ def test_registry_to_how_tree(tmp_path):
     from emc2p.registrar import Registrar
 
     (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
-        how:
-            - parent: directed_relation
-            - field:
-                  value: {type: entity_ref}
-                  question: {type: str}
-        how_link:
-            - parent: directed_relation
-            - field:
-                  source: {type: entity_ref}
-                  value: {type: entity_ref}
-                  question: {type: str}
         mission:
             - description: Root.
-            - how:
-                  - value: part_a
-                    question: How A?
-                  - value: part_b
-                    question: How B?
         part_a:
             - description: A.
+            - how: How A?
+            - how_parent: mission
         part_b:
             - description: B.
+            - how: How B?
+            - how_parent: mission
             - tests:
                   value: part_a
         part_c:
             - description: C.
+            - how: How C?
+            - how_parent:
+                  value: part_a
+                  note: Reused.
         test:
             - parent: directed_relation
             - field:
@@ -142,26 +140,46 @@ def test_registry_to_how_tree(tmp_path):
             - field:
                   value: {type: entity_ref}
         index:
-            - how_link:
-                  - source: part_a
-                    value: part_c
-                    question: How C?
             - test:
                   - source: part_b
                     value: part_c
+        """))
+    (tmp_path / "m.py").write_text(textwrap.dedent('''\
+        """A module.
+
+        Components
+        ----------
+        - how: How M?
+        - how_parent: part_b
+        """
+
+
+        def f():
+            """A function, under m by containment."""
+
+
+        X = 1
+        '''))
+    (tmp_path / "v.yaml").write_text(textwrap.dedent("""\
+        m__X:
+            - description: A variable, under m by its source_file.
+            - source_file: m.py::X
         """))
     tree = registry_to_how_tree(Registrar.from_manifest([str(tmp_path)]).registry)
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
     assert root["name"] == "mission"
     assert [nodes[c]["question"] for c in root["children"]] == ["How A?", "How B?"]
-    a = nodes[root["children"][0]]
+    a, b = (nodes[c] for c in root["children"])
     assert [nodes[c]["name"] for c in a["children"]] == ["part_c"]
-    assert len(nodes) == 4 and all(n["kind"] == "concept" for n in nodes.values())
     c = nodes[a["children"][0]]
+    assert c["note"] == "Reused."
     assert [nodes[t]["name"] for t in c["tests"]] == ["part_b"]
     assert c["hand_tests"] == []
     assert [nodes[t]["name"] for t in a["hand_tests"]] == ["part_b"] == [nodes[t]["name"] for t in a["tests"]]
+    m = nodes[b["children"][0]]
+    assert m["question"] == "How M?"
+    assert sorted(nodes[x]["name"] for x in m["children"]) == ["f", "m__X"]
     assert "<title>X</title>" in render_how_tree_html(tree, title="X")
 
 
@@ -173,3 +191,164 @@ def test_is_validated_location():
     assert _is_validated_location("tests/test_dataflows/test_human_validated_examples.py")
     assert not _is_validated_location("tests/test_core.py::test_human_validated_thing")
     assert not _is_validated_location(None)
+
+
+@pytest.mark.slow
+def test_registry_to_how_tree_joins_projects(tmp_path):
+    """A downstream project adopts an upstream entity via same_as; several roots get a virtual root."""
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "up").mkdir()
+    (tmp_path / "down").mkdir()
+    (tmp_path / "up" / "u.yaml").write_text(textwrap.dedent("""\
+        up_mission:
+            - description: Up.
+        up_part:
+            - how: How part?
+            - how_parent: up_mission
+        """))
+    (tmp_path / "down" / "d.yaml").write_text(textwrap.dedent("""\
+        down_mission:
+            - description: Down.
+        down_need:
+            - how_parent: down_mission
+        adopt_up_part:
+            - same_as: up_part
+            - how_parent: down_need
+        """))
+    reg = Registrar.from_manifest([str(tmp_path / "up"), str(tmp_path / "down")]).registry
+    tree = registry_to_how_tree(reg)
+    nodes = tree["nodes"]
+    assert tree["root"] == "__how_root__"
+    assert sorted(nodes[r]["name"] for r in nodes["__how_root__"]["children"]) == ["down_mission", "up_mission"]
+    part = next(i for i, n in nodes.items() if n["name"] == "up_part")
+    parents = sorted(nodes[i]["name"] for i, n in nodes.items() if part in n["children"])
+    assert parents == ["down_need", "up_mission"]
+    assert registry_to_how_tree(reg, root="up_mission")["nodes"][part]["question"] == "How part?"
+
+
+def test_audit_how_tree_flags_self_and_child_references():
+    from emc2p.entity_graph import audit_how_tree
+
+    def node(name, q, children=()):
+        return dict(name=name, question=q, children=list(children))
+
+    tree = {"root": "m", "nodes": {
+        "m": node("acme_mission", "How do people get value?", ["s", "x"]),
+        "s": node("acme_save_file", "How are saved files written for the world?", ["w"]),
+        "w": node("write_world", "How does the world get to disk?"),
+        "x": node("export", "How does export work?"),
+    }}
+    found = {(v["name"], v["rule"]) for v in audit_how_tree(tree)}
+    assert found == {
+        ("acme_save_file", "self_reference"),   # "saved files" names save_file
+        ("acme_save_file", "child_reference"),  # "written ... world" names write_world
+        ("export", "self_reference"),
+    }
+
+
+def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
+    from emc2p.entity_graph import audit_how
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        good:
+            - how: How does the world get saved?
+            - how_parent: acme_mission
+        bad_form:
+            - how: What now?
+            - how_parent: acme_mission
+        pronoun:
+            - how: How is it done?
+            - how_parent: acme_mission
+        """))
+    _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
+    assert sorted((v["name"], v["rule"]) for v in found) == [("bad_form", "how_form"), ("pronoun", "pronoun")]
+
+
+def test_how_coverage_lists_tracked_files_no_node_represents(tmp_path):
+    import subprocess
+    from emc2p.entity_graph import how_coverage, registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "graph.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        acme_docs:
+            - source_file: docs
+            - how: How do people learn the tool?
+            - how_parent: acme_mission
+        """))
+    (tmp_path / "m.py").write_text('"""M.\n\nComponents\n----------\n- how: How does work get done?\n'
+                                   '- how_parent: acme_mission\n"""\nX = 1\n')
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n")
+    (tmp_path / "notes.txt").write_text("a\nb\n")
+    (tmp_path / "empty.py").write_text("")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+
+    registry = Registrar.from_manifest([str(tmp_path / "graph.yaml"), str(tmp_path / "m.py")]).registry
+    tree = registry_to_how_tree(registry, root="acme_mission")
+    assert how_coverage(registry, tree, [tmp_path]) == [dict(file=str(tmp_path / "notes.txt"), lines=2)]
+
+
+@pytest.mark.slow
+def test_emc2p_how_graph_passes_audit():
+    import sys
+    from pathlib import Path
+    from emc2p.entity_graph import audit_how, how_coverage
+    from emc2p.registrar import Registrar
+
+    repo = Path(__file__).parents[1]
+    sys.path.insert(0, str(repo / "apps" / "entity_graph"))
+    from build_how_tree import expand
+
+    paths = expand([str(repo / "docs" / "how_graph")]
+                   + [f"py:{repo / d}" for d in ("emc2p", "apps", "scripts", "tests")])
+    registry = Registrar.from_manifest(paths).registry
+    tree, found = audit_how(registry, root="emc2p_mission")
+    assert found == []
+    assert how_coverage(registry, tree, [repo]) == []
+
+
+def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_path):
+    from emc2p.entity_graph import registry_to_tree, render_tree_html
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "topics.yaml").write_text(textwrap.dedent("""\
+        viewer:
+            data:
+                - description: The viewer.
+                - topic:
+                      prompt: Generalize the viewer.
+                      prompt_time: "2026-12-13T01:00:00Z"
+            status_field:
+                - topic:
+                      prompt: Should status say who responds?
+                      prompt_time: "2026-12-13T01:05:00Z"
+                - question:
+                      value: Keep two statuses?
+                - question:
+                      value: Done already?
+                      answer: Yes.
+                      status: answered
+        """))
+    reg = Registrar.from_manifest([str(tmp_path)]).registry
+    tree = registry_to_tree(reg, subtitle="topic", child_noun="subtopic")
+    nodes = tree["nodes"]
+    root = nodes[tree["root"]]
+    assert root["name"] == "viewer" and root["description"] == "The viewer."
+    assert root["question"] == "Generalize the viewer."
+    assert tree["child_noun"] == "subtopic"
+    (kid,) = root["children"]
+    k = nodes[kid]
+    assert k["name"] == "status_field" and k["open_questions"] == 1
+    (topic,) = k["components"]["topic"]
+    assert topic["prompt_time"] == "2026-12-13T01:05:00Z" and "response" not in topic
+    assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
+    html = render_tree_html(tree, "Topics")
+    assert "<title>Topics</title>" in html and "Should status say who responds?" in html

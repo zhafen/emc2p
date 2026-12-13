@@ -1,3 +1,10 @@
+"""Derive step: resolve entity_ref fields to entity ids and build the parent hierarchy.
+
+Components
+----------
+- how: How do written references become links between entities?
+- how_parent: emc2p_derivation
+"""
 import pandas as pd
 import ibis
 import ibis.expr.types as ir
@@ -17,6 +24,10 @@ def components(registry: Registry) -> dict:
     Returns all registry components (not just INPUT_COMPONENT_TYPES) so that
     ``components_with_resolved_paths`` can resolve entity_ref fields across
     every component type.
+
+    Components
+    ----------
+    - how: How does resolution get input tables?
     """
     return registry._components
 
@@ -35,6 +46,10 @@ def fields_of_type_entity_ref(entity_id: ir.Table, field: ir.Table) -> dict[str,
     -------
     dict[str, list[str]]
         E.g. ``{"solution": ["target"]}``
+
+    Components
+    ----------
+    - how: How are reference fields found?
     """
     derived_field_df = field.to_pandas()
     entity_id_df = entity_id.to_pandas()
@@ -58,6 +73,10 @@ def implicit_parent_target_types(components: dict) -> set[str]:
     instead of staying unresolved, e.g. a childless ``- requirement`` (no
     ``of:`` target) means "this entity is a requirement of its parent", per
     iacs.yaml's own implied_relationship_with_comp note.
+
+    Components
+    ----------
+    - how: How are references that default to the owner's parent found?
     """
     return flagged_component_type_names(components, "implicit_parent")
 
@@ -100,6 +119,10 @@ def components_with_resolved_paths(
     -------
     dict
         All components, with resolved ``{field}_eid`` columns added where applicable.
+
+    Components
+    ----------
+    - how: How are references resolved to ids?
     """
     entity_id_df = entity_id.to_pandas()
     hierarchy_parent_by_entity = (
@@ -149,6 +172,10 @@ def parent_from_hierarchy(entity_id: ir.Table) -> ir.Table:
     ir.Table
         A table with columns ``entity_id``, ``component_index``, ``modifier``,
         ``parent_eid``, ``is_primary``.
+
+    Components
+    ----------
+    - how: How does nesting in a file become parenthood?
     """
     df_spine = entity_id.to_pandas()
     df_spine = df_spine.rename(columns={"value": "entity_id"})
@@ -191,7 +218,12 @@ def parent_from_hierarchy(entity_id: ir.Table) -> ir.Table:
 def updated_parent(
     entity_id: ir.Table, parent: ir.Table, parent_from_hierarchy: ir.Table
 ) -> ir.Table:
-    """Combine the parents from the hierarchy with the ones from the resolved components."""
+    """Combine the parents from the hierarchy with the ones from the resolved components.
+
+    Components
+    ----------
+    - how: How are nested and declared parents combined?
+    """
     df_spine = entity_id.to_pandas()
     df_spine = df_spine.rename(columns={"value": "entity_id"})
     key_to_id = (
@@ -240,7 +272,12 @@ def resolved_registry(
     updated_parent: ir.Table,
     components_with_resolved_paths: dict,
 ) -> Registry:
-    """Store resolved paths and updated parent back into the registry."""
+    """Store resolved paths and updated parent back into the registry.
+
+    Components
+    ----------
+    - how: How are resolved links stored back?
+    """
     registry.update({**components_with_resolved_paths, "parent": updated_parent})
     return registry
 

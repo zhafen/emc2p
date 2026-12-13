@@ -9,6 +9,11 @@ explicitly, see `Registry._current_table`); a reader that instead trusts
 positional row order can silently return the wrong row, including
 against a real Postgres-backed registry, where row order isn't
 guaranteed to match write order.
+
+Components
+----------
+- how: How are the registry checks checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import pytest

@@ -12,6 +12,11 @@ type-check them structurally. create_agent_session is the one place that
 actually picks a driver from a plain string, mirroring _coerce_provider's
 own string -> HeadlessProvider resolution one level down inside
 HeadlessSession itself.
+
+Components
+----------
+- how: How does a test pick a session driver?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -31,6 +36,10 @@ class AgentSession(Protocol):
 
     Structural, not nominal: matching this doesn't require either class
     to inherit from anything new, so both already satisfy it as-is.
+
+    Components
+    ----------
+    - how: How do all session drivers share one shape?
     """
 
     trace_path: Path
@@ -96,6 +105,10 @@ def create_agent_session(
 
     Raises:
         ValueError: If `driver` isn't one of "claude", "copilot", "mcp_client".
+
+    Components
+    ----------
+    - how: How is a session driver built by name?
     """
     common = dict(
         mcp_config=mcp_config, allowed_tools=allowed_tools, cwd=cwd, model=model,

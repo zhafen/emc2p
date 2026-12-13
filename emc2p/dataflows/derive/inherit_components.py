@@ -1,3 +1,10 @@
+"""Derive step: resolve each component definition's fields through its parent chain.
+
+Components
+----------
+- how: How do child definitions get the fields parent definitions declare?
+- how_parent: emc2p_derivation
+"""
 import pandas as pd
 import ibis
 import ibis.expr.types as ir
@@ -11,7 +18,12 @@ INPUT_COMPONENT_TYPES = ["field", "parent"]
 
 @extract_fields({ct: ir.Table for ct in INPUT_COMPONENT_TYPES})
 def components(registry: Registry) -> dict:
-    """Give access to the components needed by this dataflow."""
+    """Give access to the components needed by this dataflow.
+
+    Components
+    ----------
+    - how: How does inheritance get input tables?
+    """
     return {ct: registry.get(ct) for ct in INPUT_COMPONENT_TYPES}
 
 
@@ -42,6 +54,10 @@ def derived_field(field: ir.Table, parent: ir.Table) -> ir.Table:
     -------
     ir.Table
         One row per (entity, field_name) with the winning field definition.
+
+    Components
+    ----------
+    - how: How are inherited fields resolved?
     """
     df_field = field.execute()
     df_parent = parent.execute()
@@ -119,6 +135,10 @@ def derived_registry(registry: Registry, derived_field: ir.Table) -> Registry:
     "field" is overwritten here so that anything reading "field" downstream
     gets the inheritance-resolved set, not just each entity's own
     directly-declared fields.
+
+    Components
+    ----------
+    - how: How are inherited fields stored?
     """
     registry.update({"field": derived_field})
     return registry

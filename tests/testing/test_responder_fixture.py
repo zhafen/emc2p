@@ -1,4 +1,10 @@
-"""Regression coverage for `emc2p.testing.responder_fixture.make_responder_fixture`."""
+"""Regression coverage for `emc2p.testing.responder_fixture.make_responder_fixture`.
+
+Components
+----------
+- how: How is the responder fixture checked?
+- how_parent: emc2p_testing_kit_tests
+"""
 
 import pytest
 

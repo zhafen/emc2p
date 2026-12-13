@@ -3,6 +3,11 @@
 Runs before every other derive step so that inheritance, entity_ref
 resolution, and everything downstream sees ``same_as``-declared entities
 already folded into their target's identity, not a disconnected new one.
+
+Components
+----------
+- how: How can data from one file add to an entity defined in another?
+- how_parent: emc2p_derivation
 """
 import ibis
 import pandas as pd
@@ -42,6 +47,10 @@ def same_as_resolved_registry(registry: Registry, existing_registry: Registry = 
     ValueError
         If a ``same_as`` component's target can't be resolved to exactly one
         entity_id.
+
+    Components
+    ----------
+    - how: How are same_as owners merged into the targets?
     """
     components = registry._components
     if "same_as" not in components:

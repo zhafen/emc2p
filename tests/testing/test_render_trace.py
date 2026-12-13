@@ -3,6 +3,11 @@
 Two small synthetic fixtures, one per trace shape it has to normalize
 (see that module's own docstring) -- no live model calls, no real
 session: both shapes are just fixed JSONL text here.
+
+Components
+----------
+- how: How is trace rendering checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import base64

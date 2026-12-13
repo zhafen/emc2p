@@ -5,6 +5,11 @@ Most tests call the plain-session methods directly (the same ones
 `mount()` wiring (Context unpacking, tool registration) separately. Not a
 test of any model's judgment -- see
 tests/test_human_validated/test_write_accuracy.py for that.
+
+Components
+----------
+- how: How are the MCP tools checked?
+- how_parent: emc2p_ai_access_tests
 """
 
 import json

@@ -1,4 +1,10 @@
-"""Hamilton DAG for parsing entity-first data from EC file text."""
+"""Hamilton DAG for parsing entity-first data from EC file text.
+
+Components
+----------
+- how: How are EC (YAML) files read?
+- how_parent: emc2p_ingestion
+"""
 
 import yaml
 
@@ -65,6 +71,10 @@ def raw_entity_first_data(raw_yaml_strings: dict[str, str]) -> dict:
     dict
         A dict keyed by file identifier, where each value is the dict of
         entities loaded from that file's YAML text.
+
+    Components
+    ----------
+    - how: How is EC text parsed?
     """
     result = {}
     for file_id, content in raw_yaml_strings.items():

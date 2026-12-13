@@ -27,6 +27,11 @@ mechanism, so it's tested against "claude" alone (see
 `resolve`'s own docstring). A driver whose CLI isn't installed/configured
 in this environment skips (see `HeadlessSession`'s own
 skip-on-missing-executable behavior), rather than failing.
+
+Components
+----------
+- how: How do the three responder paths trace the same way?
+- how_parent: emc2p_testing_kit_tests
 """
 
 from pathlib import Path

@@ -33,6 +33,11 @@ ANN library: candidate counts here are architecture-manifest-sized (an
 emc2p/iacs/story-simulator project's own entities, not a general text
 corpus), so an in-memory brute-force comparison is the right-sized tool
 -- an ANN index earns its cost at a scale this module never sees.
+
+Components
+----------
+- how: How are near-matches and likely repeats found?
+- how_parent: emc2p_ai_access
 """
 
 from __future__ import annotations
@@ -51,6 +56,10 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
     0.0 if either vector is all-zero -- an all-zero vector has no
     direction to compare, so "no similarity claim" is more honest than
     an arbitrary tie-break value.
+
+    Components
+    ----------
+    - how: How similar are two embeddings?
     """
     a_arr = np.asarray(a, dtype=float)
     b_arr = np.asarray(b, dtype=float)
@@ -105,6 +114,10 @@ def rank_by_similarity(
     list[tuple[str, float]]
         (candidate_id, similarity) pairs, most similar first. Ties
         broken by candidate id for a stable, reproducible order.
+
+    Components
+    ----------
+    - how: How are candidates ranked against a query?
     """
     if not candidates:
         return []
@@ -176,6 +189,10 @@ def find_similar_entities(
     -------
     list[tuple[str, float]]
         (entity_id, similarity) pairs, most similar first.
+
+    Components
+    ----------
+    - how: How are entities like a query found?
     """
     candidates = _entity_texts(
         registry, component_type=component_type, field=field, exclude_entity_ids=exclude_entity_ids
@@ -209,6 +226,10 @@ def pairwise_similarities(
         (id_a, id_b, similarity) triples, each unordered pair reported
         once (id_a < id_b), most similar first. Ties broken by
         (id_a, id_b) for a stable, reproducible order.
+
+    Components
+    ----------
+    - how: How close is every candidate to every other?
     """
     ids = list(candidates)
     if len(ids) < 2:
@@ -257,6 +278,10 @@ def find_duplicate_groups(
     list[list[str]]
         Each likely-duplicate group (2+ candidate ids, sorted), sorted
         by their first (smallest) id, for a stable, reproducible order.
+
+    Components
+    ----------
+    - how: How are likely duplicates grouped?
     """
     pairs = pairwise_similarities(candidates, embed_fn, threshold=threshold)
     parent = {cid: cid for cid in candidates}
@@ -299,6 +324,10 @@ def find_duplicate_entities(
     (default: ``description.value``). See ``find_duplicate_groups`` for
     the grouping/threshold semantics; ``find_similar_entities`` for what
     ``component_type``/``field``/``exclude_entity_ids`` mean here.
+
+    Components
+    ----------
+    - how: How are likely repeats spotted in a registry?
     """
     candidates = _entity_texts(
         registry, component_type=component_type, field=field, exclude_entity_ids=exclude_entity_ids
@@ -313,6 +342,10 @@ def embed_with_litellm(texts: list[str], model: str = "text-embedding-3-small") 
     Import kept local so this module's pure-Python ranking functions stay
     usable without the "agents" extra -- only this one function needs
     litellm installed.
+
+    Components
+    ----------
+    - how: How is text embedded in production?
     """
     import litellm
 

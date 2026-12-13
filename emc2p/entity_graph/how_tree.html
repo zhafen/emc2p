@@ -102,6 +102,32 @@ main { padding-block: 14px 48px; }
 .kid .q { font-size: 13px; color: var(--muted); display: block; overflow-wrap: anywhere; margin-top: 2px; }
 .kid .count { font: 600 12px var(--font-mono); color: var(--c); white-space: nowrap; }
 .empty { color: var(--muted); padding: 12px 0; }
+
+/* Components of the selected node: questions first (each its own block, so a
+   comment can anchor on it), then one collapsible group per component type. */
+:root { --q: #c2334d; --q-soft: #fdeaee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --q: #ff7a8f; --q-soft: #3a1d24; } }
+:root[data-theme="dark"] { --q: #ff7a8f; --q-soft: #3a1d24; }
+.qs { margin-top: 10px; display: grid; gap: 8px; }
+.qs > .sub { font-size: 12px; color: var(--q); font-weight: 600; }
+.qcard { border: 1px solid var(--line); border-left: 4px solid var(--q); border-radius: 8px; padding: 8px 10px; background: var(--q-soft); }
+.qcard.answered { border-left-color: var(--ok); background: none; }
+.qcard p { margin: 4px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.qcard .qv { font-weight: 600; }
+.pill { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--q); }
+.qcard.answered .pill { color: var(--ok); }
+.comp { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.comp summary { cursor: pointer; font: 600 12px var(--font-mono); color: var(--accent); }
+.crow { display: grid; gap: 2px; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line); font-size: 12.5px; }
+.crow .f { display: grid; grid-template-columns: minmax(70px, max-content) 1fr; gap: 8px; }
+.crow .fk { font: 11px var(--font-mono); color: var(--muted); }
+.crow .fv { white-space: pre-line; overflow-wrap: anywhere; }
+.exchange { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line); font-size: 13px; }
+.exchange .when { font: 11px var(--font-mono); color: var(--muted); }
+.exchange p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.exchange .resp { color: var(--muted); }
+.exchange .pending { color: var(--q); font-style: italic; }
+.kid .qcount, .step .qcount { font: 600 11px var(--font-mono); color: var(--q); margin-left: 4px; }
 </style>
 
 <header><div class="wrap">
@@ -133,7 +159,7 @@ const label = n => !n.location ? n.name
 // Docstrings hard-wrap lines; reflow each paragraph, keeping paragraph breaks.
 const reflow = s => (s || '').trim().split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ')).join('\n\n');
 const firstPara = s => { const p = reflow(s).split('\n\n')[0], m = p.match(/^[\s\S]*?[.!?](?=\s|$)/); return (m ? m[0] : p).trim(); };
-const kindBadge = n => (n.kind === 'concept' ? '' : `<span class="kind">${esc(n.kind)}</span>`) +
+const kindBadge = n => (!n.kind || n.kind === 'concept' ? '' : `<span class="kind">${esc(n.kind)}</span>`) +
   (n.validated ? '<span class="kind hvkind" title="In a test_human_validated / test_acceptance file or directory">★ human-validated</span>' : '');
 
 // Parent pointers and per-node subtree sizes.
@@ -160,7 +186,7 @@ const testList = (id, ts) => {
       `<div class="tbody">${n.description ? `<p>${esc(firstPara(n.description))}</p>` : ''}` +
       `${n.location ? `<div class="loc">${esc(n.location)}</div>` : ''}` +
       `${also.length ? `<div class="also">Also tests: ${also.map(o => `<button data-jump="${o}">${esc(label(N[o]))}</button>`).join(', ')}</div>` : ''}` +
-      `<button class="goto" data-jump="${t}">Show in chain ›</button></div></details></li>`;
+      `<button class="goto" data-jump="${t}">Show in tree ›</button></div></details></li>`;
   }).join('')}</ul>`;
 };
 const testGroup = (id, v) => {
@@ -174,6 +200,30 @@ const testGroup = (id, v) => {
     `${below ? ` <span class="sub">· ${belowText}</span>` : ''}</summary>${testList(id, ts)}</details>`;
 };
 const testsHtml = id => testGroup(id, true) + testGroup(id, false);
+// Open questions on a node and below it (each node counted once).
+const openBelow = id => memo['q' + id] ??= N[id].children.reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
+const qBadge = id => { const own = N[id].open_questions || 0, all = own + openBelow(id);
+  return all ? `<span class="qcount" title="${own} open question${own === 1 ? '' : 's'} here, ${all - own} below">?${all}</span>` : ''; };
+const val = v => typeof v === 'object' ? JSON.stringify(v) : String(v);
+const fieldsHtml = r => Object.entries(r).map(([k, v]) => `<div class="f"><span class="fk">${esc(k)}</span><span class="fv">${esc(val(v))}</span></div>`).join('');
+// A node's components: questions as answerable blocks, topic rows as prompt/response exchanges, the rest as fields.
+const compsHtml = id => {
+  const c = N[id].components || {}, qs = c.question || [], open = qs.filter(q => (q.status || 'open') === 'open').length;
+  let h = qs.length ? `<div class="qs"><div class="sub">${open ? `${open} open question${open > 1 ? 's' : ''}: comment on one to answer it` : 'Questions'}</div>` +
+    qs.map((q, i) => `<div class="qcard ${esc(q.status || 'open')}" id="q-${esc(id)}-${i}"><span class="pill">${esc(q.status || 'open')}</span>` +
+      `<p class="qv">${esc(q.value)}</p>${q.suggestion ? `<p><b>Suggested:</b> ${esc(q.suggestion)}</p>` : ''}` +
+      `${q.answer ? `<p><b>Answer:</b> ${esc(q.answer)}</p>` : ''}</div>`).join('') + '</div>' : '';
+  for (const [t, rows] of Object.entries(c)) {
+    if (t === 'question') continue;
+    const body = t === 'topic'
+      ? rows.map(r => `<div class="exchange">${r.prompt_time ? `<div class="when">${esc(r.prompt_time)}</div>` : ''}<p>${esc(r.prompt)}</p>` +
+          (r.response ? `<p class="resp">${esc(r.response)}</p>` : '<p class="pending">No response yet</p>') + '</div>').join('')
+      : rows.map(r => `<div class="crow">${fieldsHtml(r)}</div>`).join('');
+    h += `<details class="comp"${t === 'topic' ? ' open' : ''}><summary>${esc(t)}${rows.length > 1 ? ` · ${rows.length}` : ''}</summary>${body}</details>`;
+  }
+  return h;
+};
+const NOUN = DATA.child_noun || 'how';
 const sizeOf = id => size[id] ??= 1 + N[id].children.reduce((t, c) => t + sizeOf(c), 0);
 const pathTo = id => { const p = [id]; while (parent[p[0]]) p.unshift(parent[p[0]]); return p; };
 let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
@@ -194,24 +244,24 @@ function render() {
     return `<li><div class="step${isCur ? ' current' : ''}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
       <span class="body">
-        <span class="name">${esc(label(n))}</span>
+        <span class="name">${esc(label(n))}${isCur ? '' : qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span></div></li>`;
   }).join('');
   const kids = N[cur].children, d = path.length;
-  document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} how${kids.length > 1 ? 's' : ''} · level ${d}` : '';
+  document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
     return `<button class="kid" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
-                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}</span>
+                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
     </button>`;
-  }).join('') : '<div class="empty">Nothing further: this is as concrete as the chain goes.</div>';
+  }).join('') : '<div class="empty">Nothing further below this node.</div>';
 }
 
 function go(newPath, push = true) {
@@ -237,7 +287,7 @@ const pathFromHash = () => { const id = decodeURIComponent(location.hash.slice(1
 // Search: jump straight to any node, opening the path down to it.
 const search = document.getElementById('search'), results = document.getElementById('results');
 let hits = [], hl = 0;
-const ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '')).toLowerCase()]);
+const ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
 function showResults() {
   const q = search.value.trim().toLowerCase();
   hits = q ? ALL.filter(([, t]) => q.split(/\s+/).every(w => t.includes(w))).slice(0, 30).map(([id]) => id) : [];

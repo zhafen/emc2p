@@ -18,6 +18,11 @@ outside. `server`/the module-level tool functions below are this module's
 own default instance, for standalone use; a caller mounting these tools
 onto its own FastMCP server instead constructs a separate
 `RegistrarSessions` and mounts that instance's own bound methods.
+
+Components
+----------
+- how: How does an MCP client read and write a registry?
+- how_parent: emc2p_ai_access
 """
 
 from __future__ import annotations
@@ -74,6 +79,10 @@ class RegistrarSessions:
     database and seeds/tracks an export_dir) -- that caller passes its
     own tool's name here so the error a client actually sees names a tool
     that's really mounted on that server.
+
+    Components
+    ----------
+    - how: How does one server serve many clients' registries?
     """
 
     def __init__(
@@ -95,7 +104,12 @@ class RegistrarSessions:
     # `@server.tool()`-mountable method below wraps one of these.
 
     def get_registrar(self, session) -> Registrar:
-        """Return this session's open Registrar, or raise a clear error if none is open."""
+        """Return this session's open Registrar, or raise a clear error if none is open.
+
+        Components
+        ----------
+        - how: How does a tool find the session's registry?
+        """
         if session not in self._registrars:
             raise ValueError(f"No registry open for this session yet -- call {self._open_tool_name} first.")
         return self._registrars[session]
@@ -122,6 +136,10 @@ class RegistrarSessions:
         keyed_subagent) can append to the exact same trace_path the
         connected client's own top-level session is already writing to,
         instead of a separate file of its own.
+
+        Components
+        ----------
+        - how: How is an already-loaded registry attached to a session?
         """
         self._registrars[session] = registrar
         if export_dir:
@@ -134,7 +152,12 @@ class RegistrarSessions:
         `set_registrar`, or None if none was ever given -- e.g. a session
         opened without one, or a fresh subprocess after an idle-disconnect
         reset (session-scoped state, not persisted -- see CLAUDE.md's
-        disconnect-recovery section)."""
+        disconnect-recovery section).
+
+        Components
+        ----------
+        - how: How does a session find where to trace?
+        """
         return self._trace_paths.get(session)
 
     def open(
@@ -157,6 +180,9 @@ class RegistrarSessions:
         `update_registry` write re-exports the registry's current state
         there (see `_export_registry`), not just this initial seed.
         """
+        __iacs__ = {
+            "how": "How does a session get a registry to work on?",
+        }
         registrar = Registrar.load(database_url)
         if manifest_dir and not registrar.registry.component_types:
             seed_text = "\n".join(f.read_text() for f in sorted(Path(manifest_dir).rglob("*.y*ml")))
@@ -166,6 +192,9 @@ class RegistrarSessions:
 
     def view_registry(self, session, component_type: str) -> str:
         """View all recorded data for one component type (e.g. "status", "object")."""
+        __iacs__ = {
+            "how": "How does a client see every row of one component type?",
+        }
         registrar = self.get_registrar(session)
         return registrar.view(component_type).to_pandas().fillna("null").to_markdown()
 
@@ -175,6 +204,9 @@ class RegistrarSessions:
         Args:
             entity_id: Entity hash, alias, or unambiguous path fragment.
         """
+        __iacs__ = {
+            "how": "How does a client see everything about one entity?",
+        }
         registrar = self.get_registrar(session)
         return registrar.view_entity(entity_id, format="markdown")
 
@@ -192,6 +224,9 @@ class RegistrarSessions:
         Args:
             limit: Max sample rows shown per component type (default 20).
         """
+        __iacs__ = {
+            "how": "How does a client keep component types from sprawling?",
+        }
         registrar = self.get_registrar(session)
         return f"{registrar.summarize_components(limit)}\n\n{CONSOLIDATION_GUIDANCE}"
 
@@ -235,6 +270,9 @@ class RegistrarSessions:
                 merges that exact previously-previewed write now.
                 `yaml_string` is not needed (and ignored) in this call.
         """
+        __iacs__ = {
+            "how": "How does a client record what happened?",
+        }
         registrar = self.get_registrar(session)
 
         if confirm_token is not None:
@@ -260,6 +298,9 @@ class RegistrarSessions:
         path gets a standalone HTML viewer. Reflects the registry's current
         state, including writes not yet exported to YAML.
         """
+        __iacs__ = {
+            "how": "How does a client get a picture of the registry?",
+        }
         from emc2p.entity_graph import write_graph
 
         path = write_graph(self.get_registrar(session).registry, output_path)
@@ -282,6 +323,10 @@ class RegistrarSessions:
         a model's own output, and this instance also carries methods
         that must stay unreachable by name (`get_registrar`, `open`, the
         underscore-prefixed internals).
+
+        Components
+        ----------
+        - how: How is a model's tool call routed without MCP?
         """
         if name not in _DISPATCHABLE_METHODS:
             return f"Error: unknown tool {name!r}"
@@ -352,6 +397,10 @@ class RegistrarSessions:
         and wires up an export_dir) passes `{"open_registry"}` so a
         client can't silently swap out that already-open registrar for an
         unrelated one via this generic tool instead.
+
+        Components
+        ----------
+        - how: How do the tools get onto a server?
         """
         exclude = exclude or set()
 

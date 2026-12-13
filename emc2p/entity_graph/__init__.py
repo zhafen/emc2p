@@ -3,12 +3,19 @@ as nodes/edges, plus a self-contained mobile HTML viewer for them.
 
 Works on any live registry (e.g. an MCP session's open Registrar), so the
 view matches the running state without re-ingesting a manifest.
+
+Components
+----------
+- how: How do people browse what a registry holds?
+- how_parent: emc2p_visualization
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +37,10 @@ def registry_to_graph(registry) -> dict:
 
     One node per entity (with every component it carries); one edge per
     `*_eid` field pointing at a known entity, typed by its component type.
+
+    Components
+    ----------
+    - how: How does a registry become nodes and edges?
     """
     nodes = {
         r.value: dict(id=r.value, name=r.display_key, alias=_clean(r.display_alias),
@@ -55,14 +66,24 @@ def registry_to_graph(registry) -> dict:
 
 
 def render_graph_html(graph: dict) -> str:
-    """Embed `graph` into the viewer template, returning standalone HTML."""
+    """Embed `graph` into the viewer template, returning standalone HTML.
+
+    Components
+    ----------
+    - how: How is the entity graph viewed?
+    """
     data = json.dumps(graph, default=str).replace("</", "<\\/")
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
 
 
 def write_graph(registry, output_path: str | Path) -> Path:
     """Write `registry`'s graph to `output_path`: JSON if it ends in
-    `.json`, otherwise the HTML viewer."""
+    `.json`, otherwise the HTML viewer.
+
+    Components
+    ----------
+    - how: How is the entity graph saved?
+    """
     path = Path(output_path)
     graph = registry_to_graph(registry)
     text = json.dumps(graph, default=str) if path.suffix == ".json" else render_graph_html(graph)
@@ -88,13 +109,15 @@ def _is_validated_location(loc: str | None) -> bool:
 
 def _py_module(key: str, filepath: str) -> str:
     """The module part of a Python entity's dotted `key`, matched against its `filepath`."""
-    dotted = filepath[:-3].replace("/", ".")
-    if key == dotted or key.startswith(dotted + "."):
-        return dotted
-    parts = key.split(".")
+    bare = key.lstrip("/.")  # keys of absolute paths can start with "/."
+    off = len(key) - len(bare)
+    dotted = filepath[:-3].replace("/", ".").lstrip(".")
+    if bare == dotted or bare.startswith(dotted + "."):
+        return key[:off + len(dotted)]
+    parts = bare.split(".")
     for i in range(len(parts), 0, -1):
         if dotted.endswith(".".join(parts[:i])):
-            return ".".join(parts[:i])
+            return key[:off + len(".".join(parts[:i]))]
     return key
 
 
@@ -115,16 +138,26 @@ def _how_kind(key: str, filepath: str, comps: dict) -> str:
 
 
 def registry_to_how_tree(registry, root: str | None = None) -> dict:
-    """Convert `registry`'s how chain to `{"root": id, "nodes": {id: {...}}}`.
+    """Convert `registry`'s how graph to `{"root": id, "nodes": {id: {...}}}`.
 
-    Edges come from ``how`` components (owner -> ``value``) and ``how_link``
-    components (``source`` -> ``value``), in listed order, each carrying the
-    ``question`` it answers. ``test`` components (``source`` = a test,
-    ``value`` = what it tests) and ``tests`` components (owned by the test,
-    ``value`` = what it tests; hand-written) become each node's ``tests``
-    list; the hand-written ones are also listed in ``hand_tests``. `root` is an entity key (e.g.
-    ``how_chain_mission``); by default, the one entity with outgoing but no
-    incoming how edges.
+    Each entity names its parent with a ``how_parent`` component and its
+    own need with a ``how`` question (shown on its card); an entity may
+    have several parents (e.g. one project adopting another's entity via
+    ``same_as``), making the graph a DAG. A Python entity (class,
+    function) with no ``how_parent`` falls back to the module or class
+    that contains it, as does a stand-in for a Python variable (one whose
+    ``source_file`` is ``path.py::Name``). Children keep registry row order. ``test``
+    components (``source`` = a test, ``value`` = what it tests) and
+    ``tests`` components (owned by the test, ``value`` = what it tests;
+    hand-written) become each node's ``tests`` list; the hand-written ones
+    are also listed in ``hand_tests``. `root` is an entity key (e.g.
+    ``emc2p_mission``) or a list of them; by default, every entity
+    with children but no parent. Several roots hang under one virtual
+    root node, ``__how_root__``.
+
+    Components
+    ----------
+    - how: How does the how graph become a drill-down tree?
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -132,18 +165,43 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
         info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
     comps: dict = {}
-    for t in ("description", "source_file"):
+    for t in ("description", "source_file", "how"):
         if t in registry.component_types:
             for row in registry.get(t).to_pandas().to_dict("records"):
                 comps.setdefault(row["entity_id"], {}).setdefault(t, []).append(row)
-    edges = []
-    for t, src in (("how", "entity_id"), ("how_link", "source_eid")):
-        if t in registry.component_types:
-            df = registry.get(t).to_pandas()
-            df = df.sort_values([c for c in ("component_index",) if c in df.columns] or df.columns[:1].tolist(), kind="stable")
-            for row in df.to_dict("records"):
-                if row.get(src) in info and row.get("value_eid") in info:
-                    edges.append((row[src], row["value_eid"], _clean(row.get("question")), _clean(row.get("note"))))
+    parent_of: dict = {}  # child -> [(parent, note), ...]
+    if "how_parent" in registry.component_types:
+        for row in registry.get("how_parent").to_pandas().to_dict("records"):
+            if row["entity_id"] in info and row.get("value_eid") in info:
+                parent_of.setdefault(row["entity_id"], []).append((row["value_eid"], _clean(row.get("note"))))
+    # Code containment as the default parent of a Python class/function.
+    by_key = {(d["file"], d["key"]): i for i, d in info.items() if d["file"].endswith(".py")}
+    for i, d in info.items():
+        if i in parent_of or not d["file"].endswith(".py"):
+            continue
+        parts = d["key"].split(".")
+        for n in range(len(parts) - 1, 0, -1):
+            p = by_key.get((d["file"], ".".join(parts[:n])))
+            if p is not None:
+                parent_of[i] = [(p, None)]
+                break
+    # ...and of a stand-in for a Python variable (``source_file: f.py::Name``):
+    # the module or class holding it, preferring the stand-in's own project.
+    for i, c in comps.items():
+        loc = _clean(c.get("source_file", [{}])[0].get("value")) or ""
+        if i in parent_of or i not in info or "::" not in loc:
+            continue
+        path, qual = loc.split("::", 1)
+        if not path.endswith(".py"):
+            continue
+        holder = qual.rsplit(".", 1)[0] if "." in qual else ""
+        cands = [j for (f, k), j in by_key.items()
+                 if (f == path or f.endswith("/" + path))
+                 and k == _py_module(k, f) + (f".{holder}" if holder else "")]
+        if cands:
+            own = info[i]["file"]
+            best = max(cands, key=lambda j: len(os.path.commonprefix([own, info[j]["file"]])))
+            parent_of[i] = [(best, None)]
     # Validation links: inferred ``test`` rows (source = test) and hand-written
     # ``tests`` components owned by the test itself (e.g. from its docstring).
     tests_of: dict = {}
@@ -156,15 +214,24 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
                     if hand:
                         hand_of.setdefault(row["value_eid"], []).append(row[src])
     children: dict = {}
-    incoming = {}
-    for s, v, q, note in edges:
-        children.setdefault(s, []).append(v)
-        incoming[v] = (q, note)
-    if root is not None:
-        root_id = next(i for i, d in info.items() if d["key"] == root)
+    for c, ps in parent_of.items():
+        for p, _ in ps:
+            if c not in children.setdefault(p, []):
+                children[p].append(c)
+    if root is None:
+        roots = [p for p in children if p not in parent_of]
     else:
-        root_id = next(s for s in children if s not in incoming)
-    nodes, stack = {}, [root_id]
+        keys = [root] if isinstance(root, str) else list(root)
+        roots = [next(i for i, d in info.items() if d["key"] == k) for k in keys]
+    nodes: dict = {}
+    if len(roots) == 1:
+        root_id = roots[0]
+    else:
+        root_id = "__how_root__"
+        nodes[root_id] = dict(name="how graph", kind="concept", description="Every root of the how graph.",
+                              question=None, note=None, location=None, children=roots, tests=[],
+                              hand_tests=[], validated=False)
+    stack = list(reversed(roots))
     while stack:
         n = stack.pop()
         if n in nodes:
@@ -180,17 +247,317 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         else:
             loc = None
         desc = c.get("description", [{}])[-1].get("value") or ""
-        q, note = incoming.get(n, (None, None))
+        q = _clean(c.get("how", [{}])[-1].get("value"))
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1] if d["file"].endswith(".py") else d["key"],
-                        kind=kind, description=_clean(desc), question=q, note=note, location=loc,
-                        children=children.get(n, []), tests=tests_of.get(n, []),
+                        kind=kind, description=_clean(desc), question=q, note=(parent_of.get(n) or [(None, None)])[0][1],
+                        location=loc, children=children.get(n, []), tests=tests_of.get(n, []),
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
         stack.extend(reversed(children.get(n, [])))
-    return dict(root=root_id, nodes=nodes)
+    _attach_components(registry, nodes, skip=_HOW_TREE_SHOWN)
+    return dict(root=root_id, nodes=nodes, child_noun="how")
 
 
-def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
-    """Embed `tree` into the drill-down viewer, returning standalone HTML."""
+_HOW_TREE_SHOWN = {"description", "how", "how_parent", "source_file", "test", "tests"}
+_TREE_HIDDEN_TYPES = {"entity_id", "invalid_field", "parent"}
+_TREE_HIDDEN_FIELDS = {"entity_id", "component_index", "modifier", "is_primary", "is_inherited"}
+
+
+def _attach_components(registry, nodes: dict, skip=()) -> None:
+    """Give each node of a tree its ``components`` and its ``open_questions`` count.
+
+    ``components`` maps a component type to its rows, each a dict of its
+    non-null fields; internal columns, resolved ``*_eid`` ids and the
+    types in `skip` (shown elsewhere on the card) are left out.
+    ``open_questions`` counts ``question`` rows whose ``status`` is ``open``.
+    """
+    for n in nodes.values():
+        n.setdefault("components", {})
+        n.setdefault("open_questions", 0)
+    for t in registry.component_types:
+        if t in _TREE_HIDDEN_TYPES or t in skip:
+            continue
+        df = registry.get(t).to_pandas()
+        if df.empty or "entity_id" not in df:
+            continue
+        df = df[df["entity_id"].isin(nodes.keys())]
+        for row in df.to_dict("records"):
+            fields = {k: _clean(v) for k, v in row.items()
+                      if k not in _TREE_HIDDEN_FIELDS and not k.endswith("_eid") and _clean(v) is not None}
+            node = nodes[row["entity_id"]]
+            node["components"].setdefault(t, []).append(fields)
+            if t == "question" and fields.get("status", "open") == "open":
+                node["open_questions"] += 1
+
+
+def _relation_parents(registry, relation: str) -> dict:
+    """``{child: [(parent, note), ...]}`` from `relation`'s rows (its ``value_eid``, else its one ``*_eid`` column)."""
+    if relation not in registry.component_types:
+        return {}
+    df = registry.get(relation).to_pandas()
+    target = "value_eid" if "value_eid" in df else next((c for c in df.columns if c.endswith("_eid")), None)
+    out: dict = {}
+    for row in df.to_dict("records") if target else []:
+        if isinstance(row.get(target), str):
+            out.setdefault(row["entity_id"], []).append((row[target], _clean(row.get("note"))))
+    return out
+
+
+def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: str | None = None,
+                     child_noun: str = "child") -> dict:
+    """Convert any hierarchy in `registry` to the drill-down tree `render_tree_html` shows.
+
+    Each entity is a node and each `relation` row (e.g. ``parent``, which
+    nested YAML keys produce, or ``how_parent``) links it under its target;
+    an entity may have several parents. Every node carries its components
+    (see `_attach_components`), so selecting it shows them all, and an
+    ``open_questions`` count that the viewer badges. `subtitle` names a
+    component type whose latest row's first text field (``value``, else
+    the first str) is shown under each node's name. `root` is an entity
+    key, a list of them, or None for every parentless entity with
+    children outside the builtins. `child_noun` labels the list of
+    children (``"3 subtopics"``).
+
+    Components
+    ----------
+    - how: How can any hierarchy of entities be browsed one level at a time, with every fact on each?
+    - how_parent: emc2p_visualization
+    """
+    ids = registry.get("entity_id").to_pandas()
+    info = {}
+    for r in ids.itertuples():
+        key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
+        info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
+    parent_of = {c: [(p, note) for p, note in ps if p in info] for c, ps in _relation_parents(registry, relation).items()
+                 if c in info}
+    children: dict = {}
+    for c, ps in parent_of.items():
+        for p, _ in ps:
+            if c not in children.setdefault(p, []):
+                children[p].append(c)
+    if root is None:
+        roots = [p for p in children if not parent_of.get(p) and not info[p]["file"].startswith("builtins.")]
+    else:
+        keys = [root] if isinstance(root, str) else list(root)
+        roots = [next(i for i, d in info.items() if d["key"] == k) for k in keys]
+    nodes: dict = {}
+    if len(roots) == 1:
+        root_id = roots[0]
+    else:
+        root_id = "__tree_root__"
+        nodes[root_id] = dict(name="all", kind=None, description=None, question=None, note=None, location=None,
+                              children=roots, tests=[], hand_tests=[], validated=False)
+    stack = list(reversed(roots))
+    while stack:
+        n = stack.pop()
+        if n in nodes:
+            continue
+        d = info[n]
+        nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1], kind=None, description=None, question=None,
+                        note=(parent_of.get(n) or [(None, None)])[0][1], location=d["file"] or None,
+                        children=children.get(n, []), tests=[], hand_tests=[], validated=False)
+        stack.extend(reversed(children.get(n, [])))
+    _attach_components(registry, nodes)
+    for n in nodes.values():
+        comps = n["components"]
+        desc = comps.pop("description", None)
+        if desc:
+            n["description"] = desc[-1].get("value")
+        rows = comps.get(subtitle) if subtitle else None
+        if rows:
+            last = rows[-1]
+            n["question"] = last.get("value") or next((v for v in last.values() if isinstance(v, str)), None)
+    return dict(root=root_id, nodes=nodes, child_noun=child_noun)
+
+
+_HOW_STOPWORDS = {"a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "by", "is", "it", "py"}
+
+
+_IRREGULAR = {"found": "find", "made": "make", "built": "build", "ran": "run", "written": "write",
+              "wrote": "write", "chosen": "choose", "chose": "choose", "kept": "keep", "held": "hold",
+              "got": "get", "gotten": "get", "saw": "see", "seen": "see", "sent": "send", "told": "tell"}
+
+
+def _stem(word: str) -> str:
+    """Base form for irregular verbs (``found`` -> ``find``); other words pass through."""
+    return _IRREGULAR.get(word, word)
+
+
+def _same_word(a: str, b: str) -> bool:
+    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one)."""
+    if a == b:
+        return True
+    shorter = min(len(a), len(b))
+    if shorter < 3:
+        return False
+    return len(os.path.commonprefix([a, b])) >= min(5, shorter)
+
+
+def _words(text: str) -> list[str]:
+    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes."""
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+    return [w for w in re.split(r"[^a-z0-9]+", text.lower()) if w]
+
+
+def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
+    """Significant stems of a how-tree node's own name, project prefix removed."""
+    name = node["name"]
+    if name == "__init__" and node.get("location"):
+        name = Path(node["location"].split("::")[0]).parent.name
+    name = name.rsplit(".", 1)[-1].rsplit("__", 1)[-1]
+    if name + "_" in prefixes:  # a package named after its own project
+        return set()
+    for p in prefixes:
+        if name.startswith(p) and len(name) > len(p):
+            name = name[len(p):]
+            break
+    return {_stem(w) for w in _words(name) if w not in _HOW_STOPWORDS}
+
+
+def audit_how_tree(tree: dict) -> list[dict]:
+    """Check that no ``how`` question in `tree` (from `registry_to_how_tree`) loops back on itself.
+
+    ``self_reference`` / ``child_reference``: a question never names its own
+    entity or one of its children (every significant word of the name
+    appearing, as the same word or one sharing its first five letters, e.g.
+    ``save``/``saved``) -- the need comes from outside, so naming the answer
+    would loop back on itself. The per-question rules (form, no pronouns)
+    are field validators on ``how`` instead; `audit_how` reports both.
+
+    Names are compared without their project prefix, taken from each root
+    (``acme_mission`` -> ``acme_``). Returns one dict per violation:
+    ``id``, ``name``, ``question``, ``rule`` and ``detail``.
+    """
+    nodes = tree["nodes"]
+    roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
+    prefixes = tuple(sorted({nodes[r]["name"].rsplit("_", 1)[0] + "_" for r in roots if "_" in nodes[r]["name"]},
+                            key=len, reverse=True))
+    out = []
+    for i, n in nodes.items():
+        q = n.get("question")
+        if not q:
+            continue
+        said = {_stem(w) for w in _words(q)[1:]}  # past the leading "How"
+
+        def named(stems):
+            return bool(stems) and all(any(_same_word(t, w) for w in said) for t in stems)
+
+        if named(_name_stems(n, prefixes)):
+            out.append(dict(id=i, name=n["name"], question=q, rule="self_reference", detail=n["name"]))
+        for c in n["children"]:
+            if named(_name_stems(nodes[c], prefixes)):
+                out.append(dict(id=i, name=n["name"], question=q, rule="child_reference", detail=nodes[c]["name"]))
+    return out
+
+
+_HOW_FIELD_RULES = {"pattern": ("how_form", 'must start with "How" and end with its only "?"'),
+                    "forbidden_pattern": ("pronoun", "must name things, not use pronouns")}
+
+
+def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
+    """Check `registry`'s how graph against every how rule; return ``(tree, violations)``.
+
+    The per-question rules are the ``how`` component's own field validators
+    (``pattern``, ``forbidden_pattern``), already run when the registry was
+    loaded and recorded as ``invalid_field`` rows; the rules relating a
+    question to its neighbours come from `audit_how_tree`. `root` is as for
+    `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
+
+    Components
+    ----------
+    - how: How are the how rules checked across a whole graph?
+    - how_parent: emc2p_how_graph
+    """
+    tree = registry_to_how_tree(registry, root=root)
+    nodes = tree["nodes"]
+    out = []
+    if "invalid_field" in registry.component_types:
+        bad = registry.get("invalid_field").to_pandas()
+        for row in bad[bad["component_type"] == "how"].to_dict("records"):
+            rule, detail = _HOW_FIELD_RULES.get(row.get("error_type"), (row.get("error_type"), ""))
+            n = nodes.get(row["entity_id"], {})
+            out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
+                            question=row.get("value"), rule=rule, detail=detail))
+    return tree, out + audit_how_tree(tree)
+
+
+def _repo_root(path: str) -> str | None:
+    """The nearest directory at or above `path` holding a ``.git`` entry."""
+    d = os.path.dirname(os.path.abspath(path))
+    while d != os.path.dirname(d):
+        if os.path.exists(os.path.join(d, ".git")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
+    """List the git-tracked text files under `repo_roots` that `tree` doesn't represent.
+
+    A file is represented, all its lines with it, when a node of `tree` is a
+    Python entity defined in it, is defined in it (e.g. a how-graph YAML
+    file), or names it or a folder holding it with ``source_file`` (a path
+    relative to the repo holding the node's own definition). Empty and
+    binary files need no node. Returns ``{"file", "lines"}`` dicts, by path.
+
+    Components
+    ----------
+    - how: How is every line of a project checked for a place in the how graph?
+    - how_parent: emc2p_how_graph
+    """
+    import subprocess
+
+    ids = registry.get("entity_id").to_pandas()
+    defined_in = {r.value: os.path.abspath(str(r.filepath)) for r in ids.itertuples() if _clean(r.filepath)}
+    named: dict = {}
+    if "source_file" in registry.component_types:
+        for row in registry.get("source_file").to_pandas().to_dict("records"):
+            if _clean(row.get("value")):
+                named.setdefault(row["entity_id"], []).append(str(row["value"]).split("::")[0])
+    covered = set()
+    for i in tree["nodes"]:
+        f = defined_in.get(i)
+        if not f:
+            continue
+        covered.add(f)
+        root = _repo_root(f)
+        for rel in named.get(i, []):
+            if root:
+                covered.add(os.path.normpath(os.path.join(root, rel)))
+    out = []
+    for root in repo_roots:
+        root = os.path.abspath(root)
+        listed = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True)
+        for rel in listed.stdout.splitlines():
+            path = os.path.join(root, rel)
+            if not os.path.isfile(path):
+                continue
+            data = Path(path).read_bytes()
+            if not data.strip() or b"\0" in data:
+                continue
+            if any(path == c or path.startswith(c + os.sep) for c in covered):
+                continue
+            out.append(dict(file=path, lines=data.count(b"\n") + (not data.endswith(b"\n"))))
+    return out
+
+
+def render_tree_html(tree: dict, title: str = "Tree") -> str:
+    """Embed a tree (from `registry_to_tree` or `registry_to_how_tree`) into the drill-down viewer, returning standalone HTML.
+
+    Components
+    ----------
+    - how: How is any entity hierarchy viewed in a browser?
+    - how_parent: emc2p_visualization
+    """
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
+
+
+def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
+    """Embed `tree` into the drill-down viewer, returning standalone HTML.
+
+    Components
+    ----------
+    - how: How is the how graph viewed?
+    """
+    return render_tree_html(tree, title)

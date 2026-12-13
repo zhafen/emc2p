@@ -6,6 +6,11 @@ sequence of fake responses, so these are free, fast, and exercise the real
 MCP wire protocol (tool schemas from the real server, real call_tool round
 trips) without depending on any model's actual judgment -- that's what
 `tests/test_human_validated/` covers instead.
+
+Components
+----------
+- how: How is the MCP client session checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import json

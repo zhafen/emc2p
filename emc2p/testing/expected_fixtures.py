@@ -23,6 +23,11 @@ in -- a project may drive an in-process Hamilton dataflow, a live MCP
 session's turns, or any other transformation mechanism, since this
 framework only depends on the ``examples_dir``/``expected_dir`` layout
 above.
+
+Components
+----------
+- how: How are dataflow outputs compared with hand-written expectations?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -43,6 +48,10 @@ if TYPE_CHECKING:
 def example_dirs(examples_dir: Path) -> list:
     """One ``pytest.param(example_dir, id=example_dir.name)`` per
     subdirectory of ``examples_dir``, for ``@pytest.mark.parametrize``.
+
+    Components
+    ----------
+    - how: How are the example manifests to test found?
     """
     return [
         pytest.param(example_dir, id=example_dir.name)
@@ -52,7 +61,12 @@ def example_dirs(examples_dir: Path) -> list:
 
 
 def load_expected_module(expected_filepath: Path) -> ModuleType:
-    """Import a per-dataflow expected file (e.g. ``etl/load_manifest.py``) as a module."""
+    """Import a per-dataflow expected file (e.g. ``etl/load_manifest.py``) as a module.
+
+    Components
+    ----------
+    - how: How are expected values loaded?
+    """
     spec = importlib.util.spec_from_file_location(
         expected_filepath.stem, expected_filepath
     )
@@ -74,7 +88,12 @@ def _to_pandas(value) -> pd.DataFrame | None:
 
 
 def assert_df_rows_subset(expected: pd.DataFrame, actual_value, context: str = "") -> None:
-    """Assert every row of expected appears in the actual ibis Table or DataFrame."""
+    """Assert every row of expected appears in the actual ibis Table or DataFrame.
+
+    Components
+    ----------
+    - how: How are expected rows checked?
+    """
     if expected.empty:
         return
     actual = _to_pandas(actual_value)
@@ -135,6 +154,10 @@ def assert_manifest_subset(expected: dict, actual: dict, context: str = "") -> N
 
     - Top-level keys missing from actual are skipped.
     - List item matching uses overlapping-field subset semantics.
+
+    Components
+    ----------
+    - how: How are expected manifest entries checked?
     """
     for key, exp_val in expected.items():
         if key not in actual:
@@ -160,7 +183,12 @@ def assert_manifest_subset(expected: dict, actual: dict, context: str = "") -> N
 
 
 def assert_subset(var_name: str, expected_value, actual_value) -> None:
-    """Assert expected_value is contained within actual_value using subset semantics."""
+    """Assert expected_value is contained within actual_value using subset semantics.
+
+    Components
+    ----------
+    - how: How is a nested expected value checked?
+    """
     if isinstance(expected_value, pd.DataFrame):
         assert_df_rows_subset(expected_value, actual_value, context=var_name)
 
@@ -188,7 +216,12 @@ def assert_subset(var_name: str, expected_value, actual_value) -> None:
 
 
 def assert_not_subset(var_name: str, expected_value, actual_value) -> None:
-    """Assert expected_value is NOT contained within actual_value."""
+    """Assert expected_value is NOT contained within actual_value.
+
+    Components
+    ----------
+    - how: How is an unwanted value ruled out?
+    """
     try:
         assert_subset(var_name, expected_value, actual_value)
     except AssertionError:
@@ -237,6 +270,10 @@ def assert_components_equal(
     Normalizes entity_id hashes to within-file entity paths, since they are
     hashes of the source filepath and the two registries were loaded from
     different paths.
+
+    Components
+    ----------
+    - how: How is a round-tripped table checked?
     """
     common_cols = sorted(
         c for c in (set(comp.columns) & set(loaded_comp.columns))
@@ -259,6 +296,10 @@ def assert_registries_equal(
     """Compare each component type. entity_id values are hashes of the source
     filepath, which differs between the two registrars' own load locations,
     so normalize them to within-file entity paths before comparing.
+
+    Components
+    ----------
+    - how: How are whole registries compared?
     """
     skip = {"entity_id", "component_type", "invalid_field"} | (skip or set())
     eid_df_a = registrar_a.get("entity_id").execute()
@@ -278,6 +319,10 @@ class ExpectedValueChecker(NodeExecutionHook):
     show up under -- the part after whichever prefix matches is used to
     find the per-dataflow expected fixture (see this module's own
     docstring for the layout).
+
+    Components
+    ----------
+    - how: How is every dataflow node checked while running?
     """
 
     def __init__(

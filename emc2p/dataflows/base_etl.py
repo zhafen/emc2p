@@ -1,3 +1,10 @@
+"""The base ETL dataflow: load a manifest, validate it, derive implied data, then validate again.
+
+Components
+----------
+- how: How are load, validate and derive chained into one pipeline?
+- how_parent: emc2p_derivation
+"""
 from hamilton.function_modifiers import subdag, source
 
 import emc2p.dataflows.derive.derive_components as _derive_components

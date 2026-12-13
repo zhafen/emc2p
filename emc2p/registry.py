@@ -1,4 +1,10 @@
-"""ECS Registry for storing and accessing component data."""
+"""ECS Registry for storing and accessing component data.
+
+Components
+----------
+- how: How is component data held and queried?
+- how_parent: emc2p_registry_storage
+"""
 from __future__ import annotations
 
 import warnings
@@ -64,17 +70,31 @@ class GetterResult:
     projections -- not the other four output_format leaf categories from
     docs/manifest/getter_api_combinations.md. Future work, not silently
     dropped.
+
+    Components
+    ----------
+    - how: How does a query hand back data in whatever shape the caller wants?
     """
 
     def __init__(self, table: ibis.Table):
         self._table = table
 
     def to_table(self) -> ibis.Table:
-        """The result as a lazy ibis Table."""
+        """The result as a lazy ibis Table.
+
+        Components
+        ----------
+        - how: How can a caller keep composing a query before the query runs?
+        """
         return self._table
 
     def to_pandas(self) -> pd.DataFrame:
-        """The result as an executed pandas DataFrame."""
+        """The result as an executed pandas DataFrame.
+
+        Components
+        ----------
+        - how: How is a result materialized?
+        """
         return self._table.execute()
 
     def to_dict(self) -> dict:
@@ -82,6 +102,10 @@ class GetterResult:
 
         Returns {} if nothing matched. Raises ValueError if more than one
         row matched -- ambiguous which one "the" result is.
+
+        Components
+        ----------
+        - how: How is a one-row result read as a mapping?
         """
         df = self.to_pandas()
         if df.empty:
@@ -98,6 +122,10 @@ class GetterResult:
         (ambiguous which value is "the" result) -- unlike the old
         get_current_value's behavior of silently taking the last matching
         row, this is a deliberate tightening.
+
+        Components
+        ----------
+        - how: How is a single value read out?
         """
         row = self.to_dict()
         if not row:
@@ -125,6 +153,10 @@ class GetterResult:
             limit: Show at most this many rows, with a trailing note of
                 how many more weren't shown. None (default) shows every
                 row.
+
+        Components
+        ----------
+        - how: How is a result shown readably to a model?
         """
         df = self.to_pandas()
         if df.empty:
@@ -145,6 +177,10 @@ class Registry:
     """A registry that stores ECS component data as ibis tables.
 
     Each component type has its own table backed by a DuckDB connection.
+
+    Components
+    ----------
+    - how: How are component tables held and queried?
     """
 
     def __init__(self, conn: ibis.BaseBackend, components: dict):
@@ -178,6 +214,10 @@ class Registry:
 
         Args:
             components: Dict mapping component type names to ibis Tables.
+
+        Components
+        ----------
+        - how: How are component tables added or replaced?
         """
         for comp_type, table in components.items():
             if not isinstance(table, ibis.Table):
@@ -236,6 +276,10 @@ class Registry:
         Args:
             component_type: The component type this schema describes.
             schema: The columns/dtypes an empty table of this type would have.
+
+        Components
+        ----------
+        - how: How can a component type exist before having data?
         """
         if component_type in self._component_types:
             return
@@ -259,6 +303,10 @@ class Registry:
 
         Args:
             other: Registry whose component tables are merged in.
+
+        Components
+        ----------
+        - how: How are two registries combined?
         """
         for comp_type in other.component_types:
             seq_col = self._seq_column(comp_type, other)
@@ -402,6 +450,10 @@ class Registry:
 
         Args:
             path: A URL or filesystem path resolvable by ``ibis.connect``.
+
+        Components
+        ----------
+        - how: How is a registry persisted?
         """
         out_con = ibis.connect(str(path))
         for comp_type in self._component_types:
@@ -416,6 +468,10 @@ class Registry:
 
         Args:
             path: A URL or filesystem path resolvable by ``ibis.connect``.
+
+        Components
+        ----------
+        - how: How is a saved registry reopened?
         """
         con = ibis.connect(str(path))
         components = {name: con.table(name) for name in con.list_tables()}
@@ -440,6 +496,10 @@ class Registry:
                 component fields.
             conn: An ibis backend to create the component tables in.
                 Defaults to a fresh in-memory DuckDB connection.
+
+        Components
+        ----------
+        - how: How is a registry built straight from rows?
         """
         conn = conn if conn is not None else ibis.duckdb.connect()
         comp_tables = {}
@@ -450,7 +510,12 @@ class Registry:
         return cls(conn, comp_tables)
 
     def close(self) -> None:
-        """Close the underlying database connection."""
+        """Close the underlying database connection.
+
+        Components
+        ----------
+        - how: How is the database connection released?
+        """
         self._con.disconnect()
 
     def __enter__(self):
@@ -467,7 +532,12 @@ class Registry:
 
     @property
     def component_types(self) -> list[str]:
-        """Return the list of component types in the registry."""
+        """Return the list of component types in the registry.
+
+        Components
+        ----------
+        - how: How are the kinds of data currently held listed?
+        """
         return list(self._component_types)
 
     @property
@@ -481,6 +551,10 @@ class Registry:
         distinguish "this type doesn't exist" from "this type exists but
         nobody's used it yet", which is exactly the gap that let a type
         like `location` go unnoticed until something actually wrote to it.
+
+        Components
+        ----------
+        - how: How is every kind of data the registry has heard of listed?
         """
         return list(self._schemas)
 
@@ -490,6 +564,10 @@ class Registry:
         If the component type does not exist but its schema is known, returns
         an empty table with that schema. If the schema is also unknown, returns
         an empty table with only an ``entity_id`` string column.
+
+        Components
+        ----------
+        - how: How is one raw component table fetched?
         """
         if key in self._components:
             return self._components[key]
@@ -519,6 +597,10 @@ class Registry:
 
         Raises:
             KeyError: If a component type doesn't exist in the registry.
+
+        Components
+        ----------
+        - how: How is a component type read with the type's fields joined?
         """
         return GetterResult(self._view(component_type, self._table_or_declared, entity))
 
@@ -549,6 +631,10 @@ class Registry:
         Raises:
             KeyError: If a component type doesn't exist in the registry.
             ValueError: If a component type has more than one time_dimension field.
+
+        Components
+        ----------
+        - how: How is only the latest version of each record read?
         """
         return GetterResult(self._view(component_type, self._current_table, entity))
 
@@ -565,6 +651,10 @@ class Registry:
         Args:
             component_type: Same as `view`.
             entity: Same as `view`.
+
+        Components
+        ----------
+        - how: How is a read made safe when the type may not exist?
         """
         try:
             return self.view(component_type, entity)
@@ -574,7 +664,12 @@ class Registry:
     def safe_view_current(
         self, component_type: str | list[str], entity: str | list[str] | None = None
     ) -> GetterResult:
-        """Like `safe_view`, but resolves each field's current row per entity (see `view_current`)."""
+        """Like `safe_view`, but resolves each field's current row per entity (see `view_current`).
+
+        Components
+        ----------
+        - how: How is a safe read collapsed to current values?
+        """
         try:
             return self.view_current(component_type, entity)
         except KeyError:
@@ -604,6 +699,10 @@ class Registry:
             KeyError: If `entity` resolves to no entity at all. An individual
                 unresolvable ref within a list just warns (see
                 `_resolve_aliases`) as long as at least one ref resolves.
+
+        Components
+        ----------
+        - how: How is everything about some entities read?
         """
         resolved = self._resolve_aliases(entity)
         if not resolved:
@@ -613,7 +712,12 @@ class Registry:
         return GetterResult(result.filter(result["entity_id"].isin(resolved)))
 
     def view_entities_current(self, entity: str | list[str]) -> GetterResult:
-        """Like `view_entities`, collapsed to current SCD value (see `view_current`)."""
+        """Like `view_entities`, collapsed to current SCD value (see `view_current`).
+
+        Components
+        ----------
+        - how: How is everything about some entities read, current values only?
+        """
         resolved = self._resolve_aliases(entity)
         if not resolved:
             raise KeyError(f"{entity!r} did not resolve to any entity.")
@@ -623,7 +727,12 @@ class Registry:
 
     def safe_view_entities(self, entity: str | list[str]) -> GetterResult:
         """Like `view_entities`, but returns an empty GetterResult instead
-        of raising when `entity` resolves to nothing."""
+        of raising when `entity` resolves to nothing.
+
+        Components
+        ----------
+        - how: How is an entity read made safe when the entity may not exist?
+        """
         try:
             return self.view_entities(entity)
         except KeyError:
@@ -632,7 +741,12 @@ class Registry:
             )
 
     def safe_view_entities_current(self, entity: str | list[str]) -> GetterResult:
-        """Like `safe_view_entities`, collapsed to current SCD value (see `view_entities_current`)."""
+        """Like `safe_view_entities`, collapsed to current SCD value (see `view_entities_current`).
+
+        Components
+        ----------
+        - how: How is a safe entity read collapsed to current values?
+        """
         try:
             return self.view_entities_current(entity)
         except KeyError:
@@ -835,6 +949,10 @@ class Registry:
         toward consolidating duplicate/misplaced data on top of this (e.g.
         `validate_write`'s consolidation guidance, composed in by
         `commands.cmd_review_components`) is free to add its own.
+
+        Components
+        ----------
+        - how: How is the whole registry summarized?
         """
         types = sorted(self.component_types)
         if not types:
@@ -885,6 +1003,10 @@ class Registry:
         ibis.Table
             Columns: entity_id, component_index, component_type, modifier,
             declares_type_name, plus one column per component_type flag.
+
+        Components
+        ----------
+        - how: How is every recorded component listed?
         """
         if self._component_instances_cache is not None:
             return self._component_instances_cache
@@ -966,6 +1088,10 @@ class Registry:
             Columns: entity_id, component_type.declares_type_name,
             entity_id.display_alias, entity_id.filepath,
             description.value, entity_count, origin.
+
+        Components
+        ----------
+        - how: How is every declared component type described?
         """
         empty_schema = {
             "entity_id": "string",
@@ -1031,6 +1157,10 @@ class Registry:
         Returns:
             The resolved entity_id hash, or `None` if `entity_ref` doesn't
             resolve to exactly one entity.
+
+        Components
+        ----------
+        - how: How is an entity reference turned into an id?
         """
         if "entity_id" not in self._components:
             return None
@@ -1056,6 +1186,10 @@ class Registry:
                 entity (see `get_entity_id`).
             format: Output format — "markdown" (default, a `key: value`
                 outline, not a table) or "csv".
+
+        Components
+        ----------
+        - how: How is one entity shown as text?
         """
         resolved_id = self.get_entity_id(entity_id)
         by_type: dict[str, pd.DataFrame] = {}

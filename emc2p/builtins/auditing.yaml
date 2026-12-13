@@ -181,7 +181,31 @@ question:
               type: str
               nullable: true
           status:
-              description: Whether the question is still awaiting an answer.
+              description: >
+                  Whether the question still needs a response: ``open``
+                  means it is waiting for one, ``answered`` that it has
+                  one.
               type: str
               default: open
               range: [open, answered]
+
+topic:
+    - description: >
+          One exchange in a conversation about an entity -- typically a
+          discussion topic -- so what was discussed isn't lost in chat.
+          An accumulating log: each prompt on the topic is its own row,
+          with when it was made and the response to it, null until one is
+          given. Nest sub-topics under their topic (nested YAML keys) and
+          record anything still awaiting a decision as a ((question)) on
+          the same entity.
+    - field:
+          prompt:
+              description: What was asked or raised.
+              type: str
+          prompt_time:
+              description: When the prompt was made, as an ISO 8601 timestamp.
+              type: str
+          response:
+              description: The response to the prompt, once given. Null until then.
+              type: str
+              nullable: true

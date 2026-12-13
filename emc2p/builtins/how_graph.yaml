@@ -1,0 +1,63 @@
+file_info:
+    - description: >
+          Component types for the "how graph": a hierarchy that starts at a
+          project's mission and keeps asking how each piece gets done,
+          until the answers are real files, functions and component
+          definitions. Each entity states its own need as a ((how))
+          question and names the more abstract entity it serves with
+          ((how_parent)). Built-in so every project depending on emc2p
+          shares one schema, and their graphs join into one: a downstream
+          project can hang an emc2p entity under its own needs by adding a
+          ((how_parent)) to it through ((same_as)).
+    - file_info
+
+how:
+    - description: >
+          The need this entity meets, phrased as a "how" question from its
+          ((how_parent))'s point of view, e.g. "How is the world
+          remembered consistently?". The entity is the answer to it.
+    - parent: value
+    - field:
+          value:
+              description: >
+                  The how question. It starts with "How", ends with its only
+                  "?", and uses no pronouns: the entity it asks about is
+                  named, not "it"/"this", and the asker isn't "we"/"you".
+              type: str
+              pattern: '^How [^?]*\?$'
+              forbidden_pattern: '(?i)\b(it|its|itself|they|them|their|theirs|themselves|he|him|his|she|her|hers|we|us|our|ours|you|your|yours|i|me|my|this|these|those)\b'
+
+how_parent:
+    - description: >
+          The more abstract entity this one is how gets achieved: one step
+          up the how graph, toward the mission. Python entities (modules,
+          classes, functions) declare it in their docstring's Components
+          section; when they don't, their parent in the how graph defaults
+          to the module or class that contains them. An entity may have
+          several (the graph is a DAG, never a cycle).
+    - parent: directed_relation
+    - field:
+          value:
+              description: The entity this one helps achieve.
+              type: entity_ref
+          note:
+              description: Optional side note about this link (a caveat, or where else the piece is reused).
+              type: str
+              nullable: true
+
+source_file:
+    - description: >
+          Repo-relative path (or ``path::name`` for one definition inside
+          it) of a file a how-graph stand-in entity represents: something
+          that isn't itself a loadable entity, like a shell hook or a data
+          file.
+    - field:
+          value:
+              description: The path.
+              type: str
+          kind:
+              description: >
+                  What the path points at (e.g. function), when the viewer
+                  can't tell from the path alone.
+              type: str
+              nullable: true

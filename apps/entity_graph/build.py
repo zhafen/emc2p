@@ -2,6 +2,11 @@
 
 Usage: uv run python apps/entity_graph/build.py OUT.html [MANIFEST_DIR ...]
 (OUT ending in .json writes the raw nodes/edges instead.)
+
+Components
+----------
+- how: How is the viewer of emc2p's own schema and notes produced?
+- how_parent: emc2p_visualization
 """
 import sys
 

@@ -1,3 +1,10 @@
+"""Tests for emc2p.registry.Registry: storing, merging and viewing component tables.
+
+Components
+----------
+- how: How is the Registry checked?
+- how_parent: emc2p_storage_tests
+"""
 import ibis
 import pandas as pd
 import pytest

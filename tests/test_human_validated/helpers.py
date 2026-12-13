@@ -3,6 +3,11 @@
 `create_session` fixes create_agent_session's constructor to this repo's
 own .mcp.json -- emc2p's own dogfooding, exercising emc2p.mcp_server
 directly. Always the "mcp_client" driver; DeepSeek by default.
+
+Components
+----------
+- how: How do the live write tests share setup?
+- how_parent: emc2p_ai_access_tests
 """
 
 from pathlib import Path

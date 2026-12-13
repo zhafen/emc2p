@@ -3,6 +3,11 @@
 Given already-decided data, does the model still call update_registry
 correctly (component/field/value/entity)? Generic widgets isolate the
 write step from any reasoning about what to write.
+
+Components
+----------
+- how: How accurately does a live AI write through the MCP tools?
+- how_parent: emc2p_ai_access_tests
 """
 
 from pathlib import Path

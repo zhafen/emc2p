@@ -5,6 +5,11 @@ Uses `pytester` (an inner, isolated pytest run), since
 part of a real collection+run cycle. Inner test bodies are modeled on a
 write-accuracy check (recording a car's parking location, the actual
 motivating case) but kept deterministic and API-cost-free.
+
+Components
+----------
+- how: How are live trials checked?
+- how_parent: emc2p_testing_kit_tests
 """
 
 import csv

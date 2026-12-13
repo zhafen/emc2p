@@ -3,6 +3,11 @@ an emc2p registry, alongside `headless_session.HeadlessSession`.
 
 Nothing here knows about any downstream project's own component schema --
 a caller names the component types/fields it cares about itself.
+
+Components
+----------
+- how: How does a test check what the AI actually wrote?
+- how_parent: emc2p_live_testing_kit
 """
 
 from __future__ import annotations
@@ -37,6 +42,10 @@ def schema_exists(dsn: str, schema: str) -> bool:
     named one doesn't exist, or hitting a confusing raw `ibis` error
     partway through
     loading a nonexistent schema's tables.
+
+    Components
+    ----------
+    - how: How is a save's database namespace checked?
     """
     con = ibis.connect(dsn)
     return schema in con.list_databases()
@@ -55,6 +64,10 @@ def unexpected_components(registrar: "Registrar", alias: str, expected: set[str]
     showing up outside that set is a plausible misattribution candidate,
     not proof of one -- a legitimate write could add components beyond
     `expected` for reasons unrelated to any bug.
+
+    Components
+    ----------
+    - how: How are components the AI shouldn't have recorded found?
     """
     row = registrar.safe_view_entities(alias).to_dict()
     present = {
@@ -82,6 +95,10 @@ def write_time(registrar: "Registrar", component_type: str, alias: str) -> float
     resolves the right one. `.iloc[-1]` would silently trust that
     unspecified order to also be write order, which isn't guaranteed by
     anything `_view` does.
+
+    Components
+    ----------
+    - how: How is a component's most recent update moment found?
     """
     df = registrar.view(component_type, alias).to_pandas()
     if df.empty:

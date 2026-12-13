@@ -13,6 +13,11 @@ See tests/agents/test_tool_calling_loop.py's own TestTracePath for the
 fast, non-live mechanics of this same capability (mocked litellm) --
 this test is the real-model confirmation that a genuine DeepSeek
 completion produces trace events in the same shape.
+
+Components
+----------
+- how: How is a subagent's tracing checked live?
+- how_parent: emc2p_ai_access_tests
 """
 
 import asyncio
