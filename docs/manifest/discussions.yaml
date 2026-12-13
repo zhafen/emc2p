@@ -462,3 +462,18 @@ conversation_topics:
                   Recorded as a standing rule in CLAUDE.md: each turn,
                   add or update topic rows here, rebuild with
                   build_tree.py, and republish the artifact.
+
+workflow:
+    data:
+        - description: >
+              How changes move from a session into the main branches.
+    no_peer_review:
+        - topic:
+              prompt: >
+                  No peer review for now: change things as needed, and
+                  merge every PR open in this conversation once ready.
+              prompt_time: "2026-12-13T05:44:13Z"
+              response: >
+                  The three how-graph PRs (one per repository) had passing
+                  CI and no conflicts, and were merged. The conversation
+                  topics branch has no PR of its own yet.
