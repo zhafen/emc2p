@@ -102,6 +102,11 @@ main { padding-block: 14px 48px; }
 .kid .q { font-size: 13px; color: var(--muted); display: block; overflow-wrap: anywhere; margin-top: 2px; }
 .kid .count { font: 600 12px var(--font-mono); color: var(--c); white-space: nowrap; }
 .empty { color: var(--muted); padding: 12px 0; }
+/* View switch: one segmented control when the page holds several trees. */
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tabs[hidden] { display: none; }
+.tab { flex: 1; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
 
 /* Components of the selected node: questions first (each its own block, so a
    comment can anchor on it), then one collapsible group per component type. */
@@ -132,6 +137,7 @@ main { padding-block: 14px 48px; }
 
 <header><div class="wrap">
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
+  <div class="tabs" id="tabs" role="tablist" hidden></div>
   <div class="searchbox">
     <input id="search" type="search" placeholder="Find any node by name, question, or description…" autocomplete="off"
       role="combobox" aria-expanded="false" aria-controls="results">
@@ -147,7 +153,9 @@ main { padding-block: 14px 48px; }
 <script id="data" type="application/json">/*__DATA__*/null</script>
 <script>
 const DATA = JSON.parse(document.getElementById('data').textContent);
-const N = DATA.nodes, ROOT = DATA.root;
+// One tree, or several ({views: [{label, tree}]}) behind a view switch.
+const VIEWS = DATA.views || [{ label: null, tree: DATA }];
+let V = 0, N, ROOT, NOUN, parent, size, testedBy, memo, ALL;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
 const label = n => !n.location ? n.name
@@ -163,14 +171,11 @@ const kindBadge = n => (!n.kind || n.kind === 'concept' ? '' : `<span class="kin
   (n.validated ? '<span class="kind hvkind" title="In a test_human_validated / test_acceptance file or directory">★ human-validated</span>' : '');
 
 // Parent pointers and per-node subtree sizes.
-const parent = {}, size = {};
-Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { parent[c] = id; }));
+
 // Each node's tests split into human-validated (shown first, apart) and other.
 const own = (id, v) => (N[id].tests || []).filter(t => !!(N[t] && N[t].validated) === v);
 // Which nodes each test is linked to (a test can test more than one).
-const testedBy = {};
-Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
-const memo = {};
+
 // Distinct tests of kind `v` on a node's descendants, minus the node's own (each test counted once).
 const belowSet = (id, v) => memo[id + v] ??= new Set(N[id].children.flatMap(c => [...own(c, v), ...belowSet(c, v)]));
 const belowOf = (id, v) => { const mine = new Set(own(id, v)); return [...belowSet(id, v)].filter(t => !mine.has(t)).length; };
@@ -223,12 +228,28 @@ const compsHtml = id => {
   }
   return h;
 };
-const NOUN = DATA.child_noun || 'how';
+
 const sizeOf = id => size[id] ??= 1 + N[id].children.reduce((t, c) => t + sizeOf(c), 0);
 const pathTo = id => { const p = [id]; while (parent[p[0]]) p.unshift(parent[p[0]]); return p; };
-let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
-document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels`;
 document.getElementById('title').textContent = document.title;
+// Switch to view `v`: its nodes, and the lookups derived from them.
+function load(v) {
+  V = v; N = VIEWS[v].tree.nodes; ROOT = VIEWS[v].tree.root; NOUN = VIEWS[v].tree.child_noun || 'how';
+  parent = {}; size = {}; testedBy = {}; memo = {};
+  Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { parent[c] = id; }));
+  Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
+  let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
+  document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels`;
+  ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
+  document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', i === v));
+}
+const tabs = document.getElementById('tabs');
+if (VIEWS.length > 1) {
+  tabs.hidden = false;
+  tabs.innerHTML = VIEWS.map((w, i) => `<button class="tab" role="tab" data-view="${i}">${esc(w.label)}</button>`).join('');
+}
+// Hash: "#node" for one view, "#view/node" for several.
+const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;
 
 let path = [ROOT];
 const expanded = new Set();
@@ -266,7 +287,7 @@ function render() {
 
 function go(newPath, push = true) {
   path = newPath;
-  if (push) history.pushState({ path }, '', '#' + path[path.length - 1]);
+  if (push) history.pushState({ v: V, path }, '', hashFor(path[path.length - 1]));
   render();
   const cur = document.querySelector('.step.current');
   if (cur) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -281,13 +302,22 @@ document.addEventListener('keydown', e => {
   const s = e.target.closest && e.target.closest('[data-go]');
   if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(path.slice(0, +s.dataset.go + 1)); }
 });
-addEventListener('popstate', e => { path = (e.state && e.state.path) || pathFromHash(); render(); });
-const pathFromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return N[id] ? pathTo(id) : [ROOT]; };
+addEventListener('popstate', e => {
+  if (e.state && e.state.v !== undefined && e.state.v !== V) load(e.state.v);
+  path = (e.state && e.state.path) || pathFromHash(); render();
+});
+const pathFromHash = () => {
+  let h = decodeURIComponent(location.hash.slice(1));
+  const m = VIEWS.length > 1 && h.match(/^(\d+)\/(.*)$/);
+  if (m && VIEWS[+m[1]]) { if (+m[1] !== V) load(+m[1]); h = m[2]; }
+  return N[h] ? pathTo(h) : [ROOT];
+};
+tabs.addEventListener('click', e => { const t = e.target.closest('[data-view]'); if (t && +t.dataset.view !== V) { load(+t.dataset.view); go([ROOT]); } });
 
 // Search: jump straight to any node, opening the path down to it.
 const search = document.getElementById('search'), results = document.getElementById('results');
 let hits = [], hl = 0;
-const ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
+
 function showResults() {
   const q = search.value.trim().toLowerCase();
   hits = q ? ALL.filter(([, t]) => q.split(/\s+/).every(w => t.includes(w))).slice(0, 30).map(([id]) => id) : [];
@@ -309,7 +339,8 @@ search.addEventListener('keydown', e => {
 results.addEventListener('click', e => { const r = e.target.closest('[data-hit]'); if (r) pick(r.dataset.hit); });
 document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) { results.classList.remove('open'); search.setAttribute('aria-expanded', false); } });
 
+load(0);
 path = pathFromHash();
-history.replaceState({ path }, '', location.hash || '#' + ROOT);
+history.replaceState({ v: V, path }, '', hashFor(path[path.length - 1]));
 render();
 </script>

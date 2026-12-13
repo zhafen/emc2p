@@ -352,3 +352,18 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
     html = render_tree_html(tree, "Topics")
     assert "<title>Topics</title>" in html and "Should status say who responds?" in html
+
+
+def test_render_trees_html_embeds_every_view_behind_a_switch():
+    import json
+    import re
+    from emc2p.entity_graph import render_trees_html
+
+    def tree(name):
+        return {"root": "r", "nodes": {"r": dict(name=name, question=None, children=[])}}
+
+    html = render_trees_html([("Topics", tree("t")), ("How", tree("h"))], "Both")
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    assert [v["label"] for v in data["views"]] == ["Topics", "How"]
+    assert data["views"][1]["tree"]["nodes"]["r"]["name"] == "h"
+    assert "<title>Both</title>" in html and 'id="tabs"' in html

@@ -287,7 +287,10 @@ how_chain:
                   generalized drill-down viewer, so one artifact can
                   switch between the how hierarchy and the parent
                   hierarchy.
-              status: open
+              answer: >
+                  Yes: merged into one artifact with a view switch between
+                  the conversation topics and the how graph.
+              status: answered
         - topic:
               prompt: >
                   The how chain doesn't cover emc2p? If so, change that.
@@ -297,6 +300,15 @@ how_chain:
                   tracked line included, so the merge question's
                   precondition is met. The question stays open for the
                   merge decision itself.
+        - topic:
+              prompt: >
+                  Go ahead and merge the how graph and conversation topics
+                  into one artifact with a view switch.
+              prompt_time: "2026-12-13T05:41:38Z"
+              response: >
+                  render_trees_html and merge_views.py put several trees
+                  in one drill-down page behind a tab switch; the
+                  Conversation Topics artifact now holds both views.
 how_graph:
     data:
         - description: >

@@ -8,13 +8,15 @@ Usage: uv run python apps/entity_graph/build_tree.py [--relation R] [--subtitle 
 whose latest text is shown under each node, --noun labels a node's
 children (default "child"), --title the page. ROOTS is as for
 build_how_tree.py (``-`` for every parentless entity with children), and
-``py:DIR`` paths expand the same way.
+``py:DIR`` paths expand the same way. An OUT ending in ``.json`` gets the
+tree itself, for merge_views.py.
 
 Components
 ----------
 - how: How is a drill-down page for any entity hierarchy made from the command line?
 - how_parent: emc2p_visualization
 """
+import json
 import sys
 from pathlib import Path
 
@@ -36,5 +38,5 @@ if __name__ == "__main__":
     tree = registry_to_tree(Registrar.from_manifest(manifests).registry, relation=opts["--relation"],
                             root=None if root == "-" else root.split(","), subtitle=opts["--subtitle"],
                             child_noun=opts["--noun"])
-    Path(out).write_text(render_tree_html(tree, opts["--title"]))
+    Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json") else render_tree_html(tree, opts["--title"]))
     print(f"wrote {out} ({len(tree['nodes'])} nodes)")

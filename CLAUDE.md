@@ -58,9 +58,14 @@ about to bump their pin to pick it up.
 discussed (``topic`` rows: prompt, prompt_time, response; open decisions
 as ``question`` rows). At the end of every turn that raises a topic or
 answers a question, add or update its rows there, rebuild the page, and
-republish the Conversation Topics artifact:
+republish the Conversation Topics artifact. The page also holds the
+joined how graph behind a view switch: rebuild its JSON (the joined
+build across the sibling checkouts, with an OUT ending in ``.json``) only
+when how data changed, and reuse the last one otherwise.
 
 ```bash
 uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
-  --title "Conversation Topics" OUT.html - docs/manifest/discussions.yaml
+  topics.json - docs/manifest/discussions.yaml
+uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversation Topics" \
+  "Conversation topics=topics.json" "How graph=how.json"
 ```

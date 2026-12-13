@@ -543,6 +543,9 @@ def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
 def render_tree_html(tree: dict, title: str = "Tree") -> str:
     """Embed a tree (from `registry_to_tree` or `registry_to_how_tree`) into the drill-down viewer, returning standalone HTML.
 
+    `tree` may instead be ``{"views": [{"label", "tree"}, ...]}``, as
+    `render_trees_html` builds, for several trees behind a view switch.
+
     Components
     ----------
     - how: How is any entity hierarchy viewed in a browser?
@@ -551,6 +554,17 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
+
+
+def render_trees_html(views, title: str = "Trees") -> str:
+    """Embed several trees in one drill-down page with a view switch; `views` is ``[(label, tree), ...]``.
+
+    Components
+    ----------
+    - how: How can several hierarchies share one page, a switch away?
+    - how_parent: emc2p_visualization
+    """
+    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views]}, title)
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:

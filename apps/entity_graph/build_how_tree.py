@@ -4,13 +4,15 @@ Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html ROOTS MANIFEST
 
 ROOTS is one root entity key, several joined by commas, or ``-`` for every
 parentless entity with children. Pass every project's manifest/code
-directories together to get one joined graph.
+directories together to get one joined graph. An OUT ending in ``.json``
+gets the tree itself, for merge_views.py.
 
 Components
 ----------
 - how: How is a how graph built from the command line?
 - how_parent: emc2p_visualization
 """
+import json
 import sys
 from pathlib import Path
 
@@ -34,5 +36,5 @@ if __name__ == "__main__":
     out, root, manifests = sys.argv[1], sys.argv[2], expand(sys.argv[3:])
     tree = registry_to_how_tree(Registrar.from_manifest(manifests).registry,
                                  root=None if root == "-" else root.split(","))
-    Path(out).write_text(render_how_tree_html(tree))
+    Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json") else render_how_tree_html(tree))
     print(f"wrote {out} ({len(tree['nodes'])} nodes)")
