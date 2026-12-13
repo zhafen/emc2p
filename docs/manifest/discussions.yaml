@@ -1,156 +1,418 @@
 file_info:
     - description: >
-          Design-conversation topics recorded as entities, with each
-          question still open for the user stored as a ((question))
-          component on its topic. Sub-topics nest under their parent
-          topic. The entity-graph viewer badges entities with open
-          questions. New topics/questions can be written through the MCP
-          update_registry tool and viewed with export_graph; persist them
-          here so they survive beyond the session's registry.
+          Conversation topics recorded as entities so nothing
+          discussed is lost in chat. Each exchange is a ((topic))
+          row (the prompt, when it was made, and the response, null
+          until given); anything still awaiting a decision is a
+          ((question)) on the same entity, and status: open means it
+          is waiting for a response. Sub-topics nest under their
+          parent topic. Rendered as the Conversation Topics artifact
+          with apps/entity_graph/build_tree.py (relation parent,
+          subtitle topic). Topics recorded before the topic
+          component existed take their prompt_time from when they
+          were first written down.
     - file_info
 
 entity_graph_viewer:
     data:
         - description: >
-              Mobile entity-graph viewer (emc2p.entity_graph), built from
-              any registry: docs/manifest via apps/entity_graph/build.py,
-              or a live MCP session's registry via the export_graph tool.
+              Mobile entity-graph viewer (emc2p.entity_graph),
+              built from any registry: docs/manifest via
+              apps/entity_graph/build.py, or a live MCP
+              session's registry via the export_graph tool.
     viewer_layout:
-        - description: >
-              Entities drawn as stacked rectangles, with edges routed
-              through a left gutter.
+        - topic:
+              prompt: >
+                  How should entities and their relations be
+                  laid out on a phone?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  Entities drawn as stacked rectangles, with
+                  edges routed through a left gutter.
     viewer_ordering:
-        - description: >
-              emc2p.yaml's entities come first; within a file, top-level
-              entities with a ((requirement)) come first (so the
-              tool_for_data_driven_mcps tree leads); otherwise entities
-              with the most descendants come first.
+        - topic:
+              prompt: Which entities should the graph list first?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  emc2p.yaml's entities come first; within a
+                  file, top-level entities with a
+                  ((requirement)) come first (so the
+                  tool_for_data_driven_mcps tree leads);
+                  otherwise entities with the most
+                  descendants come first.
     viewer_selection:
-        - description: >
-              Selecting an entity only highlights it and its edges rather
-              than filtering the graph.
+        - topic:
+              prompt: >
+                  Should selecting an entity filter the
+                  graph or just highlight it?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  Selecting an entity only highlights it and
+                  its edges rather than filtering the graph.
     doubled_edges:
-        - description: >
-              A pair linked by both parent and requirement/solution used
-              to draw two overlapping edges; now drawn as one line.
+        - topic:
+              prompt: Why do some pairs show two overlapping edges?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  A pair linked by both parent and
+                  requirement/solution used to draw two
+                  overlapping edges; now drawn as one line.
     live_registrar_vs_per_build_ingestion:
-        - description: >
-              Resolved by issue 26: the graph is exported from a live
-              Registrar (registry_to_graph / render_graph_html, and the
-              export_graph MCP tool), so edits made through
-              update_registry show up without re-ingesting the manifest.
-              build.py remains a thin CLI wrapper for the static case.
+        - topic:
+              prompt: >
+                  Should the graph come from a live registry
+                  or be rebuilt from the manifest each time?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  Resolved by issue 26: the graph is
+                  exported from a live Registrar
+                  (registry_to_graph / render_graph_html,
+                  and the export_graph MCP tool), so edits
+                  made through update_registry show up
+                  without re-ingesting the manifest.
+                  build.py remains a thin CLI wrapper for
+                  the static case.
     builtin_definitions_visibility:
-        - description: >
-              Whether builtin component-type definitions should be shown
-              alongside project entities.
+        - topic:
+              prompt: >
+                  Should builtin component definitions show
+                  alongside project entities?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: >
+                  Whether builtin component-type definitions
+                  should be shown alongside project
+                  entities.
         - question:
               value: Hide builtin component definitions by default?
               suggestion: >
-                  Yes: hide them behind a toggle; they are reference
-                  material and roughly a third of the nodes.
+                  Yes: hide them behind a toggle; they are
+                  reference material and roughly a third of
+                  the nodes.
               answer: >
-                  Yes. The viewer hides builtins.* entities unless the
-                  Builtins chip is on or a builtin file chip is selected.
+                  Yes. The viewer hides builtins.* entities
+                  unless the Builtins chip is on or a
+                  builtin file chip is selected.
               status: answered
     wide_screen_side_panel:
-        - description: >
-              How the side panel behaves on wide screens.
+        - topic:
+              prompt: How should the side panel behave on wide screens?
+              prompt_time: '2026-11-14T20:42:09Z'
+              response: How the side panel behaves on wide screens.
         - question:
               value: >
-                  On wide screens, should the side panel wait for
-                  "Details" like it does on mobile?
+                  On wide screens, should the side panel
+                  wait for "Details" like it does on mobile?
               suggestion: >
-                  Yes: one consistent interaction across screen sizes,
-                  and the list gets the full width until details are
-                  wanted.
+                  Yes: one consistent interaction across
+                  screen sizes, and the list gets the full
+                  width until details are wanted.
               answer: >
-                  Yes. On wide screens the panel stays closed until
-                  Details is pressed, then slides in from the right.
+                  Yes. On wide screens the panel stays
+                  closed until Details is pressed, then
+                  slides in from the right.
               status: answered
     full_project_graph:
-        - description: >
-              Generated a graph of every emc2p entity (docs/manifest plus
-              builtins) with build.py and published it as an Artifact.
-              The merged viewer listed getter_api_design first, which
-              prompted the requirements-first ordering in viewer_ordering.
+        - topic:
+              prompt: >
+                  Generate a graph of every emc2p entity and
+                  publish it.
+              prompt_time: '2026-11-15T00:03:18Z'
+              response: >
+                  Generated a graph of every emc2p entity
+                  (docs/manifest plus builtins) with
+                  build.py and published it as an Artifact.
+                  The merged viewer listed getter_api_design
+                  first, which prompted the requirements-
+                  first ordering in viewer_ordering.
     conversation_topics_as_nodes:
-        - description: >
-              Design conversations are recorded here as topic entities so
-              they appear as nodes in the graph alongside the project's
-              requirements and solutions.
+        - topic:
+              prompt: >
+                  Record design conversations so they show
+                  up in the graph.
+              prompt_time: '2026-11-15T00:03:18Z'
+              response: >
+                  Design conversations are recorded here as
+                  topic entities so they appear as nodes in
+                  the graph alongside the project's
+                  requirements and solutions.
     question_suggestion_field:
-        - description: >
-              ((question)) gained a ``suggestion`` field: whoever records a
-              question (e.g. Claude) fills in a recommended answer.
+        - topic:
+              prompt: Have whoever records a question suggest an answer.
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  ((question)) gained a ``suggestion``
+                  field: whoever records a question (e.g.
+                  Claude) fills in a recommended answer.
     drill_down_how_viewer:
-        - description: >
-              A second viewer (how_tree.html, registry_to_how_tree) for how
-              chains. Starts at the root; selecting a node stacks it onto a
-              path shown with numbered, colored depth markers instead of
-              indentation, and lists its children below. Search jumps to
-              any node.
+        - topic:
+              prompt: >
+                  Build a viewer for how chains that drills
+                  down one level at a time.
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  A second viewer (how_tree.html,
+                  registry_to_how_tree) for how chains.
+                  Starts at the root; selecting a node
+                  stacks it onto a path shown with numbered,
+                  colored depth markers instead of
+                  indentation, and lists its children below.
+                  Search jumps to any node.
     conversation_topics_artifact:
-        - description: >
-              This file is published on its own as a conversation-topics
-              artifact, separate from the full project graph.
+        - topic:
+              prompt: >
+                  Publish the conversation topics as their
+                  own artifact.
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  This file is published on its own as a
+                  conversation-topics artifact, separate
+                  from the full project graph.
 
 how_chain:
     data:
         - description: >
-              Breaking a package's mission down, one "how" at a time, to
-              files and then every object in them. Tried first on emc2p (iacs
-              poc/how_chain), then on story-simulator (docs/how_chain).
+              Breaking a package's mission down, one "how" at a
+              time, to files and then every object in them.
+              Tried first on emc2p, as a proof of concept in a
+              downstream project, then on a downstream project
+              itself.
     how_chain_format:
-        - description: >
-              Concept entities own ``how`` links down to the file level;
-              below that, generated ``how_link`` rows (explicit source and
-              value) link files, classes and functions, since neither end
-              of those links can own a component from YAML.
+        - topic:
+              prompt: >
+                  How should how links be stored below the
+                  concept level?
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  Concept entities own ``how`` links down to
+                  the file level; below that, generated
+                  ``how_link`` rows (explicit source and
+                  value) link files, classes and functions,
+                  since neither end of those links can own a
+                  component from YAML.
     undocumented_objects:
-        - description: >
-              emc2p only loads Python objects that have a docstring.
+        - topic:
+              prompt: What happens to objects without docstrings?
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  emc2p only loads Python objects that have
+                  a docstring.
         - question:
               value: How should objects without docstrings be covered?
               suggestion: >
-                  Add minimal one-line docstrings, as the iacs experiment
-                  did on its vendored copy.
+                  Add minimal one-line docstrings, as the
+                  proof of concept did on its vendored copy.
               answer: >
-                  Added docstrings (~100 objects in story-simulator).
+                  Added docstrings (~100 objects in a
+                  downstream project).
               status: answered
     full_object_coverage:
-        - description: >
-              The chain covers every object, nested functions and module/
-              class variables included. Variables can't carry docstrings,
-              so each gets a generated stand-in entity described by the
-              comment above it. Excluded: function locals, __iacs__,
-              __main__ guards, entities inside scenario YAML, repo config.
+        - topic:
+              prompt: >
+                  Should the chain reach every object,
+                  variables included?
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  The chain covers every object, nested
+                  functions and module/ class variables
+                  included. Variables can't carry
+                  docstrings, so each gets a generated
+                  stand-in entity described by the comment
+                  above it. Excluded: function locals,
+                  __iacs__, __main__ guards, entities inside
+                  scenario YAML, repo config.
     function_quality_split:
-        - description: >
-              Below the mission, two nodes: function (game-master
-              interface, world state, event-driven simulation, AI judgment)
-              and quality (verification, development tooling).
+        - topic:
+              prompt: >
+                  How should the levels just below the
+                  mission be split?
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  Below the mission, two nodes: function
+                  (game-master interface, world state,
+                  event-driven simulation, AI judgment) and
+                  quality (verification, development
+                  tooling).
         - question:
               value: >
-                  Should quality also hold runtime qualities (e.g.
-                  self-consistency, cost), not just tests and tooling?
+                  Should quality also hold runtime qualities
+                  (e.g. self-consistency, cost), not just
+                  tests and tooling?
               suggestion: >
-                  Yes, eventually: add quality concepts that point at the
-                  checks that enforce them, once a node may have more than
-                  one parent (or via a separate cross-link).
+                  Yes, eventually: add quality concepts that
+                  point at the checks that enforce them,
+                  once a node may have more than one parent
+                  (or via a separate cross-link).
               status: open
     text_reduction:
-        - description: >
-              Shorter concept descriptions and questions; how_link.question
-              is optional and only hand-worded questions are kept, since a
-              generic one just repeated the value's name.
+        - topic:
+              prompt: >
+                  Make the concept descriptions and
+                  questions shorter.
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  Shorter concept descriptions and
+                  questions; how_link.question is optional
+                  and only hand-worded questions are kept,
+                  since a generic one just repeated the
+                  value's name.
     entity_graph_vs_how_tree:
-        - description: >
-              The project graph and the how chain are separate artifacts
-              with separate viewers.
+        - topic:
+              prompt: >
+                  Should the project graph and the how chain
+                  be one artifact?
+              prompt_time: '2026-11-15T06:16:27Z'
+              response: >
+                  The project graph and the how chain are
+                  separate artifacts with separate viewers.
         - question:
-              value: Should they merge into one artifact with two views?
+              value: >
+                  Should they merge into one artifact with
+                  two views?
               suggestion: >
-                  Not yet: keep them separate until the how chain covers
-                  emc2p too, then add a view switch.
+                  Not yet: keep them separate until the how
+                  chain covers emc2p too, then add a view
+                  switch.
+              status: open
+how_graph:
+    data:
+        - description: >
+              The how graph: every entity states the need it meets as a
+              ((how)) question and names what it serves with
+              ((how_parent)), from each project's mission down to every
+              file. Successor to how_chain, extended across emc2p and its
+              downstream projects as one joined graph.
+    how_components:
+        - topic:
+              prompt: >
+                  Store the how graph as a how component (the need,
+                  phrased as a how question) plus a hierarchy relation,
+                  covering every repository and the component definitions.
+              prompt_time: "2026-12-12T22:21:59Z"
+              response: >
+                  Each entity owns ((how)) and ((how_parent)) (a
+                  directed_relation with an optional note). The graph is a
+                  DAG with several roots; Python classes and functions
+                  default to their container; links between projects live
+                  in separate join files, and builtin definitions get how
+                  data through same_as so the builtins stay unchanged.
+    docstring_attachment:
+        - topic:
+              prompt: >
+                  Attach how data through docstrings or a Python component
+                  inside the function, preferring docstrings.
+              prompt_time: "2026-12-12T22:28:54Z"
+              response: >
+                  A docstring Components section by default; an __iacs__
+                  dict only where a docstring doubles as an MCP tool
+                  description.
+    notable_entity_scope:
+        - topic:
+              prompt: >
+                  Add how components to every notable entity: concepts,
+                  modules, component definitions and documented public
+                  classes and functions.
+              prompt_time: "2026-12-12T22:34:02Z"
+              response: >
+                  Done for every project, private helpers, individual
+                  tests and variables excluded at first; line coverage
+                  later gave every tracked file a place.
+    one_pr_per_repo:
+        - topic:
+              prompt: >
+                  Open one pull request per repository and share the graph
+                  as an artifact.
+              prompt_time: "2026-12-12T23:09:42Z"
+              response: >
+                  One PR per repository; the joined graph is published as
+                  the How graph artifact.
+    question_rules:
+        - topic:
+              prompt: >
+                  Every question must start with How and answer an outside
+                  need, and must never name its own entity or its
+                  children. Bring every project's naming in line with
+                  emc2p's.
+              prompt_time: "2026-12-12T23:15:03Z"
+              response: >
+                  audit_how_tree flags self and child references; 98
+                  questions were rewritten and project concept names now
+                  share one prefix convention per project.
+    no_pronouns_and_validators:
+        - topic:
+              prompt: >
+                  No pronouns in how questions. Add validators to the
+                  rules where feasible, loading the data through the emc2p
+                  registry.
+              prompt_time: "2026-12-13T00:49:31Z"
+              response: >
+                  New pattern and forbidden_pattern field constraints;
+                  how.value carries the How-form and no-pronoun rules, and
+                  audit_how reads their invalid_field rows from the
+                  registry. 101 questions were rewritten. The reference
+                  rule stays a tree audit, since it compares neighbours.
+    line_coverage:
+        - topic:
+              prompt: >
+                  Add coverage validation so every line is represented in
+                  the how graph.
+              prompt_time: "2026-12-13T00:53:39Z"
+              response: >
+                  how_coverage and audit_how.py --repo list tracked files
+                  no node accounts for. 47% of lines had none; stand-ins
+                  for every remaining file brought that to zero.
+    cross_project_mission_links:
+        - topic:
+              prompt: >
+                  Why does emc2p_mission appear inside a downstream
+                  project's path?
+              prompt_time: "2026-12-13T00:57:28Z"
+              response: >
+                  Join files make it a child of each downstream project's
+                  storage need as well as a root. Kept as is.
+
+conversation_topics:
+    data:
+        - description: >
+              This living record of conversation topics, rendered as the
+              Conversation Topics artifact.
+    topics_artifact_defined:
+        - topic:
+              prompt: >
+                  Is there an ongoing topics artifact, and has it been
+                  defined?
+              prompt_time: "2026-12-13T01:15:26Z"
+              response: >
+                  Only a precursor: a Conversation Topics graph page built
+                  from this file, not kept up to date.
+    topic_component_and_tree_viewer:
+        - topic:
+              prompt: >
+                  Make the topics a living artifact built on the how-graph
+                  infrastructure, generalized to any entity: a node shows
+                  its components when selected and expands to its
+                  children. Add a topic component (prompt, prompt time,
+                  response) and a question status saying whether a
+                  response is needed.
+              prompt_time: "2026-12-13T04:16:55Z"
+              response: >
+                  registry_to_tree and build_tree.py show any hierarchy
+                  with every component on each node; questions render as
+                  answerable blocks and open ones are badged. ((topic))
+                  added; ((question)) already had status open/answered.
+    topics_branch:
+        - topic:
+              prompt: Start the topics conversion on a new branch.
+              prompt_time: "2026-12-13T04:26:04Z"
+              response: >
+                  This file was converted to topic rows on its own branch
+                  and PR, apart from the how-graph PRs.
+        - question:
+              value: >
+                  Should a new topic be added to this file at the end of
+                  every turn that raises one, and the artifact republished
+                  each time?
+              suggestion: >
+                  Yes: record and republish whenever a turn raises a new
+                  topic or answers a question, so the page never lags the
+                  chat.
               status: open
