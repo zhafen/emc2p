@@ -84,7 +84,7 @@ class GetterResult:
 
         Components
         ----------
-        - how: How can a caller keep composing a query before it runs?
+        - how: How can a caller keep composing a query before the query runs?
         """
         return self._table
 
@@ -279,7 +279,7 @@ class Registry:
 
         Components
         ----------
-        - how: How can a component type exist before it has data?
+        - how: How can a component type exist before having data?
         """
         if component_type in self._component_types:
             return
@@ -600,7 +600,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is a component type read with its fields joined?
+        - how: How is a component type read with the type's fields joined?
         """
         return GetterResult(self._view(component_type, self._table_or_declared, entity))
 
@@ -731,7 +731,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is an entity read made safe when it may not exist?
+        - how: How is an entity read made safe when the entity may not exist?
         """
         try:
             return self.view_entities(entity)
@@ -1160,7 +1160,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is an entity reference turned into its id?
+        - how: How is an entity reference turned into an id?
         """
         if "entity_id" not in self._components:
             return None

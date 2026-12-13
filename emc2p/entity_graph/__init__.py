@@ -301,15 +301,14 @@ def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
 
 
 def audit_how_tree(tree: dict) -> list[dict]:
-    """Check every ``how`` question in `tree` (from `registry_to_how_tree`) against the how rules.
+    """Check that no ``how`` question in `tree` (from `registry_to_how_tree`) loops back on itself.
 
-    1. ``how_form``: a question starts with "How" and ends with one "?" --
-       it asks how an outside need gets met.
-    2. ``self_reference`` / ``child_reference``: a question never names its
-       own entity or one of its children (every significant word of the
-       name appearing, as the same word or one sharing its first five
-       letters, e.g. ``save``/``saved``) -- the need comes from outside, so
-       naming the answer would loop back on itself.
+    ``self_reference`` / ``child_reference``: a question never names its own
+    entity or one of its children (every significant word of the name
+    appearing, as the same word or one sharing its first five letters, e.g.
+    ``save``/``saved``) -- the need comes from outside, so naming the answer
+    would loop back on itself. The per-question rules (form, no pronouns)
+    are field validators on ``how`` instead; `audit_how` reports both.
 
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
@@ -324,19 +323,107 @@ def audit_how_tree(tree: dict) -> list[dict]:
         q = n.get("question")
         if not q:
             continue
-        if not q.startswith("How ") or not q.endswith("?") or q.count("?") != 1:
-            out.append(dict(id=i, name=n["name"], question=q, rule="how_form",
-                            detail='must start with "How" and end with one "?"'))
         said = {_stem(w) for w in _words(q)[1:]}  # past the leading "How"
+
         def named(stems):
             return bool(stems) and all(any(_same_word(t, w) for w in said) for t in stems)
 
-        own = _name_stems(n, prefixes)
-        if named(own):
+        if named(_name_stems(n, prefixes)):
             out.append(dict(id=i, name=n["name"], question=q, rule="self_reference", detail=n["name"]))
         for c in n["children"]:
             if named(_name_stems(nodes[c], prefixes)):
                 out.append(dict(id=i, name=n["name"], question=q, rule="child_reference", detail=nodes[c]["name"]))
+    return out
+
+
+_HOW_FIELD_RULES = {"pattern": ("how_form", 'must start with "How" and end with its only "?"'),
+                    "forbidden_pattern": ("pronoun", "must name things, not use pronouns")}
+
+
+def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
+    """Check `registry`'s how graph against every how rule; return ``(tree, violations)``.
+
+    The per-question rules are the ``how`` component's own field validators
+    (``pattern``, ``forbidden_pattern``), already run when the registry was
+    loaded and recorded as ``invalid_field`` rows; the rules relating a
+    question to its neighbours come from `audit_how_tree`. `root` is as for
+    `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
+
+    Components
+    ----------
+    - how: How are the how rules checked across a whole graph?
+    - how_parent: emc2p_how_graph
+    """
+    tree = registry_to_how_tree(registry, root=root)
+    nodes = tree["nodes"]
+    out = []
+    if "invalid_field" in registry.component_types:
+        bad = registry.get("invalid_field").to_pandas()
+        for row in bad[bad["component_type"] == "how"].to_dict("records"):
+            rule, detail = _HOW_FIELD_RULES.get(row.get("error_type"), (row.get("error_type"), ""))
+            n = nodes.get(row["entity_id"], {})
+            out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
+                            question=row.get("value"), rule=rule, detail=detail))
+    return tree, out + audit_how_tree(tree)
+
+
+def _repo_root(path: str) -> str | None:
+    """The nearest directory at or above `path` holding a ``.git`` entry."""
+    d = os.path.dirname(os.path.abspath(path))
+    while d != os.path.dirname(d):
+        if os.path.exists(os.path.join(d, ".git")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
+    """List the git-tracked text files under `repo_roots` that `tree` doesn't represent.
+
+    A file is represented, all its lines with it, when a node of `tree` is a
+    Python entity defined in it, is defined in it (e.g. a how-graph YAML
+    file), or names it or a folder holding it with ``source_file`` (a path
+    relative to the repo holding the node's own definition). Empty and
+    binary files need no node. Returns ``{"file", "lines"}`` dicts, by path.
+
+    Components
+    ----------
+    - how: How is every line of a project checked for a place in the how graph?
+    - how_parent: emc2p_how_graph
+    """
+    import subprocess
+
+    ids = registry.get("entity_id").to_pandas()
+    defined_in = {r.value: os.path.abspath(str(r.filepath)) for r in ids.itertuples() if _clean(r.filepath)}
+    named: dict = {}
+    if "source_file" in registry.component_types:
+        for row in registry.get("source_file").to_pandas().to_dict("records"):
+            if _clean(row.get("value")):
+                named.setdefault(row["entity_id"], []).append(str(row["value"]).split("::")[0])
+    covered = set()
+    for i in tree["nodes"]:
+        f = defined_in.get(i)
+        if not f:
+            continue
+        covered.add(f)
+        root = _repo_root(f)
+        for rel in named.get(i, []):
+            if root:
+                covered.add(os.path.normpath(os.path.join(root, rel)))
+    out = []
+    for root in repo_roots:
+        root = os.path.abspath(root)
+        listed = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True)
+        for rel in listed.stdout.splitlines():
+            path = os.path.join(root, rel)
+            if not os.path.isfile(path):
+                continue
+            data = Path(path).read_bytes()
+            if not data.strip() or b"\0" in data:
+                continue
+            if any(path == c or path.startswith(c + os.sep) for c in covered):
+                continue
+            out.append(dict(file=path, lines=data.count(b"\n") + (not data.endswith(b"\n"))))
     return out
 
 

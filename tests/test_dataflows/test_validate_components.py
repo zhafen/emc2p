@@ -152,6 +152,20 @@ class TestValidationResults:
         assert df.iloc[0]["error_type"] == "range"
         assert df.iloc[0]["value"] == "cosmic_horror"
 
+    def test_pattern_and_forbidden_pattern_violations_collected(self):
+        """A str value must match ``pattern`` and must not match ``forbidden_pattern``."""
+        components = {"how": _make_component_table([
+            {"entity_id": "e1", "component_index": 0, "value": "How is the world saved?"},
+            {"entity_id": "e2", "component_index": 0, "value": "What now?"},
+            {"entity_id": "e3", "component_index": 0, "value": "How is it saved?"},
+        ])}
+        row = self._field_row("eid_how", "value", field_type="str", nullable=True)
+        row.update(pattern=r"^How [^?]*\?$", forbidden_pattern=r"(?i)\b(it|this)\b")
+        _, invalid = _call(components, [row], [self._entity_id_row("eid_how", "how")])
+        df = invalid.execute()
+        assert sorted(zip(df["entity_id"], df["error_type"])) == [
+            ("e2", "pattern"), ("e3", "forbidden_pattern")]
+
     def test_valid_range_produces_no_violation(self):
         """Values within a categorical range produce no violations."""
         components = {"food": _make_component_table([

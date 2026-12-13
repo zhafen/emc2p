@@ -149,7 +149,7 @@ class Registrar:
 
         Components
         ----------
-        - how: How is a write checked before it lands?
+        - how: How is a write checked before landing?
         """
         import yaml as _yaml
 

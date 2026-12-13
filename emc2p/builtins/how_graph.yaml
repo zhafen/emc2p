@@ -19,8 +19,13 @@ how:
     - parent: value
     - field:
           value:
-              description: The how question.
+              description: >
+                  The how question. It starts with "How", ends with its only
+                  "?", and uses no pronouns: the entity it asks about is
+                  named, not "it"/"this", and the asker isn't "we"/"you".
               type: str
+              pattern: '^How [^?]*\?$'
+              forbidden_pattern: '(?i)\b(it|its|itself|they|them|their|theirs|themselves|he|him|his|she|her|hers|we|us|our|ours|you|your|yours|i|me|my|this|these|those)\b'
 
 how_parent:
     - description: >

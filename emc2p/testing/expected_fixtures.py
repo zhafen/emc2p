@@ -322,7 +322,7 @@ class ExpectedValueChecker(NodeExecutionHook):
 
     Components
     ----------
-    - how: How is every dataflow node checked as it runs?
+    - how: How is every dataflow node checked while running?
     """
 
     def __init__(

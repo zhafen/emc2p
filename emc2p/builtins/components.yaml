@@ -188,6 +188,18 @@ data_structure:
                   description: >
                       A data structure specifying the allowed values for the field. If a
                       list, then the type should be categorical or a child of that type.
+              pattern:
+                  description: >
+                      A regular expression a str value must contain a match for
+                      (e.g. '^How [^?]*\?$'); a value with no match is recorded
+                      as an ((invalid_field)) row with error_type "pattern".
+                  type: str
+              forbidden_pattern:
+                  description: >
+                      A regular expression a str value must not contain a match
+                      for; a value that matches is recorded as an
+                      ((invalid_field)) row with error_type "forbidden_pattern".
+                  type: str
               units:
                   description: >
                       Units used for the field, if they exist.

@@ -10,7 +10,7 @@ inside `Registrar.update()`'s own ETL, so it isn't duplicated here.
 
 Components
 ----------
-- how: How are careless writes caught before they land?
+- how: How are careless writes caught before landing?
 - how_parent: emc2p_ai_access
 """
 
@@ -85,7 +85,7 @@ def component_types_defined_inline(parsed: dict) -> set[str]:
 
     Components
     ----------
-    - how: How are component types a write defines itself found?
+    - how: How are component types declared within the same write found?
     """
     defined: set[str] = set()
     for alias, value in parsed.items():

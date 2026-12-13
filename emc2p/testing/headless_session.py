@@ -155,7 +155,7 @@ class ClaudeHeadlessProvider(HeadlessProvider):
 
         Components
         ----------
-        - how: How is a nested Claude session kept from inheriting this one?
+        - how: How is a nested Claude session kept from inheriting the parent session's environment?
         """
         return {k: v for k, v in env.items() if not k.startswith("CLAUDE") and k != "AI_AGENT"}
 
@@ -221,7 +221,7 @@ class CopilotHeadlessProvider(HeadlessProvider):
 
         Components
         ----------
-        - how: How is a nested Copilot session kept from inheriting this one?
+        - how: How is a nested Copilot session kept from inheriting the parent session's environment?
         """
         blocked_prefixes = ("COPILOT_", "GITHUB_COPILOT_", "AI_AGENT")
         return {k: v for k, v in env.items() if not any(k.startswith(p) for p in blocked_prefixes)}

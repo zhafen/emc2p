@@ -29,7 +29,7 @@ def register_dataflow_package(name: str) -> None:
 
     Components
     ----------
-    - how: How can a project add its own dataflows?
+    - how: How can a project add new dataflows?
     """
     if name not in _DATAFLOW_BASE_PACKAGES:
         _DATAFLOW_BASE_PACKAGES.append(name)

@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How do child definitions get the fields their parents declare?
+- how: How do child definitions get the fields parent definitions declare?
 - how_parent: emc2p_derivation
 """
 import pandas as pd
@@ -22,7 +22,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: How does inheritance get its input tables?
+    - how: How does inheritance get input tables?
     """
     return {ct: registry.get(ct) for ct in INPUT_COMPONENT_TYPES}
 

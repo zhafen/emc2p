@@ -27,7 +27,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: How does resolution get its input tables?
+    - how: How does resolution get input tables?
     """
     return registry._components
 

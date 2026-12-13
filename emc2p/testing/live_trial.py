@@ -57,7 +57,7 @@ class LiveTrial:
 
     Components
     ----------
-    - how: How does a repeated live test see its attempt number and record?
+    - how: How does a repeated live test see the attempt number and record?
     """
 
     number: int
@@ -71,7 +71,7 @@ def pytest_runtest_makereport(item, call):
 
     Components
     ----------
-    - how: How does a trial learn whether it passed?
+    - how: How does a trial learn whether the trial passed?
     """
     outcome = yield
     report = outcome.get_result()

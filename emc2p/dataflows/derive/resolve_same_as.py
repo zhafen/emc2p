@@ -50,7 +50,7 @@ def same_as_resolved_registry(registry: Registry, existing_registry: Registry = 
 
     Components
     ----------
-    - how: How are same_as owners merged into their targets?
+    - how: How are same_as owners merged into the targets?
     """
     components = registry._components
     if "same_as" not in components:

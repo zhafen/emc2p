@@ -228,7 +228,7 @@ def test_registry_to_how_tree_joins_projects(tmp_path):
     assert registry_to_how_tree(reg, root="up_mission")["nodes"][part]["question"] == "How part?"
 
 
-def test_audit_how_tree_flags_form_and_self_references():
+def test_audit_how_tree_flags_self_and_child_references():
     from emc2p.entity_graph import audit_how_tree
 
     def node(name, q, children=()):
@@ -238,28 +238,78 @@ def test_audit_how_tree_flags_form_and_self_references():
         "m": node("acme_mission", "How do people get value?", ["s", "x"]),
         "s": node("acme_save_file", "How are saved files written for the world?", ["w"]),
         "w": node("write_world", "How does the world get to disk?"),
-        "x": node("export", "What does export do?"),
+        "x": node("export", "How does export work?"),
     }}
     found = {(v["name"], v["rule"]) for v in audit_how_tree(tree)}
     assert found == {
         ("acme_save_file", "self_reference"),   # "saved files" names save_file
         ("acme_save_file", "child_reference"),  # "written ... world" names write_world
-        ("export", "how_form"),
         ("export", "self_reference"),
     }
+
+
+def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
+    from emc2p.entity_graph import audit_how
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        good:
+            - how: How does the world get saved?
+            - how_parent: acme_mission
+        bad_form:
+            - how: What now?
+            - how_parent: acme_mission
+        pronoun:
+            - how: How is it done?
+            - how_parent: acme_mission
+        """))
+    _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
+    assert sorted((v["name"], v["rule"]) for v in found) == [("bad_form", "how_form"), ("pronoun", "pronoun")]
+
+
+def test_how_coverage_lists_tracked_files_no_node_represents(tmp_path):
+    import subprocess
+    from emc2p.entity_graph import how_coverage, registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "graph.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        acme_docs:
+            - source_file: docs
+            - how: How do people learn the tool?
+            - how_parent: acme_mission
+        """))
+    (tmp_path / "m.py").write_text('"""M.\n\nComponents\n----------\n- how: How does work get done?\n'
+                                   '- how_parent: acme_mission\n"""\nX = 1\n')
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("# Guide\n")
+    (tmp_path / "notes.txt").write_text("a\nb\n")
+    (tmp_path / "empty.py").write_text("")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+
+    registry = Registrar.from_manifest([str(tmp_path / "graph.yaml"), str(tmp_path / "m.py")]).registry
+    tree = registry_to_how_tree(registry, root="acme_mission")
+    assert how_coverage(registry, tree, [tmp_path]) == [dict(file=str(tmp_path / "notes.txt"), lines=2)]
 
 
 @pytest.mark.slow
 def test_emc2p_how_graph_passes_audit():
     import sys
     from pathlib import Path
-    from emc2p.entity_graph import audit_how_tree, registry_to_how_tree
+    from emc2p.entity_graph import audit_how, how_coverage
     from emc2p.registrar import Registrar
 
     repo = Path(__file__).parents[1]
     sys.path.insert(0, str(repo / "apps" / "entity_graph"))
     from build_how_tree import expand
 
-    paths = expand([str(repo / "docs" / "how_graph")] + [f"py:{repo / d}" for d in ("emc2p", "apps", "tests")])
-    tree = registry_to_how_tree(Registrar.from_manifest(paths).registry, root="emc2p_mission")
-    assert audit_how_tree(tree) == []
+    paths = expand([str(repo / "docs" / "how_graph")]
+                   + [f"py:{repo / d}" for d in ("emc2p", "apps", "scripts", "tests")])
+    registry = Registrar.from_manifest(paths).registry
+    tree, found = audit_how(registry, root="emc2p_mission")
+    assert found == []
+    assert how_coverage(registry, tree, [repo]) == []

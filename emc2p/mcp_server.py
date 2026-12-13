@@ -108,7 +108,7 @@ class RegistrarSessions:
 
         Components
         ----------
-        - how: How does a tool find its session's registry?
+        - how: How does a tool find the session's registry?
         """
         if session not in self._registrars:
             raise ValueError(f"No registry open for this session yet -- call {self._open_tool_name} first.")

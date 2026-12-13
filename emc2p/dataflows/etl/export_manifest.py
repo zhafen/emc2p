@@ -107,7 +107,7 @@ def components(registry: Registry, collapse_time_dimension: bool = True) -> dict
 
     Components
     ----------
-    - how: How does export get its input tables?
+    - how: How does export get input tables?
     """
     result = {
         comp_type: (

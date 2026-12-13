@@ -46,7 +46,7 @@ def register_builtins_dir(path: str | Path, tag: str) -> None:
 
     Components
     ----------
-    - how: How can a downstream project add its own always-loaded schema?
+    - how: How can a downstream project add schema that always loads?
     """
     _BUILTINS_DIRS.append((tag, Path(path)))
 

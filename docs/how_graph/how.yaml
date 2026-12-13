@@ -33,12 +33,12 @@ emc2p_mission:
 
 emc2p_function:
     - description: What emc2p does for a project that uses it.
-    - how: How does emc2p deliver this?
+    - how: How does emc2p deliver on the mission?
     - how_parent: emc2p_mission
 
 emc2p_quality:
     - description: How emc2p checks and maintains itself, and helps projects test theirs.
-    - how: How do we make sure it does that well?
+    - how: How is emc2p kept reliable, correct and pleasant to use?
     - how_parent: emc2p_mission
 
 # ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@ emc2p_data_model:
 
 emc2p_component_schema:
     - description: The builtin component definitions every registry starts with.
-    - how: How does data describe its own shape?
+    - how: How does stored data describe the shape of every fact?
     - how_parent: emc2p_data_model
 
 emc2p_registry_storage:
@@ -67,7 +67,7 @@ emc2p_planning_schema:
     - description: >
           Generic component types for requirement/solution architecture and
           decisions, usable by any project, not just infrastructure design.
-    - how: How can any project record its needs, candidate answers and decisions?
+    - how: How can any project record needs, candidate answers and decisions?
     - how_parent: emc2p_data_model
 
 emc2p_ingestion:
@@ -112,7 +112,7 @@ emc2p_how_graph:
           Every entity answers a how question and names the entity it
           serves, from the mission down to single functions, across every
           project built on emc2p.
-    - how: How does a project explain why each piece exists, all the way up to its mission?
+    - how: How does a project explain why each piece exists, all the way up to the project's mission?
     - how_parent: emc2p_visualization
 
 # ---------------------------------------------------------------------------
@@ -124,12 +124,12 @@ emc2p_live_testing_kit:
           emc2p.testing: drive a real AI (through its CLI or an in-process
           MCP client) against an MCP server, repeat flaky trials, and check
           what it wrote. Offered to every downstream project.
-    - how: How can any MCP project check a live AI against itself?
+    - how: How can any MCP project check a live AI against the project's own expectations?
     - how_parent: emc2p_quality
 
 emc2p_verification:
     - description: Fast unit tests, slow pipeline tests and live-model tests.
-    - how: How do we know emc2p works?
+    - how: How is emc2p shown to work?
     - how_parent: emc2p_quality
 
 emc2p_pipeline_tests:
@@ -248,7 +248,7 @@ emc2p_def_entity_id_type:
     - how_parent: base_data_type.str
 emc2p_def_component_type_type:
     - same_as: entity_id.component_type
-    - how: How is an entity marked as a component definition, and how is it configured?
+    - how: How is an entity marked as a component definition, and how is the definition configured?
     - how_parent: str.entity_id
 emc2p_def_entity_ref:
     - same_as: str.entity_ref
@@ -285,7 +285,7 @@ emc2p_def_table:
     - how_parent: data_structure
 emc2p_def_field:
     - same_as: data_structure.field
-    - how: How does a component type declare its columns?
+    - how: How does a component type declare columns?
     - how_parent: data_structure
 emc2p_def_schema:
     - same_as: data_structure.schema
@@ -294,15 +294,15 @@ emc2p_def_schema:
 
 emc2p_def_emc2p_component:
     - same_as: emc2p_component
-    - how: How are the facts emc2p itself relies on defined?
+    - how: How are the facts emc2p relies on defined?
     - how_parent: emc2p_component_schema
 emc2p_def_description:
     - same_as: emc2p_component.description
-    - how: How does an entity say what it is?
+    - how: How is an entity's nature summarized in words?
     - how_parent: emc2p_component
 emc2p_def_entity_id:
     - same_as: emc2p_component.entity_id
-    - how: How is an entity identified and located in its source?
+    - how: How is an entity identified and located in the source files?
     - how_parent: emc2p_component
 emc2p_def_same_as:
     - same_as: emc2p_component.same_as
@@ -314,16 +314,16 @@ emc2p_def_derived_field:
     - how_parent: emc2p_component
 emc2p_def_invalid_field:
     - same_as: emc2p_component.invalid_field
-    - how: How are values that fail their schema reported?
+    - how: How are values that fail the declared schema reported?
     - how_parent: emc2p_component
 
 emc2p_def_requirement:
     - same_as: requirement
-    - how: How does an entity say what it needs?
+    - how: How does an entity state a need?
     - how_parent: emc2p_planning_schema
 emc2p_def_solution:
     - same_as: solution
-    - how: How does an entity say which requirement it fulfills?
+    - how: How is the requirement an entity fulfills recorded?
     - how_parent: emc2p_planning_schema
 emc2p_def_requirement_priority:
     - same_as: requirement_priority
@@ -331,7 +331,7 @@ emc2p_def_requirement_priority:
     - how_parent: emc2p_planning_schema
 emc2p_def_dependence:
     - same_as: dependence
-    - how: How does a chosen solution record what it can't work without?
+    - how: How does a chosen solution record what the solution can't work without?
     - how_parent: emc2p_planning_schema
 emc2p_def_consideration:
     - same_as: consideration
@@ -343,16 +343,16 @@ emc2p_def_consideration_rating:
     - how_parent: consideration
 emc2p_def_question:
     - same_as: question
-    - how: How are open issues tracked until someone answers them?
+    - how: How are open issues tracked until answered?
     - how_parent: emc2p_planning_schema
 
 emc2p_def_how:
     - same_as: how
-    - how: How does an entity state the need it meets?
+    - how: How does an entity state the need the entity meets?
     - how_parent: emc2p_how_graph
 emc2p_def_how_parent:
     - same_as: how_parent
-    - how: How does an entity name what it serves?
+    - how: How does an entity name what the entity serves?
     - how_parent: emc2p_how_graph
 emc2p_def_source_file:
     - same_as: source_file

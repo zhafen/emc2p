@@ -2,7 +2,7 @@
 
 Components
 ----------
-- how: How is every fact checked against its declared schema?
+- how: How is every fact checked against the declared schema?
 - how_parent: emc2p_derivation
 """
 import ast
@@ -63,7 +63,7 @@ def components(registry: Registry) -> dict:
 
     Components
     ----------
-    - how: How does validation get its input tables?
+    - how: How does validation get input tables?
     """
     return registry._components
 
@@ -77,7 +77,7 @@ def field(components: dict) -> ir.Table:
 
     Components
     ----------
-    - how: How does the column schema describe itself?
+    - how: How is the column schema's own shape described?
     """
     return components["field"]
 
@@ -197,7 +197,8 @@ def _build_component_schemas(
     Returns
     -------
     dict[str, dict]
-        Dict of component_type -> {field_name: {type, nullable, default, range}}.
+        Dict of component_type -> {field_name: {type, nullable, default, range,
+        pattern, forbidden_pattern}}.
         Component types with no field definitions are omitted.
     """
     df_field = field.execute()
@@ -230,6 +231,9 @@ def _build_component_schemas(
                     "nullable": True if _isnull(nullable) else bool(nullable),
                     "default": None if _isnull(row.get("default")) else row["default"],
                     "range": _parse_range(row.get("range")),
+                    "pattern": None if _isnull(row.get("pattern")) else str(row["pattern"]),
+                    "forbidden_pattern": (None if _isnull(row.get("forbidden_pattern"))
+                                          else str(row["forbidden_pattern"])),
                 }
         if schema:
             component_schemas[ctype] = schema
@@ -243,7 +247,9 @@ def _validate_component(ctype: str, table: ir.Table, schema: dict) -> tuple[ir.T
     filling, then validate types, nullable constraints, and categorical
     ranges with :mod:`pandera.ibis` in a single lazy pass. Constraint
     violations are collected from the raised :class:`pandera.errors.SchemaErrors`
-    without pulling component data into memory.
+    without pulling component data into memory. Regex ``pattern`` /
+    ``forbidden_pattern`` constraints on str fields are checked last, with
+    ibis ``re_search``.
 
     Parameters
     ----------
@@ -375,6 +381,25 @@ def _validate_component(ctype: str, table: ir.Table, schema: dict) -> tuple[ir.T
                         )
                     )
 
+    # Regex constraints on str fields: ``pattern`` must match, ``forbidden_pattern`` must not.
+    for fname, fschema in schema.items():
+        if fname not in existing or fschema["type"] != "str":
+            continue
+        for key, bad in (("pattern", lambda col, rx: ~col.re_search(rx)),
+                         ("forbidden_pattern", lambda col, rx: col.re_search(rx))):
+            rx = fschema.get(key)
+            if rx:
+                violation_tables.append(
+                    t.filter(t[fname].notnull() & bad(t[fname], rx)).select(
+                        t["entity_id"],
+                        t["component_index"],
+                        ibis.literal(ctype).name("component_type"),
+                        ibis.literal(fname).name("field"),
+                        t[fname].cast("string").name("value"),
+                        ibis.literal(key).name("error_type"),
+                    )
+                )
+
     return t, violation_tables
 
 
@@ -447,7 +472,7 @@ def field_validation_results(
 
     Components
     ----------
-    - how: How is the field schema itself validated?
+    - how: How is the column schema checked by the same rules as everything else?
     """
     schema = _build_component_schemas(["field"], field, entity_id).get("field", {})
     validated_field, violations = _validate_component("field", components["field"], schema)

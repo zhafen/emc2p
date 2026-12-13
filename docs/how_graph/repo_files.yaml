@@ -1,0 +1,85 @@
+# Stand-ins for the repo's non-Python files, so every tracked line has a
+# place in the how graph (checked by apps/entity_graph/audit_how.py --repo).
+
+emc2p_readme:
+    - description: The project's front page.
+    - source_file: README.md
+    - how: How does a newcomer learn what emc2p is and how to start?
+    - how_parent: emc2p_mission
+
+emc2p_license:
+    - description: The project's license.
+    - source_file: LICENSE
+    - how: How may others use and share emc2p?
+    - how_parent: emc2p_mission
+
+emc2p_agent_instructions:
+    - description: Working rules for AI coding assistants.
+    - source_file: CLAUDE.md
+    - how: How do AI assistants learn the emc2p working rules?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_agent_setup:
+    - description: Claude Code settings and hooks.
+    - source_file: .claude
+    - how: How do AI coding sessions in emc2p get permissions and hooks?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_mcp_config:
+    - description: The MCP server entry used by AI sessions opened in the repo.
+    - source_file: .mcp.json
+    - how: How does an AI session opened in the repo reach the emc2p tools?
+    - how_parent: emc2p_ai_access
+
+emc2p_ci:
+    - description: The GitHub test workflow.
+    - source_file: .github
+    - how: How is every push tested automatically?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_package_config:
+    - description: Package metadata, dependencies and tool settings.
+    - source_file: pyproject.toml
+    - how: How is emc2p installed and the dependencies declared?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_dependency_lock:
+    - description: Exact resolved dependency versions.
+    - source_file: uv.lock
+    - how: How are installs made reproducible?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_ignore_settings:
+    - description: Files git leaves untracked.
+    - source_file: .gitignore
+    - how: How are generated files kept out of commits?
+    - how_parent: emc2p_dev_tooling
+
+emc2p_builtin_schema_files:
+    - description: The YAML files every registry loads first.
+    - source_file: emc2p/builtins
+    - how: How does every registry start with the same core schema?
+    - how_parent: emc2p_component_schema
+
+emc2p_viewer_pages:
+    - description: The HTML pages the graph viewers fill in.
+    - source_file: emc2p/entity_graph/template.html
+    - source_file: emc2p/entity_graph/how_tree.html
+    - how: How are graph views laid out and made interactive in a browser?
+    - how_parent: emc2p_visualization
+
+emc2p_examples:
+    - description: Sample manifests, from minimal to networked.
+    - source_file: examples
+    - how: How can someone see complete, working manifests to copy from?
+    - how_parent: emc2p_program_access
+    - how_parent: emc2p_pipeline_tests
+
+emc2p_test_fixtures:
+    - description: Sample manifests, MCP configs, expected dataflow outputs and stub dataflows the tests load.
+    - source_file: tests/data
+    - source_file: tests/live_fixtures
+    - source_file: tests/test_dataflows/expected
+    - source_file: tests/test_dataflows/dags
+    - how: How do tests get fixed inputs and known right answers?
+    - how_parent: emc2p_verification
