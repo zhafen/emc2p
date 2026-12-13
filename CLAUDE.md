@@ -67,5 +67,10 @@ when how data changed, and reuse the last one otherwise.
 uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
   topics.json - docs/manifest/discussions.yaml
 uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversation Topics" \
-  "Conversation topics=topics.json" "How graph=how.json"
+  "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json"
 ```
+
+``changes.json`` is the how graph as it was at a baseline overlaid on
+now (``diff_trees.py``; the joined build's ``--since WHEN`` mode builds
+it). It's the view for "what changed": anchored in the how graph rather
+than in files.

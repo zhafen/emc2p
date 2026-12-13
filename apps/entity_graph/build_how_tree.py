@@ -25,6 +25,9 @@ def expand(args: list[str]) -> list[str]:
     """Paths for ``Registrar.from_manifest``, with each ``py:DIR`` expanded to its Python files."""
     out = []
     for a in args:
+        if not Path(a.removeprefix("py:")).exists():
+            print(f"skipping missing path: {a}", file=sys.stderr)  # e.g. an older checkout without it
+            continue
         if a.startswith("py:"):
             out += sorted(str(p) for p in Path(a[3:]).rglob("*.py") if "__pycache__" not in p.parts)
         else:

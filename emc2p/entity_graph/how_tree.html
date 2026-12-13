@@ -102,6 +102,21 @@ main { padding-block: 14px 48px; }
 .kid .q { font-size: 13px; color: var(--muted); display: block; overflow-wrap: anywhere; margin-top: 2px; }
 .kid .count { font: 600 12px var(--font-mono); color: var(--c); white-space: nowrap; }
 .empty { color: var(--muted); padding: 12px 0; }
+/* Diff views: the route down to every change is bold; changed nodes are marked. */
+.route > .body > .name, .kid.route .name { font-weight: 700; }
+.chg { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; margin-left: 6px; white-space: nowrap; }
+.chg-added { color: var(--ok); } .chg-removed { color: var(--q); } .chg-changed { color: var(--hv); }
+.kid.added, .step.added { border-left-color: var(--ok); background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 10%, var(--surface)), var(--surface)); }
+.kid.removed, .step.removed { border-left-color: var(--q); background: var(--q-soft); }
+.kid.removed .name, .kid.removed .q, .step.removed .name { text-decoration: line-through; }
+.kid.changed, .step.changed { border-left-color: var(--hv); }
+.dcount { font: 600 11px var(--font-mono); margin-left: 6px; white-space: nowrap; }
+.dcount .a { color: var(--ok); } .dcount .r { color: var(--q); margin-left: 3px; } .dcount .c { color: var(--hv); margin-left: 3px; }
+.was { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--hv); background: var(--hv-soft); border-radius: 6px; font-size: 12.5px; display: grid; gap: 3px; }
+.was b { font-weight: 600; }
+#onlychg { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; font: 600 12px var(--font-body); color: var(--muted); cursor: pointer; margin-bottom: 10px; }
+#onlychg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+#onlychg[hidden] { display: none; }
 /* View switch: one segmented control when the page holds several trees. */
 .tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .tabs[hidden] { display: none; }
@@ -138,6 +153,7 @@ main { padding-block: 14px 48px; }
 <header><div class="wrap">
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
+  <button id="onlychg" aria-pressed="false" hidden>Changes only</button>
   <div class="searchbox">
     <input id="search" type="search" placeholder="Find any node by name, question, or description…" autocomplete="off"
       role="combobox" aria-expanded="false" aria-controls="results">
@@ -155,7 +171,7 @@ main { padding-block: 14px 48px; }
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
-let V = 0, N, ROOT, NOUN, parent, size, testedBy, memo, ALL;
+let V = 0, N, ROOT, NOUN, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
 const label = n => !n.location ? n.name
@@ -232,6 +248,38 @@ const compsHtml = id => {
 const sizeOf = id => size[id] ??= 1 + N[id].children.reduce((t, c) => t + sizeOf(c), 0);
 const pathTo = id => { const p = [id]; while (parent[p[0]]) p.unshift(parent[p[0]]); return p; };
 document.getElementById('title').textContent = document.title;
+// Diff views: the added/removed/changed nodes below each node (each counted once).
+const CHG = ['added', 'removed', 'changed'];
+const changesBelow = id => memo['d' + id] ??= (() => {
+  const out = { added: new Set(), removed: new Set(), changed: new Set() };
+  for (const c of N[id].children) {
+    if (N[c].change) out[N[c].change].add(c);
+    const b = changesBelow(c); CHG.forEach(k => b[k].forEach(x => out[k].add(x)));
+  }
+  return out;
+})();
+const hasBelow = id => CHG.some(k => changesBelow(id)[k].size);
+const touched = id => !!N[id].change || hasBelow(id);
+const chgCls = id => !DIFF ? '' : (N[id].change ? ' ' + N[id].change : '') + (hasBelow(id) ? ' route' : '');
+const chgPill = n => DIFF && n.change ? `<span class="chg chg-${n.change}">${{ added: '+ added', removed: '− removed', changed: '~ changed' }[n.change]}</span>` : '';
+const dBadge = id => {
+  if (!DIFF) return '';
+  const b = changesBelow(id), [a, r, c] = CHG.map(k => b[k].size);
+  return a + r + c ? `<span class="dcount" title="${a} added, ${r} removed, ${c} changed below">${a ? `<span class="a">+${a}</span>` : ''}${r ? `<span class="r">−${r}</span>` : ''}${c ? `<span class="c">~${c}</span>` : ''}</span>` : '';
+};
+const wasHtml = n => {
+  if (!DIFF || !n.was) return '';
+  const w = n.was, rows = [];
+  if ('question' in w) rows.push(`<div><b>Question was:</b> ${esc(w.question || '(none)')}</div>`);
+  if ('description' in w) rows.push(`<div><b>Description was:</b> ${esc(firstPara(w.description) || '(none)')}</div>`);
+  if ('location' in w) rows.push(`<div><b>Location was:</b> ${esc(w.location || '(none)')}</div>`);
+  if ('note' in w) rows.push(`<div><b>Note was:</b> ${esc(w.note || '(none)')}</div>`);
+  if ('parents' in w) rows.push(`<div><b>Was under:</b> ${esc(w.parents.join(', ') || '(top level)')}</div>`);
+  if ('components' in w) rows.push(`<div><b>Changed components:</b> ${esc(w.components.join(', '))}</div>`);
+  return `<div class="was">${rows.join('')}</div>`;
+};
+const onlyBtn = document.getElementById('onlychg');
+onlyBtn.addEventListener('click', () => { onlyChanges = !onlyChanges; onlyBtn.setAttribute('aria-pressed', onlyChanges); render(); });
 // Switch to view `v`: its nodes, and the lookups derived from them.
 function load(v) {
   V = v; N = VIEWS[v].tree.nodes; ROOT = VIEWS[v].tree.root; NOUN = VIEWS[v].tree.child_noun || 'how';
@@ -239,7 +287,10 @@ function load(v) {
   Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { parent[c] = id; }));
   Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
   let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
-  document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels`;
+  DIFF = !!VIEWS[v].tree.diff; onlyBtn.hidden = !DIFF;
+  const tot = CHG.map(k => Object.values(N).filter(n => n.change === k).length);
+  document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
+    (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
   ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
   document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', i === v));
 }
@@ -262,27 +313,27 @@ function render() {
       ? `<p class="desc">${esc(expanded.has(id) ? reflow(n.description) : firstPara(n.description))}</p>` +
         (firstPara(n.description) !== reflow(n.description) ? `<button class="more" data-more="${id}">${expanded.has(id) ? 'Show less' : 'Show more'}</button>` : '')
       : '';
-    return `<li><div class="step${isCur ? ' current' : ''}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
+    return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
       <span class="body">
-        <span class="name">${esc(label(n))}${isCur ? '' : qBadge(id)}</span>
+        <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${isCur ? '' : qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span></div></li>`;
   }).join('');
-  const kids = N[cur].children, d = path.length;
+  const kids = N[cur].children.filter(id => !(DIFF && onlyChanges) || touched(id)), d = path.length;
   document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
-    return `<button class="kid" style="--c:${color(d)}" data-id="${id}">
+    return `<button class="kid${chgCls(id)}" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
-                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}</span>
+                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
     </button>`;
-  }).join('') : '<div class="empty">Nothing further below this node.</div>';
+  }).join('') : `<div class="empty">${N[cur].children.length ? 'No changes below this node.' : 'Nothing further below this node.'}</div>`;
 }
 
 function go(newPath, push = true) {

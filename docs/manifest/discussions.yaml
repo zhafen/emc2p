@@ -405,6 +405,32 @@ how_graph:
               response: >
                   Join files make it a child of each downstream project's
                   storage need as well as a root. Kept as is.
+    change_view:
+        - topic:
+              prompt: >
+                  Show two versions of the graph viewer data like a diff:
+                  the route to whatever was added or removed bolded or
+                  highlighted, the end product marked added or removed.
+                  This becomes the main view of what has changed,
+                  anchored in the how graph rather than in files.
+              prompt_time: "2026-12-13T15:36:36Z"
+              response: >
+                  diff_trees overlays two built trees, marking each node
+                  added, removed or changed (moved included, with what it
+                  was), and the viewer bolds the route to every change
+                  with +/-/~ counts and a Changes-only toggle. The joined
+                  build gained --at WHEN and --since WHEN to build the
+                  graph as it was at a date and overlay it on now. Shown
+                  as the Changes tab.
+        - question:
+              value: >
+                  Which baseline should the Changes tab compare against by
+                  default?
+              suggestion: >
+                  The last merge to main before the work being reviewed,
+                  e.g. the start of a feature's branch; set per request
+                  ("since Tuesday", "since the feature started").
+              status: open
 
 conversation_topics:
     data:
@@ -477,3 +503,12 @@ workflow:
                   The three how-graph PRs (one per repository) had passing
                   CI and no conflicts, and were merged. The conversation
                   topics branch has no PR of its own yet.
+        - topic:
+              prompt: >
+                  Open a PR for the topics branch and merge it once CI
+                  passes; load more onto it while at it.
+              prompt_time: "2026-12-13T15:36:36Z"
+              response: >
+                  The change view joined the topics branch, which went in
+                  as one PR (with a matching one for the joined build
+                  script), each merged once CI passed.
