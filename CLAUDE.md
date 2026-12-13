@@ -51,3 +51,26 @@ a broader run as a substitute for that.
 Downstream repos (iacs, story-simulator) pin a specific emc2p commit; a
 change here doesn't need to trigger their test suites too unless you're
 about to bump their pin to pick it up.
+
+## Keep the conversation topics current, every turn
+
+`docs/manifest/discussions.yaml` is the living record of what's been
+discussed (``topic`` rows: prompt, prompt_time, response; open decisions
+as ``question`` rows). At the end of every turn that raises a topic or
+answers a question, add or update its rows there, rebuild the page, and
+republish the Conversation Topics artifact. The page also holds the
+joined how graph behind a view switch: rebuild its JSON (the joined
+build across the sibling checkouts, with an OUT ending in ``.json``) only
+when how data changed, and reuse the last one otherwise.
+
+```bash
+uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
+  topics.json - docs/manifest/discussions.yaml
+uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversation Topics" \
+  "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json"
+```
+
+``changes.json`` is the how graph as it was at a baseline overlaid on
+now (``diff_trees.py``; the joined build's ``--since WHEN`` mode builds
+it). It's the view for "what changed": anchored in the how graph rather
+than in files.

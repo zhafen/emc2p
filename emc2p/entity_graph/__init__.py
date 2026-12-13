@@ -137,6 +137,20 @@ def _how_kind(key: str, filepath: str, comps: dict) -> str:
     return "class" if key.rsplit(".", 1)[-1][:1].isupper() else "function"
 
 
+def _root_ids(info: dict, root) -> list:
+    """Ids of the root keys in `root` (one key or a list), skipping keys no entity has.
+
+    A key can be missing on purpose, e.g. when building an older version
+    that predates one project's root; raises if none is found.
+    """
+    keys = [root] if isinstance(root, str) else list(root)
+    by_key = {d["key"]: i for i, d in info.items()}
+    found = [by_key[k] for k in keys if k in by_key]
+    if not found:
+        raise ValueError(f"none of the root keys {keys} is an entity")
+    return found
+
+
 def registry_to_how_tree(registry, root: str | None = None) -> dict:
     """Convert `registry`'s how graph to `{"root": id, "nodes": {id: {...}}}`.
 
@@ -221,8 +235,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     if root is None:
         roots = [p for p in children if p not in parent_of]
     else:
-        keys = [root] if isinstance(root, str) else list(root)
-        roots = [next(i for i, d in info.items() if d["key"] == k) for k in keys]
+        roots = _root_ids(info, root)
     nodes: dict = {}
     if len(roots) == 1:
         root_id = roots[0]
@@ -337,8 +350,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     if root is None:
         roots = [p for p in children if not parent_of.get(p) and not info[p]["file"].startswith("builtins.")]
     else:
-        keys = [root] if isinstance(root, str) else list(root)
-        roots = [next(i for i, d in info.items() if d["key"] == k) for k in keys]
+        roots = _root_ids(info, root)
     nodes: dict = {}
     if len(roots) == 1:
         root_id = roots[0]
@@ -543,6 +555,9 @@ def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
 def render_tree_html(tree: dict, title: str = "Tree") -> str:
     """Embed a tree (from `registry_to_tree` or `registry_to_how_tree`) into the drill-down viewer, returning standalone HTML.
 
+    `tree` may instead be ``{"views": [{"label", "tree"}, ...]}``, as
+    `render_trees_html` builds, for several trees behind a view switch.
+
     Components
     ----------
     - how: How is any entity hierarchy viewed in a browser?
@@ -551,6 +566,83 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
+
+
+_DIFF_FIELDS = ("question", "description", "note", "location", "components")
+
+
+def _tree_parents(tree: dict) -> dict:
+    """``{child: [parent, ...]}`` of a tree's nodes."""
+    out: dict = {}
+    for i, n in tree["nodes"].items():
+        for c in n["children"]:
+            out.setdefault(c, []).append(i)
+    return out
+
+
+def diff_trees(old: dict, new: dict) -> dict:
+    """Overlay two versions of a tree (from `registry_to_how_tree` or `registry_to_tree`) into one.
+
+    Every node of `new` keeps its place; every node only in `old` comes
+    back under its old parents. Each node gets a ``change``: ``"added"``
+    (only in `new`), ``"removed"`` (only in `old`), ``"changed"`` (its
+    question, description, note, location, components or parents
+    differ), or None. A changed node's ``was`` holds the old value of each
+    field that differs (components as the list of changed types, parents
+    as names). Nodes are matched by id, so a renamed or moved file shows
+    as a removal plus an addition. The viewer bolds the route down to
+    every change.
+
+    Components
+    ----------
+    - how: How does a reader see what changed between two versions, anchored in the needs each change serves?
+    - how_parent: emc2p_visualization
+    """
+    on, nn = old["nodes"], new["nodes"]
+    op, np_ = _tree_parents(old), _tree_parents(new)
+    nodes: dict = {}
+    for i, n in nn.items():
+        d = dict(n, children=list(n["children"]), change=None)
+        if i not in on:
+            d["change"] = "added"
+        else:
+            was = {}
+            for f in _DIFF_FIELDS:
+                a, b = on[i].get(f), n.get(f)
+                if f == "components":
+                    a, b = a or {}, b or {}
+                    types = sorted(t for t in set(a) | set(b) if a.get(t) != b.get(t))
+                    if types:
+                        was[f] = types
+                elif (a or None) != (b or None):
+                    was[f] = a
+            if sorted(op.get(i, [])) != sorted(np_.get(i, [])):
+                was["parents"] = [on[p]["name"] for p in op.get(i, []) if p in on]
+            if was:
+                d["change"], d["was"] = "changed", was
+        nodes[i] = d
+    for i, n in on.items():
+        if i not in nn:
+            nodes[i] = dict(n, children=list(n["children"]), change="removed")
+    for i, n in on.items():
+        for c in n["children"]:
+            if c not in nn and c not in nodes[i]["children"]:
+                nodes[i]["children"].append(c)
+    root = new["root"]
+    if old["root"] != root and old["root"] in nodes and old["root"] not in nn:
+        nodes[root]["children"].append(old["root"])
+    return dict(new, root=root, nodes=nodes, diff=True)
+
+
+def render_trees_html(views, title: str = "Trees") -> str:
+    """Embed several trees in one drill-down page with a view switch; `views` is ``[(label, tree), ...]``.
+
+    Components
+    ----------
+    - how: How can several hierarchies share one page, a switch away?
+    - how_parent: emc2p_visualization
+    """
+    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views]}, title)
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:

@@ -352,3 +352,47 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
     html = render_tree_html(tree, "Topics")
     assert "<title>Topics</title>" in html and "Should status say who responds?" in html
+
+
+def test_render_trees_html_embeds_every_view_behind_a_switch():
+    import json
+    import re
+    from emc2p.entity_graph import render_trees_html
+
+    def tree(name):
+        return {"root": "r", "nodes": {"r": dict(name=name, question=None, children=[])}}
+
+    html = render_trees_html([("Topics", tree("t")), ("How", tree("h"))], "Both")
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    assert [v["label"] for v in data["views"]] == ["Topics", "How"]
+    assert data["views"][1]["tree"]["nodes"]["r"]["name"] == "h"
+    assert "<title>Both</title>" in html and 'id="tabs"' in html
+
+
+def test_diff_trees_marks_added_removed_changed_and_moved_nodes():
+    from emc2p.entity_graph import diff_trees
+
+    def node(name, q=None, children=()):
+        return dict(name=name, question=q, description=None, note=None, location=None,
+                    components={}, children=list(children))
+
+    old = {"root": "m", "nodes": {
+        "m": node("mission", children=["a", "b", "gone"]),
+        "a": node("a", "How A?"), "b": node("b", "How B?", children=["x"]),
+        "x": node("x"), "gone": node("gone", children=["gone_kid"]), "gone_kid": node("gone_kid"),
+    }}
+    new = {"root": "m", "nodes": {
+        "m": node("mission", children=["a", "b", "new"]),
+        "a": node("a", "How is A done?", children=["x"]), "b": node("b", "How B?"),
+        "x": node("x"), "new": node("new"),
+    }}
+    tree = diff_trees(old, new)
+    n = tree["nodes"]
+    assert tree["diff"] is True and tree["root"] == "m"
+    assert {i: v["change"] for i, v in n.items()} == {
+        "m": None, "a": "changed", "b": None, "x": "changed",
+        "new": "added", "gone": "removed", "gone_kid": "removed"}
+    assert n["a"]["was"] == {"question": "How A?"}
+    assert n["x"]["was"] == {"parents": ["b"]}
+    assert n["m"]["children"] == ["a", "b", "new", "gone"]
+    assert n["gone"]["children"] == ["gone_kid"] and n["b"]["children"] == []
