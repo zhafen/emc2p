@@ -415,4 +415,14 @@ conversation_topics:
                   Yes: record and republish whenever a turn raises a new
                   topic or answers a question, so the page never lags the
                   chat.
-              status: open
+              answer: >
+                  Yes: update this file and republish the Conversation
+                  Topics artifact every turn.
+              status: answered
+        - topic:
+              prompt: Yes, update and republish the topics every turn.
+              prompt_time: "2026-12-13T04:29:29Z"
+              response: >
+                  Recorded as a standing rule in CLAUDE.md: each turn,
+                  add or update topic rows here, rebuild with
+                  build_tree.py, and republish the artifact.

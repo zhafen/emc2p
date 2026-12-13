@@ -51,3 +51,16 @@ a broader run as a substitute for that.
 Downstream repos (iacs, story-simulator) pin a specific emc2p commit; a
 change here doesn't need to trigger their test suites too unless you're
 about to bump their pin to pick it up.
+
+## Keep the conversation topics current, every turn
+
+`docs/manifest/discussions.yaml` is the living record of what's been
+discussed (``topic`` rows: prompt, prompt_time, response; open decisions
+as ``question`` rows). At the end of every turn that raises a topic or
+answers a question, add or update its rows there, rebuild the page, and
+republish the Conversation Topics artifact:
+
+```bash
+uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
+  --title "Conversation Topics" OUT.html - docs/manifest/discussions.yaml
+```
