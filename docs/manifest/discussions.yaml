@@ -242,7 +242,20 @@ how_chain:
                   point at the checks that enforce them,
                   once a node may have more than one parent
                   (or via a separate cross-link).
-              status: open
+              answer: >
+                  Agreed, eventually. Stored in the emc2p backlog as
+                  how_graph_runtime_qualities in docs/manifest/emc2p.yaml.
+              status: answered
+        - topic:
+              prompt: >
+                  Agreed eventually; store it in the backlog for emc2p,
+                  or wherever the how graph lives.
+              prompt_time: "2026-12-13T05:40:42Z"
+              response: >
+                  Added how_graph_runtime_qualities, a requirement in
+                  docs/manifest/emc2p.yaml (the how graph's tooling lives
+                  in emc2p). Several parents per node are already
+                  supported, so the blocker the suggestion named is gone.
     text_reduction:
         - topic:
               prompt: >

@@ -35,6 +35,16 @@ tool_for_data_driven_mcps:
         interpretable_results:
             - requirement
 
+how_graph_runtime_qualities:
+    - description: >
+          Each project's how-graph quality node should also hold its
+          runtime qualities (e.g. self-consistency, cost), each a concept
+          pointing at the checks that enforce it, not just tests and
+          development tooling. Unblocked: how_parent already allows
+          several parents per node. From the conversation topic
+          how_chain.function_quality_split in discussions.yaml.
+    - requirement
+
 deduplication_tool:
     - description: >
           scripts/find_duplicate_component_types.py, exposed as an MCP
