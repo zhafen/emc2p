@@ -71,6 +71,8 @@ uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversatio
 ```
 
 ``changes.json`` is the how graph as it was at a baseline overlaid on
-now (``diff_trees.py``; the joined build's ``--since WHEN`` mode builds
-it). It's the view for "what changed": anchored in the how graph rather
-than in files.
+now (``diff_trees.py``). The baseline is each repository's
+``origin/main`` by default (the joined build's ``--changes`` mode), so the
+tab shows what the current branches change; ``--since WHEN`` compares to
+any other point instead. It's the view for "what changed": anchored in
+the how graph rather than in files.

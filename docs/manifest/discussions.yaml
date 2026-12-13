@@ -430,7 +430,11 @@ how_graph:
                   The last merge to main before the work being reviewed,
                   e.g. the start of a feature's branch; set per request
                   ("since Tuesday", "since the feature started").
-              status: open
+              answer: >
+                  Compare to main by default: each repository's
+                  origin/main overlaid on the checkouts now (the joined
+                  build's --changes mode); --since WHEN for anything else.
+              status: answered
 
 conversation_topics:
     data:
@@ -512,3 +516,15 @@ workflow:
                   The change view joined the topics branch, which went in
                   as one PR (with a matching one for the joined build
                   script), each merged once CI passed.
+    wrap_up:
+        - topic:
+              prompt: >
+                  Move the downstream pins, compare to main by default,
+                  delete the old how-graph artifact, and write a handoff
+                  for using the change view in another session.
+              prompt_time: "2026-12-13T20:29:34Z"
+              response: >
+                  Downstream pins moved to the merged emc2p; the change
+                  view compares to main by default; the separate how-graph
+                  artifact was deleted in favour of the combined page; a
+                  handoff prompt was written for other sessions.
