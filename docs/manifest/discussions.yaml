@@ -269,10 +269,21 @@ how_chain:
                   Should they merge into one artifact with
                   two views?
               suggestion: >
-                  Not yet: keep them separate until the how
-                  chain covers emc2p too, then add a view
-                  switch.
+                  Yes, now: the how graph covers emc2p (and its
+                  downstream projects), and both views share the
+                  generalized drill-down viewer, so one artifact can
+                  switch between the how hierarchy and the parent
+                  hierarchy.
               status: open
+        - topic:
+              prompt: >
+                  The how chain doesn't cover emc2p? If so, change that.
+              prompt_time: "2026-12-13T05:39:36Z"
+              response: >
+                  It does now: the how graph covers all of emc2p, every
+                  tracked line included, so the merge question's
+                  precondition is met. The question stays open for the
+                  merge decision itself.
 how_graph:
     data:
         - description: >
