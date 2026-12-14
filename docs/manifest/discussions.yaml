@@ -436,6 +436,41 @@ how_graph:
                   build's --changes mode); --since WHEN for anything else.
               status: answered
 
+    max_children:
+        - topic:
+              prompt: >
+                  New how-graph rule, checked by the validator: no more
+                  than max_children siblings, set in a config (default 5);
+                  a node with more should be broken up into further
+                  subtrees.
+              prompt_time: "2026-12-14T22:38:48Z"
+              response: >
+                  audit_how_tree gained a max_children rule, its limit
+                  read from emc2p.config.HOW_MAX_CHILDREN = 5 (the existing
+                  config module). The joined audit now reports 72 nodes
+                  over the limit (48 of them Python modules or classes
+                  with many functions); breaking them up is not done yet.
+    config_component_design:
+        - topic:
+              prompt: >
+                  Propose a component design to hold config data, ideally
+                  in a single config table (not required).
+              prompt_time: "2026-12-14T22:38:48Z"
+              response: >
+                  Proposed a single config component: one row per setting
+                  on the entity it configures (key, value, value_type,
+                  description), defaults in emc2p builtins, overridden by a
+                  later row for the same entity and key; emc2p.config reads
+                  it with the Python constants as fallback.
+        - question:
+              value: Should config data live in one generic config component?
+              suggestion: >
+                  Yes: a config row (key, value, value_type, description)
+                  on the entity it configures, e.g. max_children on
+                  emc2p_how_graph; typed per-domain components only where
+                  validation needs more than a value_type.
+              status: open
+
 conversation_topics:
     data:
         - description: >
