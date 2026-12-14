@@ -368,6 +368,26 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     assert "<title>Topics</title>" in html and "Should status say who responds?" in html
 
 
+def test_render_tree_html_makes_open_questions_stand_out():
+    import re
+    from emc2p.entity_graph import render_tree_html
+
+    tree = {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[], open_questions=1)}}
+    html = render_tree_html(tree, "Q")
+    # Page-level banner that jumps (cycling) to the next node with an open question.
+    assert '<button id="qnav" hidden></button>' in html
+    assert "function nextQuestion()" in html and "qnav.addEventListener('click', nextQuestion)" in html
+    # Labelled pills and card treatments: own open questions vs. only below.
+    assert "qpill own" in html and "qpill below" in html and "open below" in html
+    assert ".kid.hasq" in html and ".kid.qbelow" in html
+    # Open question blocks lead with a strong heading; tabs carry a per-view count.
+    assert "Open question — needs your answer" in html and ".qcard.open .qhead" in html
+    assert 'class="tabq"' in html
+    # The filled warning colour is defined for both themes.
+    assert len(re.findall(r"--q-fill: #", html)) == 3 and len(re.findall(r"--q-on: #", html)) == 3
+    assert "qcount" not in html
+
+
 def test_render_trees_html_embeds_every_view_behind_a_switch():
     import json
     import re

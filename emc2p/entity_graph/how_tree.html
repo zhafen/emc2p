@@ -125,17 +125,47 @@ main { padding-block: 14px 48px; }
 
 /* Components of the selected node: questions first (each its own block, so a
    comment can anchor on it), then one collapsible group per component type. */
-:root { --q: #c2334d; --q-soft: #fdeaee; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --q: #ff7a8f; --q-soft: #3a1d24; } }
-:root[data-theme="dark"] { --q: #ff7a8f; --q-soft: #3a1d24; }
+:root { --q: #c2334d; --q-soft: #fdeaee; --q-fill: #c2334d; --q-on: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --q: #ff7a8f; --q-soft: #3a1d24; --q-fill: #ff7a8f; --q-on: #2a0c13; } }
+:root[data-theme="dark"] { --q: #ff7a8f; --q-soft: #3a1d24; --q-fill: #ff7a8f; --q-on: #2a0c13; }
 .qs { margin-top: 10px; display: grid; gap: 8px; }
-.qs > .sub { font-size: 12px; color: var(--q); font-weight: 600; }
-.qcard { border: 1px solid var(--line); border-left: 4px solid var(--q); border-radius: 8px; padding: 8px 10px; background: var(--q-soft); }
-.qcard.answered { border-left-color: var(--ok); background: none; }
+.qs > .sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+.qcard { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 8px; padding: 8px 10px; scroll-margin-top: 180px; }
 .qcard p { margin: 4px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 .qcard .qv { font-weight: 600; }
-.pill { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--q); }
-.qcard.answered .pill { color: var(--ok); }
+.pill { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ok); }
+/* An open question is the most important thing on its card. */
+.qcard.open { border: 2px solid var(--q); background: var(--q-soft); padding: 0 0 12px; overflow: hidden; }
+.qcard.open .qhead { display: flex; align-items: center; gap: 8px; background: var(--q-fill); color: var(--q-on);
+  font: 600 13px var(--font-body); padding: 7px 12px; letter-spacing: .01em; }
+.qcard.open .qhead .qmark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--q-on); color: var(--q-fill); font: 700 13px var(--font-display); flex: none; }
+.qcard.open p { margin: 8px 12px 0; }
+.qcard.open .qv { font-size: 16px; line-height: 1.35; }
+.qcard.open .qhint { font-size: 12px; color: var(--muted); }
+/* Open-question markers on path rows and child cards: a filled pill for a node's
+   own open questions, a soft one when they are only further down. */
+.qpill { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
+  font: 600 11px/1.3 var(--font-body); white-space: nowrap; vertical-align: 1px; }
+.qpill.own { background: var(--q-fill); color: var(--q-on); }
+.qpill.below { background: var(--q-soft); color: var(--q); border: 1px solid var(--q); }
+.qpill .qsub { font-weight: 500; opacity: .85; }
+.kid.hasq, .step.hasq { border-color: var(--q); border-left: 6px solid var(--q);
+  background: linear-gradient(90deg, var(--q-soft), var(--surface) 70%); }
+.kid.qbelow { border-left-color: var(--q); }
+.step.current.hasq { box-shadow: 0 0 0 1px var(--q); }
+/* Page-level: how many open questions this view holds, and a jump to the next one. */
+#qnav { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; padding: 9px 12px; border: 0; border-radius: 10px;
+  background: var(--q-fill); color: var(--q-on); cursor: pointer; text-align: left; font: 600 14px var(--font-body);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--q-fill) 35%, transparent); }
+#qnav[hidden] { display: none; }
+#qnav:hover { filter: brightness(1.06); }
+#qnav .qmark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--q-on); color: var(--q-fill);
+  font: 700 14px var(--font-display); flex: none; }
+#qnav .qtxt { flex: 1; min-width: 0; }
+#qnav .qgo { font: 600 12px var(--font-mono); white-space: nowrap; }
+.tab .tabq { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--q-fill); color: var(--q-on);
+  font: 600 11px/18px var(--font-mono); text-align: center; }
 .comp { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .comp summary { cursor: pointer; font: 600 12px var(--font-mono); color: var(--accent); }
 .crow { display: grid; gap: 2px; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line); font-size: 12.5px; }
@@ -147,12 +177,12 @@ main { padding-block: 14px 48px; }
 .exchange p { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .exchange .resp { color: var(--muted); }
 .exchange .pending { color: var(--q); font-style: italic; }
-.kid .qcount, .step .qcount { font: 600 11px var(--font-mono); color: var(--q); margin-left: 4px; }
 </style>
 
 <header><div class="wrap">
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
+  <button id="qnav" hidden></button>
   <button id="onlychg" aria-pressed="false" hidden>Changes only</button>
   <div class="searchbox">
     <input id="search" type="search" placeholder="Find any node by name, question, or description…" autocomplete="off"
@@ -171,7 +201,7 @@ main { padding-block: 14px 48px; }
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
-let V = 0, N, ROOT, NOUN, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false;
+let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
 const label = n => !n.location ? n.name
@@ -223,17 +253,25 @@ const testGroup = (id, v) => {
 const testsHtml = id => testGroup(id, true) + testGroup(id, false);
 // Open questions on a node and below it (each node counted once).
 const openBelow = id => memo['q' + id] ??= N[id].children.reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
-const qBadge = id => { const own = N[id].open_questions || 0, all = own + openBelow(id);
-  return all ? `<span class="qcount" title="${own} open question${own === 1 ? '' : 's'} here, ${all - own} below">?${all}</span>` : ''; };
+const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+const qBadge = id => { const own = N[id].open_questions || 0, below = openBelow(id);
+  return own ? `<span class="qpill own" title="${plural(own, 'open question')} here${below ? `, ${below} below` : ''}">? ${plural(own, 'open question')}${below ? `<span class="qsub"> · ${below} below</span>` : ''}</span>`
+    : below ? `<span class="qpill below" title="${plural(below, 'open question')} below">? ${below} open below</span>` : ''; };
+// Card treatment: "hasq" for a node's own open questions, "qbelow" when they are only further down.
+const qCls = id => (N[id].open_questions || 0) ? ' hasq' : openBelow(id) ? ' qbelow' : '';
 const val = v => typeof v === 'object' ? JSON.stringify(v) : String(v);
 const fieldsHtml = r => Object.entries(r).map(([k, v]) => `<div class="f"><span class="fk">${esc(k)}</span><span class="fv">${esc(val(v))}</span></div>`).join('');
 // A node's components: questions as answerable blocks, topic rows as prompt/response exchanges, the rest as fields.
 const compsHtml = id => {
   const c = N[id].components || {}, qs = c.question || [], open = qs.filter(q => (q.status || 'open') === 'open').length;
-  let h = qs.length ? `<div class="qs"><div class="sub">${open ? `${open} open question${open > 1 ? 's' : ''}: comment on one to answer it` : 'Questions'}</div>` +
-    qs.map((q, i) => `<div class="qcard ${esc(q.status || 'open')}" id="q-${esc(id)}-${i}"><span class="pill">${esc(q.status || 'open')}</span>` +
-      `<p class="qv">${esc(q.value)}</p>${q.suggestion ? `<p><b>Suggested:</b> ${esc(q.suggestion)}</p>` : ''}` +
-      `${q.answer ? `<p><b>Answer:</b> ${esc(q.answer)}</p>` : ''}</div>`).join('') + '</div>' : '';
+  // Open questions first, then the answered ones.
+  const order = qs.map((q, i) => [q, i]).sort(([a], [b]) => ((a.status || 'open') !== 'open') - ((b.status || 'open') !== 'open'));
+  let h = qs.length ? `<div class="qs">${open < qs.length ? `<div class="sub">${plural(qs.length, 'question')}${open ? `, ${open} open` : ''}</div>` : ''}` +
+    order.map(([q, i]) => { const st = q.status || 'open';
+      return `<div class="qcard ${esc(st)}" id="q-${esc(id)}-${i}">` +
+        (st === 'open' ? '<div class="qhead"><span class="qmark" aria-hidden="true">?</span>Open question — needs your answer</div>' : `<span class="pill">${esc(st)}</span>`) +
+        `<p class="qv">${esc(q.value)}</p>${q.suggestion ? `<p><b>Suggested:</b> ${esc(q.suggestion)}</p>` : ''}` +
+        `${q.answer ? `<p><b>Answer:</b> ${esc(q.answer)}</p>` : ''}${st === 'open' ? '<p class="qhint">Comment on this block to answer it.</p>' : ''}</div>`; }).join('') + '</div>' : '';
   for (const [t, rows] of Object.entries(c)) {
     if (t === 'question') continue;
     const body = t === 'topic'
@@ -293,11 +331,40 @@ function load(v) {
     (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
   ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
   document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', i === v));
+  // Nodes with open questions of their own, in tree (depth-first) order, for the jump banner.
+  ORDER = {}; const seen = new Set(), walk = id => { if (seen.has(id)) return; seen.add(id); ORDER[id] = seen.size; N[id].children.forEach(walk); };
+  walk(ROOT); Object.keys(N).forEach(walk);
+  QNODES = Object.keys(N).filter(id => N[id].open_questions).sort((a, b) => ORDER[a] - ORDER[b]);
 }
+// Open questions in a whole tree (for each view's tab).
+const openIn = t => Object.values(t.nodes).reduce((s, n) => s + (n.open_questions || 0), 0);
+const qnav = document.getElementById('qnav');
+// The banner: hidden when the view has no open questions; otherwise counts them and names the jump.
+function renderQnav(cur) {
+  const total = QNODES.reduce((s, id) => s + N[id].open_questions, 0), at = QNODES.indexOf(cur);
+  qnav.hidden = !total;
+  if (!total) return;
+  const many = QNODES.length > 1 || at < 0;
+  qnav.innerHTML = `<span class="qmark" aria-hidden="true">?</span><span class="qtxt">${plural(total, 'open question')} need${total === 1 ? 's' : ''} your answer</span>` +
+    (many ? `<span class="qgo">${at >= 0 ? `${at + 1} of ${QNODES.length} · ` : ''}${at >= 0 ? 'next' : 'show'} ›</span>` : '');
+  qnav.title = many ? 'Jump to the next node with an open question' : 'This node holds every open question';
+  qnav.setAttribute('aria-disabled', !many);
+}
+// Jump to the next node (in tree order, cycling) with an open question, and bring its first open question into view.
+function nextQuestion() {
+  if (!QNODES.length) return;
+  const cur = path[path.length - 1], here = ORDER[cur] ?? 0;
+  const next = QNODES.find(id => ORDER[id] > here) || QNODES[0];
+  if (next !== cur) go(pathTo(next));
+  const q = document.querySelector('.step.current .qcard.open');
+  if (q) q.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+qnav.addEventListener('click', nextQuestion);
 const tabs = document.getElementById('tabs');
 if (VIEWS.length > 1) {
   tabs.hidden = false;
-  tabs.innerHTML = VIEWS.map((w, i) => `<button class="tab" role="tab" data-view="${i}">${esc(w.label)}</button>`).join('');
+  tabs.innerHTML = VIEWS.map((w, i) => { const k = openIn(w.tree);
+    return `<button class="tab" role="tab" data-view="${i}">${esc(w.label)}${k ? `<span class="tabq" title="${plural(k, 'open question')}">${k}</span>` : ''}</button>`; }).join('');
 }
 // Hash: "#node" for one view, "#view/node" for several.
 const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;
@@ -307,16 +374,17 @@ const expanded = new Set();
 
 function render() {
   const cur = path[path.length - 1];
+  renderQnav(cur);
   document.getElementById('path').innerHTML = path.map((id, d) => {
     const n = N[id], isCur = d === path.length - 1;
     const desc = isCur && n.description
       ? `<p class="desc">${esc(expanded.has(id) ? reflow(n.description) : firstPara(n.description))}</p>` +
         (firstPara(n.description) !== reflow(n.description) ? `<button class="more" data-more="${id}">${expanded.has(id) ? 'Show less' : 'Show more'}</button>` : '')
       : '';
-    return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
+    return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
       <span class="body">
-        <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${isCur ? '' : qBadge(id)}</span>
+        <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
         ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span></div></li>`;
@@ -325,7 +393,7 @@ function render() {
   document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
-    return `<button class="kid${chgCls(id)}" style="--c:${color(d)}" data-id="${id}">
+    return `<button class="kid${chgCls(id)}${qCls(id)}" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
                  (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
