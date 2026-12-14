@@ -469,7 +469,37 @@ how_graph:
                   on the entity it configures, e.g. max_children on
                   emc2p_how_graph; typed per-domain components only where
                   validation needs more than a value_type.
-              status: open
+              answer: >
+                  Approved and implemented: a config component (key, value,
+                  value_type, description, plus is_default) in the
+                  builtins; the max_children = 5 default is a row on the
+                  builtin how type; emc2p.config.config_value(registry,
+                  entity, key, default) reads it, and audit_how uses it.
+                  is_default was added because builtins load after a
+                  project's files, so "later source wins" alone would let
+                  the default beat a project's override.
+              status: answered
+        - topic:
+              prompt: Approved. Go ahead and have a subagent implement.
+              prompt_time: "2026-12-14T23:49:04Z"
+              response: >
+                  Implemented on the emc2p branch (6422098), with the
+                  is_default field added so a project's row outranks the
+                  builtin default.
+
+    open_question_visibility:
+        - topic:
+              prompt: >
+                  Make open questions much more noticeable than a small
+                  red question mark and count.
+              prompt_time: "2026-12-14T23:49:04Z"
+              response: >
+                  The viewer now shows a red banner ("N open questions need
+                  your answer") that jumps to each one, filled pills and
+                  red-tinted cards on nodes with open questions, "open
+                  below" pills on their parents, per-tab counts, and an
+                  "Open question: needs your answer" heading on each open
+                  question block.
 
 conversation_topics:
     data:
