@@ -482,6 +482,9 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     loaded and recorded as ``invalid_field`` rows; the rules relating a
     question to its neighbours come from `audit_how_tree`. `root` is as for
     `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
+    The sibling limit is the registry's ``max_children`` config row on the
+    ``how`` component type (a project's own row overriding the builtin
+    default), falling back to ``emc2p.config.HOW_MAX_CHILDREN``.
 
     Components
     ----------
@@ -498,7 +501,10 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
             n = nodes.get(row["entity_id"], {})
             out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
                             question=row.get("value"), rule=rule, detail=detail))
-    return tree, out + audit_how_tree(tree)
+    from emc2p.config import HOW_MAX_CHILDREN, config_value
+
+    max_children = config_value(registry, "how", "max_children", HOW_MAX_CHILDREN)
+    return tree, out + audit_how_tree(tree, max_children=max_children)
 
 
 def _repo_root(path: str) -> str | None:

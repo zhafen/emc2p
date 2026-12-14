@@ -316,6 +316,10 @@ emc2p_def_invalid_field:
     - same_as: emc2p_component.invalid_field
     - how: How are values that fail the declared schema reported?
     - how_parent: emc2p_component
+emc2p_def_config:
+    - same_as: emc2p_component.config
+    - how: How is a tunable setting recorded on an entity, with a shipped default each project can override?
+    - how_parent: emc2p.config
 
 emc2p_def_requirement:
     - same_as: requirement

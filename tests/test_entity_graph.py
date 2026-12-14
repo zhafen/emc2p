@@ -283,6 +283,32 @@ def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
     assert sorted((v["name"], v["rule"]) for v in found) == [("bad_form", "how_form"), ("pronoun", "pronoun")]
 
 
+@pytest.mark.slow
+def test_audit_how_honours_a_project_max_children_config_row(tmp_path):
+    from emc2p.entity_graph import audit_how
+    from emc2p.registrar import Registrar
+
+    kids = "".join(f"""
+        kid{i}:
+            - how: How does part {i} get done?
+            - how_parent: wide""" for i in range(4))
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        wide:
+            - how: How do people get value?
+            - how_parent: acme_mission""") + textwrap.dedent(kids) + textwrap.dedent("""
+        acme_how_settings:
+            - same_as: how
+            - config:
+                  key: max_children
+                  value: 3
+                  value_type: int
+        """))
+    _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
+    assert [(v["name"], v["rule"], v["detail"]) for v in found] == [("wide", "max_children", "4 children > 3")]
+
+
 def test_how_coverage_lists_tracked_files_no_node_represents(tmp_path):
     import subprocess
     from emc2p.entity_graph import how_coverage, registry_to_how_tree

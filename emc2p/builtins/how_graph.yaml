@@ -26,6 +26,18 @@ how:
               type: str
               pattern: '^How [^?]*\?$'
               forbidden_pattern: '(?i)\b(it|its|itself|they|them|their|theirs|themselves|he|him|his|she|her|hers|we|us|our|ours|you|your|yours|i|me|my|this|these|those)\b'
+    - config:
+          key: max_children
+          value: 5
+          value_type: int
+          is_default: true
+          description: >
+              Most children any how-graph node may have (a node with more
+              should be broken up into further subtrees). Kept on the ((how))
+              component type because that type is what defines the how graph
+              and it is loaded into every registry, so a project can override
+              the limit with a config row of its own on this entity (e.g.
+              through ((same_as))).
 
 how_parent:
     - description: >
