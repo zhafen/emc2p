@@ -425,8 +425,8 @@ def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
     return {_stem(w) for w in _words(name) if w not in _HOW_STOPWORDS}
 
 
-def audit_how_tree(tree: dict) -> list[dict]:
-    """Check that no ``how`` question in `tree` (from `registry_to_how_tree`) loops back on itself.
+def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
+    """Check `tree` (from `registry_to_how_tree`) against the rules relating a node to its neighbours.
 
     ``self_reference`` / ``child_reference``: a question never names its own
     entity or one of its children (every significant word of the name
@@ -434,6 +434,10 @@ def audit_how_tree(tree: dict) -> list[dict]:
     ``save``/``saved``) -- the need comes from outside, so naming the answer
     would loop back on itself. The per-question rules (form, no pronouns)
     are field validators on ``how`` instead; `audit_how` reports both.
+
+    ``max_children``: no node has more than `max_children` children
+    (default ``emc2p.config.HOW_MAX_CHILDREN``); a node with more should be
+    broken up into further subtrees. Checked on every node, asked or not.
 
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
@@ -443,8 +447,13 @@ def audit_how_tree(tree: dict) -> list[dict]:
     roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
     prefixes = tuple(sorted({nodes[r]["name"].rsplit("_", 1)[0] + "_" for r in roots if "_" in nodes[r]["name"]},
                             key=len, reverse=True))
+    if max_children is None:
+        from emc2p.config import HOW_MAX_CHILDREN as max_children
     out = []
     for i, n in nodes.items():
+        if i != tree["root"] and len(n["children"]) > max_children:
+            out.append(dict(id=i, name=n["name"], question=n.get("question"), rule="max_children",
+                            detail=f"{len(n['children'])} children > {max_children}"))
         q = n.get("question")
         if not q:
             continue

@@ -248,6 +248,20 @@ def test_audit_how_tree_flags_self_and_child_references():
     }
 
 
+def test_audit_how_tree_flags_nodes_with_too_many_children():
+    from emc2p.entity_graph import audit_how_tree
+
+    kids = [f"k{i}" for i in range(4)]
+    tree = {"root": "m", "nodes": {
+        "m": dict(name="acme_mission", question=None, children=["a", "b"]),
+        "a": dict(name="wide", question="How do people get value?", children=kids),
+        "b": dict(name="narrow", question="How is work done?", children=kids[:3]),
+        **{k: dict(name=k, question=None, children=[]) for k in kids},
+    }}
+    found = [(v["name"], v["rule"], v["detail"]) for v in audit_how_tree(tree, max_children=3)]
+    assert found == [("wide", "max_children", "4 children > 3")]
+
+
 def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
     from emc2p.entity_graph import audit_how
     from emc2p.registrar import Registrar
