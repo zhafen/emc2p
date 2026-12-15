@@ -531,6 +531,23 @@ how_graph:
                   +/-/~ counts and the bold route count only unviewed
                   changes, and "Hide viewed" hides finished nodes.
 
+    single_home_nodes:
+        - topic:
+              prompt: >
+                  Show each node in only one place; where a node also serves
+                  another parent (e.g. story-simulator's storage need
+                  leading to emc2p's mission), navigate to its real location
+                  instead of nesting its children there, with an easy way
+                  back.
+              prompt_time: "2026-12-15T03:04:48Z"
+              response: >
+                  Each node now lives under the parent on its shortest
+                  route from the root. Its other parents list it under
+                  "Also needed here, lives elsewhere" as a dashed link card
+                  naming where it lives; tapping jumps there and shows a
+                  "Back to ..." button (browser back works too). Counts
+                  below a node no longer double-count linked subtrees.
+
     open_question_visibility:
         - topic:
               prompt: >
