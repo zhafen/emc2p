@@ -622,6 +622,10 @@ infrastructure_tower:
                   Area buttons and per-area colours removed; columns share
                   one colour, sorted by size within each floor, with the
                   import and imported-by highlights kept.
+        - topic:
+              prompt: Don't add support lines for the top floor; let it stand on its own.
+              prompt_time: "2026-12-15T23:06:42Z"
+              response: The roof plate and the top floor's pillar lines are removed.
 
 conversation_topics:
     data:
