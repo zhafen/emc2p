@@ -673,6 +673,12 @@ infrastructure_tower:
                   no recorded call uses it. Particles always flow along all
                   of them; selecting a file draws its links and brightens
                   their particles.
+        - topic:
+              prompt: Add some random curvature to each of the connections.
+              prompt_time: "2026-12-15T23:15:59Z"
+              response: >
+                  Each link is now a curve with its own fixed random bend,
+                  in either direction; particles follow the curve.
 
 conversation_topics:
     data:

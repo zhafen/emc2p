@@ -117,12 +117,15 @@ function draw() {
   const at = (f, line) => { const p = pos[f], r = p.r, s = Math.min(r.shape.length - 1, Math.floor((line - 1) / Math.ceil(r.lines / r.shape.length)));
     return [p.x + Math.max(1.5, slot * Math.min(1, r.shape[s] / 100)) / 2, p.top + p.ch * (line - .5) / r.lines]; };
   const hiC = color("--hi"), useC = color("--use"); ink = color("--col");
-  edges = (D.links || []).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb]) => {
+  // Each link bends by its own fixed random amount (seeded by its index, so it keeps its shape across redraws).
+  edges = (D.links || []).map((l, i) => [...l, i]).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb, i]) => {
     const [x0, y0] = at(a, la), [x1, y1] = at(b, lb), on = sel && (a === sel || b === sel);
-    return { x0, y0, x1, y1, on, c: !on ? ink : b === sel ? hiC : useC };
+    const bend = (Math.sin(i * 12.9898 + 78.233) * 43758.5453 % 1) * .5, len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const qx = (x0 + x1) / 2 - (y1 - y0) / len * bend * len, qy = (y0 + y1) / 2 + (x1 - x0) / len * bend * len;
+    return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? ink : b === sel ? hiC : useC };
   });
   lit = edges.filter(e => e.on);
-  lit.forEach(e => { g += `<line x1="${e.x0.toFixed(1)}" y1="${e.y0.toFixed(1)}" x2="${e.x1.toFixed(1)}" y2="${e.y1.toFixed(1)}" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
+  lit.forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
   const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = [];
@@ -135,7 +138,7 @@ let pos = {}, edges = [], lit = [], parts = [], ink = "", last = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 function spawn(list) {
   const e = list[Math.random() * list.length | 0];
-  return { ...e, t: 0, v: 60 / Math.max(20, Math.hypot(e.x1 - e.x0, e.y1 - e.y0)) };
+  return { ...e, t: 0, v: 60 / Math.max(20, e.len) };
 }
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
@@ -146,7 +149,8 @@ function tick(now) {
     parts = parts.filter(p => (p.t += p.v * dt) < 1);
     for (const p of parts) {
       ctx.globalAlpha = Math.min(1, p.t * 6, (1 - p.t) * 6) * (p.on ? .95 : sel ? .25 : .55); ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x0 + (p.x1 - p.x0) * p.t, p.y0 + (p.y1 - p.y0) * p.t, p.on ? 2.2 : 1.6, 0, 7); ctx.fill();
+      ctx.beginPath(); const u = 1 - p.t;
+      ctx.arc(u * u * p.x0 + 2 * u * p.t * p.qx + p.t * p.t * p.x1, u * u * p.y0 + 2 * u * p.t * p.qy + p.t * p.t * p.y1, p.on ? 2.2 : 1.6, 0, 7); ctx.fill();
     }
   }
   requestAnimationFrame(tick);
