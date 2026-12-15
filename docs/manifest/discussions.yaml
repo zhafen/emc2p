@@ -690,6 +690,13 @@ infrastructure_tower:
               prompt: Get rid of the big "Tap a column" box.
               prompt_time: "2026-12-15T23:20:40Z"
               response: The side panel is hidden until a column is selected.
+        - topic:
+              prompt: Enable zooming out far enough to see the entire tower at once.
+              prompt_time: "2026-12-15T23:21:26Z"
+              response: >
+                  Added −, + and "Fit whole tower" buttons above the tower;
+                  fit scales the drawing to the window height and follows
+                  resizes.
 
 conversation_topics:
     data:

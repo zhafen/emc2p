@@ -22,7 +22,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:start}
 .tw{position:relative;outline:none}
 #fx{position:absolute;left:0;top:0;pointer-events:none}
-#tower{display:block;width:100%}
+#tower{display:block;width:100%;margin:0 auto}
+.zoom{display:flex;gap:6px;margin-bottom:10px}
+.zoom button{min-width:44px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.zoom button[aria-pressed=true]{border-color:var(--ink);background:var(--zone)}
 #tower text{font:500 13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 #tower .fl{font:600 14px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
 .col{cursor:pointer}
@@ -47,7 +50,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </header>
 <main class="band">
   <div class="grid">
-    <div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit whole tower</button></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
   <p class="note" id="note"></p>
@@ -129,8 +132,22 @@ function draw() {
   [...edges.filter(e => !e.on), ...lit].forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="${e.on ? 1.2 : .8}" stroke-opacity="${e.on ? .45 : sel ? .05 : .12}" pointer-events="none"/>`; });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
   const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = [];
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = []; size = [W, H]; zoom();
 }
+// Zoom scales the finished drawing; "Fit whole tower" picks the scale that shows every floor in the window.
+let z = 1, fit = false, size = [1, 1];
+function zoom() {
+  const [W, H] = size;
+  if (fit) z = Math.min(1, Math.max(.1, (innerHeight - 90) / H));
+  for (const el of [svg, fx]) { el.style.width = W * z + "px"; el.style.height = H * z + "px"; }
+  fx.style.left = (W - W * z) / 2 + "px";
+  document.getElementById("zfit").setAttribute("aria-pressed", fit);
+}
+const step = k => { fit = false; z = Math.min(1, Math.max(.1, z * k)); zoom(); };
+document.getElementById("zout").onclick = () => step(1 / 1.4);
+document.getElementById("zin").onclick = () => step(1.4);
+document.getElementById("zfit").onclick = () => { fit = !fit; if (!fit) z = 1; zoom(); if (fit) tw.scrollIntoView({ block: "start" }); };
+addEventListener("resize", () => fit && zoom());
 // Particles flow along every import link, imported → importer; a selected file's links carry brighter, faster traffic.
 const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), probe = document.createElement("i");
 probe.style.display = "none"; document.body.append(probe);
