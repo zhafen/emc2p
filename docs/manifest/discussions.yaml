@@ -509,7 +509,27 @@ how_graph:
                   Yes: drop config_value and HOW_MAX_CHILDREN; value_type
                   and value as str; audit_how reads the config row and
                   casts; keep is_default for precedence.
-              status: open
+              answer: >
+                  Approved and done (4a1ad8c): config_value and
+                  HOW_MAX_CHILDREN removed; config.value is a string;
+                  audit_how reads the config table directly, own row before
+                  the is_default row, and casts to int.
+              status: answered
+
+    viewed_checks:
+        - topic:
+              prompt: >
+                  Add a way to check off changed nodes as viewed, with the
+                  check resetting when new changes come in (as on GitHub
+                  PRs).
+              prompt_time: "2026-12-15T00:26:27Z"
+              response: >
+                  Each changed node in the Changes view has a Viewed
+                  checkbox, stored per viewer against a signature of the
+                  change (diff_trees' change_sig), so a further change
+                  clears it. A progress bar shows "N of M changes viewed",
+                  +/-/~ counts and the bold route count only unviewed
+                  changes, and "Hide viewed" hides finished nodes.
 
     open_question_visibility:
         - topic:
