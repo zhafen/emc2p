@@ -80,7 +80,7 @@ const short = f => f.split("/").pop();
 function draw() {
   const W = tw.clientWidth, maxN = Math.max(...FLOORS.map(k => files.filter(r => r.floor === k).length));
   const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
-  const gap = narrow ? 2 : 4, slot = Math.max(6, Math.min(54, (W - gut - 12) / maxN - gap));
+  const per = (W - gut - 12) / maxN, gap = Math.min(narrow ? 2 : 4, per * .3), slot = Math.max(1, Math.min(54, per - gap));
   const tallest = Math.max(...files.map(r => r.lines));
   const ppl = Math.min(0.32, 230 / tallest), labelH = 0, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
@@ -125,7 +125,7 @@ function draw() {
   edges = (D.links || []).map((l, i) => [...l, i]).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb, i]) => {
     const [x0, y0] = at(a, la), [x1, y1] = at(b, lb), on = sel && (a === sel || b === sel);
     const bend = (Math.sin(i * 12.9898 + 78.233) * 43758.5453 % 1) * .5, len = Math.hypot(x1 - x0, y1 - y0) || 1;
-    const qx = (x0 + x1) / 2 - (y1 - y0) / len * bend * len, qy = (y0 + y1) / 2 + (x1 - x0) / len * bend * len;
+    const off = bend * Math.min(len, 240), qx = (x0 + x1) / 2 - (y1 - y0) / len * off, qy = (y0 + y1) / 2 + (x1 - x0) / len * off;
     return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? ink : b === sel ? hiC : useC };
   });
   lit = edges.filter(e => e.on);
@@ -178,7 +178,7 @@ function panel() {
   const p = document.getElementById("panel");
   p.hidden = !sel;
   if (!sel) return;
-  const r = byName[sel], li = (xs, c) => xs.length ? `<ul>${xs.map(f => `<li><button class="${c}" data-go="${esc(f)}">${esc(f)}</button></li>`).join("")}</ul>` : `<p class="none">None in this repository.</p>`;
+  const r = byName[sel], li = (xs, c) => xs.length ? `<ul>${xs.map(f => `<li><button class="${c}" data-go="${esc(f)}">${esc(f)}</button></li>`).join("")}</ul>` : `<p class="none">None among these files.</p>`;
   p.innerHTML = `<h2>${esc(short(r.f))}</h2><p class="meta">${esc(r.f)}<br>${r.floor === 0 ? "Ground floor" : "Floor " + r.floor} · ${r.lines.toLocaleString()} lines ${r.known ? "" : " · no recorded entities"}</p>` +
     `<h3>Imports (${r.deps.length})</h3>${li(r.deps, "dep")}<h3>Imported by (${r.users.length})</h3>${li(r.users, "usr")}`;
 }
@@ -192,7 +192,7 @@ tw.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { e.preventDefault(); pick(seq[(i - 1 + seq.length) % seq.length]); }
   if (e.key === "Escape") pick(null);
 });
-document.getElementById("note").textContent = `Floors come from the import links recorded on each file's entities in the emc2p registry; files in an import cycle share a floor. Each column below the top floor is a pillar holding up the floor above. Column height is the file's line count and its outline traces line lengths (up to 100 characters across), top of the file at the top. Built from commit ${D.commit}.`;
+document.getElementById("note").textContent = `Floors come from the import links recorded on each file's entities in the emc2p registry; files in an import cycle share a floor. Each column below the top floor is a pillar holding up the floor above. Column height is the file's line count and its outline traces line lengths (up to 100 characters across), top of the file at the top. Built from ${D.commit}.`;
 const ro = new ResizeObserver(draw); ro.observe(tw);
 pick(null);
 }

@@ -1,6 +1,6 @@
 """Build the infrastructure tower: every Python file of a repo as a column, stacked in floors by import depth.
 
-Usage: uv run python apps/infra_tower/build.py OUT.html [REPO_DIR]
+Usage: uv run python apps/infra_tower/build.py OUT.html [REPO_DIR ...]
 
 Floors come from the registry's existing components, not new data: each
 Python entity's ``imports`` rows, grouped by the file its ``entity_id``
@@ -17,9 +17,12 @@ Components
 """
 import ast
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "entity_graph"))
@@ -31,47 +34,71 @@ from emc2p.registrar import Registrar  # noqa: E402
 SLICES = 48  # silhouette resolution: max slices per column
 
 
-def file_imports(repo: Path) -> tuple[dict[str, set[str]], list[str], set[str], list[list]]:
-    """Map each tracked Python file of `repo` to the in-repo files it imports, from ``imports`` components.
+def module(rel: str) -> str:
+    """Dotted module name of a repo-relative Python path."""
+    return rel[:-3].replace("/", ".").removesuffix(".__init__")
 
-    Also returns the tracked files, the files the registry holds any entity for (a file
-    with none, e.g. an empty ``__init__.py``, has no recorded imports), and the line-level
-    links from ``link_lines``.
+
+def file_imports(repos: list[Path]) -> tuple[dict[str, set[str]], dict[str, Path], set[str], list[list]]:
+    """Map each tracked Python file of `repos` to the files it imports among them, from ``imports`` components.
+
+    Files are keyed ``<repo name>/<path>``. A dotted import resolves first within the
+    importing file's own repo (package path or bare stem, for sys.path-style imports), then
+    to another repo's package, so a downstream repo's imports of emc2p land on emc2p's
+    files. Also returns each file's path on disk, the files the registry holds any entity
+    for (a file with none, e.g. an empty ``__init__.py``, has no recorded imports), and the
+    line-level links from ``link_lines``.
 
     Components
     ----------
     - how: How are links between modules recovered from stored entities?
     - how_parent: apps.infra_tower.build
     """
-    files = subprocess.run(["git", "-C", str(repo), "ls-files", "*.py"], capture_output=True, text=True,
-                           check=True).stdout.split()
-    dirs = sorted({f.split("/")[0] for f in files if "/" in f})
-    reg = Registrar.from_manifest(expand([f"py:{repo / d}" for d in dirs])).registry
-    ids = reg.get("entity_id").to_pandas()[["value", "path", "filepath"]].rename(columns={"value": "entity_id"})
-    imp = reg.get("imports").to_pandas().merge(ids, on="entity_id")
-    # Dotted module names a file answers to: its package path, and its bare stem for sys.path-style imports.
-    names = {}
-    for f in files:
-        dotted = f[:-3].replace("/", ".").removesuffix(".__init__")
-        names[dotted] = f
-        names.setdefault(Path(f).stem, f)
-    deps = {f: set() for f in files}
+    disk, local, shared, imps, calls, known = {}, {}, {}, [], [], set()
+    for repo in repos:
+        rels = subprocess.run(["git", "-C", str(repo), "ls-files", "*.py"], capture_output=True, text=True,
+                              check=True).stdout.split()
+        packages = {r.split("/")[0] for r in rels if r.count("/") == 1 and r.endswith("/__init__.py")}
+        names = local[repo.name] = {}
+        for r in rels:
+            q = f"{repo.name}/{r}"
+            disk[q] = repo / r
+            names[module(r)] = q
+            names.setdefault(Path(r).stem, q)
+            if r.split("/")[0] in packages:
+                shared[module(r)] = q
+        dirs = sorted({r.split("/")[0] for r in rels if "/" in r})
+        here = os.getcwd(); os.chdir(repo)  # load with repo-relative paths, so entity paths and modules match
+        try:
+            reg = Registrar.from_manifest(expand([f"py:{d}" for d in dirs])).registry
+        finally:
+            os.chdir(here)
+        ids = reg.get("entity_id").to_pandas()[["value", "path", "filepath"]].rename(columns={"value": "entity_id"})
+        ids["rel"] = ids["filepath"]
+        ids["filepath"] = repo.name + "/" + ids["filepath"].astype(str)
+        known |= set(ids["filepath"])
+        imps.append(reg.get("imports").to_pandas().merge(ids, on="entity_id"))
+        calls.append(reg.get("calls").to_pandas().merge(ids, on="entity_id"))
+    imp, calls = pd.concat(imps), pd.concat(calls)
+
+    def find(src, dotted):  # module name -> file, own repo first
+        return local[src.split("/")[0]].get(dotted) or shared.get(dotted)
+
+    deps = {f: set() for f in disk}
     for src, target in zip(imp["filepath"], imp["value"]):
         if src not in deps:
             continue
         parts = target.split(".")
         for k in range(len(parts), 0, -1):  # longest module prefix wins
-            hit = names.get(".".join(parts[:k]))
+            hit = find(src, ".".join(parts[:k]))
             if hit:
                 if hit != src:
                     deps[src].add(hit)
                 break
-    known = set(ids["filepath"].dropna())
-    calls = reg.get("calls").to_pandas().merge(ids, on="entity_id")
-    return deps, files, known, link_lines(repo, imp, calls, names, deps)
+    return deps, disk, known, link_lines(disk, imp, calls, find, deps)
 
 
-def link_lines(repo: Path, imp, calls, names: dict[str, str], deps: dict[str, set[str]]) -> list[list]:
+def link_lines(disk: dict[str, Path], imp, calls, find, deps: dict[str, set[str]]) -> list[list]:
     """Line-level import links ``[called_file, called_line, calling_file, calling_line]``.
 
     A call recorded in ``calls`` whose first name was imported (by the calling entity or its
@@ -87,16 +114,16 @@ def link_lines(repo: Path, imp, calls, names: dict[str, str], deps: dict[str, se
 
     def tree(f):
         if f not in trees:
-            trees[f] = ast.parse((repo / f).read_text(errors="replace"))
+            trees[f] = ast.parse(disk[f].read_text(errors="replace"))
         return trees[f]
 
-    def module(f):
-        return f[:-3].replace("/", ".").removesuffix(".__init__")
+    def mod(f):
+        return module(f.split("/", 1)[1])
 
-    def resolve(target):  # dotted name -> (file, line of the deepest definition found there)
+    def resolve(src, target):  # dotted name -> (file, line of the deepest definition found there)
         parts = target.split(".")
         for k in range(len(parts), 0, -1):
-            hit = names.get(".".join(parts[:k]))
+            hit = find(src, ".".join(parts[:k]))
             if hit:
                 rest = parts[k:]
                 for j in range(len(rest), 0, -1):
@@ -108,27 +135,28 @@ def link_lines(repo: Path, imp, calls, names: dict[str, str], deps: dict[str, se
 
     def entity_line(f, path):
         qual = path.split(":", 1)[-1].split(".")
-        mod = module(f).split(".")
-        rest = qual[len(mod):] if qual[:len(mod)] == mod else qual[1:]
+        m = mod(f).split(".")
+        rest = qual[len(m):] if qual[:len(m)] == m else qual[1:]
         return (_python_line(tree(f), rest) if rest else None) or 1
 
     def use_line(f, call):  # first line of a module-level call
-        text = (repo / f).read_text(errors="replace").splitlines()
+        text = disk[f].read_text(errors="replace").splitlines()
         return next((i + 1 for i, t in enumerate(text) if call + "(" in t), 1)
 
     imported = {}  # (file, entity path) -> {local name: dotted target}
     for f, path, target in zip(imp["filepath"], imp["path"], imp["value"]):
         imported.setdefault((f, path), {})[target.split(".")[-1]] = target
-    for f, path, call in zip(calls["filepath"], calls["path"], calls["value"]):
+    for f, rel, path, call in zip(calls["filepath"], calls["rel"], calls["path"], calls["value"]):
         if f not in deps:
             continue
         head, *tail = call.split(".")
-        target = imported.get((f, path), {}).get(head) or imported.get((f, f"{f}:{module(f)}"), {}).get(head)
+        top = f"{rel}:{mod(f)}"
+        target = imported.get((f, path), {}).get(head) or imported.get((f, top), {}).get(head)
         if not target:
             continue
-        hit, line = resolve(".".join([target, *tail]))
+        hit, line = resolve(f, ".".join([target, *tail]))
         if hit and hit != f and hit in deps[f]:
-            at = entity_line(f, path) if path != f"{f}:{module(f)}" else use_line(f, call)
+            at = entity_line(f, path) if path != top else use_line(f, call)
             out.add((hit, line, f, at)); seen.add((hit, f))
     for f in deps:  # imports never called from a recorded function: link to the import statement
         missing = {h for h in deps[f] if (h, f) not in seen}
@@ -138,7 +166,7 @@ def link_lines(repo: Path, imp, calls, names: dict[str, str], deps: dict[str, se
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 base = node.module if isinstance(node, ast.ImportFrom) else None
                 for a in node.names:
-                    hit, line = resolve(f"{base}.{a.name}" if base else a.name)
+                    hit, line = resolve(f, f"{base}.{a.name}" if base else a.name)
                     if hit in missing:
                         out.add((hit, line, f, node.lineno))
     return [list(x) for x in sorted(out)]
@@ -199,16 +227,18 @@ def silhouette(path: Path) -> tuple[int, list[int]]:
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
-    repo = Path(sys.argv[2] if len(sys.argv) > 2 else HERE.parents[1]).resolve()
-    deps, files, known, links = file_imports(repo)
+    repos = [Path(r).resolve() for r in sys.argv[2:]] or [HERE.parents[1]]
+    deps, disk, known, links = file_imports(repos)
     fl = floors(deps)
     rows = []
-    for f in files:
-        n, shape = silhouette(repo / f)
+    for f in disk:
+        n, shape = silhouette(disk[f])
         rows.append(dict(f=f, floor=fl[f], lines=n, shape=shape, deps=sorted(deps[f]),
                          users=sorted(g for g in deps if f in deps[g]), known=f in known))
-    data = dict(repo=repo.name, commit=subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
-                                                      capture_output=True, text=True).stdout.strip(), files=rows, links=links)
+    head = lambda r: subprocess.run(["git", "-C", str(r), "rev-parse", "--short", "HEAD"],
+                                    capture_output=True, text=True).stdout.strip()
+    data = dict(repo=" + ".join(r.name for r in repos), commit=", ".join(f"{r.name} {head(r)}" for r in repos),
+                files=rows, links=links)
     template = (HERE / "tower.html").read_text()
     out.write_text(template.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
     by = {}

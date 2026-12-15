@@ -697,6 +697,23 @@ infrastructure_tower:
                   Added −, + and "Fit whole tower" buttons above the tower;
                   fit scales the drawing to the window height and follows
                   resizes.
+        - topic:
+              prompt: >
+                  Add the files from story-simulator and iacs; repository
+                  structure can come later.
+              prompt_time: "2026-12-15T23:30:00Z"
+              response: >
+                  build.py now takes several repo directories, loads each
+                  repo's registry, and resolves imports within the
+                  importing repo first, then to another repo's package, so
+                  imports of emc2p land on emc2p's files. Joined: 240
+                  files, 10 floors, 577 links (90 across repos). Columns
+                  narrow to fit the wider ground floor.
+        - question:
+              value: >
+                  What overall structure should distinguish the
+                  repositories in the joined tower?
+              status: open
 
 conversation_topics:
     data:
