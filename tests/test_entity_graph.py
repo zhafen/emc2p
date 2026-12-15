@@ -488,3 +488,125 @@ def test_render_diff_tree_has_viewed_checks_and_progress():
     html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
     for hook in ('id="hideviewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
         assert hook in html
+
+
+def _git_repo(path, remote):
+    """A one-commit git checkout at `path` whose origin is `remote`; returns its HEAD."""
+    import subprocess
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q")
+    git("remote", "add", "origin", remote)
+    git("add", ".")
+    git("commit", "-qm", "init")
+    return git("rev-parse", "HEAD")
+
+
+def test_source_url_pins_commit_and_picks_blob_tree_and_line(tmp_path):
+    from emc2p.entity_graph.source_links import source_url
+
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "m.py").write_text("X = 1\n")
+    sha = _git_repo(tmp_path, "git@github.com:acme/widget.git")
+    base = "https://github.com/acme/widget"
+    assert source_url(tmp_path / "pkg" / "m.py", 1) == f"{base}/blob/{sha}/pkg/m.py#L1"
+    assert source_url(tmp_path / "pkg" / "m.py") == f"{base}/blob/{sha}/pkg/m.py"
+    assert source_url(tmp_path / "pkg", 3) == f"{base}/tree/{sha}/pkg"
+    assert source_url(tmp_path / "missing.py", 2) is None
+    repos = {str(tmp_path): dict(url="https://github.com/other/repo", commit="abc123")}
+    assert source_url(tmp_path / "pkg" / "m.py", 1, repos) == "https://github.com/other/repo/blob/abc123/pkg/m.py#L1"
+
+
+def test_definition_line_finds_python_yaml_and_plain_names(tmp_path):
+    from emc2p.entity_graph.source_links import definition_line
+
+    (tmp_path / "m.py").write_text(textwrap.dedent('''\
+        """Doc mentioning Thing.go first."""
+        LIMIT = 3
+
+
+        class Thing:
+            size: int = 0
+
+            @property
+            def go(self):
+                run.call(LIMIT)
+        '''))
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        other:
+            - description: mentions sub
+        top:
+            data:
+                - description: x
+            sub:
+                - topic: y
+        """))
+    py, y = tmp_path / "m.py", tmp_path / "t.yaml"
+    assert [definition_line(py, n) for n in ("LIMIT", "Thing", "Thing.size", "Thing.go")] == [2, 5, 6, 9]
+    assert definition_line(py, "run.call") == 10  # not a definition: the first mention
+    assert definition_line(py, "nowhere") is None
+    assert [definition_line(y, n) for n in ("other", "top", "top.sub")] == [1, 3, 6]
+
+
+@pytest.mark.slow
+def test_add_source_urls_links_each_kind_of_node(tmp_path):
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.entity_graph.source_links import add_source_urls
+    from emc2p.registrar import Registrar
+
+    app, lib = tmp_path / "app", tmp_path / "lib"
+    (app / "docs").mkdir(parents=True)
+    (lib / "lib").mkdir(parents=True)
+    (lib / "lib" / "core.py").write_text("\n\ndef helper():\n    pass\n")
+    (app / "docs" / "guide.md").write_text("# Guide\n")
+    (app / "graph.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        acme_docs:
+            - source_file: docs
+            - how: How do people learn the tool?
+            - how_parent: acme_mission
+        acme_helper:
+            - source_file: lib:lib/core.py::helper
+            - how: How is shared work reused?
+            - how_parent: acme_mission
+        """))
+    (app / "m.py").write_text(textwrap.dedent('''\
+        """M.
+
+        Components
+        ----------
+        - how: How does work get done?
+        - how_parent: acme_mission
+        """
+
+
+        def f():
+            """F."""
+        '''))
+    app_sha = _git_repo(app, "https://github.com/acme/app.git")
+    lib_sha = _git_repo(lib, "https://github.com/acme/lib")
+    registry = Registrar.from_manifest([str(app / "graph.yaml"), str(app / "m.py")]).registry
+    tree = add_source_urls(registry, registry_to_how_tree(registry, root="acme_mission"))
+    urls = {n["name"]: n.get("source_url") for n in tree["nodes"].values()}
+    a = f"https://github.com/acme/app/blob/{app_sha}"
+    assert urls["acme_mission"] == f"{a}/graph.yaml#L1"
+    assert urls["acme_docs"] == f"https://github.com/acme/app/tree/{app_sha}/docs"
+    assert urls["acme_helper"] == f"https://github.com/acme/lib/blob/{lib_sha}/lib/core.py#L3"
+    assert urls["m"] == f"{a}/m.py"
+    assert urls["f"] == f"{a}/m.py#L10"
+
+
+def test_render_tree_html_has_a_source_link_that_does_not_navigate():
+    from emc2p.entity_graph import render_tree_html
+
+    tree = dict(root="a", child_noun="child", nodes={"a": dict(
+        name="a", kind="function", description=None, question=None, note=None, location="m.py::a",
+        source_url="https://github.com/o/r/blob/abc/m.py#L1", children=[], tests=[], hand_tests=[], validated=False)})
+    html = render_tree_html(tree)
+    assert "https://github.com/o/r/blob/abc/m.py#L1" in html
+    assert 'class="src" href="${esc(n.source_url)}" target="_blank" rel="noopener"' in html
+    assert "e.target.closest('.viewed, a[href]')" in html

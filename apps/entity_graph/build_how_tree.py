@@ -5,7 +5,8 @@ Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html ROOTS MANIFEST
 ROOTS is one root entity key, several joined by commas, or ``-`` for every
 parentless entity with children. Pass every project's manifest/code
 directories together to get one joined graph. An OUT ending in ``.json``
-gets the tree itself, for merge_views.py.
+gets the tree itself, for merge_views.py. Each node links to its source
+on GitHub at the commit each repository's checkout is at.
 
 Components
 ----------
@@ -17,6 +18,7 @@ import sys
 from pathlib import Path
 
 from emc2p.entity_graph import registry_to_how_tree, render_how_tree_html
+from emc2p.entity_graph.source_links import add_source_urls
 from emc2p.registrar import Registrar
 
 
@@ -37,7 +39,7 @@ def expand(args: list[str]) -> list[str]:
 
 if __name__ == "__main__":
     out, root, manifests = sys.argv[1], sys.argv[2], expand(sys.argv[3:])
-    tree = registry_to_how_tree(Registrar.from_manifest(manifests).registry,
-                                 root=None if root == "-" else root.split(","))
+    registry = Registrar.from_manifest(manifests).registry
+    tree = add_source_urls(registry, registry_to_how_tree(registry, root=None if root == "-" else root.split(",")))
     Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json") else render_how_tree_html(tree))
     print(f"wrote {out} ({len(tree['nodes'])} nodes)")
