@@ -615,6 +615,13 @@ infrastructure_tower:
                   Each column now has a thin line from its top to the plate
                   above; plates widen to cover the floor below, and a roof
                   plate caps the top floor.
+        - topic:
+              prompt: Remove the breakdown by category.
+              prompt_time: "2026-12-15T23:05:54Z"
+              response: >
+                  Area buttons and per-area colours removed; columns share
+                  one colour, sorted by size within each floor, with the
+                  import and imported-by highlights kept.
 
 conversation_topics:
     data:
