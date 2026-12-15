@@ -183,6 +183,12 @@ main { padding-block: 14px 48px; }
 .kid.qbelow { border-left-color: var(--q); }
 .step.current.hasq { box-shadow: 0 0 0 1px var(--q); }
 /* Page-level: how many open questions this view holds, and a jump to the next one. */
+#back { display: block; width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--accent);
+  border-radius: 10px; background: var(--accent-soft); color: var(--ink); font: 600 14px var(--font-body); text-align: left; cursor: pointer; }
+#back[hidden] { display: none; }
+#links { display: grid; gap: 8px; margin-top: 8px; }
+.kid.linkcard { border-style: dashed; border-left-style: solid; background: none; }
+.kid.linkcard .crumb { display: block; font: 11px var(--font-mono); color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
 #qnav { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; padding: 9px 12px; border: 0; border-radius: 10px;
   background: var(--q-fill); color: var(--q-on); cursor: pointer; text-align: left; font: 600 14px var(--font-body);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--q-fill) 35%, transparent); }
@@ -211,6 +217,7 @@ main { padding-block: 14px 48px; }
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <button id="qnav" hidden></button>
+  <button id="back" hidden></button>
   <div class="chgbar" id="chgbar" hidden>
     <button id="onlychg" class="pillbtn" aria-pressed="false">Changes only</button>
     <button id="hideviewed" class="pillbtn" aria-pressed="false" title="Hide changes already checked off as viewed">Hide viewed</button>
@@ -226,6 +233,7 @@ main { padding-block: 14px 48px; }
   <ol id="path" aria-label="Selected path"></ol>
   <div class="label" id="kidsLabel"></div>
   <div id="kids"></div>
+  <div id="links"></div>
 </main>
 
 <script id="data" type="application/json">/*__DATA__*/null</script>
@@ -233,7 +241,7 @@ main { padding-block: 14px 48px; }
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
-let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false, hideViewed = false, VKEY, VIEWED = {};
+let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, backStack = [], size, testedBy, memo, ALL, DIFF = false, onlyChanges = false, hideViewed = false, VKEY, VIEWED = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
 const label = n => !n.location ? n.name
@@ -255,7 +263,7 @@ const own = (id, v) => (N[id].tests || []).filter(t => !!(N[t] && N[t].validated
 // Which nodes each test is linked to (a test can test more than one).
 
 // Distinct tests of kind `v` on a node's descendants, minus the node's own (each test counted once).
-const belowSet = (id, v) => memo[id + v] ??= new Set(N[id].children.flatMap(c => [...own(c, v), ...belowSet(c, v)]));
+const belowSet = (id, v) => memo[id + v] ??= new Set(KIDS[id].flatMap(c => [...own(c, v), ...belowSet(c, v)]));
 const belowOf = (id, v) => { const mine = new Set(own(id, v)); return [...belowSet(id, v)].filter(t => !mine.has(t)).length; };
 // A node's test list: each test opens in place (summary, location, other nodes it tests);
 // "Show in chain" is the explicit jump to the test's own node under quality.
@@ -284,7 +292,7 @@ const testGroup = (id, v) => {
 };
 const testsHtml = id => testGroup(id, true) + testGroup(id, false);
 // Open questions on a node and below it (each node counted once).
-const openBelow = id => memo['q' + id] ??= N[id].children.reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
+const openBelow = id => memo['q' + id] ??= KIDS[id].reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
 const qBadge = id => { const own = N[id].open_questions || 0, below = openBelow(id);
   return own ? `<span class="qpill own" title="${plural(own, 'open question')} here${below ? `, ${below} below` : ''}">? ${plural(own, 'open question')}${below ? `<span class="qsub"> · ${below} below</span>` : ''}</span>`
@@ -315,14 +323,14 @@ const compsHtml = id => {
   return h;
 };
 
-const sizeOf = id => size[id] ??= 1 + N[id].children.reduce((t, c) => t + sizeOf(c), 0);
+const sizeOf = id => size[id] ??= 1 + KIDS[id].reduce((t, c) => t + sizeOf(c), 0);
 const pathTo = id => { const p = [id]; while (parent[p[0]]) p.unshift(parent[p[0]]); return p; };
 document.getElementById('title').textContent = document.title;
 // Diff views: the added/removed/changed nodes below each node (each counted once).
 const CHG = ['added', 'removed', 'changed'];
 const changesBelow = id => memo['d' + id] ??= (() => {
   const out = { added: new Set(), removed: new Set(), changed: new Set() };
-  for (const c of N[id].children) {
+  for (const c of KIDS[id]) {
     if (N[c].change) out[N[c].change].add(c);
     const b = changesBelow(c); CHG.forEach(k => b[k].forEach(x => out[k].add(x)));
   }
@@ -397,7 +405,13 @@ document.addEventListener('change', e => {
 function load(v) {
   V = v; N = VIEWS[v].tree.nodes; ROOT = VIEWS[v].tree.root; NOUN = VIEWS[v].tree.child_noun || 'how';
   parent = {}; size = {}; testedBy = {}; memo = {};
-  Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { parent[c] = id; }));
+  // Each node lives in one place: under the parent on its shortest route from the root (first in
+  // breadth-first order). Its other parents list it as a link that jumps to that home instead.
+  const seenB = new Set([ROOT]), queue = [ROOT];
+  while (queue.length) { const id = queue.shift(); for (const c of N[id].children) if (!seenB.has(c)) { seenB.add(c); parent[c] = id; queue.push(c); } }
+  Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { if (!(c in parent) && c !== ROOT) parent[c] = id; }));
+  KIDS = {}; LINKS = {};
+  Object.entries(N).forEach(([id, n]) => { KIDS[id] = n.children.filter(c => parent[c] === id); LINKS[id] = n.children.filter(c => parent[c] !== id); });
   Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
   let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
   DIFF = !!VIEWS[v].tree.diff; chgbar.hidden = !DIFF;
@@ -408,7 +422,7 @@ function load(v) {
   ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
   document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', i === v));
   // Nodes with open questions of their own, in tree (depth-first) order, for the jump banner.
-  ORDER = {}; const seen = new Set(), walk = id => { if (seen.has(id)) return; seen.add(id); ORDER[id] = seen.size; N[id].children.forEach(walk); };
+  ORDER = {}; const seen = new Set(), walk = id => { if (seen.has(id)) return; seen.add(id); ORDER[id] = seen.size; KIDS[id].forEach(walk); };
   walk(ROOT); Object.keys(N).forEach(walk);
   QNODES = Object.keys(N).filter(id => N[id].open_questions).sort((a, b) => ORDER[a] - ORDER[b]);
 }
@@ -466,7 +480,7 @@ function render() {
         ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
   }).join('');
-  const kids = N[cur].children.filter(id => (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
+  const kids = KIDS[cur].filter(id => (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
   document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
@@ -478,8 +492,20 @@ function render() {
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
     </button>${viewBox(id)}</div>`;
-  }).join('') : `<div class="empty">${!N[cur].children.length ? 'Nothing further below this node.'
-    : DIFF && hideViewed && N[cur].children.some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
+  }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
+    : DIFF && hideViewed && KIDS[cur].some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
+  // Children that live elsewhere: a link card that jumps to their home (with a way back).
+  const links = LINKS[cur].filter(id => !(DIFF && onlyChanges) || touched(id));
+  document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
+    const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
+    return `<button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
+      <span><span class="name">↗ ${esc(label(k))}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
+        ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
+        <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>`;
+  }).join('') : '';
+  const back = document.getElementById('back'), top = backStack[backStack.length - 1];
+  back.hidden = !top;
+  if (top) back.textContent = `← Back to ${label(N[top[top.length - 1]])}`;
 }
 
 function go(newPath, push = true) {
@@ -491,6 +517,8 @@ function go(newPath, push = true) {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('.viewed')) return;
+  const l = e.target.closest('[data-link]'); if (l) { backStack.push(path); return go(pathTo(l.dataset.link)); }
+  if (e.target.closest('#back')) { const p = backStack.pop(); if (p) go(p); return; }
   const k = e.target.closest('[data-id]'); if (k) return go([...path, k.dataset.id]);
   const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
   const j = e.target.closest('[data-jump]'); if (j) return N[j.dataset.jump] && go(pathTo(j.dataset.jump));
@@ -510,7 +538,7 @@ const pathFromHash = () => {
   if (m && VIEWS[+m[1]]) { if (+m[1] !== V) load(+m[1]); h = m[2]; }
   return N[h] ? pathTo(h) : [ROOT];
 };
-tabs.addEventListener('click', e => { const t = e.target.closest('[data-view]'); if (t && +t.dataset.view !== V) { load(+t.dataset.view); go([ROOT]); } });
+tabs.addEventListener('click', e => { const t = e.target.closest('[data-view]'); if (t && +t.dataset.view !== V) { backStack = []; load(+t.dataset.view); go([ROOT]); } });
 
 // Search: jump straight to any node, opening the path down to it.
 const search = document.getElementById('search'), results = document.getElementById('results');
