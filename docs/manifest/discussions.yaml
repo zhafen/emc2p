@@ -572,6 +572,27 @@ how_graph:
                   "Open question: needs your answer" heading on each open
                   question block.
 
+infrastructure_tower:
+    data:
+        - description: >
+              A visualization of a repository as a tower: floors by import
+              depth, each file a column shaped like its own text.
+    emc2p_tower:
+        - topic:
+              prompt: >
+                  Visualize emc2p as a tower: each floor a collection of
+                  files at the same dependency depth, each file a column
+                  shaped like its text. Store new data as components,
+                  deriving from existing ones where possible.
+              prompt_time: "2026-12-15T20:08:50Z"
+              response: >
+                  apps/infra_tower/build.py derives floors from the
+                  existing imports and entity_id components (longest chain
+                  of in-repo imports; cycles share a floor) and reads line
+                  lengths from the files, so no new components were needed.
+                  Published as the Infrastructure tower artifact: 7 floors,
+                  tap a column to light up its imports and importers.
+
 conversation_topics:
     data:
         - description: >
