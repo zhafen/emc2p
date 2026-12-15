@@ -626,6 +626,18 @@ infrastructure_tower:
               prompt: Don't add support lines for the top floor; let it stand on its own.
               prompt_time: "2026-12-15T23:06:42Z"
               response: The roof plate and the top floor's pillar lines are removed.
+        - topic:
+              prompt: >
+                  Order pillars with the largest file in the centre,
+                  decreasing outwards alternately left and right; minimize
+                  the gap between the tallest file and the floor above, with
+                  floor labels to the side.
+              prompt_time: "2026-12-15T23:08:28Z"
+              response: >
+                  Each floor now has its largest file in the middle and
+                  sizes alternating outwards; floors are spaced so the
+                  tallest file almost touches the plate above, and the floor
+                  name, file count and line count sit in a left gutter.
 
 conversation_topics:
     data:
