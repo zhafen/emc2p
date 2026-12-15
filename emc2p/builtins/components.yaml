@@ -354,22 +354,24 @@ emc2p_component:
               in emc2p's builtins; a project overrides one by adding a later
               row for the same entity and ``key`` (a later source wins; a
               builtin default, flagged ``is_default``, always loses).
-              Read by emc2p.config.config_value, which falls back to the
-              module's own Python constant when no row exists. A typed
-              per-domain component is only worth adding where validation
-              needs more than ``value_type``.
+              A plain table: a reader looks up its row like any other
+              component (filtering on entity and ``key``) and casts the
+              value through ``value_type``. A typed per-domain component is
+              only worth adding where validation needs more than
+              ``value_type``.
         - field:
               key:
                   description: Name of the setting, unique per entity.
                   type: str
               value:
                   description: >
-                      The setting's value: any scalar (or JSON-like) value, cast
-                      through ``value_type`` when one is given.
+                      The setting's value, stored flattened as a string (e.g.
+                      "5"); the reader casts it through ``value_type``.
+                  type: str
               value_type:
                   description: >
-                      Python type the value is cast to on read (int, float, str
-                      or bool); left null to use the value as loaded.
+                      Python type the reader casts the value to (int, float, str
+                      or bool); left null to use the string as it is.
                   type: str
                   nullable: true
                   range: [int, float, str, bool]

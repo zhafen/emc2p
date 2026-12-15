@@ -302,7 +302,7 @@ def test_audit_how_honours_a_project_max_children_config_row(tmp_path):
             - same_as: how
             - config:
                   key: max_children
-                  value: 3
+                  value: "3"
                   value_type: int
         """))
     _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")

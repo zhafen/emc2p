@@ -436,9 +436,10 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     would loop back on itself. The per-question rules (form, no pronouns)
     are field validators on ``how`` instead; `audit_how` reports both.
 
-    ``max_children``: no node has more than `max_children` children
-    (default ``emc2p.config.HOW_MAX_CHILDREN``); a node with more should be
-    broken up into further subtrees. Checked on every node, asked or not.
+    ``max_children``: no node has more than `max_children` children; a node
+    with more should be broken up into further subtrees. Checked on every
+    node, asked or not, when a limit is given (`audit_how` passes the
+    registry's own); skipped when `max_children` is None.
 
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
@@ -448,11 +449,9 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
     prefixes = tuple(sorted({nodes[r]["name"].rsplit("_", 1)[0] + "_" for r in roots if "_" in nodes[r]["name"]},
                             key=len, reverse=True))
-    if max_children is None:
-        from emc2p.config import HOW_MAX_CHILDREN as max_children
     out = []
     for i, n in nodes.items():
-        if i != tree["root"] and len(n["children"]) > max_children:
+        if max_children is not None and i != tree["root"] and len(n["children"]) > max_children:
             out.append(dict(id=i, name=n["name"], question=n.get("question"), rule="max_children",
                             detail=f"{len(n['children'])} children > {max_children}"))
         q = n.get("question")
@@ -484,8 +483,8 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     question to its neighbours come from `audit_how_tree`. `root` is as for
     `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
     The sibling limit is the registry's ``max_children`` config row on the
-    ``how`` component type (a project's own row overriding the builtin
-    default), falling back to ``emc2p.config.HOW_MAX_CHILDREN``.
+    ``how`` component type: a project's own row when there is one, else the
+    builtin default (``is_default``).
 
     Components
     ----------
@@ -502,9 +501,9 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
             n = nodes.get(row["entity_id"], {})
             out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
                             question=row.get("value"), rule=rule, detail=detail))
-    from emc2p.config import HOW_MAX_CHILDREN, config_value
-
-    max_children = config_value(registry, "how", "max_children", HOW_MAX_CHILDREN)
+    cfg = registry.get("config").to_pandas()
+    cfg = cfg[(cfg["entity_id"] == registry.get_entity_id("how")) & (cfg["key"] == "max_children")]
+    max_children = int(cfg.sort_values("is_default", kind="stable")["value"].iloc[0])  # own row before default
     return tree, out + audit_how_tree(tree, max_children=max_children)
 
 

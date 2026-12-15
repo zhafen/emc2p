@@ -28,7 +28,7 @@ how:
               forbidden_pattern: '(?i)\b(it|its|itself|they|them|their|theirs|themselves|he|him|his|she|her|hers|we|us|our|ours|you|your|yours|i|me|my|this|these|those)\b'
     - config:
           key: max_children
-          value: 5
+          value: "5"
           value_type: int
           is_default: true
           description: >

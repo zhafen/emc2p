@@ -1,4 +1,4 @@
-"""Tests for the ``config`` component type and emc2p.config.config_value.
+"""Tests for the ``config`` component type and its builtin how default.
 
 Components
 ----------
@@ -8,8 +8,6 @@ Components
 import textwrap
 
 import pytest
-
-from emc2p.config import HOW_MAX_CHILDREN, config_value
 
 
 def _registry(tmp_path, text=None):
@@ -33,7 +31,7 @@ def test_config_component_loads_and_validates(tmp_path):
         acme_tool:
             - config:
                   key: retries
-                  value: 3
+                  value: "3"
                   value_type: int
                   description: How often a call is retried.
             - config:
@@ -52,46 +50,25 @@ def test_config_value_type_outside_its_range_is_flagged(tmp_path):
         acme_tool:
             - config:
                   key: retries
-                  value: 3
+                  value: "3"
                   value_type: integer
         """)
     assert [r["field"] for r in _invalid_config_rows(registry)] == ["value_type"]
 
 
 @pytest.mark.slow
-def test_config_value_falls_back_reads_builtin_and_casts(tmp_path):
-    registry = _registry(tmp_path, """\
-        acme_tool:
-            - config:
-                  key: ratio
-                  value: "0.5"
-                  value_type: float
-            - config:
-                  key: enabled
-                  value: "false"
-                  value_type: bool
-        """)
-    assert config_value(registry, "how", "max_children", 99) == HOW_MAX_CHILDREN == 5
-    assert config_value(registry, "how", "no_such_key", 99) == 99
-    assert config_value(registry, "acme_tool", "ratio") == 0.5
-    assert config_value(registry, "acme_tool", "enabled", True) is False
+def test_builtin_max_children_default_is_five_in_audit_how(tmp_path):
+    from emc2p.entity_graph import audit_how
 
-
-@pytest.mark.slow
-def test_config_value_project_row_overrides_builtin_default(tmp_path):
-    registry = _registry(tmp_path, """\
-        acme_how_settings:
-            - same_as: how
-            - config:
-                  key: max_children
-                  value: 7
-                  value_type: int
-        """)
-    assert config_value(registry, "how", "max_children", 99) == 7
-
-
-def test_config_value_without_config_rows_returns_default():
-    class Empty:
-        component_types = ["entity_id"]
-
-    assert config_value(Empty(), "how", "max_children", 4) == 4
+    kids = "".join(f"""
+        kid{i}:
+            - how: How does part {i} get done?
+            - how_parent: wide""" for i in range(6))
+    registry = _registry(tmp_path, textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        wide:
+            - how: How do people get value?
+            - how_parent: acme_mission""") + textwrap.dedent(kids) + "\n")
+    _, found = audit_how(registry, root="acme_mission")
+    assert [(v["name"], v["detail"]) for v in found if v["rule"] == "max_children"] == [("wide", "6 children > 5")]
