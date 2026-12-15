@@ -75,8 +75,7 @@ function draw() {
   const tallest = Math.max(...files.map(r => r.lines));
   const ppl = Math.min(0.32, 230 / tallest), labelH = 30, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
-  const roof = 4;  // a roof plate over the top floor, so its columns hold something up too
-  let y = roof + plate, g = "", blocks = [];
+  let y = 0, g = "", blocks = [];
   for (const k of [...FLOORS].reverse()) {
     const row = files.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
     const h = Math.max(...row.map(r => Math.max(3, r.lines * ppl)));
@@ -86,11 +85,10 @@ function draw() {
   const H = y + 4;
   // Each plate spans its own floor and the floor below, so every column's pillar meets a ceiling.
   const span = b => [Math.min(b.x0, (blocks[blocks.indexOf(b) + 1] || b).x0) - 6, Math.max(b.x1, (blocks[blocks.indexOf(b) + 1] || b).x1) + 6];
-  g += `<rect x="${blocks[0].x0 - 6}" y="${roof}" width="${blocks[0].x1 - blocks[0].x0 + 12}" height="${plate}" rx="2" fill="var(--line)"/>`;
   blocks.forEach((blk, bi) => {
-    const { k, row, y: y0, x0, base } = blk, ceil = bi ? blocks[bi - 1].base + plate : roof + plate;
+    const { k, row, y: y0, x0, base } = blk, ceil = bi ? blocks[bi - 1].base + plate : null;  // the top floor stands on its own
     const lines = row.reduce((s, r) => s + r.lines, 0), [p0, p1] = span(blk);
-    row.forEach((r, j) => {
+    if (ceil !== null) row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
       g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-opacity=".55"/>`;
     });
@@ -127,7 +125,7 @@ tw.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") { e.preventDefault(); pick(seq[(i - 1 + seq.length) % seq.length]); }
   if (e.key === "Escape") pick(null);
 });
-document.getElementById("note").textContent = `Floors come from the import links recorded on each file's entities in the emc2p registry; files in an import cycle share a floor. Each column is a pillar holding up the floor above. Column height is the file's line count and its outline traces line lengths (up to 100 characters across), top of the file at the top. Built from commit ${D.commit}.`;
+document.getElementById("note").textContent = `Floors come from the import links recorded on each file's entities in the emc2p registry; files in an import cycle share a floor. Each column below the top floor is a pillar holding up the floor above. Column height is the file's line count and its outline traces line lengths (up to 100 characters across), top of the file at the top. Built from commit ${D.commit}.`;
 const ro = new ResizeObserver(draw); ro.observe(tw);
 pick(null);
 }
