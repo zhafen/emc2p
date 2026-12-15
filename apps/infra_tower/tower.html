@@ -78,7 +78,7 @@ function draw() {
   const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
   const gap = narrow ? 2 : 4, slot = Math.max(6, Math.min(54, (W - gut - 12) / maxN - gap));
   const tallest = Math.max(...files.map(r => r.lines));
-  const ppl = Math.min(0.32, 230 / tallest), labelH = 4, plate = 8;
+  const ppl = Math.min(0.32, 230 / tallest), labelH = 0, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
   let y = 0, g = "", blocks = []; pos = {};
   for (const k of [...FLOORS].reverse()) {
@@ -95,9 +95,9 @@ function draw() {
     const lines = row.reduce((s, r) => s + r.lines, 0), [p0, p1] = span(blk);
     if (ceil !== null) row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
-      g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-opacity=".55"/>`;
+      g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--col)" stroke-width="1"/>`;
     });
-    g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--line)"/>`;
+    g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
     g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
          (narrow ? "" : `<text x="0" y="${base - 22}">${row.length} file${row.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
     row.forEach((r, j) => {
@@ -109,7 +109,7 @@ function draw() {
       pos[r.f] = { x: x + Math.min(slot, 12) / 2, top, base, ceil };
       const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
       const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : "var(--col)";
-      g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : .9}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
+      g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
     });
   });
   // With a file selected, draw each import link: from the imported file's top up to the importing file's base.

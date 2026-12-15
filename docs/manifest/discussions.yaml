@@ -650,6 +650,15 @@ infrastructure_tower:
                   to it and from it to each importer, with dots flowing
                   along them in the highlight colours. Motion stops under
                   reduced-motion settings.
+        - topic:
+              prompt: >
+                  Make the gap above the tallest file zero, and use one
+                  colour for pillars, floors, ceilings and files.
+              prompt_time: "2026-12-15T23:12:12Z"
+              response: >
+                  The tallest file on each floor now touches the plate
+                  above, and pillars, plates and files share the column
+                  colour.
 
 conversation_topics:
     data:
