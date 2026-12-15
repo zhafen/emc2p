@@ -679,6 +679,13 @@ infrastructure_tower:
               response: >
                   Each link is now a curve with its own fixed random bend,
                   in either direction; particles follow the curve.
+        - topic:
+              prompt: Try drawing the arcs very lightly, always on.
+              prompt_time: "2026-12-15T23:20:00Z"
+              response: >
+                  Every arc is now drawn faintly at all times (fainter
+                  still while a file is selected), with the selected
+                  file's arcs drawn over them in its highlight colours.
 
 conversation_topics:
     data:

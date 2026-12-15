@@ -113,7 +113,7 @@ function draw() {
     });
   });
   // Every import link runs from the called definition's line in the imported file to the calling line in the
-  // importing file; a selected file's links are drawn as lines and lit in its highlight colours.
+  // importing file; all are drawn faintly, and a selected file's links are lit in its highlight colours.
   const at = (f, line) => { const p = pos[f], r = p.r, s = Math.min(r.shape.length - 1, Math.floor((line - 1) / Math.ceil(r.lines / r.shape.length)));
     return [p.x + Math.max(1.5, slot * Math.min(1, r.shape[s] / 100)) / 2, p.top + p.ch * (line - .5) / r.lines]; };
   const hiC = color("--hi"), useC = color("--use"); ink = color("--col");
@@ -125,7 +125,7 @@ function draw() {
     return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? ink : b === sel ? hiC : useC };
   });
   lit = edges.filter(e => e.on);
-  lit.forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
+  [...edges.filter(e => !e.on), ...lit].forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="${e.on ? 1.2 : .8}" stroke-opacity="${e.on ? .45 : sel ? .05 : .12}" pointer-events="none"/>`; });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
   const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = [];
