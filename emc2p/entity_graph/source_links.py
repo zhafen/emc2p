@@ -164,8 +164,9 @@ def add_source_urls(registry, tree: dict, repos: dict | None = None) -> dict:
     names a sibling checkout, or else an installed package, to resolve
     it in), at the named definition when one follows ``::``; any other
     entity links to the line of its key in the YAML file defining it.
-    Builtins resolve to their builtins directory. Nodes with no file
-    found get none. `repos` is as for `source_url`. Returns `tree`.
+    Builtins resolve to their builtins directory, in the checkout this
+    build reads when one is named like the project holding them. Nodes
+    with no file found get none. `repos` is as for `source_url`. Returns `tree`.
 
     Components
     ----------
@@ -173,17 +174,26 @@ def add_source_urls(registry, tree: dict, repos: dict | None = None) -> dict:
     """
     from ..dataflows.etl.load_manifest import _BUILTINS_DIRS
 
-    builtin_dirs = dict(_BUILTINS_DIRS)
     files, keys = {}, {}
     for r in registry.get("entity_id").to_pandas().itertuples():
         path = str(r.path)
         keys[r.value] = path.split(":", 1)[1] if ":" in path else path
-        f = _clean(r.filepath) or ""
+        files[r.value] = _clean(r.filepath) or ""
+    # Builtins ("tag.stem") live in a registered directory; read it from the
+    # checkout this build's own files come from when one is named like it
+    # (e.g. an older worktree), else from where it was registered.
+    roots = {_repo_root(os.path.abspath(f)) for f in set(files.values()) if f and os.path.exists(f)} - {None}
+    builtin_dirs = {}
+    for tag, d in _BUILTINS_DIRS:
+        d, home = str(d), _repo_root(os.path.join(str(d), "_"))
+        same = [os.path.join(r, os.path.relpath(d, home)) for r in roots
+                if home and os.path.basename(r) == os.path.basename(home)]
+        builtin_dirs[tag] = next((c for c in same if os.path.isdir(c)), d)
+    for i, f in files.items():
         tag, _, stem = f.partition(".")
         if f and not os.path.exists(f) and tag in builtin_dirs:
-            f = next((str(p) for p in (Path(builtin_dirs[tag]) / f"{stem}{e}" for e in (".yaml", ".yml"))
-                      if p.exists()), f)
-        files[r.value] = f
+            files[i] = next((str(p) for p in (Path(builtin_dirs[tag]) / f"{stem}{e}" for e in (".yaml", ".yml"))
+                             if p.exists()), f)
     stand_in = {}
     if "source_file" in registry.component_types:
         for row in registry.get("source_file").to_pandas().to_dict("records"):
