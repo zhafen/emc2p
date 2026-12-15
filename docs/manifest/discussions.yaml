@@ -548,6 +548,16 @@ how_graph:
                   "Back to ..." button (browser back works too). Counts
                   below a node no longer double-count linked subtrees.
 
+    source_links:
+        - topic:
+              prompt: Make it easy to see the source behind a node, linking to the line on GitHub.
+              prompt_time: "2026-12-15T04:31:58Z"
+              response: >
+                  Each node carries a source_url (blob/tree link pinned to
+                  the commit it was built from, with the definition line for
+                  Python and YAML); the selected node shows a "Source" link
+                  that opens it in a new tab.
+
     open_question_visibility:
         - topic:
               prompt: >
@@ -642,6 +652,17 @@ workflow:
                   The change view joined the topics branch, which went in
                   as one PR (with a matching one for the joined build
                   script), each merged once CI passed.
+    orchestrate_skill:
+        - topic:
+              prompt: >
+                  Create an /orchestrate skill that talks with the user,
+                  edits this artifact and assigns out subagents as needed.
+              prompt_time: "2026-12-15T04:31:58Z"
+              response: >
+                  emc2p/.claude/skills/orchestrate/SKILL.md: brief replies,
+                  record topics and republish this page each turn, handle
+                  its comment threads, delegate with self-contained subagent
+                  prompts, and describe changes through the Changes view.
     wrap_up:
         - topic:
               prompt: >
