@@ -194,6 +194,10 @@ class Registry:
 
         Metadata:
         - todo: We likely want to store the schema with the other component types and/or just have a filter on type.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_lifecycle
         """
         ibis.options.interactive = True
         self._con = conn
@@ -218,6 +222,7 @@ class Registry:
         Components
         ----------
         - how: How are component tables added or replaced?
+        - how_parent: emc2p_registry_writes
         """
         for comp_type, table in components.items():
             if not isinstance(table, ibis.Table):
@@ -243,6 +248,10 @@ class Registry:
         column with no prior version, matching how this codebase already
         types every other optional, no-data-yet text field (``modifier``,
         ``units``, ...).
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_writes
         """
         schema = table.schema()
         null_fields = schema.null_fields
@@ -280,6 +289,7 @@ class Registry:
         Components
         ----------
         - how: How can a component type exist before having data?
+        - how_parent: emc2p_registry_writes
         """
         if component_type in self._component_types:
             return
@@ -307,6 +317,7 @@ class Registry:
         Components
         ----------
         - how: How are two registries combined?
+        - how_parent: emc2p_registry_merging
         """
         for comp_type in other.component_types:
             seq_col = self._seq_column(comp_type, other)
@@ -376,6 +387,10 @@ class Registry:
         isolation) structurally cannot have declared any time_dimension
         field, so "no seq column" is the correct answer, not a special case
         to route around.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_merging
         """
         for registry in (other, self):
             if "field" not in registry._components or "entity_id" not in registry._components:
@@ -395,6 +410,10 @@ class Registry:
         exact order they were originally written across separate sessions
         (e.g. after a cold reload from an exported save, see ``merge``'s
         docstring caveat via ``_merge_with_sequence``).
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_merging
         """
         order_cols = [table["entity_id"]]
         if "component_index" in table.columns:
@@ -424,6 +443,10 @@ class Registry:
         only a best-effort proxy for true write order across a cold reload
         from an exported save, where a whole file's worth of history arrives
         as a single "new" batch with no prior `_seq` to continue from.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_merging
         """
         non_seq_cols = [c for c in all_cols if c != seq_col]
         new_rows = incoming.select(non_seq_cols).difference(existing.select(non_seq_cols))
@@ -454,6 +477,7 @@ class Registry:
         Components
         ----------
         - how: How is a registry persisted?
+        - how_parent: emc2p_registry_lifecycle
         """
         out_con = ibis.connect(str(path))
         for comp_type in self._component_types:
@@ -472,6 +496,7 @@ class Registry:
         Components
         ----------
         - how: How is a saved registry reopened?
+        - how_parent: emc2p_registry_lifecycle
         """
         con = ibis.connect(str(path))
         components = {name: con.table(name) for name in con.list_tables()}
@@ -500,6 +525,7 @@ class Registry:
         Components
         ----------
         - how: How is a registry built straight from rows?
+        - how_parent: emc2p_registry_lifecycle
         """
         conn = conn if conn is not None else ibis.duckdb.connect()
         comp_tables = {}
@@ -515,6 +541,7 @@ class Registry:
         Components
         ----------
         - how: How is the database connection released?
+        - how_parent: emc2p_registry_lifecycle
         """
         self._con.disconnect()
 
@@ -537,6 +564,7 @@ class Registry:
         Components
         ----------
         - how: How are the kinds of data currently held listed?
+        - how_parent: emc2p_registry_overview
         """
         return list(self._component_types)
 
@@ -555,6 +583,7 @@ class Registry:
         Components
         ----------
         - how: How is every kind of data the registry has heard of listed?
+        - how_parent: emc2p_registry_overview
         """
         return list(self._schemas)
 
@@ -568,6 +597,7 @@ class Registry:
         Components
         ----------
         - how: How is one raw component table fetched?
+        - how_parent: emc2p_registry_type_reads
         """
         if key in self._components:
             return self._components[key]
@@ -601,6 +631,7 @@ class Registry:
         Components
         ----------
         - how: How is a component type read with the type's fields joined?
+        - how_parent: emc2p_registry_type_reads
         """
         return GetterResult(self._view(component_type, self._table_or_declared, entity))
 
@@ -635,6 +666,7 @@ class Registry:
         Components
         ----------
         - how: How is only the latest version of each record read?
+        - how_parent: emc2p_registry_current_values
         """
         return GetterResult(self._view(component_type, self._current_table, entity))
 
@@ -655,6 +687,7 @@ class Registry:
         Components
         ----------
         - how: How is a read made safe when the type may not exist?
+        - how_parent: emc2p_registry_type_reads
         """
         try:
             return self.view(component_type, entity)
@@ -669,6 +702,7 @@ class Registry:
         Components
         ----------
         - how: How is a safe read collapsed to current values?
+        - how_parent: emc2p_registry_current_values
         """
         try:
             return self.view_current(component_type, entity)
@@ -703,6 +737,7 @@ class Registry:
         Components
         ----------
         - how: How is everything about some entities read?
+        - how_parent: emc2p_registry_entity_views
         """
         resolved = self._resolve_aliases(entity)
         if not resolved:
@@ -717,6 +752,7 @@ class Registry:
         Components
         ----------
         - how: How is everything about some entities read, current values only?
+        - how_parent: emc2p_registry_entity_views
         """
         resolved = self._resolve_aliases(entity)
         if not resolved:
@@ -732,6 +768,7 @@ class Registry:
         Components
         ----------
         - how: How is an entity read made safe when the entity may not exist?
+        - how_parent: emc2p_registry_entity_views
         """
         try:
             return self.view_entities(entity)
@@ -746,6 +783,7 @@ class Registry:
         Components
         ----------
         - how: How is a safe entity read collapsed to current values?
+        - how_parent: emc2p_registry_entity_views
         """
         try:
             return self.view_entities_current(entity)
@@ -761,6 +799,10 @@ class Registry:
         collapsed to "unresolvable" here — all matches are kept, and a
         warning is raised instead of silently picking or dropping one. A ref
         matching no entity also warns, contributing nothing.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_table_lookup
         """
         if isinstance(aliases, str):
             aliases = [aliases]
@@ -782,7 +824,12 @@ class Registry:
         return resolved
 
     def _known(self, table_name: str) -> bool:
-        """True if `table_name` has a physical table or a declared schema."""
+        """True if `table_name` has a physical table or a declared schema.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_table_lookup
+        """
         return table_name in self._con.list_tables() or table_name in self._schemas
 
     def _table_or_declared(self, table_name: str) -> ibis.Table:
@@ -793,6 +840,10 @@ class Registry:
         `get` already does — inner-joining against an always-empty table
         naturally yields the right answer (no rows) for a field that lives
         on a component type nothing has been written for.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_table_lookup
         """
         if table_name in self._con.list_tables():
             return self._con.table(table_name)
@@ -883,6 +934,10 @@ class Registry:
 
         Raises:
             ValueError: If ``table_name`` has more than one time_dimension field.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_current_values
         """
         t = self._table_or_declared(table_name)
         time_field = self._time_dimension_field(table_name)
@@ -916,6 +971,10 @@ class Registry:
         Raises:
             ValueError: If more than one field is flagged time_dimension for
                 this component type — only one is allowed.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_current_values
         """
         df_field = self._components["field"].execute()
         if "time_dimension" not in df_field.columns:
@@ -953,6 +1012,7 @@ class Registry:
         Components
         ----------
         - how: How is the whole registry summarized?
+        - how_parent: emc2p_registry_overview
         """
         types = sorted(self.component_types)
         if not types:
@@ -1007,6 +1067,7 @@ class Registry:
         Components
         ----------
         - how: How is every recorded component listed?
+        - how_parent: emc2p_registry_overview
         """
         if self._component_instances_cache is not None:
             return self._component_instances_cache
@@ -1092,6 +1153,7 @@ class Registry:
         Components
         ----------
         - how: How is every declared component type described?
+        - how_parent: emc2p_registry_overview
         """
         empty_schema = {
             "entity_id": "string",
@@ -1161,6 +1223,7 @@ class Registry:
         Components
         ----------
         - how: How is an entity reference turned into an id?
+        - how_parent: emc2p_registry_entity_reads
         """
         if "entity_id" not in self._components:
             return None
@@ -1190,6 +1253,7 @@ class Registry:
         Components
         ----------
         - how: How is one entity shown as text?
+        - how_parent: emc2p_registry_entity_reads
         """
         resolved_id = self.get_entity_id(entity_id)
         by_type: dict[str, pd.DataFrame] = {}

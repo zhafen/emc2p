@@ -7,7 +7,7 @@ view matches the running state without re-ingesting a manifest.
 Components
 ----------
 - how: How do people browse what a registry holds?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_viewer_foundations
 """
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ def registry_to_graph(registry) -> dict:
     Components
     ----------
     - how: How does a registry become nodes and edges?
+    - how_parent: emc2p_entity_graph_view
     """
     nodes = {
         r.value: dict(id=r.value, name=r.display_key, alias=_clean(r.display_alias),
@@ -72,6 +73,7 @@ def render_graph_html(graph: dict) -> str:
     Components
     ----------
     - how: How is the entity graph viewed?
+    - how_parent: emc2p_entity_graph_view
     """
     data = json.dumps(graph, default=str).replace("</", "<\\/")
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
@@ -84,6 +86,7 @@ def write_graph(registry, output_path: str | Path) -> Path:
     Components
     ----------
     - how: How is the entity graph saved?
+    - how_parent: emc2p_entity_graph_view
     """
     path = Path(output_path)
     graph = registry_to_graph(registry)
@@ -101,7 +104,12 @@ VALIDATED_TEST_PREFIXES = ("test_human_validated", "test_acceptance")
 
 
 def _is_validated_location(loc: str | None) -> bool:
-    """True if any path segment of `loc` (``path::name``) starts with a VALIDATED_TEST_PREFIXES entry."""
+    """True if any path segment of `loc` (``path::name``) starts with a VALIDATED_TEST_PREFIXES entry.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     if not loc:
         return False
     path = loc.split("::", 1)[0].split(":", 1)[-1]
@@ -109,7 +117,12 @@ def _is_validated_location(loc: str | None) -> bool:
 
 
 def _py_module(key: str, filepath: str) -> str:
-    """The module part of a Python entity's dotted `key`, matched against its `filepath`."""
+    """The module part of a Python entity's dotted `key`, matched against its `filepath`.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     bare = key.lstrip("/.")  # keys of absolute paths can start with "/."
     off = len(key) - len(bare)
     dotted = filepath[:-3].replace("/", ".").lstrip(".")
@@ -123,7 +136,12 @@ def _py_module(key: str, filepath: str) -> str:
 
 
 def _how_kind(key: str, filepath: str, comps: dict) -> str:
-    """Rough object kind for display: concept, file, definition, module, class, function, variable."""
+    """Rough object kind for display: concept, file, definition, module, class, function, variable.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     if "source_file" in comps:
         loc = comps["source_file"][0].get("value") or ""
         if _clean(comps["source_file"][0].get("kind")):
@@ -173,6 +191,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     Components
     ----------
     - how: How does the how graph become a drill-down tree?
+    - how_parent: emc2p_how_tree_views
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -304,7 +323,12 @@ def _attach_components(registry, nodes: dict, skip=()) -> None:
 
 
 def _relation_parents(registry, relation: str) -> dict:
-    """``{child: [(parent, note), ...]}`` from `relation`'s rows (its ``value_eid``, else its one ``*_eid`` column)."""
+    """``{child: [(parent, note), ...]}`` from `relation`'s rows (its ``value_eid``, else its one ``*_eid`` column).
+
+    Components
+    ----------
+    - how_parent: emc2p_drilldown_trees
+    """
     if relation not in registry.component_types:
         return {}
     df = registry.get(relation).to_pandas()
@@ -334,7 +358,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     Components
     ----------
     - how: How can any hierarchy of entities be browsed one level at a time, with every fact on each?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_drilldown_trees
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -391,12 +415,22 @@ _IRREGULAR = {"found": "find", "made": "make", "built": "build", "ran": "run", "
 
 
 def _stem(word: str) -> str:
-    """Base form for irregular verbs (``found`` -> ``find``); other words pass through."""
+    """Base form for irregular verbs (``found`` -> ``find``); other words pass through.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     return _IRREGULAR.get(word, word)
 
 
 def _same_word(a: str, b: str) -> bool:
-    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one)."""
+    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one).
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     if a == b:
         return True
     shorter = min(len(a), len(b))
@@ -406,13 +440,23 @@ def _same_word(a: str, b: str) -> bool:
 
 
 def _words(text: str) -> list[str]:
-    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes."""
+    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return [w for w in re.split(r"[^a-z0-9]+", text.lower()) if w]
 
 
 def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
-    """Significant stems of a how-tree node's own name, project prefix removed."""
+    """Significant stems of a how-tree node's own name, project prefix removed.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     name = node["name"]
     if name == "__init__" and node.get("location"):
         name = Path(node["location"].split("::")[0]).parent.name
@@ -444,6 +488,10 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
     ``id``, ``name``, ``question``, ``rule`` and ``detail``.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
     """
     nodes = tree["nodes"]
     roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
@@ -489,7 +537,7 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     Components
     ----------
     - how: How are the how rules checked across a whole graph?
-    - how_parent: emc2p_how_graph
+    - how_parent: emc2p_how_checks
     """
     tree = registry_to_how_tree(registry, root=root)
     nodes = tree["nodes"]
@@ -508,7 +556,12 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
 
 
 def _repo_root(path: str) -> str | None:
-    """The nearest directory at or above `path` holding a ``.git`` entry."""
+    """The nearest directory at or above `path` holding a ``.git`` entry.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_checks
+    """
     d = os.path.dirname(os.path.abspath(path))
     while d != os.path.dirname(d):
         if os.path.exists(os.path.join(d, ".git")):
@@ -529,7 +582,7 @@ def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
     Components
     ----------
     - how: How is every line of a project checked for a place in the how graph?
-    - how_parent: emc2p_how_graph
+    - how_parent: emc2p_how_checks
     """
     import subprocess
 
@@ -576,7 +629,7 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     Components
     ----------
     - how: How is any entity hierarchy viewed in a browser?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_drilldown_trees
     """
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
@@ -587,7 +640,12 @@ _DIFF_FIELDS = ("question", "description", "note", "location", "components")
 
 
 def _tree_parents(tree: dict) -> dict:
-    """``{child: [parent, ...]}`` of a tree's nodes."""
+    """``{child: [parent, ...]}`` of a tree's nodes.
+
+    Components
+    ----------
+    - how_parent: emc2p_change_views
+    """
     out: dict = {}
     for i, n in tree["nodes"].items():
         for c in n["children"]:
@@ -607,8 +665,9 @@ def change_signature(change: str, old_node: dict | None, new_node: dict | None,
     Components
     ----------
     - how: How does a "Viewed" check reset once the checked change is edited again?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_change_views
     """
+
     def side(n, parents):
         if n is None:
             return None
@@ -637,7 +696,7 @@ def diff_trees(old: dict, new: dict) -> dict:
     Components
     ----------
     - how: How does a reader see what changed between two versions, anchored in the needs each change serves?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_change_views
     """
     on, nn = old["nodes"], new["nodes"]
     op, np_ = _tree_parents(old), _tree_parents(new)
@@ -684,7 +743,7 @@ def render_trees_html(views, title: str = "Trees") -> str:
     Components
     ----------
     - how: How can several hierarchies share one page, a switch away?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_multi_view_pages
     """
     return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views]}, title)
 
@@ -695,5 +754,6 @@ def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
     Components
     ----------
     - how: How is the how graph viewed?
+    - how_parent: emc2p_how_tree_views
     """
     return render_tree_html(tree, title)

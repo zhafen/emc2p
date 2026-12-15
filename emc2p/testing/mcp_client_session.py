@@ -25,7 +25,7 @@ emc2p[agents,mcp]`.
 Components
 ----------
 - how: How can a test drive an MCP server without an AI CLI?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_session_drivers
 """
 
 from __future__ import annotations

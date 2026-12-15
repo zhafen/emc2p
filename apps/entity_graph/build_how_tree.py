@@ -11,7 +11,7 @@ on GitHub at the commit each repository's checkout is at.
 Components
 ----------
 - how: How is a how graph built from the command line?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_how_tree_views
 """
 import json
 import sys

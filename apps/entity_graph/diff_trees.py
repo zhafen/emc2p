@@ -10,7 +10,7 @@ emc2p.entity_graph.diff_trees.
 Components
 ----------
 - how: How are two saved versions of a hierarchy compared from the command line?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_change_views
 """
 import json
 import sys

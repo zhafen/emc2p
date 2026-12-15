@@ -15,7 +15,7 @@ source on GitHub.
 Components
 ----------
 - how: How is a drill-down page for any entity hierarchy made from the command line?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_drilldown_trees
 """
 import json
 import sys

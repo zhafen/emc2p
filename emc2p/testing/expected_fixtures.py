@@ -27,7 +27,7 @@ above.
 Components
 ----------
 - how: How are dataflow outputs compared with hand-written expectations?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_result_checking
 """
 
 from __future__ import annotations
@@ -79,7 +79,12 @@ def load_expected_module(expected_filepath: Path) -> ModuleType:
 
 
 def _to_pandas(value) -> pd.DataFrame | None:
-    """Convert an ibis Table or pandas DataFrame to a pandas DataFrame."""
+    """Convert an ibis Table or pandas DataFrame to a pandas DataFrame.
+
+    Components
+    ----------
+    - how_parent: emc2p_table_comparisons
+    """
     if isinstance(value, pd.DataFrame):
         return value
     if hasattr(value, "to_pandas"):
@@ -93,6 +98,7 @@ def assert_df_rows_subset(expected: pd.DataFrame, actual_value, context: str = "
     Components
     ----------
     - how: How are expected rows checked?
+    - how_parent: emc2p_table_comparisons
     """
     if expected.empty:
         return
@@ -129,7 +135,12 @@ def assert_df_rows_subset(expected: pd.DataFrame, actual_value, context: str = "
 
 
 def _manifest_item_matches(expected, actual) -> bool:
-    """Return True if expected dict/scalar is a lenient subset match of actual."""
+    """Return True if expected dict/scalar is a lenient subset match of actual.
+
+    Components
+    ----------
+    - how_parent: emc2p_nested_comparisons
+    """
     if isinstance(expected, dict) and isinstance(actual, dict):
         common = [k for k in expected if k in actual]
         if not common:
@@ -158,6 +169,7 @@ def assert_manifest_subset(expected: dict, actual: dict, context: str = "") -> N
     Components
     ----------
     - how: How are expected manifest entries checked?
+    - how_parent: emc2p_nested_comparisons
     """
     for key, exp_val in expected.items():
         if key not in actual:
@@ -188,6 +200,7 @@ def assert_subset(var_name: str, expected_value, actual_value) -> None:
     Components
     ----------
     - how: How is a nested expected value checked?
+    - how_parent: emc2p_nested_comparisons
     """
     if isinstance(expected_value, pd.DataFrame):
         assert_df_rows_subset(expected_value, actual_value, context=var_name)
@@ -221,6 +234,7 @@ def assert_not_subset(var_name: str, expected_value, actual_value) -> None:
     Components
     ----------
     - how: How is an unwanted value ruled out?
+    - how_parent: emc2p_nested_comparisons
     """
     try:
         assert_subset(var_name, expected_value, actual_value)
@@ -240,6 +254,10 @@ def _normalize_df(
     Entity IDs are hashes of ``filepath:entity_path``.  Two registries loaded
     from different directories produce different hashes for the same logical
     entities, so we normalize by using only the within-file entity path.
+
+    Components
+    ----------
+    - how_parent: emc2p_table_comparisons
     """
     filepath_of = entity_id_df.set_index("value")["filepath"].to_dict()
     path_of = entity_id_df.set_index("value")["path"].to_dict()
@@ -274,6 +292,7 @@ def assert_components_equal(
     Components
     ----------
     - how: How is a round-tripped table checked?
+    - how_parent: emc2p_table_comparisons
     """
     common_cols = sorted(
         c for c in (set(comp.columns) & set(loaded_comp.columns))
@@ -300,6 +319,7 @@ def assert_registries_equal(
     Components
     ----------
     - how: How are whole registries compared?
+    - how_parent: emc2p_table_comparisons
     """
     skip = {"entity_id", "component_type", "invalid_field"} | (skip or set())
     eid_df_a = registrar_a.get("entity_id").execute()

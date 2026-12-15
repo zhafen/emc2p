@@ -10,7 +10,7 @@ trips) without depending on any model's actual judgment -- that's what
 Components
 ----------
 - how: How is the MCP client session checked?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: emc2p_driver_tests
 """
 
 import json

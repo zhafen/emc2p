@@ -69,7 +69,12 @@ def builtins_tags() -> list[str]:
 # Source subdags -- each produces raw_entity_first_data keyed by file_id
 
 def _file_id(path: Path, cwd: Path) -> str:
-    """Identify a file by its path relative to cwd, falling back to the full path."""
+    """Identify a file by its path relative to cwd, falling back to the full path.
+
+    Components
+    ----------
+    - how_parent: emc2p_source_gathering
+    """
     try:
         return str(path.relative_to(cwd))
     except ValueError:
@@ -113,6 +118,7 @@ def raw_strings(
     Components
     ----------
     - how: How are source files gathered?
+    - how_parent: emc2p_source_gathering
     """
     cwd = Path.cwd()
     yaml_files: list[tuple[Path, str]] = []
@@ -181,6 +187,7 @@ def raw_entity_first_data(
     Components
     ----------
     - how: How are YAML and Python sources combined?
+    - how_parent: emc2p_source_gathering
     """
     return {**yaml_entity_first_data, **python_entity_first_data}
 
@@ -209,6 +216,7 @@ def raw_csv_data(input_dirs: list[str | Path]) -> dict[str, pd.DataFrame]:
     Components
     ----------
     - how: How are CSV files read?
+    - how_parent: emc2p_csv_loading
     """
     cwd = Path.cwd()
     all_files: list[tuple[Path, str]] = []
@@ -265,6 +273,7 @@ def csv_component_tables(raw_csv_data: dict[str, pd.DataFrame]) -> dict[str, ir.
     Components
     ----------
     - how: How do CSV rows become per-type data?
+    - how_parent: emc2p_csv_loading
     """
     per_comp_type: dict[str, list[pd.DataFrame]] = {}
     for file_id, df in raw_csv_data.items():
@@ -324,6 +333,7 @@ def csv_spine(raw_csv_data: dict[str, pd.DataFrame]) -> ir.Table:
     Components
     ----------
     - how: How does a CSV file become an entity?
+    - how_parent: emc2p_csv_loading
     """
     rows = []
     for file_id in raw_csv_data:
@@ -360,6 +370,10 @@ def _add_component_pairs(
         The raw component value.
     result : list
         Accumulator of (path, value) string tuples.
+
+    Components
+    ----------
+    - how_parent: emc2p_yaml_flattening
     """
     prefix = f"{entity_path}[{index}]"
     if isinstance(component, str):
@@ -402,6 +416,10 @@ def _flatten_to_pathvalue(data: dict, parent_path: str = "") -> list[tuple[str, 
     For nested entities (dict value with an optional ``data`` key) the entity's
     own components are at ``entity.data[N].key`` and sub-entities are processed
     recursively.
+
+    Components
+    ----------
+    - how_parent: emc2p_yaml_flattening
     """
     result = []
     for display_key, entity_value in data.items():
@@ -427,6 +445,10 @@ def _collect_entity_paths(data: dict, parent_path: str = "") -> list[str]:
     ``pathvalue_pairs``/``keyvalue_store`` and so never get a row in
     ``entity_id_table``, even though other entities (e.g. their children, via
     ``parent_eid``) reference them by hash.
+
+    Components
+    ----------
+    - how_parent: emc2p_yaml_flattening
     """
     result = []
     for display_key, entity_value in data.items():
@@ -453,6 +475,7 @@ def yaml_spine(raw_entity_first_data: dict) -> ir.Table:
     Components
     ----------
     - how: How does every YAML entity get a row, even an empty container?
+    - how_parent: emc2p_yaml_flattening
     """
     rows = []
     for file_id, entities in raw_entity_first_data.items():
@@ -495,6 +518,7 @@ def pathvalue_pairs(raw_entity_first_data: dict) -> ir.Table:
     Components
     ----------
     - how: How is nested data flattened?
+    - how_parent: emc2p_yaml_flattening
     """
     pairs = []
     for file_id, entities in raw_entity_first_data.items():
@@ -512,6 +536,10 @@ def _with_spine_path(t: ir.Table) -> ir.Table:
 
     Assumes all rows already match _PATH_PATTERN (pre-filter before calling).
     Also adds intermediate columns _prefix, _idx, _after, _ctf.
+
+    Components
+    ----------
+    - how_parent: emc2p_row_bucketing
     """
     t = t.mutate(
         _prefix=t.path.re_extract(_PATH_PATTERN, 1),
@@ -542,6 +570,7 @@ def keyvalue_store(pathvalue_pairs: ir.Table) -> ir.Table:
     Components
     ----------
     - how: How are flattened values structured?
+    - how_parent: emc2p_row_bucketing
     """
     t = pathvalue_pairs.filter(pathvalue_pairs.path.re_search(_PATH_PATTERN))
     t = _with_spine_path(t)
@@ -598,6 +627,7 @@ def entity_id_table(yaml_spine: ir.Table, csv_spine: ir.Table = None) -> ir.Tabl
     Components
     ----------
     - how: How is the entity list built?
+    - how_parent: emc2p_row_bucketing
     """
     yaml_entities = yaml_spine.select(
         "entity_id", "display_key", "entity_path", "filepath"
@@ -668,6 +698,7 @@ def component_type_table(keyvalue_store: ir.Table) -> ir.Table:
     Components
     ----------
     - how: How are component definitions collected?
+    - how_parent: emc2p_row_bucketing
     """
     df = keyvalue_store.execute()
 
@@ -749,6 +780,7 @@ def component_tables(
     Components
     ----------
     - how: How is the flattened store split by kind of data?
+    - how_parent: emc2p_row_bucketing
     """
     df = keyvalue_store.select(
         "entity_id", "component_index", "component_type", "modifier", "field", "value"

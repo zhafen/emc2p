@@ -7,7 +7,7 @@ a caller names the component types/fields it cares about itself.
 Components
 ----------
 - how: How does a test check what the AI actually wrote?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_result_checking
 """
 
 from __future__ import annotations

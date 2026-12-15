@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is manifest loading checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_load_tests
 """
 
 from pathlib import Path
@@ -23,7 +23,12 @@ from emc2p.utils import dhash
 
 @pytest.fixture
 def minimal_yaml_dir(tmp_path):
-    """Create a temp directory with a minimal YAML manifest."""
+    """Create a temp directory with a minimal YAML manifest.
+
+    Components
+    ----------
+    - how_parent: emc2p_source_reading_tests
+    """
     (tmp_path / "minimal.yaml").write_text(
         "my_task:\n"
         "- description: A task I need to complete.\n"
@@ -34,7 +39,12 @@ def minimal_yaml_dir(tmp_path):
 
 @pytest.fixture
 def multi_file_yaml_dir(tmp_path):
-    """Create a temp directory with multiple YAML files including a subdirectory."""
+    """Create a temp directory with multiple YAML files including a subdirectory.
+
+    Components
+    ----------
+    - how_parent: emc2p_source_reading_tests
+    """
     (tmp_path / "tasks.yaml").write_text(
         "my_task:\n"
         "- description: A task.\n"
@@ -57,7 +67,12 @@ def _yaml_strings(input_dirs, yaml_strings=None) -> dict:
 
 
 class TestRawEntityFirstData:
-    """Tests for load_yaml.raw_entity_first_data (YAML source loader)."""
+    """Tests for load_yaml.raw_entity_first_data (YAML source loader).
+
+    Components
+    ----------
+    - how_parent: emc2p_source_reading_tests
+    """
 
     def _all_entities(self, result: dict) -> dict:
         """Flatten all per-file entity dicts into one dict (for assertions)."""
@@ -112,7 +127,12 @@ class TestRawEntityFirstData:
 
 class TestRawEntityFirstDataMalformedComponents:
     """A component given as a bare mapping instead of a YAML list must raise,
-    not silently parse into a container that flattens to zero rows."""
+    not silently parse into a container that flattens to zero rows.
+
+    Components
+    ----------
+    - how_parent: emc2p_source_reading_tests
+    """
 
     def test_bare_mapping_component_raises(self):
         given = {
@@ -179,6 +199,12 @@ class TestRawEntityFirstDataMalformedComponents:
 # raw_strings -- combining input_dirs with directly-provided yaml/python strings
 
 class TestRawStrings:
+    """raw_strings: input directories and given YAML/Python strings, combined.
+
+    Components
+    ----------
+    - how_parent: emc2p_source_reading_tests
+    """
 
     def _all_entities(self, result: dict) -> dict:
         merged = {}
@@ -302,6 +328,10 @@ def _make_component_type_table():
     and DuckDB rejects a null-typed column, which an empty object-dtype
     column can silently become depending on the resolved pyarrow/ibis
     versions (seen failing only on the 3.10 CI job, not locally).
+
+    Components
+    ----------
+    - how_parent: emc2p_table_split_tests
     """
     cols = ["entity_id", "component_index", "component_type", "modifier", "declares_type_name"]
     df = pd.DataFrame(columns=cols)
@@ -311,7 +341,7 @@ def _make_component_type_table():
 
 
 class TestRegistry:
-
+    """registry: the assembled Registry."""
     def test_returns_registry_instance(self):
         eid = _make_entity_id_table()
         ct = _make_component_type_table()
@@ -348,16 +378,32 @@ _FILE_ID = "test.yaml"
 
 
 def _wrap(entities: dict) -> dict:
-    """Wrap a flat entities dict in the file-keyed format expected by pathvalue_pairs."""
+    """Wrap a flat entities dict in the file-keyed format expected by pathvalue_pairs.
+
+    Components
+    ----------
+    - how_parent: emc2p_flattening_tests
+    """
     return {_FILE_ID: entities}
 
 
 def _path(entity_path: str) -> str:
-    """Build the expected path string with the test file prefix."""
+    """Build the expected path string with the test file prefix.
+
+    Components
+    ----------
+    - how_parent: emc2p_flattening_tests
+    """
     return f"{_FILE_ID}:{entity_path}"
 
 
 class TestPathvaluePairs:
+    """pathvalue_pairs: entity-first data flattened to path/value rows.
+
+    Components
+    ----------
+    - how_parent: emc2p_flattening_tests
+    """
 
     def test_returns_ibis_table(self):
         data = _wrap({"my_task": [{"description": "A task."}]})
@@ -371,7 +417,12 @@ class TestPathvaluePairs:
         assert "value" in result.columns
 
     def test_scalar_component(self):
-        """A dict component with a string value produces one (path, value) row."""
+        """A dict component with a string value produces one (path, value) row.
+
+        Components
+        ----------
+        - how_parent: emc2p_fact_form_tests
+        """
         data = _wrap({"my_task": [{"description": "A task."}]})
         result = load_manifest.pathvalue_pairs(data)
         df = result.to_pandas()
@@ -381,7 +432,12 @@ class TestPathvaluePairs:
         assert row["value"].iloc[0] == "A task."
 
     def test_tag_component(self):
-        """A bare-string tag produces a row with an empty value."""
+        """A bare-string tag produces a row with an empty value.
+
+        Components
+        ----------
+        - how_parent: emc2p_fact_form_tests
+        """
         data = _wrap({"my_task": ["task"]})
         result = load_manifest.pathvalue_pairs(data)
         df = result.to_pandas()
@@ -390,14 +446,24 @@ class TestPathvaluePairs:
         assert df[df["path"] == expected_path]["value"].iloc[0] == ""
 
     def test_tag_index_preserved(self):
-        """A tag at list index N shifts subsequent components to N+1."""
+        """A tag at list index N shifts subsequent components to N+1.
+
+        Components
+        ----------
+        - how_parent: emc2p_fact_form_tests
+        """
         data = _wrap({"my_task": ["task", {"description": "A task."}]})
         result = load_manifest.pathvalue_pairs(data)
         df = result.to_pandas()
         assert _path("my_task[1].description") in df["path"].values
 
     def test_dict_valued_component(self):
-        """A component whose value is a dict produces one row per sub-field."""
+        """A component whose value is a dict produces one row per sub-field.
+
+        Components
+        ----------
+        - how_parent: emc2p_fact_form_tests
+        """
         data = _wrap({"entity": [{"requirement": {"value": 1}}]})
         result = load_manifest.pathvalue_pairs(data)
         df = result.to_pandas()
@@ -406,7 +472,12 @@ class TestPathvaluePairs:
         assert df[df["path"] == expected_path]["value"].iloc[0] == "1"
 
     def test_component_key_with_space(self):
-        """Component keys containing spaces (e.g. 'solution of') are preserved."""
+        """Component keys containing spaces (e.g. 'solution of') are preserved.
+
+        Components
+        ----------
+        - how_parent: emc2p_fact_form_tests
+        """
         data = _wrap({"entity": [{"solution of": "other_entity"}]})
         result = load_manifest.pathvalue_pairs(data)
         df = result.to_pandas()
@@ -460,7 +531,12 @@ class TestPathvaluePairs:
 # entity_id_table and component_type_table
 
 def _pvp(pairs: list[tuple[str, str]]) -> ibis.Table:
-    """Create a pathvalue_pairs ibis Table from (path, value) tuples."""
+    """Create a pathvalue_pairs ibis Table from (path, value) tuples.
+
+    Components
+    ----------
+    - how_parent: emc2p_table_split_tests
+    """
     return ibis.memtable(pd.DataFrame(pairs, columns=["path", "value"]))
 
 
@@ -476,6 +552,10 @@ class TestComponentTypeTable:
     its own "component_type" schema entity (mirroring builtins.yaml's
     real one) rather than pulling in the real builtins directory, so the
     fixture stays minimal and legible.
+
+    Components
+    ----------
+    - how_parent: emc2p_table_split_tests
     """
 
     def _manifest(self) -> dict:
@@ -547,7 +627,12 @@ class TestComponentTables:
         assert "requirement" in result
 
     def test_scalar_component_has_value_column(self):
-        """A simple key-value component produces a 'value' column."""
+        """A simple key-value component produces a 'value' column.
+
+        Components
+        ----------
+        - how_parent: emc2p_value_column_tests
+        """
         data = {"entity": [{"description": "A thing."}]}
         result = self._call(data)
         df = result["description"].to_pandas()
@@ -556,7 +641,12 @@ class TestComponentTables:
         assert row["value"] == "A thing."
 
     def test_tag_component_has_value_column(self):
-        """A bare-string tag produces a 'value' column with empty string."""
+        """A bare-string tag produces a 'value' column with empty string.
+
+        Components
+        ----------
+        - how_parent: emc2p_value_column_tests
+        """
         data = {"entity": ["requirement"]}
         result = self._call(data)
         df = result["requirement"].to_pandas()
@@ -565,7 +655,12 @@ class TestComponentTables:
         assert row["value"] == ""
 
     def test_sub_field_component_has_field_columns(self):
-        """A dict-valued component produces one column per sub-field."""
+        """A dict-valued component produces one column per sub-field.
+
+        Components
+        ----------
+        - how_parent: emc2p_value_column_tests
+        """
         data = {"entity": [{"field": {"name": "x", "type": "str"}}]}
         result = self._call(data)
         df = result["field"].to_pandas()
@@ -576,14 +671,24 @@ class TestComponentTables:
         assert row["type"] == "str"
 
     def test_multi_field_component_collapsed_to_one_row(self):
-        """Multiple sub-fields of the same component instance → one row."""
+        """Multiple sub-fields of the same component instance → one row.
+
+        Components
+        ----------
+        - how_parent: emc2p_value_column_tests
+        """
         data = {"cat": [{"field": {"name": "breed", "value": "orange", "type": "str"}}]}
         result = self._call(data)
         df = result["field"].to_pandas()
         assert len(df[df["entity_id"] == self._eid("cat")]) == 1
 
     def test_modifier_preserved(self):
-        """Modifier from spine is carried into the component table."""
+        """Modifier from spine is carried into the component table.
+
+        Components
+        ----------
+        - how_parent: emc2p_row_bookkeeping_tests
+        """
         data = {"entity": [{"solution of": "other"}]}
         result = self._call(data)
         df = result["solution"].to_pandas()
@@ -591,7 +696,12 @@ class TestComponentTables:
         assert row["modifier"] == "of"
 
     def test_entity_id_and_component_index_present(self):
-        """Every component table has entity_id and component_index columns."""
+        """Every component table has entity_id and component_index columns.
+
+        Components
+        ----------
+        - how_parent: emc2p_row_bookkeeping_tests
+        """
         data = {"entity": [{"description": "A thing."}]}
         result = self._call(data)
         df = result["description"].to_pandas()
@@ -602,6 +712,12 @@ class TestComponentTables:
 # raw_csv_data
 
 class TestRawCsvData:
+    """raw_csv_data: which CSV files are found and how they are read.
+
+    Components
+    ----------
+    - how_parent: emc2p_csv_loading_tests
+    """
 
     def test_loads_csv_from_directory(self, tmp_path):
         """CSV files in a directory are loaded and keyed by path identifier."""
@@ -617,7 +733,12 @@ class TestRawCsvData:
         assert len(df) == 2
 
     def test_loads_explicit_csv_file(self, tmp_path):
-        """A CSV file path passed directly is loaded."""
+        """A CSV file path passed directly is loaded.
+
+        Components
+        ----------
+        - how_parent: emc2p_csv_path_form_tests
+        """
         csv_file = tmp_path / "req.csv"
         csv_file.write_text("id,text\n1,Requirement A\n")
         result = load_manifest.raw_csv_data([str(csv_file)])
@@ -631,7 +752,12 @@ class TestRawCsvData:
         assert result == {}
 
     def test_accepts_path_objects_directly(self, tmp_path):
-        """input_dirs entries may be Path objects, not just strings."""
+        """input_dirs entries may be Path objects, not just strings.
+
+        Components
+        ----------
+        - how_parent: emc2p_csv_path_form_tests
+        """
         (tmp_path / "task.csv").write_text("name\nalpha\n")
         result = load_manifest.raw_csv_data([tmp_path])
         assert len(result) == 1
@@ -652,7 +778,12 @@ class TestRawCsvData:
         assert len(result) == 1
 
     def test_returns_dataframes(self, tmp_path):
-        """Values are pd.DataFrame instances."""
+        """Values are pd.DataFrame instances.
+
+        Components
+        ----------
+        - how_parent: emc2p_csv_path_form_tests
+        """
         (tmp_path / "comp.csv").write_text("x,y\n1,2\n")
         result = load_manifest.raw_csv_data([str(tmp_path)])
         for df in result.values():
@@ -662,6 +793,12 @@ class TestRawCsvData:
 # csv_component_tables
 
 class TestCsvComponentTables:
+    """csv_component_tables: CSV rows as per-type tables.
+
+    Components
+    ----------
+    - how_parent: emc2p_csv_loading_tests
+    """
 
     def _make_raw(self, tmp_path, filename, content):
         f = tmp_path / filename
@@ -801,6 +938,12 @@ class TestCsvSpine:
 # component_tables union with csv_component_tables
 
 class TestComponentTablesWithCsv:
+    """component_tables: CSV-only and shared types merged with YAML ones.
+
+    Components
+    ----------
+    - how_parent: emc2p_csv_loading_tests
+    """
 
     def test_csv_only_type_included(self, tmp_path):
         """CSV-only component types (named "{stem}_comp") appear in the result."""

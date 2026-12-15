@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is schema validation checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_derive_tests
 """
 
 import ibis
@@ -40,7 +40,7 @@ def _call(components, field_rows, entity_id_rows):
 
 
 class TestValidationResults:
-
+    """validation_results: defaults, violations and pass-throughs for ordinary components."""
     def _entity_id_row(self, entity_id, display_key):
         return {"value": entity_id, "display_key": display_key, "path": f"test:{display_key}", "display_alias": display_key}
 
@@ -62,7 +62,12 @@ class TestValidationResults:
         assert isinstance(invalid, ibis.Table)
 
     def test_no_schema_component_passes_through(self):
-        """Components with no field definitions pass through unchanged."""
+        """Components with no field definitions pass through unchanged.
+
+        Components
+        ----------
+        - how_parent: emc2p_validation_scope_tests
+        """
         rows = [{"entity_id": "e1", "component_index": 0, "value": "hello"}]
         components = {"desc": _make_component_table(rows)}
         validated, _ = _call(components, [], [])
@@ -103,7 +108,12 @@ class TestValidationResults:
         assert df.iloc[1]["active"] is False or df.iloc[1]["active"] == False
 
     def test_missing_column_added_as_null(self):
-        """A typed column missing from the component table is added as null."""
+        """A typed column missing from the component table is added as null.
+
+        Components
+        ----------
+        - how_parent: emc2p_default_fill_tests
+        """
         components = {"things": _make_component_table([
             {"entity_id": "e1", "component_index": 0},
         ])}
@@ -115,7 +125,12 @@ class TestValidationResults:
         assert pd.isna(df.iloc[0]["score"])
 
     def test_default_applied_when_null(self):
-        """Default values are filled in for null fields."""
+        """Default values are filled in for null fields.
+
+        Components
+        ----------
+        - how_parent: emc2p_default_fill_tests
+        """
         components = {"items": _make_component_table([
             {"entity_id": "e1", "component_index": 0, "priority": None},
         ])}
@@ -126,7 +141,12 @@ class TestValidationResults:
         assert abs(df.iloc[0]["priority"] - 0.5) < 1e-6
 
     def test_nullable_violation_collected(self):
-        """Null values in non-nullable fields appear in invalid_field."""
+        """Null values in non-nullable fields appear in invalid_field.
+
+        Components
+        ----------
+        - how_parent: emc2p_rule_break_tests
+        """
         components = {"reqs": _make_component_table([
             {"entity_id": "e1", "component_index": 1, "value": None},
         ])}
@@ -140,7 +160,12 @@ class TestValidationResults:
         assert df.iloc[0]["error_type"] == "nullable"
 
     def test_range_violation_collected(self):
-        """Values outside a categorical range appear in invalid_field."""
+        """Values outside a categorical range appear in invalid_field.
+
+        Components
+        ----------
+        - how_parent: emc2p_rule_break_tests
+        """
         components = {"food": _make_component_table([
             {"entity_id": "e1", "component_index": 1, "type": "cosmic_horror"},
         ])}
@@ -153,7 +178,12 @@ class TestValidationResults:
         assert df.iloc[0]["value"] == "cosmic_horror"
 
     def test_pattern_and_forbidden_pattern_violations_collected(self):
-        """A str value must match ``pattern`` and must not match ``forbidden_pattern``."""
+        """A str value must match ``pattern`` and must not match ``forbidden_pattern``.
+
+        Components
+        ----------
+        - how_parent: emc2p_rule_break_tests
+        """
         components = {"how": _make_component_table([
             {"entity_id": "e1", "component_index": 0, "value": "How is the world saved?"},
             {"entity_id": "e2", "component_index": 0, "value": "What now?"},
@@ -167,7 +197,12 @@ class TestValidationResults:
             ("e2", "pattern"), ("e3", "forbidden_pattern")]
 
     def test_valid_range_produces_no_violation(self):
-        """Values within a categorical range produce no violations."""
+        """Values within a categorical range produce no violations.
+
+        Components
+        ----------
+        - how_parent: emc2p_rule_break_tests
+        """
         components = {"food": _make_component_table([
             {"entity_id": "e1", "component_index": 1, "type": "wet"},
         ])}
@@ -178,7 +213,12 @@ class TestValidationResults:
         assert len(df) == 0
 
     def test_no_violations_returns_empty_invalid_field(self):
-        """When there are no violations, invalid_field is an empty table with correct schema."""
+        """When there are no violations, invalid_field is an empty table with correct schema.
+
+        Components
+        ----------
+        - how_parent: emc2p_violation_report_tests
+        """
         components = {"desc": _make_component_table([{"entity_id": "e1", "component_index": 0, "value": "ok"}])}
         _, invalid = _call(components, [], [])
         df = invalid.execute()
@@ -186,7 +226,12 @@ class TestValidationResults:
         assert set(df.columns) >= {"entity_id", "component_index", "component_type", "field", "value", "error_type"}
 
     def test_all_rows_preserved(self):
-        """Validation does not drop any rows from the component table."""
+        """Validation does not drop any rows from the component table.
+
+        Components
+        ----------
+        - how_parent: emc2p_row_independence_tests
+        """
         rows = [
             {"entity_id": f"e{i}", "component_index": i, "name": f"item{i}"}
             for i in range(5)
@@ -199,7 +244,12 @@ class TestValidationResults:
         assert len(df) == 5
 
     def test_multiple_components_validated_independently(self):
-        """Each component type uses its own field schema."""
+        """Each component type uses its own field schema.
+
+        Components
+        ----------
+        - how_parent: emc2p_row_independence_tests
+        """
         components = {
             "cats": _make_component_table([{"entity_id": "e1", "component_index": 0, "name": "Felix"}]),
             "dogs": _make_component_table([{"entity_id": "e2", "component_index": 0, "breed": "Poodle"}]),
@@ -218,7 +268,12 @@ class TestValidationResults:
         assert invalid.execute().empty
 
     def test_empty_string_treated_as_null_for_default(self):
-        """Empty strings in str fields are treated as null before applying defaults."""
+        """Empty strings in str fields are treated as null before applying defaults.
+
+        Components
+        ----------
+        - how_parent: emc2p_default_fill_tests
+        """
         components = {"items": _make_component_table([
             {"entity_id": "e1", "component_index": 0, "label": ""},
         ])}
@@ -229,7 +284,12 @@ class TestValidationResults:
         assert df.iloc[0]["label"] == "unknown"
 
     def test_multiple_violations_unioned(self):
-        """Multiple violations across fields are all collected in invalid_field."""
+        """Multiple violations across fields are all collected in invalid_field.
+
+        Components
+        ----------
+        - how_parent: emc2p_violation_report_tests
+        """
         components = {"reqs": _make_component_table([
             {"entity_id": "e1", "component_index": 1, "value": None, "type": "unknown"},
         ])}
@@ -244,7 +304,12 @@ class TestValidationResults:
         assert set(df["error_type"]) == {"nullable", "range"}
 
     def test_unrecognized_display_key_ignored(self):
-        """Components without matching field definitions are passed through."""
+        """Components without matching field definitions are passed through.
+
+        Components
+        ----------
+        - how_parent: emc2p_validation_scope_tests
+        """
         components = {"orphan": _make_component_table([{"entity_id": "e1", "component_index": 0, "value": "x"}])}
         field_rows = [self._field_row("eid_other", "value", field_type="str")]
         entity_id_rows = [self._entity_id_row("eid_other", "other")]  # "other" != "orphan"
@@ -258,6 +323,10 @@ class TestValidationResults:
         """Infrastructure component types (e.g. "parent") are validated
         like any other component, since users can add invalid records to
         them too.
+
+        Components
+        ----------
+        - how_parent: emc2p_validation_scope_tests
         """
         components = {"parent": _make_component_table([
             {"entity_id": "e1", "component_index": 0, "parent_eid": None},
@@ -272,7 +341,12 @@ class TestValidationResults:
 
     def test_field_itself_not_double_validated(self):
         """"field" in the result is folded straight in from the validated_field
-        argument, not re-derived from components["field"] a second time here."""
+        argument, not re-derived from components["field"] a second time here.
+
+        Components
+        ----------
+        - how_parent: emc2p_validation_scope_tests
+        """
         components = {"field": _make_field_table([
             {"entity_id": "eid_x", "component_index": 0, "value": "raw_unvalidated_row"},
         ])}
@@ -419,7 +493,12 @@ class TestFieldValidationResults:
         return {"value": entity_id, "display_key": display_key, "path": f"test:{display_key}", "display_alias": display_key}
 
     def _meta_row(self, entity_id, attr_name, field_type=None, nullable=None, default=None, field_range=None, **attrs):
-        """A field row defining one of field's own meta-attributes (attached to the entity that defines "field")."""
+        """A field row defining one of field's own meta-attributes (attached to the entity that defines "field").
+
+        Components
+        ----------
+        - how_parent: emc2p_field_test_rows
+        """
         return {
             "entity_id": entity_id,
             "component_index": 0,
@@ -432,7 +511,12 @@ class TestFieldValidationResults:
         }
 
     def _instance_row(self, entity_id, field_name, **attrs):
-        """A regular field row (defines a field for some other component type), with meta-attribute values to validate."""
+        """A regular field row (defines a field for some other component type), with meta-attribute values to validate.
+
+        Components
+        ----------
+        - how_parent: emc2p_field_test_rows
+        """
         return {"entity_id": entity_id, "component_index": 0, "value": field_name, **attrs}
 
     def _call(self, field_rows, entity_id_rows):
@@ -484,7 +568,12 @@ class TestFieldValidationResults:
         assert bool(df.loc["status", "time_dimension"]) is False
 
     def test_nullable_violation_collected(self):
-        """A null meta-attribute with no default and nullable=False is reported."""
+        """A null meta-attribute with no default and nullable=False is reported.
+
+        Components
+        ----------
+        - how_parent: emc2p_field_violation_tests
+        """
         entity_id_rows = [self._entity_id_row("eid_field", "field")]
         field_rows = [
             self._meta_row("eid_field", "units", field_type="str", nullable=False, units="n/a"),
@@ -498,7 +587,12 @@ class TestFieldValidationResults:
         assert df.iloc[0]["error_type"] == "nullable"
 
     def test_range_violation_collected(self):
-        """A meta-attribute value outside its declared range is reported."""
+        """A meta-attribute value outside its declared range is reported.
+
+        Components
+        ----------
+        - how_parent: emc2p_field_violation_tests
+        """
         entity_id_rows = [self._entity_id_row("eid_field", "field")]
         field_rows = [
             self._meta_row("eid_field", "format", field_type="str", field_range=["str", "epoch_time"], format="str"),

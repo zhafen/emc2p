@@ -7,7 +7,7 @@ not a test of any model's actual judgment quality.
 Components
 ----------
 - how: How is the tool-calling loop checked?
-- how_parent: emc2p_ai_access_tests
+- how_parent: emc2p_tool_loop_tests
 """
 
 import asyncio

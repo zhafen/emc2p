@@ -131,6 +131,10 @@ def _is_simple_format_event(event: dict[str, Any]) -> bool:
     """True for `mcp_client_session.py`'s own flat shape, false for a raw
     Anthropic stream-json event -- the two are told apart by whether
     "message" is present as a dict, the one field the flat format never has.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_normalizing
     """
     return event.get("type") in ("user", "assistant", "tool_result") and not isinstance(
         event.get("message"), dict
@@ -140,7 +144,12 @@ def _is_simple_format_event(event: dict[str, Any]) -> bool:
 def _simple_format_turn(event: dict[str, Any]) -> Turn | None:
     """One `mcp_client_session.py`-shaped event -> `Turn`, or None for an
     unrecognized `type` (mirrors `_normalize_events`'s own anthropic-side
-    tolerance of events it doesn't handle)."""
+    tolerance of events it doesn't handle).
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_normalizing
+    """
     kind = event.get("type")
     actor = event.get("actor") or ""
     origin = event.get("origin") or ""
@@ -195,6 +204,10 @@ def _normalize_events(events: list[dict[str, Any]]) -> list[Turn]:
     same "subagent trace" nesting `_attach_subagent_subtrace` already
     gives a native subagent's own turns, so the outer call's result
     renders right after its call either way.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_normalizing
     """
     turns: list[Turn] = []
     tool_names: dict[str, str] = {}
@@ -297,6 +310,10 @@ def _attach_subagent_subtrace(event: dict[str, Any], tool_calls_by_id: dict[str,
     this stream actually saw, or if the output_file it names doesn't
     exist -- a trace reader should never crash just because a subagent's
     own output happened to be cleaned up or was never captured.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_normalizing
     """
     tool_call = tool_calls_by_id.get(event.get("tool_use_id"))
     output_file = event.get("output_file")
@@ -328,6 +345,10 @@ def _try_parse_json(value: Any) -> Any:
 def _decode_blobs(value: Any, path: str = "") -> list[tuple[str, Any]]:
     """Recursively find every string leaf in `value` that's base64-encoded
     JSON, and return (dotted-path, decoded-value) for each.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_rendering
     """
     found: list[tuple[str, Any]] = []
     if isinstance(value, dict):
@@ -363,7 +384,12 @@ def _esc(text: Any) -> str:
 
 def _render_decoded_value(value: Any) -> str:
     """Paragraphs for a list of strings (the common "prior free-text
-    answers" shape); indented JSON otherwise."""
+    answers" shape); indented JSON otherwise.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_rendering
+    """
     if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
         return "".join(f"<p>{_esc(v)}</p>" for v in value)
     return f"<pre>{_esc(json.dumps(value, indent=2))}</pre>"
@@ -409,7 +435,12 @@ def _render_tool_call(tc: ToolCall) -> str:
 
 def _render_steps(turns: list[Turn]) -> str:
     """The `<li>` items for one turn sequence -- shared by the top-level
-    timeline and, recursively, by any nested subagent subtrace."""
+    timeline and, recursively, by any nested subagent subtrace.
+
+    Components
+    ----------
+    - how_parent: emc2p_trace_rendering
+    """
     step_html: list[str] = []
     for i, turn in enumerate(turns, start=1):
         css_kind = "err" if turn.is_error else turn.kind

@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do the tests share fixtures and helpers?
-- how_parent: emc2p_verification
+- how_parent: emc2p_test_support
 """
 
 # Enables the `pytester` fixture (an inner, isolated pytest run), used

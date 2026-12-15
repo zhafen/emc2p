@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is export checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_example_tests
 """
 
 import yaml

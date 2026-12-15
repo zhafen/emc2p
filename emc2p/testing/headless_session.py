@@ -13,7 +13,7 @@ subclass or fixture that fixes these to its own defaults.
 Components
 ----------
 - how: How does a test drive a real AI CLI against an MCP server?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_session_drivers
 """
 
 from __future__ import annotations

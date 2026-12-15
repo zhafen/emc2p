@@ -8,7 +8,7 @@ a numpy-style section header: a "Components" line underlined with dashes.
 Components
 ----------
 - how: How are tunable settings kept in one place?
-- how_parent: emc2p_derivation
+- how_parent: emc2p_dataflow_machinery
 """
 
 DOCSTRING_COMPONENTS_PATTERN = r"^[ \t]*Components[ \t]*\n[ \t]*-{3,}[ \t]*$"

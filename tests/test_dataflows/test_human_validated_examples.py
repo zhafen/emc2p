@@ -14,7 +14,7 @@ tests already own.
 Components
 ----------
 - how: How are the dataflows checked against hand-validated examples?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_example_tests
 """
 
 from pathlib import Path

@@ -40,6 +40,7 @@ class Registrar:
         Components
         ----------
         - how: How is a registry built from files?
+        - how_parent: emc2p_registrar_files
         """
         r = cls()
         r.load_manifest(manifest, time=time)
@@ -107,6 +108,7 @@ class Registrar:
         Components
         ----------
         - how: How is new data merged in?
+        - how_parent: emc2p_registrar_writes
         """
         if isinstance(input_dirs, (str, Path)):
             input_dirs = [input_dirs]
@@ -129,6 +131,10 @@ class Registrar:
         generic ``derive_components``) overrides this to point at its own
         equivalent ``base_etl`` module instead, rather than this class
         needing to know about any downstream project's own dataflows.
+
+        Components
+        ----------
+        - how_parent: emc2p_registrar_dataflows
         """
         from emc2p.dataflows import base_etl
         return base_etl
@@ -150,6 +156,7 @@ class Registrar:
         Components
         ----------
         - how: How is a write checked before landing?
+        - how_parent: emc2p_registrar_writes
         """
         import yaml as _yaml
 
@@ -205,6 +212,7 @@ class Registrar:
         Components
         ----------
         - how: How is a whole component table replaced?
+        - how_parent: emc2p_registrar_writes
         """
         self._registry.update({component_type: table})
 
@@ -223,6 +231,7 @@ class Registrar:
         Components
         ----------
         - how: How are more files merged in?
+        - how_parent: emc2p_registrar_files
         """
         self.update(manifest, time=time)
 
@@ -268,6 +277,7 @@ class Registrar:
         Components
         ----------
         - how: How is a registry written back to files?
+        - how_parent: emc2p_registrar_files
         """
         kwargs: dict = {"collapse_time_dimension": collapse_time_dimension}
         if output_dir is not None:
@@ -295,6 +305,7 @@ class Registrar:
         Components
         ----------
         - how: How is a dataflow attached?
+        - how_parent: emc2p_registrar_dataflows
         """
         module = resolve_dataflow(name)
         if module not in self._dataflows:
@@ -365,6 +376,7 @@ class Registrar:
         Components
         ----------
         - how: How are dataflow outputs computed?
+        - how_parent: emc2p_registrar_dataflows
         """
         if isinstance(final_vars, str):
             try:

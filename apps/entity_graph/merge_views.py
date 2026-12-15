@@ -8,7 +8,7 @@ OUT ending in ``.json``; LABEL names its tab.
 Components
 ----------
 - how: How do separately built hierarchies end up behind one switch?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_multi_view_pages
 """
 import json
 import sys

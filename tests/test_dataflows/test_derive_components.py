@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is time backfilling checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_derive_tests
 """
 
 import pytest

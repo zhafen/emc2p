@@ -7,7 +7,7 @@ write step from any reasoning about what to write.
 Components
 ----------
 - how: How accurately does a live AI write through the MCP tools?
-- how_parent: emc2p_ai_access_tests
+- how_parent: emc2p_live_write_tests
 """
 
 from pathlib import Path
