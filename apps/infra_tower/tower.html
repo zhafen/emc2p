@@ -106,41 +106,47 @@ function draw() {
       r.shape.forEach((len, s) => { const w = Math.max(1.5, slot * Math.min(1, len / 100));
         d += `H${(x + w).toFixed(1)}V${(top + (s + 1) * sh).toFixed(1)}`; });
       d += `H${x.toFixed(1)}Z`;
-      pos[r.f] = { x: x + Math.min(slot, 12) / 2, top, base, ceil };
+      pos[r.f] = { x, top, ch, r };
       const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
       const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : "var(--col)";
       g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
     });
   });
-  // With a file selected, draw each import link: from the imported file's top up to the importing file's base.
-  edges = !sel ? [] : [...[...deps].map(d => [d, sel, "--hi"]), ...[...users].map(u => [sel, u, "--use"])].filter(([a, b]) => pos[a] && pos[b])
-    .map(([a, b, c]) => ({ x0: pos[a].x, y0: pos[a].top, x1: pos[b].x, y1: pos[b].base, c: color(c) }));
-  edges.forEach(e => { g += `<line x1="${e.x0.toFixed(1)}" y1="${e.y0.toFixed(1)}" x2="${e.x1.toFixed(1)}" y2="${e.y1.toFixed(1)}" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
+  // Every import link runs from the called definition's line in the imported file to the calling line in the
+  // importing file; a selected file's links are drawn as lines and lit in its highlight colours.
+  const at = (f, line) => { const p = pos[f], r = p.r, s = Math.min(r.shape.length - 1, Math.floor((line - 1) / Math.ceil(r.lines / r.shape.length)));
+    return [p.x + Math.max(1.5, slot * Math.min(1, r.shape[s] / 100)) / 2, p.top + p.ch * (line - .5) / r.lines]; };
+  const hiC = color("--hi"), useC = color("--use"); ink = color("--col");
+  edges = (D.links || []).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb]) => {
+    const [x0, y0] = at(a, la), [x1, y1] = at(b, lb), on = sel && (a === sel || b === sel);
+    return { x0, y0, x1, y1, on, c: !on ? ink : b === sel ? hiC : useC };
+  });
+  lit = edges.filter(e => e.on);
+  lit.forEach(e => { g += `<line x1="${e.x0.toFixed(1)}" y1="${e.y0.toFixed(1)}" x2="${e.x1.toFixed(1)}" y2="${e.y1.toFixed(1)}" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
   const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = []; ink = color("--col");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = [];
 }
-// Particles: along each import link (imported → importer) when a file is selected, otherwise rising up every pillar.
+// Particles flow along every import link, imported → importer; a selected file's links carry brighter, faster traffic.
 const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), probe = document.createElement("i");
 probe.style.display = "none"; document.body.append(probe);
 const color = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-let pos = {}, edges = [], parts = [], ink = "", last = 0;
+let pos = {}, edges = [], lit = [], parts = [], ink = "", last = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-function spawn() {
-  if (edges.length) { const e = edges[Math.random() * edges.length | 0]; return { ...e, t: 0, v: 70 / Math.max(1, Math.hypot(e.x1 - e.x0, e.y1 - e.y0)) }; }
-  const p = Object.values(pos)[Math.random() * files.length | 0], y1 = p.ceil ?? p.top - 40;
-  return { x0: p.x, y0: p.top, x1: p.x, y1, c: ink, t: 0, v: 40 / Math.max(1, p.top - y1) };
+function spawn(list) {
+  const e = list[Math.random() * list.length | 0];
+  return { ...e, t: 0, v: 60 / Math.max(20, Math.hypot(e.x1 - e.x0, e.y1 - e.y0)) };
 }
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   ctx.clearRect(0, 0, fx.width, fx.height);
   if (!still.matches) {
-    const rate = edges.length ? Math.min(60, edges.length * 2.5) : 18;
-    for (let n = rate * dt; n > 0; n--) if (Math.random() < n && parts.length < 400) parts.push(spawn());
+    for (const [list, rate] of [[edges, sel ? 8 : 30], [lit, Math.min(60, lit.length * 3)]])
+      if (list.length) for (let n = rate * dt; n > 0; n--) if (Math.random() < n && parts.length < 500) parts.push(spawn(list));
     parts = parts.filter(p => (p.t += p.v * dt) < 1);
     for (const p of parts) {
-      ctx.globalAlpha = Math.min(1, p.t * 6, (1 - p.t) * 6) * (edges.length ? .95 : .6); ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x0 + (p.x1 - p.x0) * p.t, p.y0 + (p.y1 - p.y0) * p.t, edges.length ? 2.2 : 1.6, 0, 7); ctx.fill();
+      ctx.globalAlpha = Math.min(1, p.t * 6, (1 - p.t) * 6) * (p.on ? .95 : sel ? .25 : .55); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x0 + (p.x1 - p.x0) * p.t, p.y0 + (p.y1 - p.y0) * p.t, p.on ? 2.2 : 1.6, 0, 7); ctx.fill();
     }
   }
   requestAnimationFrame(tick);

@@ -15,6 +15,7 @@ Components
 - how_parent: emc2p_visualization
 - source_file: apps/infra_tower/tower.html
 """
+import ast
 import json
 import subprocess
 import sys
@@ -24,16 +25,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "entity_graph"))
 from build_how_tree import expand  # noqa: E402
 
+from emc2p.entity_graph.source_links import _python_line  # noqa: E402
 from emc2p.registrar import Registrar  # noqa: E402
 
 SLICES = 48  # silhouette resolution: max slices per column
 
 
-def file_imports(repo: Path) -> tuple[dict[str, set[str]], list[str], set[str]]:
+def file_imports(repo: Path) -> tuple[dict[str, set[str]], list[str], set[str], list[list]]:
     """Map each tracked Python file of `repo` to the in-repo files it imports, from ``imports`` components.
 
-    Also returns the tracked files and the files the registry holds any entity for (a file
-    with none, e.g. an empty ``__init__.py``, has no recorded imports).
+    Also returns the tracked files, the files the registry holds any entity for (a file
+    with none, e.g. an empty ``__init__.py``, has no recorded imports), and the line-level
+    links from ``link_lines``.
 
     Components
     ----------
@@ -44,7 +47,7 @@ def file_imports(repo: Path) -> tuple[dict[str, set[str]], list[str], set[str]]:
                            check=True).stdout.split()
     dirs = sorted({f.split("/")[0] for f in files if "/" in f})
     reg = Registrar.from_manifest(expand([f"py:{repo / d}" for d in dirs])).registry
-    ids = reg.get("entity_id").to_pandas()[["value", "filepath"]].rename(columns={"value": "entity_id"})
+    ids = reg.get("entity_id").to_pandas()[["value", "path", "filepath"]].rename(columns={"value": "entity_id"})
     imp = reg.get("imports").to_pandas().merge(ids, on="entity_id")
     # Dotted module names a file answers to: its package path, and its bare stem for sys.path-style imports.
     names = {}
@@ -64,7 +67,81 @@ def file_imports(repo: Path) -> tuple[dict[str, set[str]], list[str], set[str]]:
                     deps[src].add(hit)
                 break
     known = set(ids["filepath"].dropna())
-    return deps, files, known
+    calls = reg.get("calls").to_pandas().merge(ids, on="entity_id")
+    return deps, files, known, link_lines(repo, imp, calls, names, deps)
+
+
+def link_lines(repo: Path, imp, calls, names: dict[str, str], deps: dict[str, set[str]]) -> list[list]:
+    """Line-level import links ``[called_file, called_line, calling_file, calling_line]``.
+
+    A call recorded in ``calls`` whose first name was imported (by the calling entity or its
+    module) links the called definition's line to the calling entity's line; an imported
+    file with no such call links to the import statement instead.
+
+    Components
+    ----------
+    - how: How is each import link tied to the lines that define and use the imported name?
+    - how_parent: apps.infra_tower.build
+    """
+    trees, out, seen = {}, set(), set()
+
+    def tree(f):
+        if f not in trees:
+            trees[f] = ast.parse((repo / f).read_text(errors="replace"))
+        return trees[f]
+
+    def module(f):
+        return f[:-3].replace("/", ".").removesuffix(".__init__")
+
+    def resolve(target):  # dotted name -> (file, line of the deepest definition found there)
+        parts = target.split(".")
+        for k in range(len(parts), 0, -1):
+            hit = names.get(".".join(parts[:k]))
+            if hit:
+                rest = parts[k:]
+                for j in range(len(rest), 0, -1):
+                    line = _python_line(tree(hit), rest[:j])
+                    if line:
+                        return hit, line
+                return hit, 1
+        return None, None
+
+    def entity_line(f, path):
+        qual = path.split(":", 1)[-1].split(".")
+        mod = module(f).split(".")
+        rest = qual[len(mod):] if qual[:len(mod)] == mod else qual[1:]
+        return (_python_line(tree(f), rest) if rest else None) or 1
+
+    def use_line(f, call):  # first line of a module-level call
+        text = (repo / f).read_text(errors="replace").splitlines()
+        return next((i + 1 for i, t in enumerate(text) if call + "(" in t), 1)
+
+    imported = {}  # (file, entity path) -> {local name: dotted target}
+    for f, path, target in zip(imp["filepath"], imp["path"], imp["value"]):
+        imported.setdefault((f, path), {})[target.split(".")[-1]] = target
+    for f, path, call in zip(calls["filepath"], calls["path"], calls["value"]):
+        if f not in deps:
+            continue
+        head, *tail = call.split(".")
+        target = imported.get((f, path), {}).get(head) or imported.get((f, f"{f}:{module(f)}"), {}).get(head)
+        if not target:
+            continue
+        hit, line = resolve(".".join([target, *tail]))
+        if hit and hit != f and hit in deps[f]:
+            at = entity_line(f, path) if path != f"{f}:{module(f)}" else use_line(f, call)
+            out.add((hit, line, f, at)); seen.add((hit, f))
+    for f in deps:  # imports never called from a recorded function: link to the import statement
+        missing = {h for h in deps[f] if (h, f) not in seen}
+        if not missing:
+            continue
+        for node in ast.walk(tree(f)):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                base = node.module if isinstance(node, ast.ImportFrom) else None
+                for a in node.names:
+                    hit, line = resolve(f"{base}.{a.name}" if base else a.name)
+                    if hit in missing:
+                        out.add((hit, line, f, node.lineno))
+    return [list(x) for x in sorted(out)]
 
 
 def floors(deps: dict[str, set[str]]) -> dict[str, int]:
@@ -123,7 +200,7 @@ def silhouette(path: Path) -> tuple[int, list[int]]:
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     repo = Path(sys.argv[2] if len(sys.argv) > 2 else HERE.parents[1]).resolve()
-    deps, files, known = file_imports(repo)
+    deps, files, known, links = file_imports(repo)
     fl = floors(deps)
     rows = []
     for f in files:
@@ -131,7 +208,7 @@ if __name__ == "__main__":
         rows.append(dict(f=f, floor=fl[f], lines=n, shape=shape, deps=sorted(deps[f]),
                          users=sorted(g for g in deps if f in deps[g]), known=f in known))
     data = dict(repo=repo.name, commit=subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
-                                                      capture_output=True, text=True).stdout.strip(), files=rows)
+                                                      capture_output=True, text=True).stdout.strip(), files=rows, links=links)
     template = (HERE / "tower.html").read_text()
     out.write_text(template.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
     by = {}

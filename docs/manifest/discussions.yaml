@@ -659,6 +659,20 @@ infrastructure_tower:
                   The tallest file on each floor now touches the plate
                   above, and pillars, plates and files share the column
                   colour.
+        - topic:
+              prompt: >
+                  Particle paths should be the same whether or not a file
+                  is highlighted, just clearer when highlighted, and run
+                  from the called object inside the imported file to the
+                  calling object inside the importing file.
+              prompt_time: "2026-12-15T23:15:02Z"
+              response: >
+                  build.py now records line-level links from the calls and
+                  imports components: the called definition's line to the
+                  calling function's line, or to the import statement when
+                  no recorded call uses it. Particles always flow along all
+                  of them; selecting a file draws its links and brightens
+                  their particles.
 
 conversation_topics:
     data:
