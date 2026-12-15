@@ -686,6 +686,10 @@ infrastructure_tower:
                   Every arc is now drawn faintly at all times (fainter
                   still while a file is selected), with the selected
                   file's arcs drawn over them in its highlight colours.
+        - topic:
+              prompt: Get rid of the big "Tap a column" box.
+              prompt_time: "2026-12-15T23:20:40Z"
+              response: The side panel is hidden until a column is selected.
 
 conversation_topics:
     data:

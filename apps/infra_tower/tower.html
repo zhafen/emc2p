@@ -26,6 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 #tower text{font:500 13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 #tower .fl{font:600 14px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
 .col{cursor:pointer}
+.panel[hidden]{display:none}
 .panel{position:sticky;top:16px;border:1px solid var(--line);border-radius:10px;background:var(--zone);padding:16px}
 .panel h2{font:600 19px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}
 .panel .meta{color:var(--mute);font-size:14px;margin:0 0 10px}
@@ -158,7 +159,8 @@ function tick(now) {
 requestAnimationFrame(tick);
 function panel() {
   const p = document.getElementById("panel");
-  if (!sel) { p.innerHTML = `<h2>Tap a column</h2><p class="meta" style="margin:0">See its file, floor and size, with what it imports (blue) and what imports it (orange) lit up in the tower.</p>`; return; }
+  p.hidden = !sel;
+  if (!sel) return;
   const r = byName[sel], li = (xs, c) => xs.length ? `<ul>${xs.map(f => `<li><button class="${c}" data-go="${esc(f)}">${esc(f)}</button></li>`).join("")}</ul>` : `<p class="none">None in this repository.</p>`;
   p.innerHTML = `<h2>${esc(short(r.f))}</h2><p class="meta">${esc(r.f)}<br>${r.floor === 0 ? "Ground floor" : "Floor " + r.floor} · ${r.lines.toLocaleString()} lines ${r.known ? "" : " · no recorded entities"}</p>` +
     `<h3>Imports (${r.deps.length})</h3>${li(r.deps, "dep")}<h3>Imported by (${r.users.length})</h3>${li(r.users, "usr")}`;
