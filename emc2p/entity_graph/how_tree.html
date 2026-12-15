@@ -114,9 +114,37 @@ main { padding-block: 14px 48px; }
 .dcount .a { color: var(--ok); } .dcount .r { color: var(--q); margin-left: 3px; } .dcount .c { color: var(--hv); margin-left: 3px; }
 .was { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--hv); background: var(--hv-soft); border-radius: 6px; font-size: 12.5px; display: grid; gap: 3px; }
 .was b { font-weight: 600; }
-#onlychg { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; font: 600 12px var(--font-body); color: var(--muted); cursor: pointer; margin-bottom: 10px; }
-#onlychg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
-#onlychg[hidden] { display: none; }
+/* Diff toolbar: filters plus how many changes have been checked off as viewed. */
+.chgbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+.chgbar[hidden] { display: none; }
+.chgbar .pillbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 10px; font: 600 12px var(--font-body); color: var(--muted); cursor: pointer; }
+.chgbar .pillbtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+#viewprog { margin-left: auto; display: flex; align-items: center; gap: 8px; font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
+#viewprog .bar { width: 72px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+#viewprog .bar i { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+#viewprog.done { color: var(--ok); font-weight: 600; }
+/* "Viewed" check-off on each change (like a PR's per-file checkbox); a check
+   holds only while the change it was made on is unchanged. */
+.kwrap { position: relative; }
+.kwrap.hasview .kid { padding-right: 104px; }
+.step.hasview { grid-template-columns: 26px 1fr auto; }
+.viewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer;
+  font: 600 12px var(--font-body); user-select: none; -webkit-tap-highlight-color: transparent; }
+.kwrap .viewed { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.viewed:hover { border-color: var(--ok); color: var(--ink); }
+.viewed input { appearance: none; -webkit-appearance: none; margin: 0; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 4px;
+  display: grid; place-items: center; background: var(--surface); cursor: pointer; flex: none; }
+.viewed input::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); opacity: 0; }
+.viewed input:checked { background: var(--ok); border-color: var(--ok); }
+.viewed input:checked::after { opacity: 1; }
+.viewed input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewed.on { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.kwrap.isviewed .kid { opacity: .55; }
+.kwrap.isviewed .kid:hover { opacity: .8; }
+.step.isviewed:not(.current) .body { opacity: .6; }
+.dcount .done { color: var(--ok); }
+@media (max-width: 480px) { .viewed .vt { display: none; } .kwrap.hasview .kid { padding-right: 62px; } }
 /* View switch: one segmented control when the page holds several trees. */
 .tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .tabs[hidden] { display: none; }
@@ -183,7 +211,11 @@ main { padding-block: 14px 48px; }
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <button id="qnav" hidden></button>
-  <button id="onlychg" aria-pressed="false" hidden>Changes only</button>
+  <div class="chgbar" id="chgbar" hidden>
+    <button id="onlychg" class="pillbtn" aria-pressed="false">Changes only</button>
+    <button id="hideviewed" class="pillbtn" aria-pressed="false" title="Hide changes already checked off as viewed">Hide viewed</button>
+    <span id="viewprog" aria-live="polite"></span>
+  </div>
   <div class="searchbox">
     <input id="search" type="search" placeholder="Find any node by name, question, or description…" autocomplete="off"
       role="combobox" aria-expanded="false" aria-controls="results">
@@ -201,7 +233,7 @@ main { padding-block: 14px 48px; }
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
-let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false;
+let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, size, testedBy, memo, ALL, DIFF = false, onlyChanges = false, hideViewed = false, VKEY, VIEWED = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
 const label = n => !n.location ? n.name
@@ -298,12 +330,46 @@ const changesBelow = id => memo['d' + id] ??= (() => {
 })();
 const hasBelow = id => CHG.some(k => changesBelow(id)[k].size);
 const touched = id => !!N[id].change || hasBelow(id);
-const chgCls = id => !DIFF ? '' : (N[id].change ? ' ' + N[id].change : '') + (hasBelow(id) ? ' route' : '');
+// "Viewed" checks: id -> the change signature it was checked on, per viewer (localStorage) and per view.
+// A check counts only while that signature still matches, so a new change to the node clears it.
+const MEM = {};
+const sigOf = id => N[id].change_sig || N[id].change;
+const isViewed = id => !!N[id].change && VIEWED[id] === sigOf(id);
+const unviewedBelow = id => { const b = changesBelow(id); return CHG.map(k => [...b[k]].filter(x => !isViewed(x)).length); };
+// Still needs a look: an unviewed change here or anywhere below.
+const pending = id => (!!N[id].change && !isViewed(id)) || unviewedBelow(id).some(Boolean);
+function loadViewed() {
+  VIEWED = MEM[VKEY] || {};
+  try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (v && typeof v === 'object') VIEWED = v; } catch (e) { /* no storage: in-memory only */ }
+  MEM[VKEY] = VIEWED;
+}
+function saveViewed() {
+  // Drop checks on nodes whose change has since moved on; they no longer count.
+  Object.keys(VIEWED).forEach(id => { if (!N[id] || !isViewed(id)) delete VIEWED[id]; });
+  try { localStorage.setItem(VKEY, JSON.stringify(VIEWED)); } catch (e) { /* no storage: in-memory only */ }
+}
+const viewBox = id => {
+  if (!DIFF || !N[id].change) return '';
+  const on = isViewed(id);
+  return `<label class="viewed${on ? ' on' : ''}" title="${on ? 'Viewed — uncheck to mark as not viewed' : 'Mark this change as viewed'}">` +
+    `<input type="checkbox" data-viewed="${esc(id)}"${on ? ' checked' : ''} aria-label="Viewed: ${esc(label(N[id]))}"><span class="vt">Viewed</span></label>`;
+};
+const viewCls = id => !DIFF || !N[id].change ? '' : ' hasview' + (isViewed(id) ? ' isviewed' : '');
+function renderProg() {
+  const prog = document.getElementById('viewprog');
+  const ids = Object.keys(N).filter(id => N[id].change), m = ids.length, n = ids.filter(isViewed).length;
+  prog.classList.toggle('done', !!m && n === m);
+  prog.innerHTML = m ? `<span class="bar" aria-hidden="true"><i style="width:${(100 * n / m).toFixed(1)}%"></i></span>${n} of ${m} change${m === 1 ? '' : 's'} viewed` : '';
+}
+const chgCls = id => !DIFF ? '' : (N[id].change ? ' ' + N[id].change : '') + (hasBelow(id) && unviewedBelow(id).some(Boolean) ? ' route' : '');
 const chgPill = n => DIFF && n.change ? `<span class="chg chg-${n.change}">${{ added: '+ added', removed: '− removed', changed: '~ changed' }[n.change]}</span>` : '';
+// Unviewed changes below; once every change below is checked off, the node reads as done.
 const dBadge = id => {
   if (!DIFF) return '';
-  const b = changesBelow(id), [a, r, c] = CHG.map(k => b[k].size);
-  return a + r + c ? `<span class="dcount" title="${a} added, ${r} removed, ${c} changed below">${a ? `<span class="a">+${a}</span>` : ''}${r ? `<span class="r">−${r}</span>` : ''}${c ? `<span class="c">~${c}</span>` : ''}</span>` : '';
+  const all = CHG.reduce((t, k) => t + changesBelow(id)[k].size, 0), [a, r, c] = unviewedBelow(id);
+  if (!all) return '';
+  if (!(a + r + c)) return `<span class="dcount" title="All ${all} changes below viewed"><span class="done">✓ ${all} viewed</span></span>`;
+  return `<span class="dcount" title="Not yet viewed below: ${a} added, ${r} removed, ${c} changed (${all} changes in all)">${a ? `<span class="a">+${a}</span>` : ''}${r ? `<span class="r">−${r}</span>` : ''}${c ? `<span class="c">~${c}</span>` : ''}</span>`;
 };
 const wasHtml = n => {
   if (!DIFF || !n.was) return '';
@@ -316,8 +382,17 @@ const wasHtml = n => {
   if ('components' in w) rows.push(`<div><b>Changed components:</b> ${esc(w.components.join(', '))}</div>`);
   return `<div class="was">${rows.join('')}</div>`;
 };
-const onlyBtn = document.getElementById('onlychg');
+const onlyBtn = document.getElementById('onlychg'), hideBtn = document.getElementById('hideviewed'), chgbar = document.getElementById('chgbar');
 onlyBtn.addEventListener('click', () => { onlyChanges = !onlyChanges; onlyBtn.setAttribute('aria-pressed', onlyChanges); render(); });
+hideBtn.addEventListener('click', () => { hideViewed = !hideViewed; hideBtn.setAttribute('aria-pressed', hideViewed); render(); });
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-viewed]'); if (!c) return;
+  const id = c.dataset.viewed;
+  if (c.checked) VIEWED[id] = sigOf(id); else delete VIEWED[id];
+  saveViewed(); render();
+  const again = [...document.querySelectorAll('[data-viewed]')].find(x => x.dataset.viewed === id);
+  if (again) again.focus({ preventScroll: true });
+});
 // Switch to view `v`: its nodes, and the lookups derived from them.
 function load(v) {
   V = v; N = VIEWS[v].tree.nodes; ROOT = VIEWS[v].tree.root; NOUN = VIEWS[v].tree.child_noun || 'how';
@@ -325,7 +400,8 @@ function load(v) {
   Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { parent[c] = id; }));
   Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
   let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
-  DIFF = !!VIEWS[v].tree.diff; onlyBtn.hidden = !DIFF;
+  DIFF = !!VIEWS[v].tree.diff; chgbar.hidden = !DIFF;
+  VKEY = `emc2p.viewed:${document.title}:${VIEWS[v].label ?? ''}:${ROOT}`; loadViewed();
   const tot = CHG.map(k => Object.values(N).filter(n => n.change === k).length);
   document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
     (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
@@ -375,33 +451,35 @@ const expanded = new Set();
 function render() {
   const cur = path[path.length - 1];
   renderQnav(cur);
+  if (DIFF) renderProg();
   document.getElementById('path').innerHTML = path.map((id, d) => {
     const n = N[id], isCur = d === path.length - 1;
     const desc = isCur && n.description
       ? `<p class="desc">${esc(expanded.has(id) ? reflow(n.description) : firstPara(n.description))}</p>` +
         (firstPara(n.description) !== reflow(n.description) ? `<button class="more" data-more="${id}">${expanded.has(id) ? 'Show less' : 'Show more'}</button>` : '')
       : '';
-    return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
+    return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}${viewCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
       <span class="body">
         <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
         ${isCur ? `${kindBadge(n) || n.location ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
-      </span></div></li>`;
+      </span>${viewBox(id)}</div></li>`;
   }).join('');
-  const kids = N[cur].children.filter(id => !(DIFF && onlyChanges) || touched(id)), d = path.length;
+  const kids = N[cur].children.filter(id => (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
   document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
-    return `<button class="kid${chgCls(id)}${qCls(id)}" style="--c:${color(d)}" data-id="${id}">
+    return `<div class="kwrap${viewCls(id)}"><button class="kid${chgCls(id)}${qCls(id)}" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
                  (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
-    </button>`;
-  }).join('') : `<div class="empty">${N[cur].children.length ? 'No changes below this node.' : 'Nothing further below this node.'}</div>`;
+    </button>${viewBox(id)}</div>`;
+  }).join('') : `<div class="empty">${!N[cur].children.length ? 'Nothing further below this node.'
+    : DIFF && hideViewed && N[cur].children.some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
 }
 
 function go(newPath, push = true) {
@@ -412,13 +490,14 @@ function go(newPath, push = true) {
   if (cur) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('.viewed')) return;
   const k = e.target.closest('[data-id]'); if (k) return go([...path, k.dataset.id]);
   const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
   const j = e.target.closest('[data-jump]'); if (j) return N[j.dataset.jump] && go(pathTo(j.dataset.jump));
   const m = e.target.closest('[data-more]'); if (m) { const id = m.dataset.more; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); }
 });
 document.addEventListener('keydown', e => {
-  const s = e.target.closest && e.target.closest('[data-go]');
+  const s = e.target.closest && !e.target.closest('.viewed') && e.target.closest('[data-go]');
   if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(path.slice(0, +s.dataset.go + 1)); }
 });
 addEventListener('popstate', e => {

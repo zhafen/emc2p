@@ -12,6 +12,7 @@ Components
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -595,6 +596,30 @@ def _tree_parents(tree: dict) -> dict:
     return out
 
 
+def change_signature(change: str, old_node: dict | None, new_node: dict | None,
+                     old_parents=(), new_parents=()) -> str:
+    """Return a short, stable hash of one node's change: its kind plus the node's old and new content.
+
+    The content is each of question, description, note, location and
+    components, and the node's parents, on each side. Two identical
+    changes give the same signature; any further change to the node gives
+    a new one, so a viewer's "Viewed" check keyed to it resets.
+
+    Components
+    ----------
+    - how: How does a "Viewed" check reset once the checked change is edited again?
+    - how_parent: emc2p_visualization
+    """
+    def side(n, parents):
+        if n is None:
+            return None
+        return {f: n.get(f) or None for f in _DIFF_FIELDS} | {"parents": sorted(parents)}
+
+    blob = json.dumps([change, side(old_node, old_parents), side(new_node, new_parents)],
+                      sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
+
+
 def diff_trees(old: dict, new: dict) -> dict:
     """Overlay two versions of a tree (from `registry_to_how_tree` or `registry_to_tree`) into one.
 
@@ -605,7 +630,9 @@ def diff_trees(old: dict, new: dict) -> dict:
     differ), or None. A changed node's ``was`` holds the old value of each
     field that differs (components as the list of changed types, parents
     as names). Nodes are matched by id, so a renamed or moved file shows
-    as a removal plus an addition. The viewer bolds the route down to
+    as a removal plus an addition. Every added, removed or changed node
+    also gets a ``change_sig`` (`change_signature`), which the viewer's
+    "Viewed" checks are keyed to. The viewer bolds the route down to
     every change.
 
     Components
@@ -635,10 +662,13 @@ def diff_trees(old: dict, new: dict) -> dict:
                 was["parents"] = [on[p]["name"] for p in op.get(i, []) if p in on]
             if was:
                 d["change"], d["was"] = "changed", was
+        if d["change"]:
+            d["change_sig"] = change_signature(d["change"], on.get(i), n, op.get(i, []), np_.get(i, []))
         nodes[i] = d
     for i, n in on.items():
         if i not in nn:
-            nodes[i] = dict(n, children=list(n["children"]), change="removed")
+            nodes[i] = dict(n, children=list(n["children"]), change="removed",
+                            change_sig=change_signature("removed", n, None, op.get(i, [])))
     for i, n in on.items():
         for c in n["children"]:
             if c not in nn and c not in nodes[i]["children"]:

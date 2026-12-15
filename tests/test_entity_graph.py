@@ -456,3 +456,35 @@ def test_diff_trees_marks_added_removed_changed_and_moved_nodes():
     assert n["x"]["was"] == {"parents": ["b"]}
     assert n["m"]["children"] == ["a", "b", "new", "gone"]
     assert n["gone"]["children"] == ["gone_kid"] and n["b"]["children"] == []
+
+
+def _sig_tree(q="How A?", kids=("a",)):
+    def node(name, q=None, children=()):
+        return dict(name=name, question=q, description=None, note=None, location=None,
+                    components={}, children=list(children))
+    return {"root": "m", "nodes": {"m": node("mission", children=list(kids)), "a": node("a", q)}}
+
+
+def test_diff_trees_signs_each_change_by_its_content():
+    from emc2p.entity_graph import diff_trees
+
+    base = {"root": "m", "nodes": {"m": _sig_tree(kids=())["nodes"]["m"]}}
+    first = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done?"))["nodes"]
+    again = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done?"))["nodes"]
+    further = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done now?"))["nodes"]
+    added = diff_trees(base, _sig_tree("How A?"))["nodes"]
+    removed = diff_trees(_sig_tree("How A?"), base)["nodes"]
+    sig = first["a"]["change_sig"]
+    assert isinstance(sig, str) and len(sig) == 12
+    assert again["a"]["change_sig"] == sig  # identical change: the "Viewed" check holds
+    assert further["a"]["change_sig"] != sig  # a new change to the node: the check resets
+    assert len({sig, added["a"]["change_sig"], removed["a"]["change_sig"]}) == 3
+    assert "change_sig" not in first["m"]  # unchanged nodes carry no signature
+
+
+def test_render_diff_tree_has_viewed_checks_and_progress():
+    from emc2p.entity_graph import diff_trees, render_tree_html
+
+    html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
+    for hook in ('id="hideviewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
+        assert hook in html
