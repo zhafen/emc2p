@@ -487,6 +487,30 @@ how_graph:
                   is_default field added so a project's row outranks the
                   builtin default.
 
+    config_python_changes:
+        - topic:
+              prompt: >
+                  Why were Python changes needed for config, instead of a
+                  config component looked up like any other table (value
+                  flattened to a string)?
+              prompt_time: "2026-12-15T00:17:00Z"
+              response: >
+                  emc2p.config gained a config_value helper (entity
+                  resolution, casting through value_type, is_default
+                  precedence, fallback to a Python constant) and audit_how
+                  calls it. None strictly needs Python: value as a string,
+                  no constant fallback (the builtin row is always loaded),
+                  and a direct table read cast at the point of use would do;
+                  only precedence between a project row and the default
+                  needs a rule.
+        - question:
+              value: Simplify config to a plain table lookup with value stored as a string?
+              suggestion: >
+                  Yes: drop config_value and HOW_MAX_CHILDREN; value_type
+                  and value as str; audit_how reads the config row and
+                  casts; keep is_default for precedence.
+              status: open
+
     open_question_visibility:
         - topic:
               prompt: >
