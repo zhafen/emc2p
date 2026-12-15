@@ -58,9 +58,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const files = D.files.map(r => ({ ...r }));
 const byName = Object.fromEntries(files.map(r => [r.f, r]));
 const FLOORS = [...new Set(files.map(r => r.floor))].sort((a, b) => a - b);
-FLOORS.forEach(k => files.filter(r => r.floor === k)
-  .sort((x, y) => y.lines - x.lines)
-  .forEach((r, i) => { r.i = i; }));
+// Largest file in the middle of its floor, then alternating left, right, left, right outwards.
+FLOORS.forEach(k => {
+  const bySize = files.filter(r => r.floor === k).sort((x, y) => y.lines - x.lines), left = [], right = [];
+  bySize.slice(1).forEach((r, j) => (j % 2 ? right : left).push(r));
+  [...left.reverse(), bySize[0], ...right].forEach((r, i) => { r.i = i; });
+});
 const total = files.reduce((s, r) => s + r.lines, 0);
 document.getElementById("h1").textContent = `${D.repo}, floor by floor`;
 document.getElementById("figs").innerHTML =
@@ -71,16 +74,17 @@ const svg = document.getElementById("tower"), tw = document.getElementById("tw")
 const short = f => f.split("/").pop();
 function draw() {
   const W = tw.clientWidth, maxN = Math.max(...FLOORS.map(k => files.filter(r => r.floor === k).length));
-  const gap = W < 520 ? 2 : 4, slot = Math.max(6, Math.min(54, (W - 24) / maxN - gap));
+  const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
+  const gap = narrow ? 2 : 4, slot = Math.max(6, Math.min(54, (W - gut - 12) / maxN - gap));
   const tallest = Math.max(...files.map(r => r.lines));
-  const ppl = Math.min(0.32, 230 / tallest), labelH = 30, plate = 8;
+  const ppl = Math.min(0.32, 230 / tallest), labelH = 4, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
   let y = 0, g = "", blocks = [];
   for (const k of [...FLOORS].reverse()) {
     const row = files.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
     const h = Math.max(...row.map(r => Math.max(3, r.lines * ppl)));
-    const width = row.length * (slot + gap) - gap, x0 = (W - width) / 2;
-    blocks.push({ k, row, y, h, x0, x1: x0 + width, base: y + labelH + h }); y += labelH + h + plate + 10;
+    const width = row.length * (slot + gap) - gap, x0 = gut + (W - gut - width) / 2;
+    blocks.push({ k, row, y, h, x0, x1: x0 + width, base: y + labelH + h }); y += labelH + h + plate;
   }
   const H = y + 4;
   // Each plate spans its own floor and the floor below, so every column's pillar meets a ceiling.
@@ -93,8 +97,8 @@ function draw() {
       g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--mute)" stroke-width="1" stroke-opacity=".55"/>`;
     });
     g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--line)"/>`;
-    g += `<text class="fl" x="${Math.max(0, x0)}" y="${y0 + 22}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
-         `<text x="${Math.max(0, x0) + (k === 0 ? 62 : 58)}" y="${y0 + 22}">${row.length} file${row.length === 1 ? "" : "s"} · ${lines.toLocaleString()} lines</text>`;
+    g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
+         (narrow ? "" : `<text x="0" y="${base - 22}">${row.length} file${row.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
     row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), ch = Math.max(3, r.lines * ppl), top = base - ch, n = r.shape.length, sh = ch / n;
       let d = `M${x.toFixed(1)},${top.toFixed(1)}`;
