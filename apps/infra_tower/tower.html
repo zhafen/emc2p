@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .keys button:focus-visible,.tw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:start}
 .tw{position:relative;outline:none}
+#fx{position:absolute;left:0;top:0;pointer-events:none}
 #tower{display:block;width:100%}
 #tower text{font:500 13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 #tower .fl{font:600 14px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
@@ -45,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </header>
 <main class="band">
   <div class="grid">
-    <div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg></div>
+    <div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
   <p class="note" id="note"></p>
@@ -79,7 +80,7 @@ function draw() {
   const tallest = Math.max(...files.map(r => r.lines));
   const ppl = Math.min(0.32, 230 / tallest), labelH = 4, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
-  let y = 0, g = "", blocks = [];
+  let y = 0, g = "", blocks = []; pos = {};
   for (const k of [...FLOORS].reverse()) {
     const row = files.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
     const h = Math.max(...row.map(r => Math.max(3, r.lines * ppl)));
@@ -105,13 +106,46 @@ function draw() {
       r.shape.forEach((len, s) => { const w = Math.max(1.5, slot * Math.min(1, len / 100));
         d += `H${(x + w).toFixed(1)}V${(top + (s + 1) * sh).toFixed(1)}`; });
       d += `H${x.toFixed(1)}Z`;
+      pos[r.f] = { x: x + Math.min(slot, 12) / 2, top, base, ceil };
       const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
       const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : "var(--col)";
       g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : .9}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
     });
   });
+  // With a file selected, draw each import link: from the imported file's top up to the importing file's base.
+  edges = !sel ? [] : [...[...deps].map(d => [d, sel, "--hi"]), ...[...users].map(u => [sel, u, "--use"])].filter(([a, b]) => pos[a] && pos[b])
+    .map(([a, b, c]) => ({ x0: pos[a].x, y0: pos[a].top, x1: pos[b].x, y1: pos[b].base, c: color(c) }));
+  edges.forEach(e => { g += `<line x1="${e.x0.toFixed(1)}" y1="${e.y0.toFixed(1)}" x2="${e.x1.toFixed(1)}" y2="${e.y1.toFixed(1)}" stroke="${e.c}" stroke-width="1.2" stroke-opacity=".45" pointer-events="none"/>`; });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
+  const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = []; ink = color("--col");
 }
+// Particles: along each import link (imported → importer) when a file is selected, otherwise rising up every pillar.
+const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), probe = document.createElement("i");
+probe.style.display = "none"; document.body.append(probe);
+const color = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let pos = {}, edges = [], parts = [], ink = "", last = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function spawn() {
+  if (edges.length) { const e = edges[Math.random() * edges.length | 0]; return { ...e, t: 0, v: 70 / Math.max(1, Math.hypot(e.x1 - e.x0, e.y1 - e.y0)) }; }
+  const p = Object.values(pos)[Math.random() * files.length | 0], y1 = p.ceil ?? p.top - 40;
+  return { x0: p.x, y0: p.top, x1: p.x, y1, c: ink, t: 0, v: 40 / Math.max(1, p.top - y1) };
+}
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  if (!still.matches) {
+    const rate = edges.length ? Math.min(60, edges.length * 2.5) : 18;
+    for (let n = rate * dt; n > 0; n--) if (Math.random() < n && parts.length < 400) parts.push(spawn());
+    parts = parts.filter(p => (p.t += p.v * dt) < 1);
+    for (const p of parts) {
+      ctx.globalAlpha = Math.min(1, p.t * 6, (1 - p.t) * 6) * (edges.length ? .95 : .6); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x0 + (p.x1 - p.x0) * p.t, p.y0 + (p.y1 - p.y0) * p.t, edges.length ? 2.2 : 1.6, 0, 7); ctx.fill();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
 function panel() {
   const p = document.getElementById("panel");
   if (!sel) { p.innerHTML = `<h2>Tap a column</h2><p class="meta" style="margin:0">See its file, floor and size, with what it imports (blue) and what imports it (orange) lit up in the tower.</p>`; return; }

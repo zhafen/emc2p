@@ -638,6 +638,18 @@ infrastructure_tower:
                   sizes alternating outwards; floors are spaced so the
                   tallest file almost touches the plate above, and the floor
                   name, file count and line count sit in a left gutter.
+        - topic:
+              prompt: >
+                  Have particles trace the path from the imported file to
+                  the importing file; show the paths when a file is
+                  selected, otherwise just have particles moving upwards.
+              prompt_time: "2026-12-15T23:09:00Z"
+              response: >
+                  Unselected, dots rise up each pillar to the floor above.
+                  Selecting a file draws a line from each file it imports
+                  to it and from it to each importer, with dots flowing
+                  along them in the highlight colours. Motion stops under
+                  reduced-motion settings.
 
 conversation_topics:
     data:
