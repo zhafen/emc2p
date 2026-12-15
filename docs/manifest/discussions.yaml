@@ -450,6 +450,19 @@ how_graph:
                   config module). The joined audit now reports 72 nodes
                   over the limit (48 of them Python modules or classes
                   with many functions); breaking them up is not done yet.
+        - topic:
+              prompt: Have a subagent break up nodes with more than 5 children.
+              prompt_time: "2026-12-15T20:22:44Z"
+              response: >
+                  One agent per repository added grouping concepts (about
+                  91 in emc2p, 20 in iacs, 66 in story-simulator) and
+                  re-parented children through YAML, docstrings and
+                  __iacs__ dicts, docstring-only with no behaviour change.
+                  The joined audit is at 0 violations across 839 questions
+                  with every line placed. Caveat: a YAML how_parent
+                  resolves by a two-segment alias, so a few groups sit
+                  next to (not under) a module whose short name is shared
+                  across repositories.
     config_component_design:
         - topic:
               prompt: >
