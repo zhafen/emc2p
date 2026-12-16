@@ -713,7 +713,8 @@ infrastructure_tower:
               value: >
                   What overall structure should distinguish the
                   repositories in the joined tower?
-              status: open
+              status: answered
+              response: Leave it as is for now.
 
 conversation_topics:
     data:
