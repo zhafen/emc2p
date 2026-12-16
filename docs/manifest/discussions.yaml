@@ -791,6 +791,14 @@ infrastructure_tower:
                   on one slab over emc2p's top floor. Each tower's floors
                   now come from its own imports only (emc2p 7, iacs 5,
                   story-simulator 4); floors within a level share heights.
+        - topic:
+              prompt: Don't share heights.
+              prompt_time: "2026-12-16T01:20:00Z"
+              response: >
+                  Each tower's floors now take their own heights; towers
+                  on a level stand on the same ground line. The gutter
+                  labels the leftmost tower of each level (named by repo);
+                  other towers' floors are named in column tooltips.
 
 conversation_topics:
     data:

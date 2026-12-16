@@ -102,40 +102,54 @@ function draw() {
   LEVELS.forEach(L => { let cx = gut + (W - gut - unitsOf(L) * per) / 2;
     REPOS.filter(R => lvl(R) === L).forEach(R => { centre[R] = cx + widest[R] * per / 2; cx += (widest[R] + sep) * per; }); });
   const tallest = Math.max(...files.map(r => r.lines));
-  const ppl = Math.min(0.32, 230 / tallest), labelH = 0, plate = 8;
+  const ppl = Math.min(0.32, 230 / tallest), plate = 8, colH = r => Math.max(3, r.lines * ppl);
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
   let y = 0, g = "", blocks = [], groundBase = {}; pos = {};
+  // Every tower keeps its own floor heights: each floor is as tall as its own tallest file. A level is as tall
+  // as its tallest tower, and every tower in it stands on the level's ground line.
   for (const L of [...LEVELS].reverse()) {
-    const inL = files.filter(r => lvl(repoOf(r.f)) === L), floorsL = [...new Set(inL.map(r => r.floor))].sort((a, b) => b - a);
-    for (const k of floorsL) {
-      const all = inL.filter(r => r.floor === k), h = Math.max(...all.map(r => Math.max(3, r.lines * ppl))), base = y + labelH + h;
-      const lines = all.reduce((s, r) => s + r.lines, 0), name = (LEVELS.length > 1 ? `L${L} · ` : "") + (k === 0 ? "Ground" : "Floor " + k);
-      g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${name}</text>` +
-           (narrow ? "" : `<text x="0" y="${base - 22}">${all.length} file${all.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
-      for (const R of REPOS.filter(R => lvl(R) === L)) {
-        const row = all.filter(r => repoOf(r.f) === R).sort((a, b) => a.i - b.i);
-        if (!row.length) continue;
+    const rs = REPOS.filter(R => lvl(R) === L), stacks = {};
+    for (const R of rs) {
+      const mine = files.filter(r => repoOf(r.f) === R);
+      stacks[R] = [...new Set(mine.map(r => r.floor))].sort((a, b) => a - b).map(k => {
+        const row = mine.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
+        return { k, row, h: Math.max(...row.map(colH)) };
+      });
+    }
+    const height = Math.max(...rs.map(R => stacks[R].reduce((s, f) => s + f.h + plate, 0)));
+    const ground = y + height - plate; groundBase[L] = ground;
+    rs.forEach((R, ri) => {
+      let base = ground;
+      for (const { k, row, h } of stacks[R]) {
         const width = row.length * (slot + gap) - gap, x0 = centre[R] - width / 2;
         blocks.push({ k, L, R, row, x0, x1: x0 + width, base });
+        if (ri === 0) {  // the gutter labels the leftmost tower of each level; the others name floors in tooltips
+          const lines = row.reduce((s, r) => s + r.lines, 0), name = (LEVELS.length > 1 ? `${R} · ` : "") + (k === 0 ? "Ground" : "Floor " + k);
+          g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${esc(name)}</text>` +
+               (narrow ? "" : `<text x="0" y="${base - 22}">${row.length} file${row.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
+        }
+        base -= h + plate;
       }
-      groundBase[L] = base; y += labelH + h + plate;
-    }
+    });
+    y += height;
   }
   const H = y + 4;
   // Within a tower, each plate spans its own floor and the next floor down, so every pillar meets a ceiling.
   // A level's ground floor rests on one slab spanning its towers and the tops of the towers below; the top
   // floor of a tower with nothing above stands on its own.
   const higher = L => LEVELS.find(m => m > L), lower = L => [...LEVELS].reverse().find(m => m < L);
+  const mates = b => blocks.filter(o => o.R === b.R);
   for (const L of LEVELS) {
     if (lower(L) === undefined) continue;
-    const ground = blocks.filter(b => b.L === L && !blocks.some(o => o.R === b.R && o.base > b.base));
-    const tops = blocks.filter(b => b.L === lower(L) && !blocks.some(o => o.R === b.R && o.base < b.base));
-    const xs = [...ground, ...tops];
-    g += `<rect x="${Math.min(...xs.map(b => b.x0)) - 6}" y="${groundBase[L]}" width="${Math.max(...xs.map(b => b.x1)) - Math.min(...xs.map(b => b.x0)) + 12}" height="${plate}" rx="2" fill="var(--col)"/>`;
+    const xs = [...blocks.filter(b => b.L === L && b.base === groundBase[L]),
+                ...blocks.filter(b => b.L === lower(L) && !mates(b).some(o => o.base < b.base))];
+    const lo = Math.min(...xs.map(b => b.x0)) - 6, hi = Math.max(...xs.map(b => b.x1)) + 6;
+    g += `<rect x="${lo}" y="${groundBase[L]}" width="${hi - lo}" height="${plate}" rx="2" fill="var(--col)"/>`;
   }
-  blocks.forEach((blk, bi) => {
-    const { row, x0, base, R, L } = blk;
-    const above = blocks.slice(0, bi).reverse().find(b => b.R === R), below = blocks.slice(bi + 1).find(b => b.R === R);
+  blocks.forEach(blk => {
+    const { row, x0, base, L } = blk;
+    const above = mates(blk).filter(o => o.base < base).sort((a, b) => b.base - a.base)[0];
+    const below = mates(blk).filter(o => o.base > base).sort((a, b) => a.base - b.base)[0];
     const up = higher(L), ceil = above ? above.base + plate : up !== undefined ? groundBase[up] + plate : null;
     if (below || lower(L) === undefined) {
       const b2 = below || blk, p0 = Math.min(x0, b2.x0) - 6, p1 = Math.max(blk.x1, b2.x1) + 6;
@@ -154,7 +168,7 @@ function draw() {
       pos[r.f] = { x, top, ch, r };
       const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
       const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : rc(r.f);
-      g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
+      g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.floor === 0 ? "ground floor" : "floor " + r.floor} · ${r.lines} lines</title></path>`;
     });
   });
   // Every import link runs from the called definition's line in the imported file to the calling line in the
