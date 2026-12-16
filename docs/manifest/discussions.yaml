@@ -769,6 +769,15 @@ infrastructure_tower:
                   Applied in light mode; dark mode uses lighter tints of
                   the same hues so the columns stay visible on the dark
                   background.
+        - topic:
+              prompt: Try one tower per repo.
+              prompt_time: "2026-12-16T01:05:00Z"
+              response: >
+                  Each repository is now its own tower, side by side,
+                  sharing floor levels (floors still come from the joined
+                  import graph, so links between repositories stay level).
+                  Within a tower each plate spans its floor and the next one
+                  down, and a tower's top floor stands on its own.
 
 conversation_topics:
     data:

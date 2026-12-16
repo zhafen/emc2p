@@ -53,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </header>
 <main class="band">
   <div class="grid">
-    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit whole tower</button><span class="repos" id="repos"></span></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
+    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit to window</button><span class="repos" id="repos"></span></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
   <p class="note" id="note"></p>
@@ -89,32 +89,43 @@ let sel = null;
 const svg = document.getElementById("tower"), tw = document.getElementById("tw");
 const short = f => f.split("/").pop();
 function draw() {
-  const W = tw.clientWidth, maxN = Math.max(...FLOORS.map(k => files.filter(r => r.floor === k).length));
+  // One tower per repository, side by side, sharing floor levels so links between repositories stay level.
+  const W = tw.clientWidth, repoOf = f => f.split("/")[0];
+  const widest = Object.fromEntries(REPOS.map(R => [R, Math.max(...FLOORS.map(k => files.filter(r => r.floor === k && repoOf(r.f) === R).length))]));
   const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
-  const per = (W - gut - 12) / maxN, gap = Math.min(narrow ? 2 : 4, per * .3), slot = Math.max(1, Math.min(54, per - gap));
+  const sep = narrow ? 3 : 6, units = REPOS.reduce((s, R) => s + widest[R], 0) + sep * (REPOS.length - 1);
+  const per = (W - gut - 12) / units, gap = Math.min(narrow ? 2 : 4, per * .3), slot = Math.max(1, Math.min(54, per - gap));
+  const centre = {}; let cx = gut + (W - gut - units * per) / 2;
+  REPOS.forEach(R => { centre[R] = cx + widest[R] * per / 2; cx += (widest[R] + sep) * per; });
   const tallest = Math.max(...files.map(r => r.lines));
   const ppl = Math.min(0.32, 230 / tallest), labelH = 0, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
   let y = 0, g = "", blocks = []; pos = {};
   for (const k of [...FLOORS].reverse()) {
-    const row = files.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
-    const h = Math.max(...row.map(r => Math.max(3, r.lines * ppl)));
-    const width = row.length * (slot + gap) - gap, x0 = gut + (W - gut - width) / 2;
-    blocks.push({ k, row, y, h, x0, x1: x0 + width, base: y + labelH + h }); y += labelH + h + plate;
+    const all = files.filter(r => r.floor === k), h = Math.max(...all.map(r => Math.max(3, r.lines * ppl))), base = y + labelH + h;
+    const lines = all.reduce((s, r) => s + r.lines, 0);
+    g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
+         (narrow ? "" : `<text x="0" y="${base - 22}">${all.length} file${all.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
+    for (const R of REPOS) {
+      const row = all.filter(r => repoOf(r.f) === R).sort((a, b) => a.i - b.i);
+      if (!row.length) continue;
+      const width = row.length * (slot + gap) - gap, x0 = centre[R] - width / 2;
+      blocks.push({ k, R, row, x0, x1: x0 + width, base });
+    }
+    y += labelH + h + plate;
   }
   const H = y + 4;
-  // Each plate spans its own floor and the floor below, so every column's pillar meets a ceiling.
-  const span = b => [Math.min(b.x0, (blocks[blocks.indexOf(b) + 1] || b).x0) - 6, Math.max(b.x1, (blocks[blocks.indexOf(b) + 1] || b).x1) + 6];
+  // Within a tower, each plate spans its own floor and the next floor down, so every pillar meets a ceiling;
+  // a tower's top floor stands on its own.
   blocks.forEach((blk, bi) => {
-    const { k, row, y: y0, x0, base } = blk, ceil = bi ? blocks[bi - 1].base + plate : null;  // the top floor stands on its own
-    const lines = row.reduce((s, r) => s + r.lines, 0), [p0, p1] = span(blk);
+    const { row, x0, base, R } = blk;
+    const above = blocks.slice(0, bi).reverse().find(b => b.R === R), below = blocks.slice(bi + 1).find(b => b.R === R) || blk;
+    const ceil = above ? above.base + plate : null, p0 = Math.min(x0, below.x0) - 6, p1 = Math.max(blk.x1, below.x1) + 6;
     if (ceil !== null) row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
       g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="${rc(r.f)}" stroke-width="1"/>`;
     });
     g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
-    g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
-         (narrow ? "" : `<text x="0" y="${base - 22}">${row.length} file${row.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
     row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), ch = Math.max(3, r.lines * ppl), top = base - ch, n = r.shape.length, sh = ch / n;
       let d = `M${x.toFixed(1)},${top.toFixed(1)}`;
