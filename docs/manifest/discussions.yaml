@@ -760,6 +760,15 @@ infrastructure_tower:
                   Each floor is now split into regions left to right
                   (emc2p, iacs, story-simulator), each ordered centre-out
                   by size.
+        - topic:
+              prompt: >
+                  Use Lospec's BrewerViridis colours #402859, #275f77 and
+                  #5a9e5c for emc2p, iacs and story-simulator.
+              prompt_time: "2026-12-16T01:00:00Z"
+              response: >
+                  Applied in light mode; dark mode uses lighter tints of
+                  the same hues so the columns stay visible on the dark
+                  background.
 
 conversation_topics:
     data:
