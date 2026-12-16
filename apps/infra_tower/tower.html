@@ -66,14 +66,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const files = D.files.map(r => ({ ...r }));
 const byName = Object.fromEntries(files.map(r => [r.f, r]));
 const FLOORS = [...new Set(files.map(r => r.floor))].sort((a, b) => a - b);
-// Largest file in the middle of its floor, then alternating left, right, left, right outwards.
-FLOORS.forEach(k => {
-  const bySize = files.filter(r => r.floor === k).sort((x, y) => y.lines - x.lines), left = [], right = [];
-  bySize.slice(1).forEach((r, j) => (j % 2 ? right : left).push(r));
-  [...left.reverse(), bySize[0], ...right].forEach((r, i) => { r.i = i; });
-});
-// Each repository gets its own colour for its columns, pillars and particles.
 const REPOS = [...new Set(files.map(r => r.f.split("/")[0]))];
+// Each floor is split into one region per repository, left to right; within a region the largest file
+// stands in the middle, then sizes alternate left, right, left, right outwards.
+FLOORS.forEach(k => {
+  let i = 0;
+  for (const repo of REPOS) {
+    const bySize = files.filter(r => r.floor === k && r.f.split("/")[0] === repo).sort((x, y) => y.lines - x.lines), left = [], right = [];
+    if (!bySize.length) continue;
+    bySize.slice(1).forEach((r, j) => (j % 2 ? right : left).push(r));
+    [...left.reverse(), bySize[0], ...right].forEach(r => { r.i = i++; });
+  }
+});
 const rv = f => `--r${REPOS.indexOf(f.split("/")[0]) % 3}`, rc = f => `var(${rv(f)})`;
 if (REPOS.length > 1) document.getElementById("repos").innerHTML = REPOS.map((n, i) => `<span><i style="background:var(--r${i % 3})"></i>${esc(n)}</span>`).join("");
 const total = files.reduce((s, r) => s + r.lines, 0);

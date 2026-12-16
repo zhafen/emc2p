@@ -751,6 +751,15 @@ infrastructure_tower:
                   sources suggested: Lospec's palette list, film colour
                   references (Movies in Color, animation colour scripts),
                   Adobe Color and Coolors, and Gurney's Color and Light.
+        - topic:
+              prompt: >
+                  Separate each floor's files by repository, each region
+                  with its own tallest file in the middle.
+              prompt_time: "2026-12-16T00:50:00Z"
+              response: >
+                  Each floor is now split into regions left to right
+                  (emc2p, iacs, story-simulator), each ordered centre-out
+                  by size.
 
 conversation_topics:
     data:
