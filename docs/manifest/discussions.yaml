@@ -592,6 +592,18 @@ how_graph:
                   nodes jump to their new line, removed ones to their old
                   line, changed ones to their file. The viewer shows a
                   "Diff" link beside "Source".
+        - topic:
+              prompt: Rebuild the changes view and test a diff link.
+              prompt_time: "2026-12-16T01:30:00Z"
+              response: >
+                  Rebuilt (223 added, 639 changed; 843 with diff links).
+                  For apps/infra_tower/build.py's link_lines, the compare
+                  page loads and GitHub's own file link uses the same
+                  #diff-<sha256> anchor, and line 101 at the head commit is
+                  the definition. The line anchor itself couldn't be
+                  confirmed from the session: that file is past the first
+                  7 of 64 and loads progressively through an endpoint the
+                  session's proxy blocks.
 
     open_question_visibility:
         - topic:
