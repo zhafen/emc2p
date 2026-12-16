@@ -229,7 +229,12 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     repos = [Path(r).resolve() for r in sys.argv[2:]] or [HERE.parents[1]]
     deps, disk, known, links = file_imports(repos)
-    fl = floors(deps)
+    # Each repository is its own tower: floors from its own imports only, and the towers stacked by
+    # repository-level imports (a repository sits one level above the highest repository it imports).
+    repo = lambda f: f.split("/")[0]
+    fl = floors({f: {d for d in ds if repo(d) == repo(f)} for f, ds in deps.items()})
+    levels = floors({r.name: {repo(d) for f, ds in deps.items() if repo(f) == r.name for d in ds} - {r.name}
+                     for r in repos})
     rows = []
     for f in disk:
         n, shape = silhouette(disk[f])
@@ -238,7 +243,7 @@ if __name__ == "__main__":
     head = lambda r: subprocess.run(["git", "-C", str(r), "rev-parse", "--short", "HEAD"],
                                     capture_output=True, text=True).stdout.strip()
     data = dict(repo=" + ".join(r.name for r in repos), commit=", ".join(f"{r.name} {head(r)}" for r in repos),
-                files=rows, links=links)
+                files=rows, links=links, levels=levels)
     template = (HERE / "tower.html").read_text()
     out.write_text(template.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
     by = {}

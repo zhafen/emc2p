@@ -83,49 +83,68 @@ if (REPOS.length > 1) document.getElementById("repos").innerHTML = REPOS.map((n,
 const total = files.reduce((s, r) => s + r.lines, 0);
 document.getElementById("h1").textContent = `${D.repo}, floor by floor`;
 document.getElementById("figs").innerHTML =
-  `<span><b>${files.length}</b>files</span><span><b>${FLOORS.length}</b>floors</span><span><b>${total.toLocaleString()}</b>lines</span><span>at ${esc(D.commit)}</span>`;
+  `<span><b>${files.length}</b>files</span><span><b>${REPOS.length}</b>tower${REPOS.length === 1 ? "" : "s"}</span><span><b>${total.toLocaleString()}</b>lines</span><span>at ${esc(D.commit)}</span>`;
 
 let sel = null;
 const svg = document.getElementById("tower"), tw = document.getElementById("tw");
 const short = f => f.split("/").pop();
 function draw() {
-  // One tower per repository, side by side, sharing floor levels so links between repositories stay level.
-  const W = tw.clientWidth, repoOf = f => f.split("/")[0];
+  // One tower per repository with its own floors; towers stand on the repositories they import, so the
+  // lowest level holds repositories importing no other, and each level's towers sit side by side.
+  const W = tw.clientWidth, repoOf = f => f.split("/")[0], lvl = R => (D.levels || {})[R] || 0;
+  const LEVELS = [...new Set(REPOS.map(lvl))].sort((a, b) => a - b);
   const widest = Object.fromEntries(REPOS.map(R => [R, Math.max(...FLOORS.map(k => files.filter(r => r.floor === k && repoOf(r.f) === R).length))]));
   const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
-  const sep = narrow ? 3 : 6, units = REPOS.reduce((s, R) => s + widest[R], 0) + sep * (REPOS.length - 1);
+  const sep = narrow ? 3 : 6, unitsOf = L => { const rs = REPOS.filter(R => lvl(R) === L); return rs.reduce((s, R) => s + widest[R], 0) + sep * (rs.length - 1); };
+  const units = Math.max(...LEVELS.map(unitsOf));
   const per = (W - gut - 12) / units, gap = Math.min(narrow ? 2 : 4, per * .3), slot = Math.max(1, Math.min(54, per - gap));
-  const centre = {}; let cx = gut + (W - gut - units * per) / 2;
-  REPOS.forEach(R => { centre[R] = cx + widest[R] * per / 2; cx += (widest[R] + sep) * per; });
+  const centre = {};
+  LEVELS.forEach(L => { let cx = gut + (W - gut - unitsOf(L) * per) / 2;
+    REPOS.filter(R => lvl(R) === L).forEach(R => { centre[R] = cx + widest[R] * per / 2; cx += (widest[R] + sep) * per; }); });
   const tallest = Math.max(...files.map(r => r.lines));
   const ppl = Math.min(0.32, 230 / tallest), labelH = 0, plate = 8;
   const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
-  let y = 0, g = "", blocks = []; pos = {};
-  for (const k of [...FLOORS].reverse()) {
-    const all = files.filter(r => r.floor === k), h = Math.max(...all.map(r => Math.max(3, r.lines * ppl))), base = y + labelH + h;
-    const lines = all.reduce((s, r) => s + r.lines, 0);
-    g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
-         (narrow ? "" : `<text x="0" y="${base - 22}">${all.length} file${all.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
-    for (const R of REPOS) {
-      const row = all.filter(r => repoOf(r.f) === R).sort((a, b) => a.i - b.i);
-      if (!row.length) continue;
-      const width = row.length * (slot + gap) - gap, x0 = centre[R] - width / 2;
-      blocks.push({ k, R, row, x0, x1: x0 + width, base });
+  let y = 0, g = "", blocks = [], groundBase = {}; pos = {};
+  for (const L of [...LEVELS].reverse()) {
+    const inL = files.filter(r => lvl(repoOf(r.f)) === L), floorsL = [...new Set(inL.map(r => r.floor))].sort((a, b) => b - a);
+    for (const k of floorsL) {
+      const all = inL.filter(r => r.floor === k), h = Math.max(...all.map(r => Math.max(3, r.lines * ppl))), base = y + labelH + h;
+      const lines = all.reduce((s, r) => s + r.lines, 0), name = (LEVELS.length > 1 ? `L${L} · ` : "") + (k === 0 ? "Ground" : "Floor " + k);
+      g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${name}</text>` +
+           (narrow ? "" : `<text x="0" y="${base - 22}">${all.length} file${all.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
+      for (const R of REPOS.filter(R => lvl(R) === L)) {
+        const row = all.filter(r => repoOf(r.f) === R).sort((a, b) => a.i - b.i);
+        if (!row.length) continue;
+        const width = row.length * (slot + gap) - gap, x0 = centre[R] - width / 2;
+        blocks.push({ k, L, R, row, x0, x1: x0 + width, base });
+      }
+      groundBase[L] = base; y += labelH + h + plate;
     }
-    y += labelH + h + plate;
   }
   const H = y + 4;
-  // Within a tower, each plate spans its own floor and the next floor down, so every pillar meets a ceiling;
-  // a tower's top floor stands on its own.
+  // Within a tower, each plate spans its own floor and the next floor down, so every pillar meets a ceiling.
+  // A level's ground floor rests on one slab spanning its towers and the tops of the towers below; the top
+  // floor of a tower with nothing above stands on its own.
+  const higher = L => LEVELS.find(m => m > L), lower = L => [...LEVELS].reverse().find(m => m < L);
+  for (const L of LEVELS) {
+    if (lower(L) === undefined) continue;
+    const ground = blocks.filter(b => b.L === L && !blocks.some(o => o.R === b.R && o.base > b.base));
+    const tops = blocks.filter(b => b.L === lower(L) && !blocks.some(o => o.R === b.R && o.base < b.base));
+    const xs = [...ground, ...tops];
+    g += `<rect x="${Math.min(...xs.map(b => b.x0)) - 6}" y="${groundBase[L]}" width="${Math.max(...xs.map(b => b.x1)) - Math.min(...xs.map(b => b.x0)) + 12}" height="${plate}" rx="2" fill="var(--col)"/>`;
+  }
   blocks.forEach((blk, bi) => {
-    const { row, x0, base, R } = blk;
-    const above = blocks.slice(0, bi).reverse().find(b => b.R === R), below = blocks.slice(bi + 1).find(b => b.R === R) || blk;
-    const ceil = above ? above.base + plate : null, p0 = Math.min(x0, below.x0) - 6, p1 = Math.max(blk.x1, below.x1) + 6;
+    const { row, x0, base, R, L } = blk;
+    const above = blocks.slice(0, bi).reverse().find(b => b.R === R), below = blocks.slice(bi + 1).find(b => b.R === R);
+    const up = higher(L), ceil = above ? above.base + plate : up !== undefined ? groundBase[up] + plate : null;
+    if (below || lower(L) === undefined) {
+      const b2 = below || blk, p0 = Math.min(x0, b2.x0) - 6, p1 = Math.max(blk.x1, b2.x1) + 6;
+      g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
+    }
     if (ceil !== null) row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
       g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="${rc(r.f)}" stroke-width="1"/>`;
     });
-    g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
     row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), ch = Math.max(3, r.lines * ppl), top = base - ch, n = r.shape.length, sh = ch / n;
       let d = `M${x.toFixed(1)},${top.toFixed(1)}`;

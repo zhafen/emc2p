@@ -778,6 +778,19 @@ infrastructure_tower:
                   import graph, so links between repositories stay level).
                   Within a tower each plate spans its floor and the next one
                   down, and a tower's top floor stands on its own.
+        - topic:
+              prompt: >
+                  Place the repos by repository-level dependencies: emc2p
+                  at the bottom, iacs and story-simulator a level above if
+                  story-simulator doesn't import iacs; each tower gets its
+                  own floors.
+              prompt_time: "2026-12-16T01:15:00Z"
+              response: >
+                  story-simulator imports only emc2p, so emc2p is level 0
+                  and iacs and story-simulator sit side by side on level 1,
+                  on one slab over emc2p's top floor. Each tower's floors
+                  now come from its own imports only (emc2p 7, iacs 5,
+                  story-simulator 4); floors within a level share heights.
 
 conversation_topics:
     data:
