@@ -458,6 +458,32 @@ def test_diff_trees_marks_added_removed_changed_and_moved_nodes():
     assert n["gone"]["children"] == ["gone_kid"] and n["b"]["children"] == []
 
 
+def test_diff_trees_links_each_change_to_its_lines_in_the_github_diff():
+    import hashlib
+
+    from emc2p.entity_graph import diff_trees
+
+    gh, base, head = "https://github.com/o/r", "a" * 40, "b" * 40
+
+    def node(name, q, url=None):
+        return dict(name=name, question=q, description=None, note=None, location=None,
+                    components={}, children=[], source_url=url)
+
+    old = {"root": "m", "nodes": {"m": dict(node("m", None, f"{gh}/blob/{base}/m.py#L1"), children=["a", "gone"]),
+                                  "a": node("a", "How A?", f"{gh}/blob/{base}/pkg/a.py#L3"),
+                                  "gone": node("gone", "How G?", f"{gh}/blob/{base}/pkg/g.py#L9")}}
+    new = {"root": "m", "nodes": {"m": dict(node("m", None, f"{gh}/blob/{head}/m.py#L1"), children=["a", "new"]),
+                                  "a": node("a", "How is A done?", f"{gh}/blob/{head}/pkg/a.py#L4"),
+                                  "new": node("new", "How N?", f"{gh}/blob/{head}/pkg/n.py#L7")}}
+    n = diff_trees(old, new)["nodes"]
+    anchor = lambda path: "#diff-" + hashlib.sha256(path.encode()).hexdigest()
+    compare = f"{gh}/compare/{base}...{head}"
+    assert n["new"]["diff_url"] == compare + anchor("pkg/n.py") + "R7"
+    assert n["gone"]["diff_url"] == compare + anchor("pkg/g.py") + "L9"
+    assert n["a"]["diff_url"] == compare + anchor("pkg/a.py")
+    assert "diff_url" not in n["m"]
+
+
 def _sig_tree(q="How A?", kids=("a",)):
     def node(name, q=None, children=()):
         return dict(name=name, question=q, description=None, note=None, location=None,

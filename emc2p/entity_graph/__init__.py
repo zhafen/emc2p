@@ -678,6 +678,42 @@ def change_signature(change: str, old_node: dict | None, new_node: dict | None,
     return hashlib.sha1(blob.encode()).hexdigest()[:12]
 
 
+_BLOB_URL = re.compile(r"^(https://github\.com/[^/]+/[^/]+)/blob/([0-9a-f]+)/([^#]+)(?:#L(\d+))?$")
+
+
+def _add_diff_urls(nodes: dict, old: dict, new: dict) -> None:
+    """Give each added, removed or changed node a ``diff_url`` to its file (and line) in GitHub's compare view.
+
+    The two commits compared are the ones each tree's ``source_url`` links
+    are pinned to, per repository. An added node links to its new line
+    (``R<line>``), a removed one to its old line (``L<line>``); a changed
+    node links to its file in the diff, since its own line may lie outside
+    the changed hunks.
+
+    Components
+    ----------
+    - how: How does a reader jump from a changed node to the changed lines on GitHub?
+    - how_parent: emc2p_change_views
+    """
+    def commits(tree):
+        out = {}
+        for n in tree["nodes"].values():
+            m = _BLOB_URL.match(n.get("source_url") or "")
+            if m:
+                out.setdefault(m[1], m[2])
+        return out
+
+    base, head = commits(old), commits(new)
+    for d in nodes.values():
+        m = _BLOB_URL.match(d.get("source_url") or "") if d.get("change") else None
+        if not m or m[1] not in base or m[1] not in head:
+            continue
+        repo, _, path, line = m.groups()
+        side = {"added": "R", "removed": "L"}.get(d["change"])
+        d["diff_url"] = (f"{repo}/compare/{base[repo]}...{head[repo]}#diff-"
+                         + hashlib.sha256(path.encode()).hexdigest() + (f"{side}{line}" if side and line else ""))
+
+
 def diff_trees(old: dict, new: dict) -> dict:
     """Overlay two versions of a tree (from `registry_to_how_tree` or `registry_to_tree`) into one.
 
@@ -690,8 +726,9 @@ def diff_trees(old: dict, new: dict) -> dict:
     as names). Nodes are matched by id, so a renamed or moved file shows
     as a removal plus an addition. Every added, removed or changed node
     also gets a ``change_sig`` (`change_signature`), which the viewer's
-    "Viewed" checks are keyed to. The viewer bolds the route down to
-    every change.
+    "Viewed" checks are keyed to, and a ``diff_url`` (`_add_diff_urls`)
+    when both trees carry GitHub source links. The viewer bolds the route
+    down to every change.
 
     Components
     ----------
@@ -734,6 +771,7 @@ def diff_trees(old: dict, new: dict) -> dict:
     root = new["root"]
     if old["root"] != root and old["root"] in nodes and old["root"] not in nn:
         nodes[root]["children"].append(old["root"])
+    _add_diff_urls(nodes, old, new)
     return dict(new, root=root, nodes=nodes, diff=True)
 
 

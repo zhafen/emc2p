@@ -260,7 +260,8 @@ const label = n => !n.location ? n.name
 const reflow = s => (s || '').trim().split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ')).join('\n\n');
 const firstPara = s => { const p = reflow(s).split('\n\n')[0], m = p.match(/^[\s\S]*?[.!?](?=\s|$)/); return (m ? m[0] : p).trim(); };
 // A node's source on GitHub (pinned to the commit it was built from), when known.
-const srcLink = n => n.source_url ? `<a class="src" href="${esc(n.source_url)}" target="_blank" rel="noopener" title="View source on GitHub">Source ↗</a>` : '';
+const srcLink = n => n.source_url ? `<a class="src" href="${esc(n.source_url)}" target="_blank" rel="noopener" title="View source on GitHub">Source ↗</a>` : ''
+const diffLink = n => n.diff_url ? `<a class="src" href="${esc(n.diff_url)}" target="_blank" rel="noopener" title="View this change in the GitHub diff">Diff ↗</a>` : '';
 const kindBadge = n => (!n.kind || n.kind === 'concept' ? '' : `<span class="kind">${esc(n.kind)}</span>`) +
   (n.validated ? '<span class="kind hvkind" title="In a test_human_validated / test_acceptance file or directory">★ human-validated</span>' : '');
 
@@ -485,7 +486,7 @@ function render() {
       <span class="body">
         <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
   }).join('');
   const kids = KIDS[cur].filter(id => (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
