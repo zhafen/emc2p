@@ -714,7 +714,7 @@ infrastructure_tower:
                   What overall structure should distinguish the
                   repositories in the joined tower?
               status: answered
-              response: Leave it as is for now.
+              answer: Leave it as is for now.
 
 conversation_topics:
     data:
