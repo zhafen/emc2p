@@ -107,7 +107,7 @@ def link_lines(disk: dict[str, Path], imp, calls, find, deps: dict[str, set[str]
 
     Components
     ----------
-    - how: How is each import link tied to the lines that define and use the imported name?
+    - how: How is an import tied to where the imported name is defined and used?
     - how_parent: apps.infra_tower.build
     """
     trees, out, seen = {}, set(), set()

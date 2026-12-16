@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5a6070,#9aa2b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cfd6ea,#263052);--cobalt:#1240e0;--hi:light-dark(#1240e0,#7d9bff);--use:light-dark(#e2451b,#ff8a5c);--col:light-dark(#3a4152,#b9c0d4)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5a6070,#9aa2b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cfd6ea,#263052);--cobalt:#1240e0;--hi:light-dark(#1240e0,#7d9bff);--use:light-dark(#e2451b,#ff8a5c);--col:light-dark(#3a4152,#b9c0d4);--r0:light-dark(#22806c,#5fd3b3);--r1:light-dark(#6f45b0,#b79cf2);--r2:light-dark(#b8326f,#f58bbd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -25,6 +25,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 #tower{display:block;width:100%;margin:0 auto}
 .zoom{display:flex;gap:6px;margin-bottom:10px}
 .zoom button{min-width:44px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.zoom .repos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-left:10px;font:500 14px Inter,sans-serif;color:var(--mute)}
+.zoom .repos i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zoom{flex-wrap:wrap;align-items:center}
 .zoom button[aria-pressed=true]{border-color:var(--ink);background:var(--zone)}
 #tower text{font:500 13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 #tower .fl{font:600 14px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
@@ -50,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </header>
 <main class="band">
   <div class="grid">
-    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit whole tower</button></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
+    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit whole tower</button><span class="repos" id="repos"></span></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
   <p class="note" id="note"></p>
@@ -69,6 +72,10 @@ FLOORS.forEach(k => {
   bySize.slice(1).forEach((r, j) => (j % 2 ? right : left).push(r));
   [...left.reverse(), bySize[0], ...right].forEach((r, i) => { r.i = i; });
 });
+// Each repository gets its own colour for its columns, pillars and particles.
+const REPOS = [...new Set(files.map(r => r.f.split("/")[0]))];
+const rv = f => `--r${REPOS.indexOf(f.split("/")[0]) % 3}`, rc = f => `var(${rv(f)})`;
+if (REPOS.length > 1) document.getElementById("repos").innerHTML = REPOS.map((n, i) => `<span><i style="background:var(--r${i % 3})"></i>${esc(n)}</span>`).join("");
 const total = files.reduce((s, r) => s + r.lines, 0);
 document.getElementById("h1").textContent = `${D.repo}, floor by floor`;
 document.getElementById("figs").innerHTML =
@@ -99,7 +106,7 @@ function draw() {
     const lines = row.reduce((s, r) => s + r.lines, 0), [p0, p1] = span(blk);
     if (ceil !== null) row.forEach((r, j) => {
       const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
-      g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--col)" stroke-width="1"/>`;
+      g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="${rc(r.f)}" stroke-width="1"/>`;
     });
     g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
     g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${k === 0 ? "Ground" : "Floor " + k}</text>` +
@@ -112,7 +119,7 @@ function draw() {
       d += `H${x.toFixed(1)}Z`;
       pos[r.f] = { x, top, ch, r };
       const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
-      const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : "var(--col)";
+      const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : rc(r.f);
       g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.lines} lines</title></path>`;
     });
   });
@@ -120,13 +127,13 @@ function draw() {
   // importing file; all are drawn faintly, and a selected file's links are lit in its highlight colours.
   const at = (f, line) => { const p = pos[f], r = p.r, s = Math.min(r.shape.length - 1, Math.floor((line - 1) / Math.ceil(r.lines / r.shape.length)));
     return [p.x + Math.max(1.5, slot * Math.min(1, r.shape[s] / 100)) / 2, p.top + p.ch * (line - .5) / r.lines]; };
-  const hiC = color("--hi"), useC = color("--use"); ink = color("--col");
+  const hiC = color("--hi"), useC = color("--use"); const repoC = Object.fromEntries(REPOS.map(n => [n, color(rv(n + "/"))]));
   // Each link bends by its own fixed random amount (seeded by its index, so it keeps its shape across redraws).
   edges = (D.links || []).map((l, i) => [...l, i]).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb, i]) => {
     const [x0, y0] = at(a, la), [x1, y1] = at(b, lb), on = sel && (a === sel || b === sel);
     const bend = (Math.sin(i * 12.9898 + 78.233) * 43758.5453 % 1) * .5, len = Math.hypot(x1 - x0, y1 - y0) || 1;
     const off = bend * Math.min(len, 240), qx = (x0 + x1) / 2 - (y1 - y0) / len * off, qy = (y0 + y1) / 2 + (x1 - x0) / len * off;
-    return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? ink : b === sel ? hiC : useC };
+    return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? repoC[a.split("/")[0]] : b === sel ? hiC : useC };
   });
   lit = edges.filter(e => e.on);
   [...edges.filter(e => !e.on), ...lit].forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="${e.on ? 1.2 : .8}" stroke-opacity="${e.on ? .45 : sel ? .05 : .12}" pointer-events="none"/>`; });
@@ -152,7 +159,7 @@ addEventListener("resize", () => fit && zoom());
 const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), probe = document.createElement("i");
 probe.style.display = "none"; document.body.append(probe);
 const color = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-let pos = {}, edges = [], lit = [], parts = [], ink = "", last = 0;
+let pos = {}, edges = [], lit = [], parts = [], last = 0;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 function spawn(list) {
   const e = list[Math.random() * list.length | 0];

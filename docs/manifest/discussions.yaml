@@ -582,6 +582,16 @@ how_graph:
                   link to its exact line in the diff. Caveats: very large
                   diffs load files lazily, so the jump can land before the
                   file loads, and the branch must be pushed.
+        - topic:
+              prompt: Implement the diff links.
+              prompt_time: "2026-12-16T00:40:00Z"
+              response: >
+                  diff_trees now gives each added, removed or changed node
+                  a diff_url into GitHub's compare view between the two
+                  commits the trees' source links are pinned to: added
+                  nodes jump to their new line, removed ones to their old
+                  line, changed ones to their file. The viewer shows a
+                  "Diff" link beside "Source".
 
     open_question_visibility:
         - topic:
@@ -727,6 +737,20 @@ infrastructure_tower:
                   repositories in the joined tower?
               status: answered
               answer: Leave it as is for now.
+        - topic:
+              prompt: >
+                  Try different colours for the different repos, and
+                  suggest palette resources in the style of video games or
+                  animation rather than clean, colourblind-friendly
+                  visualization palettes.
+              prompt_time: "2026-12-16T00:40:00Z"
+              response: >
+                  Each repo's columns, pillars and particles now have their
+                  own colour (teal emc2p, violet iacs, magenta
+                  story-simulator), with a key above the tower. Palette
+                  sources suggested: Lospec's palette list, film colour
+                  references (Movies in Color, animation colour scripts),
+                  Adobe Color and Coolors, and Gurney's Color and Light.
 
 conversation_topics:
     data:
