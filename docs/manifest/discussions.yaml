@@ -570,6 +570,18 @@ how_graph:
                   the commit it was built from, with the definition line for
                   Python and YAML); the selected node shows a "Source" link
                   that opens it in a new tab.
+        - topic:
+              prompt: >
+                  Is it feasible to link a changed node's source to its
+                  changed lines in a GitHub-hosted diff?
+              prompt_time: "2026-12-16T00:27:58Z"
+              response: >
+                  Yes: GitHub's compare view (base...branch) anchors each
+                  file as #diff-<sha256 of its path> and each line as a
+                  suffix R<new line> or L<old line>, so a changed node can
+                  link to its exact line in the diff. Caveats: very large
+                  diffs load files lazily, so the jump can land before the
+                  file loads, and the branch must be pushed.
 
     open_question_visibility:
         - topic:
