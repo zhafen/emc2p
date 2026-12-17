@@ -482,7 +482,10 @@ how_graph:
                   Keep the grouping in how.yaml (each group node lists its
                   members) so code only carries its how question; or group
                   automatically past max_children.
-              status: open
+              answer: >
+                  No change: it's iacs documentation notation, not hard
+                  coding.
+              status: answered
     config_component_design:
         - topic:
               prompt: >
