@@ -463,6 +463,26 @@ how_graph:
                   resolves by a two-segment alias, so a few groups sit
                   next to (not under) a module whose short name is shared
                   across repositories.
+        - topic:
+              prompt: >
+                  Why were how_parent and how hard coded on view_registry?
+                  We should very rarely hard code anything.
+              prompt_time: "2026-12-17T23:13:49Z"
+              response: >
+                  The __iacs__ dict is how-graph data next to the function,
+                  read into the registry, not code behaviour. how is the
+                  function's question; how_parent was added by the
+                  max_children split to move it under emc2p_session_tools.
+                  how_parent does duplicate structure the code already has.
+        - question:
+              value: >
+                  Should how-graph grouping stop being written as how_parent
+                  on each function?
+              suggestion: >
+                  Keep the grouping in how.yaml (each group node lists its
+                  members) so code only carries its how question; or group
+                  automatically past max_children.
+              status: open
     config_component_design:
         - topic:
               prompt: >
