@@ -120,6 +120,16 @@ main { padding-block: 14px 48px; }
 .dcount .a { color: var(--ok); } .dcount .r { color: var(--q); margin-left: 3px; } .dcount .c { color: var(--hv); margin-left: 3px; }
 .was { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--hv); background: var(--hv-soft); border-radius: 6px; font-size: 12.5px; display: grid; gap: 3px; }
 .was b { font-weight: 600; }
+/* Inline diff: the node's own lines of the git diff, collapsed until opened. */
+details.idiff { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; }
+details.idiff summary { font: 600 12px var(--font-mono); padding: 5px 10px; cursor: pointer; color: var(--muted); }
+details.idiff summary .a { color: var(--ok); } details.idiff summary .r { color: var(--q); margin-left: 4px; }
+details.idiff pre { margin: 0; max-height: 60vh; overflow: auto; font: 12px/1.45 var(--font-mono); border-top: 1px solid var(--line); }
+details.idiff pre span { display: block; padding: 0 10px 0 0; white-space: pre; }
+details.idiff pre span i { display: inline-block; width: 4.5em; padding-right: .8em; text-align: right; color: var(--muted); font-style: normal; user-select: none; }
+details.idiff pre .add { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+details.idiff pre .del { background: color-mix(in srgb, var(--q) 16%, transparent); }
+details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 /* Diff toolbar: filters plus how many changes have been checked off as viewed. */
 .chgbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
 .chgbar[hidden] { display: none; }
@@ -399,6 +409,13 @@ const wasHtml = n => {
   if ('components' in w) rows.push(`<div><b>Changed components:</b> ${esc(w.components.join(', '))}</div>`);
   return `<div class="was">${rows.join('')}</div>`;
 };
+const inlineDiffHtml = n => {
+  if (!DIFF || !n.inline_diff) return '';
+  const rows = n.inline_diff, a = rows.filter(r => r[0] === '+').length, d = rows.filter(r => r[0] === '-').length;
+  const line = ([k, at, t]) => k === '@' ? `<span class="gap"><i>⋯</i>${esc(t)}</span>`
+    : `<span class="${k === '+' ? 'add' : k === '-' ? 'del' : ''}"><i>${at}</i>${k === ' ' ? ' ' : k} ${esc(t)}</span>`;
+  return `<details class="idiff"><summary>Diff <span class="a">+${a}</span><span class="r">−${d}</span></summary><pre>${rows.map(line).join('')}</pre></details>`;
+};
 const onlyBtn = document.getElementById('onlychg'), hideBtn = document.getElementById('hideviewed'), chgbar = document.getElementById('chgbar');
 onlyBtn.addEventListener('click', () => { onlyChanges = !onlyChanges; onlyBtn.setAttribute('aria-pressed', onlyChanges); render(); });
 hideBtn.addEventListener('click', () => { hideViewed = !hideViewed; hideBtn.setAttribute('aria-pressed', hideViewed); render(); });
@@ -486,7 +503,7 @@ function render() {
       <span class="body">
         <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
   }).join('');
   const kids = KIDS[cur].filter(id => (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;

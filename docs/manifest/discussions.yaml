@@ -604,6 +604,19 @@ how_graph:
                   confirmed from the session: that file is past the first
                   7 of 64 and loads progressively through an endpoint the
                   session's proxy blocks.
+        - topic:
+              prompt: >
+                  The diff link doesn't land on the right line on mobile
+                  (it opens the GitHub app first); try an expandable inline
+                  diff view.
+              prompt_time: "2026-12-17T05:40:00Z"
+              response: >
+                  add_inline_diffs reads git diff from the local checkouts
+                  and gives each change the diff lines between its own line
+                  and the next node's line in the same file (old side for
+                  removals). The viewer shows them in a collapsed "Diff +a
+                  −r" block under the node; build_how_graph.sh --changes
+                  passes the three checkouts.
 
     open_question_visibility:
         - topic:

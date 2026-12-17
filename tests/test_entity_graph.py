@@ -484,6 +484,37 @@ def test_diff_trees_links_each_change_to_its_lines_in_the_github_diff():
     assert "diff_url" not in n["m"]
 
 
+def test_add_inline_diffs_gives_each_change_its_own_lines_of_the_git_diff(tmp_path):
+    import subprocess
+
+    from emc2p.entity_graph import add_inline_diffs, diff_trees
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(tmp_path), *a], capture_output=True, text=True, check=True).stdout.strip()
+
+    git("init", "-q"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    git("remote", "add", "origin", "https://github.com/o/r.git")
+    f = tmp_path / "m.py"
+    f.write_text("def a():\n    return 1\n\n\ndef b():\n    return 2\n")
+    git("add", "."); git("commit", "-qm", "one"); base = git("rev-parse", "HEAD")
+    f.write_text("def a():\n    return 10\n\n\ndef b():\n    return 2\n\n\ndef c():\n    return 3\n")
+    git("commit", "-qam", "two"); head = git("rev-parse", "HEAD")
+    gh = "https://github.com/o/r"
+
+    def node(name, q, sha, line):
+        return dict(name=name, question=q, description=None, note=None, location=None, components={},
+                    children=[], source_url=f"{gh}/blob/{sha}/m.py#L{line}")
+
+    old = {"root": "a", "nodes": {"a": dict(node("a", "How A?", base, 1), children=["b"]), "b": node("b", "How B?", base, 5)}}
+    new = {"root": "a", "nodes": {"a": dict(node("a", "How is A done?", head, 1), children=["b", "c"]),
+                                  "b": node("b", "How B?", head, 5), "c": node("c", "How C?", head, 9)}}
+    n = add_inline_diffs(diff_trees(old, new), [str(tmp_path)])["nodes"]
+    assert ["-", 2, "    return 1"] in n["a"]["inline_diff"] and ["+", 2, "    return 10"] in n["a"]["inline_diff"]
+    assert all(r[1] < 5 for r in n["a"]["inline_diff"])  # stops before b's line
+    assert ["+", 9, "def c():"] in n["c"]["inline_diff"]
+    assert "inline_diff" not in n["b"]
+
+
 def _sig_tree(q="How A?", kids=("a",)):
     def node(name, q=None, children=()):
         return dict(name=name, question=q, description=None, note=None, location=None,

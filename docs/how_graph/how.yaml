@@ -571,6 +571,10 @@ emc2p_change_views:
     - description: Two versions of a hierarchy overlaid, with per-change review checks.
     - how: How does a reader see what moved between two versions?
     - how_parent: emc2p_visualization
+emc2p_change_code_views:
+    - description: Each change tied to its code lines, inline and on GitHub.
+    - how: How does a reader get from a change to the code lines behind the change?
+    - how_parent: emc2p_change_views
 emc2p_how_checks:
     - description: The how rules and line coverage, checked in code and from the command line.
     - how: How is a graph held to the rules, with every line placed?

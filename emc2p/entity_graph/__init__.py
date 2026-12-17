@@ -693,7 +693,7 @@ def _add_diff_urls(nodes: dict, old: dict, new: dict) -> None:
     Components
     ----------
     - how: How does a reader jump from a changed node to the changed lines on GitHub?
-    - how_parent: emc2p_change_views
+    - how_parent: emc2p_change_code_views
     """
     def commits(tree):
         out = {}
@@ -712,6 +712,88 @@ def _add_diff_urls(nodes: dict, old: dict, new: dict) -> None:
         side = {"added": "R", "removed": "L"}.get(d["change"])
         d["diff_url"] = (f"{repo}/compare/{base[repo]}...{head[repo]}#diff-"
                          + hashlib.sha256(path.encode()).hexdigest() + (f"{side}{line}" if side and line else ""))
+
+
+def _diff_rows(root: str, base: str, head: str, path: str) -> list[tuple[str, int, int, str]]:
+    """``(kind, old_line, new_line, text)`` for every line of ``git diff base head -- path``'s hunks.
+
+    `kind` is ``" "``, ``"+"`` or ``"-"``; a removed line's new_line is the new
+    line it sits before, and an added line's old_line the old line it sits before.
+    """
+    import subprocess
+
+    out = subprocess.run(["git", "-C", root, "diff", "--no-color", "-U3", base, head, "--", path],
+                         capture_output=True, text=True, check=False).stdout
+    rows, o, n = [], 0, 0
+    for line in out.splitlines():
+        m = re.match(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
+        if m:
+            o, n = int(m[1]), int(m[2])
+            rows.append(("@", o, n, ""))
+        elif not rows or line.startswith(("\\", "+++", "---")):
+            continue
+        elif line[:1] == "+":
+            rows.append(("+", o, n, line[1:])); n += 1
+        elif line[:1] == "-":
+            rows.append(("-", o, n, line[1:])); o += 1
+        else:
+            rows.append((" ", o, n, line[1:])); o += 1; n += 1
+    return rows
+
+
+def add_inline_diffs(tree: dict, checkouts: list[str], max_lines: int = 300) -> dict:
+    """Give each added, removed or changed node of a `diff_trees` overlay the slice of the git diff behind it.
+
+    A node's span runs from its own line to just before the next node's line
+    in the same file (or the file's end), on the new side for added and changed
+    nodes and the old side for removed ones. Its ``inline_diff`` is that span's
+    lines from ``git diff`` between the two commits its ``diff_url`` compares,
+    as ``[kind, line, text]`` rows (kind ``+``, ``-``, `` `` or ``@`` for a gap),
+    capped at `max_lines`; nodes whose span holds no changed line get none.
+    `checkouts` are local clones of the repositories the links point to.
+
+    Components
+    ----------
+    - how: How does a reader see a change's own lines without leaving the tree?
+    - how_parent: emc2p_change_code_views
+    """
+    from .source_links import _repo_info
+
+    roots = {}
+    for c in checkouts:
+        info = _repo_info(os.path.abspath(c))
+        if info:
+            roots[info["url"].rstrip("/")] = os.path.abspath(c)
+    starts: dict = {}
+    for d in tree["nodes"].values():
+        m = _BLOB_URL.match(d.get("source_url") or "")
+        if m and m[4]:
+            starts.setdefault((m[1], m[2], m[3]), set()).add(int(m[4]))
+    cache: dict = {}
+    for d in tree["nodes"].values():
+        m = _BLOB_URL.match(d.get("source_url") or "") if d.get("change") else None
+        c = re.match(r"^(.+)/compare/([0-9a-f]+)\.\.\.([0-9a-f]+)#", d.get("diff_url") or "")
+        if not (m and m[4] and c and m[1] in roots):
+            continue
+        repo, sha, path, start = m[1], m[2], m[3], int(m[4])
+        later = [s for s in starts[(repo, sha, path)] if s > start]
+        end = min(later) - 1 if later else float("inf")
+        key = (repo, c[2], c[3], path)
+        if key not in cache:
+            cache[key] = _diff_rows(roots[repo], c[2], c[3], path)
+        old_side = d["change"] == "removed"
+        rows, out, gap = cache[key], [], False
+        for kind, o, n, text in rows:
+            at = o if old_side else n
+            if kind == "@" or not start <= at <= end:
+                gap = bool(out)
+                continue
+            if gap:
+                out.append(["@", at, ""]); gap = False
+            out.append([kind, at, text])
+        if any(r[0] in "+-" for r in out):
+            d["inline_diff"] = out[:max_lines] + ([["@", 0, f"... {len(out) - max_lines} more lines"]] if len(out) > max_lines else [])
+    return tree
 
 
 def diff_trees(old: dict, new: dict) -> dict:
