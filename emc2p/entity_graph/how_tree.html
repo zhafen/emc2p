@@ -166,6 +166,7 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .tabs[hidden] { display: none; }
 .tab { flex: 1; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
 .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
+.tablink { text-align: center; text-decoration: none; }
 
 /* Components of the selected node: questions first (each its own block, so a
    comment can anchor on it), then one collapsible group per component type. */
@@ -257,6 +258,7 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
+const PAGES = DATA.pages || [];  // sibling pages (e.g. the infrastructure tower) shown as tabs that open them
 let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, backStack = [], size, testedBy, memo, ALL, DIFF = false, onlyChanges = false, hideViewed = false, VKEY, VIEWED = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color = d => `var(--d${d % 7})`;
@@ -446,7 +448,7 @@ function load(v) {
   document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
     (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
   ALL = Object.entries(N).map(([id, n]) => [id, (label(n) + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase()]);
-  document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', i === v));
+  document.querySelectorAll('.tab[data-view]').forEach((t, i) => t.setAttribute('aria-selected', i === v));
   // Nodes with open questions of their own, in tree (depth-first) order, for the jump banner.
   ORDER = {}; const seen = new Set(), walk = id => { if (seen.has(id)) return; seen.add(id); ORDER[id] = seen.size; KIDS[id].forEach(walk); };
   walk(ROOT); Object.keys(N).forEach(walk);
@@ -477,10 +479,11 @@ function nextQuestion() {
 }
 qnav.addEventListener('click', nextQuestion);
 const tabs = document.getElementById('tabs');
-if (VIEWS.length > 1) {
+if (VIEWS.length > 1 || PAGES.length) {
   tabs.hidden = false;
   tabs.innerHTML = VIEWS.map((w, i) => { const k = openIn(w.tree);
-    return `<button class="tab" role="tab" data-view="${i}">${esc(w.label)}${k ? `<span class="tabq" title="${plural(k, 'open question')}">${k}</span>` : ''}</button>`; }).join('');
+    return `<button class="tab" role="tab" data-view="${i}">${esc(w.label || 'Tree')}${k ? `<span class="tabq" title="${plural(k, 'open question')}">${k}</span>` : ''}</button>`; }).join('') +
+    PAGES.map(pg => `<a class="tab tablink" href="${esc(pg.href)}">${esc(pg.label)} ›</a>`).join('');
 }
 // Hash: "#node" for one view, "#view/node" for several.
 const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;

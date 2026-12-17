@@ -617,6 +617,17 @@ how_graph:
                   removals). The viewer shows them in a collapsed "Diff +a
                   −r" block under the node; build_how_graph.sh --changes
                   passes the three checkouts.
+        - topic:
+              prompt: >
+                  Add the tower view to the topics artifact, so it doesn't
+                  get forgotten.
+              prompt_time: "2026-12-17T06:10:00Z"
+              response: >
+                  merge_views takes LABEL=PAGE.html for a tab that opens a
+                  sibling page; the topics page now has an "Infrastructure
+                  tower" tab opening tower.html, published alongside it,
+                  with a "‹ Topics" link back. CLAUDE.md and the
+                  orchestrate skill's rebuild steps include it.
 
     open_question_visibility:
         - topic:

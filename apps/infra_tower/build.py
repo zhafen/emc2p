@@ -1,6 +1,9 @@
 """Build the infrastructure tower: every Python file of a repo as a column, stacked in floors by import depth.
 
-Usage: uv run python apps/infra_tower/build.py OUT.html [REPO_DIR ...]
+Usage: uv run python apps/infra_tower/build.py OUT.html [REPO_DIR ...] [--back LABEL=HREF]
+
+``--back`` adds a link back to the page this one is published beside (e.g.
+``--back "Topics=index.html"`` when it rides along with the topics page).
 
 Floors come from the registry's existing components, not new data: each
 Python entity's ``imports`` rows, grouped by the file its ``entity_id``
@@ -226,8 +229,12 @@ def silhouette(path: Path) -> tuple[int, list[int]]:
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1])
-    repos = [Path(r).resolve() for r in sys.argv[2:]] or [HERE.parents[1]]
+    args, back = sys.argv[1:], None
+    if "--back" in args:
+        i = args.index("--back"); label, href = args[i + 1].split("=", 1); back = {"label": label, "href": href}
+        del args[i:i + 2]
+    out = Path(args[0])
+    repos = [Path(r).resolve() for r in args[1:]] or [HERE.parents[1]]
     deps, disk, known, links = file_imports(repos)
     # Each repository is its own tower: floors from its own imports only, and the towers stacked by
     # repository-level imports (a repository sits one level above the highest repository it imports).
@@ -243,7 +250,7 @@ if __name__ == "__main__":
     head = lambda r: subprocess.run(["git", "-C", str(r), "rev-parse", "--short", "HEAD"],
                                     capture_output=True, text=True).stdout.strip()
     data = dict(repo=" + ".join(r.name for r in repos), commit=", ".join(f"{r.name} {head(r)}" for r in repos),
-                files=rows, links=links, levels=levels)
+                files=rows, links=links, levels=levels, back=back)
     template = (HERE / "tower.html").read_text()
     out.write_text(template.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))))
     by = {}

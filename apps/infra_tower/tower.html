@@ -9,6 +9,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .strip{background:var(--cobalt);color:#fff;padding-block:20px 18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.backlink{display:inline-block;margin-bottom:10px;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;border:1px solid rgb(255 255 255/.5);border-radius:8px;padding:6px 12px}
+.backlink[hidden]{display:none}
 .strip h1{font:600 clamp(30px,4.2vw,46px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
 .strip p{margin:0;max-width:68ch;color:#dbe3ff}
 .figs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font:500 15px "Space Grotesk",Inter,sans-serif}
@@ -47,6 +49,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 </style>
 
 <header class="strip">
+  <a class="backlink" id="backlink" hidden></a>
   <h1 id="h1">Infrastructure tower</h1>
   <p>Each Python file is a column shaped like its own text. Files are stacked in floors by how deep their imports go: the ground floor imports nothing else in the repository, and every file sits one floor above the highest file it imports.</p>
   <div class="figs" id="figs"></div>
@@ -80,6 +83,7 @@ FLOORS.forEach(k => {
 });
 const rv = f => `--r${REPOS.indexOf(f.split("/")[0]) % 3}`, rc = f => `var(${rv(f)})`;
 if (REPOS.length > 1) document.getElementById("repos").innerHTML = REPOS.map((n, i) => `<span><i style="background:var(--r${i % 3})"></i>${esc(n)}</span>`).join("");
+if (D.back) { const b = document.getElementById("backlink"); b.href = D.back.href; b.textContent = "‹ " + D.back.label; b.hidden = false; }
 const total = files.reduce((s, r) => s + r.lines, 0);
 document.getElementById("h1").textContent = `${D.repo}, floor by floor`;
 document.getElementById("figs").innerHTML =

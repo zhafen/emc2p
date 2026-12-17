@@ -857,15 +857,19 @@ def diff_trees(old: dict, new: dict) -> dict:
     return dict(new, root=root, nodes=nodes, diff=True)
 
 
-def render_trees_html(views, title: str = "Trees") -> str:
+def render_trees_html(views, title: str = "Trees", pages=()) -> str:
     """Embed several trees in one drill-down page with a view switch; `views` is ``[(label, tree), ...]``.
+
+    `pages` (``[(label, href), ...]``) adds tabs that open sibling pages, such as
+    the infrastructure tower published next to this one.
 
     Components
     ----------
     - how: How can several hierarchies share one page, a switch away?
     - how_parent: emc2p_multi_view_pages
     """
-    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views]}, title)
+    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views],
+                             "pages": [{"label": label, "href": href} for label, href in pages]}, title)
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:

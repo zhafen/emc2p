@@ -59,14 +59,17 @@ Every turn that raises a topic or answers a question:
    bash story-simulator/scripts/build_how_graph.sh $SP/how.json
    bash story-simulator/scripts/build_how_graph.sh --changes $SP/changes.json
    ```
-   Merge, from `emc2p/`:
+   Tower and merge, from `emc2p/` (the tower is a tab that opens
+   `tower.html`, published beside the page):
    ```bash
+   uv run python apps/infra_tower/build.py $SP/tower.html . ../iacs ../story-simulator --back "Topics=index.html"
    uv run python apps/entity_graph/merge_views.py $SP/topics_page.html \
      "How Graph & Conversation Topics" "Conversation topics=$SP/topics.json" \
-     "How graph=$SP/how.json" "Changes=$SP/changes.json"
+     "How graph=$SP/how.json" "Changes=$SP/changes.json" "Infrastructure tower=tower.html"
    ```
 4. Republish `$SP/topics_page.html` with the Artifact tool, passing the
-   artifact's `url` so the link stays the same. If this session has not yet
+   artifact's `url` so the link stays the same, and `files`
+   `{"tower.html": "$SP/tower.html"}`. If this session has not yet
    published or read it, `read` it first.
 
 ## 3. Artifact comments
