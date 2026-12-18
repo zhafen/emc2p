@@ -803,6 +803,23 @@ _HOW_LINE = re.compile(r"""^\s*(?:(?:-\s*)?["']?how(?:_parent)?["']?\s*:.*|__iac
 _HOW_GROUP_LINE = re.compile(r"^(?:[A-Za-z_][\w.]*:|\s*-\s*description:.*)\s*$")
 
 
+def _how_lines_only(rows: list) -> bool:
+    """Whether a change's ``+``/``-`` rows only add how entries, once a docstring reflowed to hold them is set aside.
+
+    A one-line docstring opened up for a Components section shows as its
+    line removed and re-added without the closing quotes, plus a lone
+    closing ``\"\"\"``; those pairs and quote-only lines don't count.
+    """
+    norm = lambda t: t.replace('"""', "").strip()
+    added = [norm(r[2]) for r in rows if r[0] == "+"]
+    for r in rows:
+        if r[0] == "-":
+            if norm(r[2]) not in added:
+                return False
+            added.remove(norm(r[2]))
+    return all(_HOW_LINE.match(t) for t in added)
+
+
 def mark_how_only(tree: dict) -> dict:
     """Flag each change that only adds or moves how-graph data with ``how_only``, so the page starts it as viewed.
 
@@ -819,7 +836,7 @@ def mark_how_only(tree: dict) -> dict:
     for d in tree["nodes"].values():
         rows = [r for r in d.get("inline_diff", []) if r[0] in "+-"]
         if d.get("change") == "changed":
-            only = all(_HOW_LINE.match(r[2]) for r in rows) if rows else set(d.get("was") or {}) == {"parents"}
+            only = _how_lines_only(rows) if rows else set(d.get("was") or {}) == {"parents"}
         elif d.get("change") == "added":
             only = bool(rows) and all(r[0] == "+" and (_HOW_LINE.match(r[2]) or _HOW_GROUP_LINE.match(r[2])) for r in rows) \
                 and not (d.get("location") or "").split("::")[0].endswith(".py")

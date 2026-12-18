@@ -524,12 +524,15 @@ def test_mark_how_only_flags_changes_that_only_add_or_move_how_data():
         "moved": dict(change="changed", was={"parents": ["x"]}),
         "group": dict(change="added", location="docs/how.yaml", inline_diff=[["+", 1, "grp:"], ["+", 2, "    - description: A group."],
                                                                             ["+", 3, "    - how: How?"]]),
+        "reflowed": dict(change="changed", inline_diff=[["-", 5, '    """Does f."""'], ["+", 5, '    """Does f.'], ["+", 6, ""],
+                                                       ["+", 7, "    Components"], ["+", 8, "    ----------"],
+                                                       ["+", 9, "    - how_parent: grp"], ["+", 10, '    """']]),
         "code": dict(change="changed", inline_diff=[["+", 2, "    return 2"], ["+", 3, "    - how: How?"]]),
         "reworded": dict(change="changed", was={"parents": ["x"], "description": "old"}),
         "newfunc": dict(change="added", location="m.py::g", inline_diff=[["+", 1, "    - how: How?"]]),
     }
     n = mark_how_only({"root": "parent", "nodes": nodes})["nodes"]
-    assert {k for k, d in n.items() if d.get("how_only")} == {"parent", "dict", "moved", "group"}
+    assert {k for k, d in n.items() if d.get("how_only")} == {"parent", "dict", "moved", "group", "reflowed"}
 
 
 def _sig_tree(q="How A?", kids=("a",)):
