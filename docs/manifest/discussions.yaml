@@ -486,6 +486,17 @@ how_graph:
                   No change: it's iacs documentation notation, not hard
                   coding.
               status: answered
+        - topic:
+              prompt: >
+                  Mark all changes that are just adding a how parent or
+                  how data as viewed.
+              prompt_time: "2026-12-18T00:00:00Z"
+              response: >
+                  mark_how_only flags a change whose changed lines are all
+                  how/how_parent entries, one only moved under another
+                  parent, or an added group node of just name,
+                  description and how; the Changes view starts those as
+                  viewed (654 of 866), and unchecking one sticks.
     config_component_design:
         - topic:
               prompt: >
