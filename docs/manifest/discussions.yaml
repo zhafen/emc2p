@@ -982,3 +982,15 @@ workflow:
                   view compares to main by default; the separate how-graph
                   artifact was deleted in favour of the combined page; a
                   handoff prompt was written for other sessions.
+combat_reference_data:
+    data:
+        - description: The combat research's measured values, kept as EC data.
+    reference_data_as_ec:
+        - topic:
+              prompt: (Comment) Please store all reference data as EC data.
+              prompt_time: "2026-12-18T03:18:47Z"
+              response: >
+                  In progress: a background agent is turning the values in
+                  the 12 docs/research reports into EC YAML, one entity per
+                  measured quantity with a reference_value component
+                  defined in story-simulator's builtins.
