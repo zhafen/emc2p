@@ -996,3 +996,14 @@ combat_reference_data:
                   max, units, n, population, method, notes, verification)
                   and 632 citation rows, both defined in builtins. The .md
                   reports stay as the narrative.
+        - topic:
+              prompt: >
+                  No need to keep the script. Delete the old Markdown if
+                  all its data was copied; otherwise cut what was copied
+                  and leave only what wasn't.
+              prompt_time: "2026-12-18T04:00:00Z"
+              response: >
+                  No report was fully copied (qualitative tables and the
+                  prose weren't), so none was deleted. 607 table rows whose
+                  every cell is in the EC data were cut, leaving 198 rows
+                  and the prose (story-simulator 4d20125).
