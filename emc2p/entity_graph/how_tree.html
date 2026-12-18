@@ -370,11 +370,13 @@ const pending = id => (!!N[id].change && !isViewed(id)) || unviewedBelow(id).som
 function loadViewed() {
   VIEWED = MEM[VKEY] || {};
   try { const v = JSON.parse(localStorage.getItem(VKEY) || 'null'); if (v && typeof v === 'object') VIEWED = v; } catch (e) { /* no storage: in-memory only */ }
+  // Changes that only add or move how-graph data start as viewed, unless this viewer unchecked them ("-" + signature).
+  Object.keys(N).forEach(id => { if (N[id].how_only && N[id].change && VIEWED[id] !== '-' + sigOf(id)) VIEWED[id] = sigOf(id); });
   MEM[VKEY] = VIEWED;
 }
 function saveViewed() {
   // Drop checks on nodes whose change has since moved on; they no longer count.
-  Object.keys(VIEWED).forEach(id => { if (!N[id] || !isViewed(id)) delete VIEWED[id]; });
+  Object.keys(VIEWED).forEach(id => { if (!N[id] || !(isViewed(id) || VIEWED[id] === '-' + sigOf(id))) delete VIEWED[id]; });
   try { localStorage.setItem(VKEY, JSON.stringify(VIEWED)); } catch (e) { /* no storage: in-memory only */ }
 }
 const viewBox = id => {
@@ -424,7 +426,7 @@ hideBtn.addEventListener('click', () => { hideViewed = !hideViewed; hideBtn.setA
 document.addEventListener('change', e => {
   const c = e.target.closest && e.target.closest('[data-viewed]'); if (!c) return;
   const id = c.dataset.viewed;
-  if (c.checked) VIEWED[id] = sigOf(id); else delete VIEWED[id];
+  if (c.checked) VIEWED[id] = sigOf(id); else if (N[id].how_only) VIEWED[id] = '-' + sigOf(id); else delete VIEWED[id];
   saveViewed(); render();
   const again = [...document.querySelectorAll('[data-viewed]')].find(x => x.dataset.viewed === id);
   if (again) again.focus({ preventScroll: true });

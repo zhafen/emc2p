@@ -796,6 +796,40 @@ def add_inline_diffs(tree: dict, checkouts: list[str], max_lines: int = 300) -> 
     return tree
 
 
+# A line that only carries how-graph data: a how or how_parent entry (docstring,
+# YAML or __iacs__ dict), the dict's braces, a Components header, or blank.
+_HOW_LINE = re.compile(r"""^\s*(?:(?:-\s*)?["']?how(?:_parent)?["']?\s*:.*|__iacs__\s*=\s*\{|\},?|Components|-{5,}|#.*|)\s*$""")
+# A how-graph group node's own lines in YAML: its name and its description.
+_HOW_GROUP_LINE = re.compile(r"^(?:[A-Za-z_][\w.]*:|\s*-\s*description:.*)\s*$")
+
+
+def mark_how_only(tree: dict) -> dict:
+    """Flag each change that only adds or moves how-graph data with ``how_only``, so the page starts it as viewed.
+
+    That is a changed node whose changed lines are all how/how_parent
+    entries, one whose only change is its parents (moved under another
+    node), or an added group node made of nothing but its name,
+    description and how entries. Needs ``inline_diff`` (`add_inline_diffs`).
+
+    Components
+    ----------
+    - how: How are changes that only add or move how-graph data told apart from the rest?
+    - how_parent: emc2p_change_views
+    """
+    for d in tree["nodes"].values():
+        rows = [r for r in d.get("inline_diff", []) if r[0] in "+-"]
+        if d.get("change") == "changed":
+            only = all(_HOW_LINE.match(r[2]) for r in rows) if rows else set(d.get("was") or {}) == {"parents"}
+        elif d.get("change") == "added":
+            only = bool(rows) and all(r[0] == "+" and (_HOW_LINE.match(r[2]) or _HOW_GROUP_LINE.match(r[2])) for r in rows) \
+                and not (d.get("location") or "").split("::")[0].endswith(".py")
+        else:
+            only = False
+        if only:
+            d["how_only"] = True
+    return tree
+
+
 def diff_trees(old: dict, new: dict) -> dict:
     """Overlay two versions of a tree (from `registry_to_how_tree` or `registry_to_tree`) into one.
 

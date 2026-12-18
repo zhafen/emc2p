@@ -515,6 +515,23 @@ def test_add_inline_diffs_gives_each_change_its_own_lines_of_the_git_diff(tmp_pa
     assert "inline_diff" not in n["b"]
 
 
+def test_mark_how_only_flags_changes_that_only_add_or_move_how_data():
+    from emc2p.entity_graph import mark_how_only
+
+    nodes = {
+        "parent": dict(change="changed", inline_diff=[[" ", 1, "def f():"], ["+", 2, '    - how_parent: grp']]),
+        "dict": dict(change="changed", inline_diff=[["+", 3, '        __iacs__ = {'], ["+", 4, '            "how": "How?",'], ["+", 5, "        }"]]),
+        "moved": dict(change="changed", was={"parents": ["x"]}),
+        "group": dict(change="added", location="docs/how.yaml", inline_diff=[["+", 1, "grp:"], ["+", 2, "    - description: A group."],
+                                                                            ["+", 3, "    - how: How?"]]),
+        "code": dict(change="changed", inline_diff=[["+", 2, "    return 2"], ["+", 3, "    - how: How?"]]),
+        "reworded": dict(change="changed", was={"parents": ["x"], "description": "old"}),
+        "newfunc": dict(change="added", location="m.py::g", inline_diff=[["+", 1, "    - how: How?"]]),
+    }
+    n = mark_how_only({"root": "parent", "nodes": nodes})["nodes"]
+    assert {k for k, d in n.items() if d.get("how_only")} == {"parent", "dict", "moved", "group"}
+
+
 def _sig_tree(q="How A?", kids=("a",)):
     def node(name, q=None, children=()):
         return dict(name=name, question=q, description=None, note=None, location=None,
