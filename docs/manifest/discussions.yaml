@@ -1044,4 +1044,11 @@ combat_reference_data:
               suggestion: >
                   Beside physics under story_sim_physical_mechanics, and
                   yes, move each design record next to its code.
-              status: open
+              answer: >
+                  Accepted and done (story-simulator 7635461): combat
+                  design under story_sim_physical_mechanics (question now
+                  covers blows); architecture manifest under the mission,
+                  architecture docs under world state, project records
+                  under the readme, graph upkeep under development
+                  tooling; story_sim_design_records removed.
+              status: answered
