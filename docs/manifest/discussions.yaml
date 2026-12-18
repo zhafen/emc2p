@@ -1023,3 +1023,25 @@ combat_reference_data:
                   prose weren't), so none was deleted. 607 table rows whose
                   every cell is in the EC data were cut, leaving 198 rows
                   and the prose (story-simulator 4d20125).
+    combat_in_how_graph:
+        - topic:
+              prompt: >
+                  (Comment) The combat work is hard to find under design
+                  records; suggest places closer to physics or the code
+                  that will run it. Design records should live beside the
+                  live code, not in their own section.
+              prompt_time: "2026-12-18T15:54:48Z"
+              response: >
+                  Suggested: under story_sim_physical_mechanics beside
+                  physics (recommended); under event-driven simulation; or
+                  a new story_sim_combat function node (needs a group to
+                  stay at 5 children). Offered to dissolve design records,
+                  moving each record beside the code it describes.
+        - question:
+              value: >
+                  Where should combat go in the how graph, and should the
+                  design-records section be dissolved?
+              suggestion: >
+                  Beside physics under story_sim_physical_mechanics, and
+                  yes, move each design record next to its code.
+              status: open
