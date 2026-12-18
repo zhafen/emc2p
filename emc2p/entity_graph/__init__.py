@@ -831,7 +831,7 @@ def mark_how_only(tree: dict) -> dict:
     Components
     ----------
     - how: How are changes that only add or move how-graph data told apart from the rest?
-    - how_parent: emc2p_change_views
+    - how_parent: emc2p_change_code_views
     """
     for d in tree["nodes"].values():
         rows = [r for r in d.get("inline_diff", []) if r[0] in "+-"]
