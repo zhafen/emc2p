@@ -990,7 +990,9 @@ combat_reference_data:
               prompt: (Comment) Please store all reference data as EC data.
               prompt_time: "2026-12-18T03:18:47Z"
               response: >
-                  In progress: a background agent is turning the values in
-                  the 12 docs/research reports into EC YAML, one entity per
-                  measured quantity with a reference_value component
-                  defined in story-simulator's builtins.
+                  Done (story-simulator 3ee51af): docs/research/data holds
+                  one EC YAML per report, 730 entities with 1,301
+                  reference_value rows (quantity, text, value, sd, min,
+                  max, units, n, population, method, notes, verification)
+                  and 632 citation rows, both defined in builtins. The .md
+                  reports stay as the narrative.
