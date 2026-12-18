@@ -506,6 +506,14 @@ how_graph:
                   A removed line re-added without its closing quotes, and
                   a lone closing quote line, no longer count against a
                   change; 793 of 867 now start as viewed.
+        - topic:
+              prompt: >
+                  (Comment) A how_parent line swapped for another is also
+                  a how-only change.
+              prompt_time: "2026-12-18T15:42:17Z"
+              response: >
+                  Removed how lines no longer count against a change; 811
+                  of 871 now start as viewed.
     config_component_design:
         - topic:
               prompt: >
