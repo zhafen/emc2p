@@ -514,6 +514,14 @@ how_graph:
               response: >
                   Removed how lines no longer count against a change; 811
                   of 871 now start as viewed.
+        - topic:
+              prompt: >
+                  (Comment) Hard to find the changes nested under a node
+                  with a +2 count.
+              prompt_time: "2026-12-18T15:49:03Z"
+              response: >
+                  The unviewed count on any node now jumps to the first
+                  unviewed change below it, in tree order; Back returns.
     config_component_design:
         - topic:
               prompt: >
