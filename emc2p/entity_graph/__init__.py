@@ -804,7 +804,7 @@ _HOW_GROUP_LINE = re.compile(r"^(?:[A-Za-z_][\w.]*:|\s*-\s*description:.*)\s*$")
 
 
 def _how_lines_only(rows: list) -> bool:
-    """Whether a change's ``+``/``-`` rows only add how entries, once a docstring reflowed to hold them is set aside.
+    """Whether a change's ``+``/``-`` rows only add, move or drop how entries, once a docstring reflowed to hold them is set aside.
 
     A one-line docstring opened up for a Components section shows as its
     line removed and re-added without the closing quotes, plus a lone
@@ -813,7 +813,7 @@ def _how_lines_only(rows: list) -> bool:
     norm = lambda t: t.replace('"""', "").strip()
     added = [norm(r[2]) for r in rows if r[0] == "+"]
     for r in rows:
-        if r[0] == "-":
+        if r[0] == "-" and not _HOW_LINE.match(r[2]):
             if norm(r[2]) not in added:
                 return False
             added.remove(norm(r[2]))
