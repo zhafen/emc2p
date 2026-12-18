@@ -497,6 +497,15 @@ how_graph:
                   parent, or an added group node of just name,
                   description and how; the Changes view starts those as
                   viewed (654 of 866), and unchecking one sticks.
+        - topic:
+              prompt: >
+                  (Comment) A one-line docstring opened up to add a
+                  Components how_parent should also be marked viewed.
+              prompt_time: "2026-12-18T03:14:08Z"
+              response: >
+                  A removed line re-added without its closing quotes, and
+                  a lone closing quote line, no longer count against a
+                  change; 793 of 867 now start as viewed.
     config_component_design:
         - topic:
               prompt: >
