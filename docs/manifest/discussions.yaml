@@ -254,4 +254,14 @@ agentic_workflows:
               guidelines, stores ratings, and stores the chosen name on an
               entity.
           prompt_time: '2026-12-19T19:20:00Z'
-          response: null
+          response: >
+              emc2p.workflows (e145aa6, 3a533c1): WorkflowAction (ordered
+              Steps with dataclass args; one __call__ that describes with
+              no args, dispatches by argument set, returns JIT next
+              instructions and recoverable errors), CreativeProcess
+              (generate with seeded RNG + rating guidelines, rate on 1-10,
+              select; pluggable store, in-memory default), NameEntity and
+              name_entity (tiktoken word pairs x three combination rules,
+              hand-edited name override, optional registrar write of name
+              and name_source). tiktoken is an optional extra. Runs and
+              ratings are in memory only so far.
