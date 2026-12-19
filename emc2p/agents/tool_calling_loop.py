@@ -24,7 +24,7 @@ most emc2p-based projects have no need for this module at all.
 Components
 ----------
 - how: How does a model call registry tools without an MCP host?
-- how_parent: emc2p_ai_access
+- how_parent: agents.__init__
 """
 
 from __future__ import annotations

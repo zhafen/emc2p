@@ -38,6 +38,11 @@ agents = [
 mcp = [
     "mcp>=1.28.1,<2",
 ]
+# emc2p.workflows.naming's default word source (a tokenizer vocabulary) is
+# optional: pass NameEntity(words=...) to name entities without it.
+naming = [
+    "tiktoken>=0.14.0",
+]
 
 [project.scripts]
 emc2p-mcp = "emc2p.mcp_server:main"

@@ -681,6 +681,9 @@ dev = [
 mcp = [
     { name = "mcp" },
 ]
+naming = [
+    { name = "tiktoken" },
+]
 testing = [
     { name = "pytest" },
 ]
@@ -699,8 +702,9 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "sf-hamilton", specifier = ">=1.88.0" },
     { name = "tabulate", specifier = ">=0.10.0" },
+    { name = "tiktoken", marker = "extra == 'naming'", specifier = ">=0.14.0" },
 ]
-provides-extras = ["dev", "testing", "agents", "mcp"]
+provides-extras = ["dev", "testing", "agents", "mcp", "naming"]
 
 [[package]]
 name = "exceptiongroup"

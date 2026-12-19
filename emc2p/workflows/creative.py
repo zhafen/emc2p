@@ -1,0 +1,269 @@
+"""The template for creative work: draw options at random, rate each for fit, select the best.
+
+Creativity, modeled crudely: combine concepts at random (``generate``),
+judge each combination against a fitting function the agent applies by
+following guidelines (``rate``), then keep the best one (``select``).
+Specific processes (e.g. `emc2p.workflows.naming.NameEntity`) subclass
+`CreativeProcess`, supplying how options are made, what fit means and
+what applying a choice does; the steps and their dispatch are reused.
+
+Runs, options, ratings and selections go through a small `CreativeStore`
+interface; `InMemoryStore` is the default.
+
+Components
+----------
+- how: How is open-ended work broken into random drafts, judged drafts and a kept draft?
+- how_parent: base.WorkflowAction
+"""
+
+from __future__ import annotations
+
+import secrets
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import Any, ClassVar
+
+import numpy as np
+
+from emc2p.workflows.base import Step, WorkflowAction, arg
+
+
+class CreativeStore(ABC):
+    """Where a creative process keeps each run: its seed, options, ratings and selection.
+
+    A run is a plain dict: ``run_id``, ``seed``, ``options`` (each with an
+    ``id``), ``ratings`` (option id -> ``{score, rationale}``) and
+    ``selection`` (None until one is made).
+
+    Components
+    ----------
+    - how: How are drafts, scores and the final choice kept between calls?
+    """
+
+    @abstractmethod
+    def new_run_id(self) -> str:
+        """Return an id no earlier run in this store has used.
+
+        Components
+        ----------
+        - how: How is each draw told apart from earlier draws?
+        """
+
+    @abstractmethod
+    def save_run(self, run: dict) -> None:
+        """Store (or replace) ``run`` under ``run["run_id"]``.
+
+        Components
+        ----------
+        - how: How is a draw written down?
+        """
+
+    @abstractmethod
+    def get_run(self, run_id: str | None = None) -> dict:
+        """Return the run ``run_id``, or the latest run when None; KeyError if there is none.
+
+        Components
+        ----------
+        - how: How is a stored draw read back, the latest by default?
+        """
+
+
+class InMemoryStore(CreativeStore):
+    """A `CreativeStore` holding runs in a dict for the life of the process.
+
+    Components
+    ----------
+    - how: How are runs kept when nothing needs to outlast the process?
+    - how_parent: CreativeStore
+    """
+
+    def __init__(self) -> None:
+        self.runs: dict[str, dict] = {}
+
+    def new_run_id(self) -> str:
+        return f"run-{len(self.runs) + 1}"
+
+    def save_run(self, run: dict) -> None:
+        self.runs[run["run_id"]] = run
+
+    def get_run(self, run_id: str | None = None) -> dict:
+        if run_id is None:
+            if not self.runs:
+                raise KeyError("no runs yet: call the generate step first")
+            return list(self.runs.values())[-1]
+        if run_id not in self.runs:
+            raise KeyError(f"unknown run_id {run_id!r}; known: {list(self.runs)}")
+        return self.runs[run_id]
+
+
+@dataclass(kw_only=True)
+class GenerateArgs:
+    """Arguments of the ``generate`` step.
+
+    Components
+    ----------
+    - how: How are the size and seed of a draw specified?
+    - how_parent: CreativeProcess.generate
+    """
+
+    count: int = arg("How many options to draw.", 8)
+    seed: int | None = arg("Random seed; omit for a fresh one. The seed used is returned, so a run can be repeated.",
+                           None)
+
+
+@dataclass(kw_only=True)
+class RateArgs:
+    """Arguments of the ``rate`` step.
+
+    Components
+    ----------
+    - how: How are scores handed in, and for which draw?
+    - how_parent: CreativeProcess.rate
+    """
+
+    ratings: list = arg("One dict per rated option: {option_id, score, rationale}. "
+                        "score is a number on the scale given with the options; rationale is one short sentence.")
+    run_id: str | None = arg("The run the options came from; omit for the latest run.", None)
+
+
+@dataclass(kw_only=True)
+class SelectArgs:
+    """Arguments of the ``select`` step.
+
+    Components
+    ----------
+    - how: How is the kept candidate identified?
+    - how_parent: CreativeProcess.select
+    """
+
+    option_id: str = arg("Id of the chosen option.")
+    run_id: str | None = arg("The run the option came from; omit for the latest run.", None)
+
+
+class CreativeProcess(WorkflowAction, ABC):
+    """Draw options with a seeded RNG, have the agent rate them against guidelines, apply the best.
+
+    Subclasses implement `make_options`, `rating_guidelines` and
+    `apply_selection`, and may swap a step's arguments with
+    ``Step.with_args`` (e.g. to require a target for ``select``).
+
+    Components
+    ----------
+    - how: How does an agent turn random combinations of concepts into one chosen result?
+    """
+
+    name: ClassVar[str] = "creative_process"
+    purpose: ClassVar[str] = ("Draw options at random, rate each for fit against the guidelines, "
+                              "then select the best fit.")
+    score_scale: ClassVar[tuple[float, float]] = (1, 10)
+    steps: ClassVar[tuple[Step, ...]] = (
+        Step("generate", "Draw a set of options at random, with guidelines for rating them.", GenerateArgs,
+             "generate", "run_id, seed, options (each with an id), rating_guidelines, next"),
+        Step("rate", "Store a score and rationale for each option; get the options ranked.", RateArgs,
+             "rate", "run_id, ranked options, unrated option ids, next"),
+        Step("select", "Apply the chosen option.", SelectArgs, "select", "run_id, selection, next"),
+    )
+
+    def __init__(self, store: CreativeStore | None = None) -> None:
+        self.store = store if store is not None else InMemoryStore()
+
+    @abstractmethod
+    def make_options(self, rng: np.random.Generator, args: Any) -> list[dict]:
+        """Return the drawn options (without ids), using only ``rng`` for randomness.
+
+        Components
+        ----------
+        - how: How does a specific process combine concepts into candidates?
+        - how_parent: CreativeProcess.generate
+        """
+
+    @abstractmethod
+    def rating_guidelines(self) -> list[str]:
+        """Return the criteria an option is rated against, one per string.
+
+        Components
+        ----------
+        - how: How does a specific process define fit?
+        - how_parent: CreativeProcess.generate
+        """
+
+    @abstractmethod
+    def apply_selection(self, run: dict, option: dict, args: Any) -> dict:
+        """Apply the chosen ``option`` and return what was recorded.
+
+        Components
+        ----------
+        - how: How does a specific process act on the kept candidate?
+        - how_parent: CreativeProcess.select
+        """
+
+    def generate(self, args: GenerateArgs) -> dict:
+        """Draw options with a seeded RNG, give each an id, store the run and return the options with guidelines.
+
+        Components
+        ----------
+        - how: How are candidates drawn reproducibly and handed over with the criteria for judging?
+        """
+        if args.count < 1:
+            raise ValueError("count must be at least 1")
+        seed = args.seed if args.seed is not None else secrets.randbits(32)
+        options = self.make_options(np.random.default_rng(seed), args)
+        options = [{"id": f"o{i}", **o} for i, o in enumerate(options, 1)]
+        run = {"run_id": self.store.new_run_id(), "seed": seed, "options": options, "ratings": {},
+               "selection": None}
+        self.store.save_run(run)
+        lo, hi = self.score_scale
+        return {
+            "run_id": run["run_id"], "seed": seed, "options": options,
+            "rating_guidelines": {"scale": {"min": lo, "max": hi, "higher_is_better": True},
+                                  "criteria": self.rating_guidelines()},
+            "next": (f"Rate every option against the criteria: call again with ratings=[{{option_id, score "
+                     f"({lo}-{hi}), rationale}}, ...] (run_id={run['run_id']!r} optional)."),
+        }
+
+    def rate(self, args: RateArgs) -> dict:
+        """Check and store each rating, then return the run's options ranked by score.
+
+        Components
+        ----------
+        - how: How are judgments on candidates recorded and turned into a ranking?
+        """
+        run = self.store.get_run(args.run_id)
+        known = {o["id"] for o in run["options"]}
+        lo, hi = self.score_scale
+        new = {}
+        for r in args.ratings:
+            if not isinstance(r, dict) or not {"option_id", "score"} <= set(r):
+                raise ValueError(f"each rating needs option_id and score, got {r!r}")
+            oid, score = str(r["option_id"]), float(r["score"])
+            if oid not in known:
+                raise ValueError(f"unknown option_id {oid!r} in run {run['run_id']!r}")
+            if not lo <= score <= hi:
+                raise ValueError(f"score {score} for {oid!r} is outside {lo}-{hi}")
+            new[oid] = {"score": score, "rationale": str(r.get("rationale", ""))}
+        run["ratings"].update(new)
+        self.store.save_run(run)
+        ranked = sorted((o | run["ratings"][o["id"]] for o in run["options"] if o["id"] in run["ratings"]),
+                        key=lambda o: -o["score"])
+        unrated = [o["id"] for o in run["options"] if o["id"] not in run["ratings"]]
+        nxt = (f"Select the best fit: call again with option_id={ranked[0]['id']!r} (the top score) or "
+               f"another option's id, plus any target the select step requires.") if ranked else "Rate options first."
+        if unrated:
+            nxt = f"Unrated options remain ({', '.join(unrated)}); rate them too, or " + nxt[0].lower() + nxt[1:]
+        return {"run_id": run["run_id"], "ranked": ranked, "unrated": unrated, "next": nxt}
+
+    def select(self, args: SelectArgs) -> dict:
+        """Look up the chosen option, apply the choice through the subclass, and store the selection.
+
+        Components
+        ----------
+        - how: How is the kept candidate put to use and remembered?
+        """
+        run = self.store.get_run(args.run_id)
+        option = next((o for o in run["options"] if o["id"] == args.option_id), None)
+        if option is None:
+            raise ValueError(f"unknown option_id {args.option_id!r} in run {run['run_id']!r}")
+        selection = {"option_id": option["id"], **self.apply_selection(run, option, args)}
+        run["selection"] = selection
+        self.store.save_run(run)
+        return {"run_id": run["run_id"], "selection": selection, "next": "Done: the selection is recorded."}

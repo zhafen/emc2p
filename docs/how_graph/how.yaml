@@ -102,6 +102,16 @@ emc2p_ai_access:
     - how: How does an AI read and write a registry?
     - how_parent: emc2p_function
 
+emc2p_agentic_workflows:
+    - description: >
+          The basis for agentic work: a domain model (a data model plus
+          well-defined actions) combined with just-in-time (JIT)
+          instructions -- each action tells the agent what to do next, at
+          the moment the agent has to do something code can't pre-program
+          (judge, invent, choose). See emc2p.workflows.
+    - how: How does an AI carry out multi-step tasks that need judgment, one instruction at a time?
+    - how_parent: emc2p_ai_access
+
 emc2p_visualization:
     - description: Standalone HTML viewers -- the entity graph and the how graph.
     - how: How do people see what's recorded?
@@ -643,6 +653,10 @@ emc2p_registrar_state_tests:
     - description: Registrar saving, updating and reading tests.
     - how: How are saving, changing and reading through the one entry object verified?
     - how_parent: emc2p_pipeline_tests
+emc2p_workflow_tests:
+    - description: Tests of the workflow actions -- step dispatch, the creative process and naming.
+    - how: How are the step-by-step agent actions verified?
+    - how_parent: emc2p_ai_facing_tests
 emc2p_tool_loop_tests:
     - description: Tests of the in-process tool-calling loop and its tracing.
     - how: How is the in-process model loop verified?
