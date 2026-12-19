@@ -91,3 +91,12 @@ god_name_generation:
               (35,715 candidates, multilingual): Owzek, Anhes, Dolris,
               Institites. cl100k_base (18,896, mostly English): Traing,
               Transfohouse, Esserooms, Bearaughter.
+    - topic:
+          prompt: Translate each of the o200k-selected stubs.
+          prompt_time: '2026-12-19T12:25:00Z'
+          response: >
+              owing (English, being in debt); verzek (likely Dutch
+              fragment of verzekeren/verzekering, to insure/insurance);
+              anois (Irish, now); cohes (fragment of cohesion/cohesive);
+              dollars (English); appris (French, learned/taught);
+              instituciones (Spanish, institutions); termites (English).
