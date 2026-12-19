@@ -162,3 +162,32 @@ registry_viewer_tab:
           response: >
               New name_source component (word, language, meaning), two
               rows per god in data/olympus (story-simulator 3bcd0f6).
+    - topic:
+          prompt: Draw another batch of names for the pantheon location.
+          prompt_time: '2026-12-19T17:20:00Z'
+          response: >
+              Seed 21: Bankues, Intnot, Clorcaya, Ehetible, Geogrder,
+              Akmische, Glorting, Maesai.
+
+world_parent_rule:
+    - parent: olympus_world_state
+    - topic:
+          prompt: >
+              Only entities that cannot move beyond a fixed spatial
+              distance from each other may share parent/child relations
+              in world data (is "cospatial" the right term?), so the gods
+              aren't part of the pantheon location.
+          prompt_time: '2026-12-19T17:20:00Z'
+          response: >
+              Removed the gods' parent rows and wrote the rule into
+              story-simulator CLAUDE.md (d052dd7). Cospatial means
+              occupying the same space, which is stronger; the rule is
+              closer to "rigidly attached" or, as written, "spatially
+              bound".
+
+mobile_tab_overflow:
+    - parent: registry_viewer_tab
+    - topic:
+          prompt: On mobile the tabs spill over the bar they're in.
+          prompt_time: '2026-12-19T17:20:00Z'
+          response: Tabs now wrap onto a second row inside the bar (emc2p ace064a).
