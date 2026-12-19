@@ -131,3 +131,16 @@ registry_viewer_tab:
               component.
           prompt_time: '2026-12-19T16:35:00Z'
           response: null
+    - topic:
+          prompt: Olympus was not meant as the home's name; draw more random names for it, and rename Instites to Instes.
+          prompt_time: '2026-12-19T16:50:00Z'
+          response: >
+              Renamed the god to Instes (story-simulator db42ec7). Drew 8
+              home-name candidates (generate_god_names.py, seed 20):
+              Typrcept, Prosate, Disseraum, Wardefon, Avntud, Movimgetic,
+              Sintment, Roohul.
+    - question:
+          value: Which name should the gods' home take in place of Olympus?
+          suggestion: Prosate (prossimo + slate, "next" + a clean slate) fits a home where a world begins.
+          answer: null
+          status: open
