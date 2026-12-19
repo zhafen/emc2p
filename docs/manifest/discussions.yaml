@@ -1063,3 +1063,11 @@ combat_reference_data:
                   under the readme, graph upkeep under development
                   tooling; story_sim_design_records removed.
               status: answered
+    merge_to_main:
+        - topic:
+              prompt: Reviewed; merge all changes into main for all repos.
+              prompt_time: "2026-12-19T00:30:00Z"
+              response: >
+                  Opened and merged (merge commits) emc2p #35, iacs #119
+                  and story-simulator #93 after full local suites and CI
+                  passed in all three.
