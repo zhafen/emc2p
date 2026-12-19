@@ -346,6 +346,51 @@ emc2p_component:
                   type: entity_id
                   nullable: true
 
+    config:
+        - description: >
+              One tunable setting of the entity this row is attached to, one row
+              per setting: e.g. ``max_children`` on the ((how)) component type
+              caps how many children any how-graph node may have. Defaults live
+              in emc2p's builtins; a project overrides one by adding a later
+              row for the same entity and ``key`` (a later source wins; a
+              builtin default, flagged ``is_default``, always loses).
+              A plain table: a reader looks up its row like any other
+              component (filtering on entity and ``key``) and casts the
+              value through ``value_type``. A typed per-domain component is
+              only worth adding where validation needs more than
+              ``value_type``.
+        - field:
+              key:
+                  description: Name of the setting, unique per entity.
+                  type: str
+              value:
+                  description: >
+                      The setting's value, stored flattened as a string (e.g.
+                      "5"); the reader casts it through ``value_type``.
+                  type: str
+              value_type:
+                  description: >
+                      Python type the reader casts the value to (int, float, str
+                      or bool); left null to use the string as it is.
+                  type: str
+                  nullable: true
+                  range: [int, float, str, bool]
+              description:
+                  description: What the setting controls, and why its value was chosen.
+                  type: str
+                  nullable: true
+              is_default:
+                  description: >
+                      Whether this row is a shipped default (set on emc2p's own
+                      builtin rows) rather than a project's own setting. A
+                      default row always loses to a non-default one for the
+                      same entity and key, whatever the load order: builtins
+                      are read after a project's own files, and a same_as
+                      override is rebased onto the builtin entity, so table
+                      order alone can't tell the two apart.
+                  type: bool
+                  default: false
+
     derived_field:
         - description: >
               Field definitions with parent inheritance resolved. Internal

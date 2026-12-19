@@ -37,7 +37,7 @@ corpus), so an in-memory brute-force comparison is the right-sized tool
 Components
 ----------
 - how: How are near-matches and likely repeats found?
-- how_parent: emc2p_ai_access
+- how_parent: emc2p_write_hygiene
 """
 
 from __future__ import annotations
@@ -60,6 +60,7 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
     Components
     ----------
     - how: How similar are two embeddings?
+    - how_parent: emc2p_similarity_math
     """
     a_arr = np.asarray(a, dtype=float)
     b_arr = np.asarray(b, dtype=float)
@@ -77,6 +78,10 @@ def _pairwise_cosine_similarity(matrix: np.ndarray) -> np.ndarray:
 
     Row pairs where either row is all-zero score 0.0 (see
     ``cosine_similarity``), not NaN from a division by zero.
+
+    Components
+    ----------
+    - how_parent: emc2p_similarity_math
     """
     norms = np.linalg.norm(matrix, axis=1)
     norm_products = np.outer(norms, norms)
@@ -118,6 +123,7 @@ def rank_by_similarity(
     Components
     ----------
     - how: How are candidates ranked against a query?
+    - how_parent: emc2p_similarity_search
     """
     if not candidates:
         return []
@@ -193,6 +199,7 @@ def find_similar_entities(
     Components
     ----------
     - how: How are entities like a query found?
+    - how_parent: emc2p_similarity_search
     """
     candidates = _entity_texts(
         registry, component_type=component_type, field=field, exclude_entity_ids=exclude_entity_ids
@@ -230,6 +237,7 @@ def pairwise_similarities(
     Components
     ----------
     - how: How close is every candidate to every other?
+    - how_parent: emc2p_similarity_math
     """
     ids = list(candidates)
     if len(ids) < 2:
@@ -282,6 +290,7 @@ def find_duplicate_groups(
     Components
     ----------
     - how: How are likely duplicates grouped?
+    - how_parent: emc2p_duplicate_search
     """
     pairs = pairwise_similarities(candidates, embed_fn, threshold=threshold)
     parent = {cid: cid for cid in candidates}
@@ -328,6 +337,7 @@ def find_duplicate_entities(
     Components
     ----------
     - how: How are likely repeats spotted in a registry?
+    - how_parent: emc2p_duplicate_search
     """
     candidates = _entity_texts(
         registry, component_type=component_type, field=field, exclude_entity_ids=exclude_entity_ids

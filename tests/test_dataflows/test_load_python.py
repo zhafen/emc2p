@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is reading Python source checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_load_tests
 """
 
 from pathlib import Path
@@ -127,7 +127,12 @@ class TestRawEntityFirstData:
         assert set(result.keys()) == {"a.py", "b.py"}
 
     def test_ignores_files_without_python_content(self):
-        """A non-Python value (e.g. accidentally-included YAML text) just fails to parse."""
+        """A non-Python value (e.g. accidentally-included YAML text) just fails to parse.
+
+        Components
+        ----------
+        - how_parent: emc2p_python_entity_tests
+        """
         result = _load({"data.yaml": "key: value\n"})
         assert result == {}
 
@@ -156,7 +161,12 @@ class TestModuleEntity:
 
 
 class TestDocstringComponentsSection:
-    """Ingesting a docstring's numpy-style "Components" YAML section."""
+    """Ingesting a docstring's numpy-style "Components" YAML section.
+
+    Components
+    ----------
+    - how_parent: emc2p_python_entity_tests
+    """
 
     def test_task_example(self):
         src = (
@@ -503,6 +513,10 @@ class TestCallsAndImportsAsComponents:
 
         But calls inside an undocumented nested function must not be
         attributed to it -- _collect_body stops at nested FunctionDef.
+
+        Components
+        ----------
+        - how_parent: emc2p_python_entity_tests
         """
         src = '__iacs__ = {"solution of": "req"}\ndef foo():\n    bar()\n'
         entities = _all_entities(_load({"mod.py": src}))
@@ -582,7 +596,7 @@ class TestEntityIdStability:
 # Integration with pathvalue_pairs
 
 class TestIntegrationWithPipeline:
-
+    """Python-derived entities flowing through the rest of the load pipeline."""
     def test_entity_first_dict_feeds_pathvalue_pairs(self):
         """Python entities flow through pathvalue_pairs without error."""
         src = (

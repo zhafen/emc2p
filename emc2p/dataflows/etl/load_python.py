@@ -27,6 +27,10 @@ def _split_docstring_components(docstring: str) -> tuple[str, str | None]:
     separately from the rest of the docstring, which becomes the
     description text. Returns ``(docstring, None)`` unchanged if no
     Components section is present.
+
+    Components
+    ----------
+    - how_parent: emc2p_docstring_parsing
     """
     match = _COMPONENTS_HEADER_RE.search(docstring)
     if match is None:
@@ -52,6 +56,10 @@ def _parse_components_yaml(text: str) -> list:
 
     Returns an empty list if the text fails to parse as YAML or doesn't
     parse to a list (the expected shape for a component list).
+
+    Components
+    ----------
+    - how_parent: emc2p_docstring_parsing
     """
     try:
         parsed = yaml.safe_load(text)
@@ -63,7 +71,12 @@ def _parse_components_yaml(text: str) -> list:
 
 
 def _find_iacs_meta(stmts: list) -> dict | None:
-    """Return the value of the first __iacs__ = {...} assignment in stmts, or None."""
+    """Return the value of the first __iacs__ = {...} assignment in stmts, or None.
+
+    Components
+    ----------
+    - how_parent: emc2p_docstring_parsing
+    """
     for stmt in stmts[:5]:
         if (
             isinstance(stmt, ast.Assign)
@@ -87,6 +100,10 @@ def _call_target(func: ast.expr) -> str | None:
     bare names are kept as-is for emc2p's entity_ref substring matching to
     resolve later, at derive time. Calls whose target isn't a plain name or
     attribute chain (e.g. ``handlers[0]()`` or ``foo()()``) return None.
+
+    Components
+    ----------
+    - how_parent: emc2p_call_collection
     """
     if isinstance(func, ast.Name):
         return func.id
@@ -115,6 +132,10 @@ def _is_constructor_call(target: str) -> bool:
     ``TurnReplay``, so it's not a real edge in that trace. Checked against
     the target's last dotted segment (``spatial.TurnReplay`` is still a
     constructor call) so an attribute-chained construction is caught too.
+
+    Components
+    ----------
+    - how_parent: emc2p_call_collection
     """
     last_segment = target.rsplit(".", 1)[-1]
     return last_segment[:1].isupper()
@@ -127,6 +148,10 @@ class _BodyCollector(ast.NodeVisitor):
     their own entity (if they qualify) and their own extraction via the
     outer ``_walk`` recursion, so their calls/imports must not double up
     onto an ancestor's.
+
+    Components
+    ----------
+    - how_parent: emc2p_call_collection
     """
 
     def __init__(self):
@@ -174,6 +199,10 @@ def _collect_body(stmts: list) -> tuple[list[str], list[str]]:
     calling other callables, and instantiating a type isn't that.
 
     See ``_BodyCollector`` for the "directly" scoping rule.
+
+    Components
+    ----------
+    - how_parent: emc2p_call_collection
     """
     collector = _BodyCollector()
     for stmt in stmts:
@@ -210,6 +239,10 @@ def _make_components(
     ``architecture_graph.build_call_reachability`` later recover "this
     entity called A before B" as its own ``call_sequences``, not just the
     unordered set of what it called.
+
+    Components
+    ----------
+    - how_parent: emc2p_docstring_parsing
     """
     description, components_yaml = (
         _split_docstring_components(docstring) if docstring else (None, None)
@@ -295,6 +328,7 @@ def parsed_asts(raw_python_strings: dict[str, str]) -> dict[str, ast.Module]:
     Components
     ----------
     - how: How is Python source parsed?
+    - how_parent: emc2p_python_reading
     """
     result = {}
     for file_id, source in raw_python_strings.items():
@@ -314,6 +348,7 @@ def module_names(parsed_asts: dict[str, ast.Module]) -> dict[str, str]:
     Components
     ----------
     - how: How is each file's dotted import path found?
+    - how_parent: emc2p_python_reading
     """
     return {
         file_id: ".".join(Path(file_id).with_suffix("").parts)

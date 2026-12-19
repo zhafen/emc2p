@@ -66,9 +66,15 @@ when how data changed, and reuse the last one otherwise.
 ```bash
 uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
   topics.json - docs/manifest/discussions.yaml
+uv run python apps/infra_tower/build.py tower.html . ../iacs ../story-simulator --back "Topics=index.html"
 uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversation Topics" \
-  "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json"
+  "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json" \
+  "Infrastructure tower=tower.html"
 ```
+
+Publish OUT.html with ``tower.html`` alongside it (the Artifact tool's
+``files``), so the tower is a tab of the topics page rather than a page
+of its own that gets forgotten.
 
 ``changes.json`` is the how graph as it was at a baseline overlaid on
 now (``diff_trees.py``). The baseline is each repository's

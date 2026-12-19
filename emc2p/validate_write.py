@@ -11,7 +11,7 @@ inside `Registrar.update()`'s own ETL, so it isn't duplicated here.
 Components
 ----------
 - how: How are careless writes caught before landing?
-- how_parent: emc2p_ai_access
+- how_parent: emc2p_write_hygiene
 """
 
 import difflib

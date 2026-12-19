@@ -248,6 +248,20 @@ def test_audit_how_tree_flags_self_and_child_references():
     }
 
 
+def test_audit_how_tree_flags_nodes_with_too_many_children():
+    from emc2p.entity_graph import audit_how_tree
+
+    kids = [f"k{i}" for i in range(4)]
+    tree = {"root": "m", "nodes": {
+        "m": dict(name="acme_mission", question=None, children=["a", "b"]),
+        "a": dict(name="wide", question="How do people get value?", children=kids),
+        "b": dict(name="narrow", question="How is work done?", children=kids[:3]),
+        **{k: dict(name=k, question=None, children=[]) for k in kids},
+    }}
+    found = [(v["name"], v["rule"], v["detail"]) for v in audit_how_tree(tree, max_children=3)]
+    assert found == [("wide", "max_children", "4 children > 3")]
+
+
 def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
     from emc2p.entity_graph import audit_how
     from emc2p.registrar import Registrar
@@ -267,6 +281,32 @@ def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
         """))
     _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
     assert sorted((v["name"], v["rule"]) for v in found) == [("bad_form", "how_form"), ("pronoun", "pronoun")]
+
+
+@pytest.mark.slow
+def test_audit_how_honours_a_project_max_children_config_row(tmp_path):
+    from emc2p.entity_graph import audit_how
+    from emc2p.registrar import Registrar
+
+    kids = "".join(f"""
+        kid{i}:
+            - how: How does part {i} get done?
+            - how_parent: wide""" for i in range(4))
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        wide:
+            - how: How do people get value?
+            - how_parent: acme_mission""") + textwrap.dedent(kids) + textwrap.dedent("""
+        acme_how_settings:
+            - same_as: how
+            - config:
+                  key: max_children
+                  value: "3"
+                  value_type: int
+        """))
+    _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
+    assert [(v["name"], v["rule"], v["detail"]) for v in found] == [("wide", "max_children", "4 children > 3")]
 
 
 def test_how_coverage_lists_tracked_files_no_node_represents(tmp_path):
@@ -354,6 +394,26 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     assert "<title>Topics</title>" in html and "Should status say who responds?" in html
 
 
+def test_render_tree_html_makes_open_questions_stand_out():
+    import re
+    from emc2p.entity_graph import render_tree_html
+
+    tree = {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[], open_questions=1)}}
+    html = render_tree_html(tree, "Q")
+    # Page-level banner that jumps (cycling) to the next node with an open question.
+    assert '<button id="qnav" hidden></button>' in html
+    assert "function nextQuestion()" in html and "qnav.addEventListener('click', nextQuestion)" in html
+    # Labelled pills and card treatments: own open questions vs. only below.
+    assert "qpill own" in html and "qpill below" in html and "open below" in html
+    assert ".kid.hasq" in html and ".kid.qbelow" in html
+    # Open question blocks lead with a strong heading; tabs carry a per-view count.
+    assert "Open question — needs your answer" in html and ".qcard.open .qhead" in html
+    assert 'class="tabq"' in html
+    # The filled warning colour is defined for both themes.
+    assert len(re.findall(r"--q-fill: #", html)) == 3 and len(re.findall(r"--q-on: #", html)) == 3
+    assert "qcount" not in html
+
+
 def test_render_trees_html_embeds_every_view_behind_a_switch():
     import json
     import re
@@ -396,3 +456,235 @@ def test_diff_trees_marks_added_removed_changed_and_moved_nodes():
     assert n["x"]["was"] == {"parents": ["b"]}
     assert n["m"]["children"] == ["a", "b", "new", "gone"]
     assert n["gone"]["children"] == ["gone_kid"] and n["b"]["children"] == []
+
+
+def test_diff_trees_links_each_change_to_its_lines_in_the_github_diff():
+    import hashlib
+
+    from emc2p.entity_graph import diff_trees
+
+    gh, base, head = "https://github.com/o/r", "a" * 40, "b" * 40
+
+    def node(name, q, url=None):
+        return dict(name=name, question=q, description=None, note=None, location=None,
+                    components={}, children=[], source_url=url)
+
+    old = {"root": "m", "nodes": {"m": dict(node("m", None, f"{gh}/blob/{base}/m.py#L1"), children=["a", "gone"]),
+                                  "a": node("a", "How A?", f"{gh}/blob/{base}/pkg/a.py#L3"),
+                                  "gone": node("gone", "How G?", f"{gh}/blob/{base}/pkg/g.py#L9")}}
+    new = {"root": "m", "nodes": {"m": dict(node("m", None, f"{gh}/blob/{head}/m.py#L1"), children=["a", "new"]),
+                                  "a": node("a", "How is A done?", f"{gh}/blob/{head}/pkg/a.py#L4"),
+                                  "new": node("new", "How N?", f"{gh}/blob/{head}/pkg/n.py#L7")}}
+    n = diff_trees(old, new)["nodes"]
+    anchor = lambda path: "#diff-" + hashlib.sha256(path.encode()).hexdigest()
+    compare = f"{gh}/compare/{base}...{head}"
+    assert n["new"]["diff_url"] == compare + anchor("pkg/n.py") + "R7"
+    assert n["gone"]["diff_url"] == compare + anchor("pkg/g.py") + "L9"
+    assert n["a"]["diff_url"] == compare + anchor("pkg/a.py")
+    assert "diff_url" not in n["m"]
+
+
+def test_add_inline_diffs_gives_each_change_its_own_lines_of_the_git_diff(tmp_path):
+    import subprocess
+
+    from emc2p.entity_graph import add_inline_diffs, diff_trees
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(tmp_path), *a], capture_output=True, text=True, check=True).stdout.strip()
+
+    git("init", "-q"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    git("remote", "add", "origin", "https://github.com/o/r.git")
+    f = tmp_path / "m.py"
+    f.write_text("def a():\n    return 1\n\n\ndef b():\n    return 2\n")
+    git("add", "."); git("commit", "-qm", "one"); base = git("rev-parse", "HEAD")
+    f.write_text("def a():\n    return 10\n\n\ndef b():\n    return 2\n\n\ndef c():\n    return 3\n")
+    git("commit", "-qam", "two"); head = git("rev-parse", "HEAD")
+    gh = "https://github.com/o/r"
+
+    def node(name, q, sha, line):
+        return dict(name=name, question=q, description=None, note=None, location=None, components={},
+                    children=[], source_url=f"{gh}/blob/{sha}/m.py#L{line}")
+
+    old = {"root": "a", "nodes": {"a": dict(node("a", "How A?", base, 1), children=["b"]), "b": node("b", "How B?", base, 5)}}
+    new = {"root": "a", "nodes": {"a": dict(node("a", "How is A done?", head, 1), children=["b", "c"]),
+                                  "b": node("b", "How B?", head, 5), "c": node("c", "How C?", head, 9)}}
+    n = add_inline_diffs(diff_trees(old, new), [str(tmp_path)])["nodes"]
+    assert ["-", 2, "    return 1"] in n["a"]["inline_diff"] and ["+", 2, "    return 10"] in n["a"]["inline_diff"]
+    assert all(r[1] < 5 for r in n["a"]["inline_diff"])  # stops before b's line
+    assert ["+", 9, "def c():"] in n["c"]["inline_diff"]
+    assert "inline_diff" not in n["b"]
+
+
+def test_mark_how_only_flags_changes_that_only_add_or_move_how_data():
+    from emc2p.entity_graph import mark_how_only
+
+    nodes = {
+        "parent": dict(change="changed", inline_diff=[[" ", 1, "def f():"], ["+", 2, '    - how_parent: grp']]),
+        "dict": dict(change="changed", inline_diff=[["+", 3, '        __iacs__ = {'], ["+", 4, '            "how": "How?",'], ["+", 5, "        }"]]),
+        "moved": dict(change="changed", was={"parents": ["x"]}),
+        "group": dict(change="added", location="docs/how.yaml", inline_diff=[["+", 1, "grp:"], ["+", 2, "    - description: A group."],
+                                                                            ["+", 3, "    - how: How?"]]),
+        "reflowed": dict(change="changed", inline_diff=[["-", 5, '    """Does f."""'], ["+", 5, '    """Does f.'], ["+", 6, ""],
+                                                       ["+", 7, "    Components"], ["+", 8, "    ----------"],
+                                                       ["+", 9, "    - how_parent: grp"], ["+", 10, '    """']]),
+        "reparented": dict(change="changed", inline_diff=[["-", 7, "    - how_parent: old"], ["+", 7, "    - how_parent: new"]]),
+        "code": dict(change="changed", inline_diff=[["+", 2, "    return 2"], ["+", 3, "    - how: How?"]]),
+        "reworded": dict(change="changed", was={"parents": ["x"], "description": "old"}),
+        "newfunc": dict(change="added", location="m.py::g", inline_diff=[["+", 1, "    - how: How?"]]),
+    }
+    n = mark_how_only({"root": "parent", "nodes": nodes})["nodes"]
+    assert {k for k, d in n.items() if d.get("how_only")} == {"parent", "dict", "moved", "group", "reflowed", "reparented"}
+
+
+def _sig_tree(q="How A?", kids=("a",)):
+    def node(name, q=None, children=()):
+        return dict(name=name, question=q, description=None, note=None, location=None,
+                    components={}, children=list(children))
+    return {"root": "m", "nodes": {"m": node("mission", children=list(kids)), "a": node("a", q)}}
+
+
+def test_diff_trees_signs_each_change_by_its_content():
+    from emc2p.entity_graph import diff_trees
+
+    base = {"root": "m", "nodes": {"m": _sig_tree(kids=())["nodes"]["m"]}}
+    first = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done?"))["nodes"]
+    again = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done?"))["nodes"]
+    further = diff_trees(_sig_tree("How A?"), _sig_tree("How is A done now?"))["nodes"]
+    added = diff_trees(base, _sig_tree("How A?"))["nodes"]
+    removed = diff_trees(_sig_tree("How A?"), base)["nodes"]
+    sig = first["a"]["change_sig"]
+    assert isinstance(sig, str) and len(sig) == 12
+    assert again["a"]["change_sig"] == sig  # identical change: the "Viewed" check holds
+    assert further["a"]["change_sig"] != sig  # a new change to the node: the check resets
+    assert len({sig, added["a"]["change_sig"], removed["a"]["change_sig"]}) == 3
+    assert "change_sig" not in first["m"]  # unchanged nodes carry no signature
+
+
+def test_render_diff_tree_has_viewed_checks_and_progress():
+    from emc2p.entity_graph import diff_trees, render_tree_html
+
+    html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
+    for hook in ('id="hideviewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
+        assert hook in html
+
+
+def _git_repo(path, remote):
+    """A one-commit git checkout at `path` whose origin is `remote`; returns its HEAD."""
+    import subprocess
+
+    def git(*a):
+        return subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q")
+    git("remote", "add", "origin", remote)
+    git("add", ".")
+    git("commit", "-qm", "init")
+    return git("rev-parse", "HEAD")
+
+
+def test_source_url_pins_commit_and_picks_blob_tree_and_line(tmp_path):
+    from emc2p.entity_graph.source_links import source_url
+
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "m.py").write_text("X = 1\n")
+    sha = _git_repo(tmp_path, "git@github.com:acme/widget.git")
+    base = "https://github.com/acme/widget"
+    assert source_url(tmp_path / "pkg" / "m.py", 1) == f"{base}/blob/{sha}/pkg/m.py#L1"
+    assert source_url(tmp_path / "pkg" / "m.py") == f"{base}/blob/{sha}/pkg/m.py"
+    assert source_url(tmp_path / "pkg", 3) == f"{base}/tree/{sha}/pkg"
+    assert source_url(tmp_path / "missing.py", 2) is None
+    repos = {str(tmp_path): dict(url="https://github.com/other/repo", commit="abc123")}
+    assert source_url(tmp_path / "pkg" / "m.py", 1, repos) == "https://github.com/other/repo/blob/abc123/pkg/m.py#L1"
+
+
+def test_definition_line_finds_python_yaml_and_plain_names(tmp_path):
+    from emc2p.entity_graph.source_links import definition_line
+
+    (tmp_path / "m.py").write_text(textwrap.dedent('''\
+        """Doc mentioning Thing.go first."""
+        LIMIT = 3
+
+
+        class Thing:
+            size: int = 0
+
+            @property
+            def go(self):
+                run.call(LIMIT)
+        '''))
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        other:
+            - description: mentions sub
+        top:
+            data:
+                - description: x
+            sub:
+                - topic: y
+        """))
+    py, y = tmp_path / "m.py", tmp_path / "t.yaml"
+    assert [definition_line(py, n) for n in ("LIMIT", "Thing", "Thing.size", "Thing.go")] == [2, 5, 6, 9]
+    assert definition_line(py, "run.call") == 10  # not a definition: the first mention
+    assert definition_line(py, "nowhere") is None
+    assert [definition_line(y, n) for n in ("other", "top", "top.sub")] == [1, 3, 6]
+
+
+@pytest.mark.slow
+def test_add_source_urls_links_each_kind_of_node(tmp_path):
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.entity_graph.source_links import add_source_urls
+    from emc2p.registrar import Registrar
+
+    app, lib = tmp_path / "app", tmp_path / "lib"
+    (app / "docs").mkdir(parents=True)
+    (lib / "lib").mkdir(parents=True)
+    (lib / "lib" / "core.py").write_text("\n\ndef helper():\n    pass\n")
+    (app / "docs" / "guide.md").write_text("# Guide\n")
+    (app / "graph.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        acme_docs:
+            - source_file: docs
+            - how: How do people learn the tool?
+            - how_parent: acme_mission
+        acme_helper:
+            - source_file: lib:lib/core.py::helper
+            - how: How is shared work reused?
+            - how_parent: acme_mission
+        """))
+    (app / "m.py").write_text(textwrap.dedent('''\
+        """M.
+
+        Components
+        ----------
+        - how: How does work get done?
+        - how_parent: acme_mission
+        """
+
+
+        def f():
+            """F."""
+        '''))
+    app_sha = _git_repo(app, "https://github.com/acme/app.git")
+    lib_sha = _git_repo(lib, "https://github.com/acme/lib")
+    registry = Registrar.from_manifest([str(app / "graph.yaml"), str(app / "m.py")]).registry
+    tree = add_source_urls(registry, registry_to_how_tree(registry, root="acme_mission"))
+    urls = {n["name"]: n.get("source_url") for n in tree["nodes"].values()}
+    a = f"https://github.com/acme/app/blob/{app_sha}"
+    assert urls["acme_mission"] == f"{a}/graph.yaml#L1"
+    assert urls["acme_docs"] == f"https://github.com/acme/app/tree/{app_sha}/docs"
+    assert urls["acme_helper"] == f"https://github.com/acme/lib/blob/{lib_sha}/lib/core.py#L3"
+    assert urls["m"] == f"{a}/m.py"
+    assert urls["f"] == f"{a}/m.py#L10"
+
+
+def test_render_tree_html_has_a_source_link_that_does_not_navigate():
+    from emc2p.entity_graph import render_tree_html
+
+    tree = dict(root="a", child_noun="child", nodes={"a": dict(
+        name="a", kind="function", description=None, question=None, note=None, location="m.py::a",
+        source_url="https://github.com/o/r/blob/abc/m.py#L1", children=[], tests=[], hand_tests=[], validated=False)})
+    html = render_tree_html(tree)
+    assert "https://github.com/o/r/blob/abc/m.py#L1" in html
+    assert 'class="src" href="${esc(n.source_url)}" target="_blank" rel="noopener"' in html
+    assert "e.target.closest('.viewed, a[href]')" in html

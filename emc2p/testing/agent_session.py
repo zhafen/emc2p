@@ -16,7 +16,7 @@ HeadlessSession itself.
 Components
 ----------
 - how: How does a test pick a session driver?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_session_drivers
 """
 
 from __future__ import annotations

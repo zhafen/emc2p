@@ -12,7 +12,7 @@ _stub_session below), so dummy values stand in for them.
 Components
 ----------
 - how: How are headless timeouts checked?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: emc2p_driver_tests
 """
 
 import subprocess

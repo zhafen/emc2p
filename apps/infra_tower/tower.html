@@ -1,0 +1,261 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure tower</title>
+<meta name="claude:search" content="A tower drawing of a software repository: every Python file is a column whose outline is the shape of its own text, and files are stacked in floors by how deep their imports go, from files that import nothing in the repo at the ground up to the tests at the top. Tap a column to see the file, what it imports and what imports it. Like a skyline or a code minimap arranged as a building.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5a6070,#9aa2b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cfd6ea,#263052);--cobalt:#1240e0;--hi:light-dark(#1240e0,#7d9bff);--use:light-dark(#e2451b,#ff8a5c);--col:light-dark(#3a4152,#b9c0d4);--r0:light-dark(#402859,#9a7fc0);--r1:light-dark(#275f77,#6fb3d1);--r2:light-dark(#5a9e5c,#86c987)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.strip{background:var(--cobalt);color:#fff;padding-block:20px 18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.backlink{display:inline-block;margin-bottom:10px;color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;border:1px solid rgb(255 255 255/.5);border-radius:8px;padding:6px 12px}
+.backlink[hidden]{display:none}
+.strip h1{font:600 clamp(30px,4.2vw,46px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.strip p{margin:0;max-width:68ch;color:#dbe3ff}
+.figs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font:500 15px "Space Grotesk",Inter,sans-serif}
+.figs b{font-size:22px;margin-right:4px}
+.band{padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.keys button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.keys button i{width:12px;height:12px;border-radius:3px}
+.keys button[aria-pressed=true]{border-color:var(--ink);background:var(--zone)}
+.keys button:focus-visible,.tw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:start}
+.tw{position:relative;outline:none}
+#fx{position:absolute;left:0;top:0;pointer-events:none}
+#tower{display:block;width:100%;margin:0 auto}
+.zoom{display:flex;gap:6px;margin-bottom:10px}
+.zoom button{min-width:44px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.zoom .repos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-left:10px;font:500 14px Inter,sans-serif;color:var(--mute)}
+.zoom .repos i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zoom{flex-wrap:wrap;align-items:center}
+.zoom button[aria-pressed=true]{border-color:var(--ink);background:var(--zone)}
+#tower text{font:500 13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#tower .fl{font:600 14px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}
+.col{cursor:pointer}
+.panel[hidden]{display:none}
+.panel{position:sticky;top:16px;border:1px solid var(--line);border-radius:10px;background:var(--zone);padding:16px}
+.panel h2{font:600 19px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}
+.panel .meta{color:var(--mute);font-size:14px;margin:0 0 10px}
+.panel h3{font:600 13px Inter,sans-serif;margin:12px 0 4px;color:var(--mute)}
+.panel ul{list-style:none;margin:0;padding:0;font-size:14px}
+.panel li button{all:unset;cursor:pointer;display:block;padding:3px 0;overflow-wrap:anywhere}
+.panel li button:hover,.panel li button:focus-visible{text-decoration:underline}
+.panel .dep{color:var(--hi)}.panel .usr{color:var(--use)}
+.panel .none{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px;margin-top:18px;max-width:80ch}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.panel{position:sticky;top:auto;bottom:max(8px,env(safe-area-inset-bottom,0px));max-height:34vh;overflow:auto;padding:12px 14px;box-shadow:0 6px 24px rgb(0 0 0/.18)}}
+</style>
+
+<header class="strip">
+  <a class="backlink" id="backlink" hidden></a>
+  <h1 id="h1">Infrastructure tower</h1>
+  <p>Each Python file is a column shaped like its own text. Files are stacked in floors by how deep their imports go: the ground floor imports nothing else in the repository, and every file sits one floor above the highest file it imports.</p>
+  <div class="figs" id="figs"></div>
+</header>
+<main class="band">
+  <div class="grid">
+    <div><div class="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-pressed="false">Fit to window</button><span class="repos" id="repos"></span></div><div class="tw" id="tw" tabindex="0" aria-label="Tower of files; use arrow keys to move between columns"><svg id="tower" role="img" aria-label="Files stacked by import depth"></svg><canvas id="fx" aria-hidden="true"></canvas></div></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+{
+const D = /*DATA*/;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const files = D.files.map(r => ({ ...r }));
+const byName = Object.fromEntries(files.map(r => [r.f, r]));
+const FLOORS = [...new Set(files.map(r => r.floor))].sort((a, b) => a - b);
+const REPOS = [...new Set(files.map(r => r.f.split("/")[0]))];
+// Each floor is split into one region per repository, left to right; within a region the largest file
+// stands in the middle, then sizes alternate left, right, left, right outwards.
+FLOORS.forEach(k => {
+  let i = 0;
+  for (const repo of REPOS) {
+    const bySize = files.filter(r => r.floor === k && r.f.split("/")[0] === repo).sort((x, y) => y.lines - x.lines), left = [], right = [];
+    if (!bySize.length) continue;
+    bySize.slice(1).forEach((r, j) => (j % 2 ? right : left).push(r));
+    [...left.reverse(), bySize[0], ...right].forEach(r => { r.i = i++; });
+  }
+});
+const rv = f => `--r${REPOS.indexOf(f.split("/")[0]) % 3}`, rc = f => `var(${rv(f)})`;
+if (REPOS.length > 1) document.getElementById("repos").innerHTML = REPOS.map((n, i) => `<span><i style="background:var(--r${i % 3})"></i>${esc(n)}</span>`).join("");
+if (D.back) { const b = document.getElementById("backlink"); b.href = D.back.href; b.textContent = "‹ " + D.back.label; b.hidden = false; }
+const total = files.reduce((s, r) => s + r.lines, 0);
+document.getElementById("h1").textContent = `${D.repo}, floor by floor`;
+document.getElementById("figs").innerHTML =
+  `<span><b>${files.length}</b>files</span><span><b>${REPOS.length}</b>tower${REPOS.length === 1 ? "" : "s"}</span><span><b>${total.toLocaleString()}</b>lines</span><span>at ${esc(D.commit)}</span>`;
+
+let sel = null;
+const svg = document.getElementById("tower"), tw = document.getElementById("tw");
+const short = f => f.split("/").pop();
+function draw() {
+  // One tower per repository with its own floors; towers stand on the repositories they import, so the
+  // lowest level holds repositories importing no other, and each level's towers sit side by side.
+  const W = tw.clientWidth, repoOf = f => f.split("/")[0], lvl = R => (D.levels || {})[R] || 0;
+  const LEVELS = [...new Set(REPOS.map(lvl))].sort((a, b) => a - b);
+  const widest = Object.fromEntries(REPOS.map(R => [R, Math.max(...FLOORS.map(k => files.filter(r => r.floor === k && repoOf(r.f) === R).length))]));
+  const narrow = W < 520, gut = narrow ? 56 : 118;  // floor labels sit in a left gutter, not above the columns
+  const sep = narrow ? 3 : 6, unitsOf = L => { const rs = REPOS.filter(R => lvl(R) === L); return rs.reduce((s, R) => s + widest[R], 0) + sep * (rs.length - 1); };
+  const units = Math.max(...LEVELS.map(unitsOf));
+  const per = (W - gut - 12) / units, gap = Math.min(narrow ? 2 : 4, per * .3), slot = Math.max(1, Math.min(54, per - gap));
+  const centre = {};
+  LEVELS.forEach(L => { let cx = gut + (W - gut - unitsOf(L) * per) / 2;
+    REPOS.filter(R => lvl(R) === L).forEach(R => { centre[R] = cx + widest[R] * per / 2; cx += (widest[R] + sep) * per; }); });
+  const tallest = Math.max(...files.map(r => r.lines));
+  const ppl = Math.min(0.32, 230 / tallest), plate = 8, colH = r => Math.max(3, r.lines * ppl);
+  const deps = sel ? new Set(byName[sel].deps) : new Set(), users = sel ? new Set(byName[sel].users) : new Set();
+  let y = 0, g = "", blocks = [], groundBase = {}; pos = {};
+  // Every tower keeps its own floor heights: each floor is as tall as its own tallest file. A level is as tall
+  // as its tallest tower, and every tower in it stands on the level's ground line.
+  for (const L of [...LEVELS].reverse()) {
+    const rs = REPOS.filter(R => lvl(R) === L), stacks = {};
+    for (const R of rs) {
+      const mine = files.filter(r => repoOf(r.f) === R);
+      stacks[R] = [...new Set(mine.map(r => r.floor))].sort((a, b) => a - b).map(k => {
+        const row = mine.filter(r => r.floor === k).sort((a, b) => a.i - b.i);
+        return { k, row, h: Math.max(...row.map(colH)) };
+      });
+    }
+    const height = Math.max(...rs.map(R => stacks[R].reduce((s, f) => s + f.h + plate, 0)));
+    const ground = y + height - plate; groundBase[L] = ground;
+    rs.forEach((R, ri) => {
+      let base = ground;
+      for (const { k, row, h } of stacks[R]) {
+        const width = row.length * (slot + gap) - gap, x0 = centre[R] - width / 2;
+        blocks.push({ k, L, R, row, x0, x1: x0 + width, base });
+        if (ri === 0) {  // the gutter labels the leftmost tower of each level; the others name floors in tooltips
+          const lines = row.reduce((s, r) => s + r.lines, 0), name = (LEVELS.length > 1 ? `${R} · ` : "") + (k === 0 ? "Ground" : "Floor " + k);
+          g += `<text class="fl" x="0" y="${base - (narrow ? 4 : 40)}">${esc(name)}</text>` +
+               (narrow ? "" : `<text x="0" y="${base - 22}">${row.length} file${row.length === 1 ? "" : "s"}</text><text x="0" y="${base - 4}">${lines.toLocaleString()} lines</text>`);
+        }
+        base -= h + plate;
+      }
+    });
+    y += height;
+  }
+  const H = y + 4;
+  // Within a tower, each plate spans its own floor and the next floor down, so every pillar meets a ceiling.
+  // A level's ground floor rests on one slab spanning its towers and the tops of the towers below; the top
+  // floor of a tower with nothing above stands on its own.
+  const higher = L => LEVELS.find(m => m > L), lower = L => [...LEVELS].reverse().find(m => m < L);
+  const mates = b => blocks.filter(o => o.R === b.R);
+  for (const L of LEVELS) {
+    if (lower(L) === undefined) continue;
+    const xs = [...blocks.filter(b => b.L === L && b.base === groundBase[L]),
+                ...blocks.filter(b => b.L === lower(L) && !mates(b).some(o => o.base < b.base))];
+    const lo = Math.min(...xs.map(b => b.x0)) - 6, hi = Math.max(...xs.map(b => b.x1)) + 6;
+    g += `<rect x="${lo}" y="${groundBase[L]}" width="${hi - lo}" height="${plate}" rx="2" fill="var(--col)"/>`;
+  }
+  blocks.forEach(blk => {
+    const { row, x0, base, L } = blk;
+    const above = mates(blk).filter(o => o.base < base).sort((a, b) => b.base - a.base)[0];
+    const below = mates(blk).filter(o => o.base > base).sort((a, b) => a.base - b.base)[0];
+    const up = higher(L), ceil = above ? above.base + plate : up !== undefined ? groundBase[up] + plate : null;
+    if (below || lower(L) === undefined) {
+      const b2 = below || blk, p0 = Math.min(x0, b2.x0) - 6, p1 = Math.max(blk.x1, b2.x1) + 6;
+      g += `<rect x="${p0}" y="${base}" width="${p1 - p0}" height="${plate}" rx="2" fill="var(--col)"/>`;
+    }
+    if (ceil !== null) row.forEach((r, j) => {
+      const x = x0 + j * (slot + gap), top = base - Math.max(3, r.lines * ppl);
+      g += `<line x1="${(x + .75).toFixed(1)}" x2="${(x + .75).toFixed(1)}" y1="${ceil.toFixed(1)}" y2="${top.toFixed(1)}" stroke="${rc(r.f)}" stroke-width="1"/>`;
+    });
+    row.forEach((r, j) => {
+      const x = x0 + j * (slot + gap), ch = Math.max(3, r.lines * ppl), top = base - ch, n = r.shape.length, sh = ch / n;
+      let d = `M${x.toFixed(1)},${top.toFixed(1)}`;
+      r.shape.forEach((len, s) => { const w = Math.max(1.5, slot * Math.min(1, len / 100));
+        d += `H${(x + w).toFixed(1)}V${(top + (s + 1) * sh).toFixed(1)}`; });
+      d += `H${x.toFixed(1)}Z`;
+      pos[r.f] = { x, top, ch, r };
+      const dim = sel && r.f !== sel && !deps.has(r.f) && !users.has(r.f);
+      const fill = sel && deps.has(r.f) ? "var(--hi)" : sel && users.has(r.f) ? "var(--use)" : rc(r.f);
+      g += `<path class="col" data-f="${esc(r.f)}" d="${d}" fill="${fill}" fill-opacity="${dim ? .16 : 1}"${r.f === sel ? ' stroke="var(--ink)" stroke-width="2"' : ""}><title>${esc(r.f)} · ${r.floor === 0 ? "ground floor" : "floor " + r.floor} · ${r.lines} lines</title></path>`;
+    });
+  });
+  // Every import link runs from the called definition's line in the imported file to the calling line in the
+  // importing file; all are drawn faintly, and a selected file's links are lit in its highlight colours.
+  const at = (f, line) => { const p = pos[f], r = p.r, s = Math.min(r.shape.length - 1, Math.floor((line - 1) / Math.ceil(r.lines / r.shape.length)));
+    return [p.x + Math.max(1.5, slot * Math.min(1, r.shape[s] / 100)) / 2, p.top + p.ch * (line - .5) / r.lines]; };
+  const hiC = color("--hi"), useC = color("--use"); const repoC = Object.fromEntries(REPOS.map(n => [n, color(rv(n + "/"))]));
+  // Each link bends by its own fixed random amount (seeded by its index, so it keeps its shape across redraws).
+  edges = (D.links || []).map((l, i) => [...l, i]).filter(([a, , b]) => pos[a] && pos[b]).map(([a, la, b, lb, i]) => {
+    const [x0, y0] = at(a, la), [x1, y1] = at(b, lb), on = sel && (a === sel || b === sel);
+    const bend = (Math.sin(i * 12.9898 + 78.233) * 43758.5453 % 1) * .5, len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const off = bend * Math.min(len, 240), qx = (x0 + x1) / 2 - (y1 - y0) / len * off, qy = (y0 + y1) / 2 + (x1 - x0) / len * off;
+    return { x0, y0, qx, qy, x1, y1, len, on, c: !on ? repoC[a.split("/")[0]] : b === sel ? hiC : useC };
+  });
+  lit = edges.filter(e => e.on);
+  [...edges.filter(e => !e.on), ...lit].forEach(e => { g += `<path d="M${e.x0.toFixed(1)},${e.y0.toFixed(1)}Q${e.qx.toFixed(1)},${e.qy.toFixed(1)} ${e.x1.toFixed(1)},${e.y1.toFixed(1)}" fill="none" stroke="${e.c}" stroke-width="${e.on ? 1.2 : .8}" stroke-opacity="${e.on ? .45 : sel ? .05 : .12}" pointer-events="none"/>`; });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = g;
+  const dpr = devicePixelRatio || 1; fx.width = W * dpr; fx.height = H * dpr; fx.style.width = W + "px"; fx.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); parts = []; size = [W, H]; zoom();
+}
+// Zoom scales the finished drawing; "Fit whole tower" picks the scale that shows every floor in the window.
+let z = 1, fit = false, size = [1, 1];
+function zoom() {
+  const [W, H] = size;
+  if (fit) z = Math.min(1, Math.max(.1, (innerHeight - 90) / H));
+  for (const el of [svg, fx]) { el.style.width = W * z + "px"; el.style.height = H * z + "px"; }
+  fx.style.left = (W - W * z) / 2 + "px";
+  document.getElementById("zfit").setAttribute("aria-pressed", fit);
+}
+const step = k => { fit = false; z = Math.min(1, Math.max(.1, z * k)); zoom(); };
+document.getElementById("zout").onclick = () => step(1 / 1.4);
+document.getElementById("zin").onclick = () => step(1.4);
+document.getElementById("zfit").onclick = () => { fit = !fit; if (!fit) z = 1; zoom(); if (fit) tw.scrollIntoView({ block: "start" }); };
+addEventListener("resize", () => fit && zoom());
+// Particles flow along every import link, imported → importer; a selected file's links carry brighter, faster traffic.
+const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), probe = document.createElement("i");
+probe.style.display = "none"; document.body.append(probe);
+const color = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let pos = {}, edges = [], lit = [], parts = [], last = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function spawn(list) {
+  const e = list[Math.random() * list.length | 0];
+  return { ...e, t: 0, v: 60 / Math.max(20, e.len) };
+}
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  if (!still.matches) {
+    for (const [list, rate] of [[edges, sel ? 8 : 30], [lit, Math.min(60, lit.length * 3)]])
+      if (list.length) for (let n = rate * dt; n > 0; n--) if (Math.random() < n && parts.length < 500) parts.push(spawn(list));
+    parts = parts.filter(p => (p.t += p.v * dt) < 1);
+    for (const p of parts) {
+      ctx.globalAlpha = Math.min(1, p.t * 6, (1 - p.t) * 6) * (p.on ? .95 : sel ? .25 : .55); ctx.fillStyle = p.c;
+      ctx.beginPath(); const u = 1 - p.t;
+      ctx.arc(u * u * p.x0 + 2 * u * p.t * p.qx + p.t * p.t * p.x1, u * u * p.y0 + 2 * u * p.t * p.qy + p.t * p.t * p.y1, p.on ? 2.2 : 1.6, 0, 7); ctx.fill();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function panel() {
+  const p = document.getElementById("panel");
+  p.hidden = !sel;
+  if (!sel) return;
+  const r = byName[sel], li = (xs, c) => xs.length ? `<ul>${xs.map(f => `<li><button class="${c}" data-go="${esc(f)}">${esc(f)}</button></li>`).join("")}</ul>` : `<p class="none">None among these files.</p>`;
+  p.innerHTML = `<h2>${esc(short(r.f))}</h2><p class="meta">${esc(r.f)}<br>${r.floor === 0 ? "Ground floor" : "Floor " + r.floor} · ${r.lines.toLocaleString()} lines ${r.known ? "" : " · no recorded entities"}</p>` +
+    `<h3>Imports (${r.deps.length})</h3>${li(r.deps, "dep")}<h3>Imported by (${r.users.length})</h3>${li(r.users, "usr")}`;
+}
+function pick(f) { sel = f; draw(); panel(); }
+svg.addEventListener("click", e => { const c = e.target.closest("[data-f]"); pick(c && c.dataset.f !== sel ? c.dataset.f : null); });
+document.getElementById("panel").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) pick(b.dataset.go); });
+const seq = FLOORS.flatMap(k => files.filter(r => r.floor === k).sort((a, b) => a.i - b.i)).map(r => r.f);
+tw.addEventListener("keydown", e => {
+  const i = sel ? seq.indexOf(sel) : -1;
+  if (e.key === "ArrowRight") { e.preventDefault(); pick(seq[(i + 1) % seq.length]); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); pick(seq[(i - 1 + seq.length) % seq.length]); }
+  if (e.key === "Escape") pick(null);
+});
+document.getElementById("note").textContent = `Floors come from the import links recorded on each file's entities in the emc2p registry; files in an import cycle share a floor. Each column below the top floor is a pillar holding up the floor above. Column height is the file's line count and its outline traces line lengths (up to 100 characters across), top of the file at the top. Built from ${D.commit}.`;
+const ro = new ResizeObserver(draw); ro.observe(tw);
+pick(null);
+}
+</script>

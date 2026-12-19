@@ -37,7 +37,12 @@ def _eval_arithmetic_expr(expr: str) -> float | None:
     Supports ``+ - * /`` and parentheses over int/float literals, e.g.
     ``"4 / 50"`` or ``"(1 + 2) * 3"``. Returns ``None`` if ``expr`` is not a
     valid expression of that form (e.g. it references names or calls).
+
+    Components
+    ----------
+    - how_parent: emc2p_value_checking
     """
+
     def _eval(node):
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return node.value
@@ -64,6 +69,7 @@ def components(registry: Registry) -> dict:
     Components
     ----------
     - how: How does validation get input tables?
+    - how_parent: emc2p_validation_inputs
     """
     return registry._components
 
@@ -78,6 +84,7 @@ def field(components: dict) -> ir.Table:
     Components
     ----------
     - how: How is the column schema's own shape described?
+    - how_parent: emc2p_meta_schema
     """
     return components["field"]
 
@@ -144,6 +151,10 @@ def _resolve_numeric_string(val):
 
     Leaves plain numbers, null, and non-arithmetic strings untouched so they
     fall through to try_cast (which nulls invalid strings for later defaulting).
+
+    Components
+    ----------
+    - how_parent: emc2p_value_checking
     """
     if not isinstance(val, str):
         return val
@@ -200,6 +211,10 @@ def _build_component_schemas(
         Dict of component_type -> {field_name: {type, nullable, default, range,
         pattern, forbidden_pattern}}.
         Component types with no field definitions are omitted.
+
+    Components
+    ----------
+    - how_parent: emc2p_validation_inputs
     """
     df_field = field.execute()
     df_entity = entity_id.execute()
@@ -267,6 +282,10 @@ def _validate_component(ctype: str, table: ir.Table, schema: dict) -> tuple[ir.T
         The coerced table, and a list of violation sub-tables (each with
         columns entity_id, component_index, component_type, field, value,
         error_type) — empty if there were no constraint violations.
+
+    Components
+    ----------
+    - how_parent: emc2p_value_checking
     """
     t = table
     violation_tables: list[ir.Table] = []
@@ -409,6 +428,7 @@ def _union_violations(violation_tables: list[ir.Table]) -> ir.Table:
     Components
     ----------
     - todo: This is not visible in the DAGs right now, which is a source of confusion.
+    - how_parent: emc2p_value_checking
     """
     if violation_tables:
         invalid_table = violation_tables[0]
@@ -473,6 +493,7 @@ def field_validation_results(
     Components
     ----------
     - how: How is the column schema checked by the same rules as everything else?
+    - how_parent: emc2p_meta_schema
     """
     schema = _build_component_schemas(["field"], field, entity_id).get("field", {})
     validated_field, violations = _validate_component("field", components["field"], schema)
@@ -485,6 +506,10 @@ def _empty_component_schema(fields: dict) -> ibis.Schema:
 
     Its own typed fields if it has any, or the generic ``value`` string
     column a fieldless (tag) component type is given by the loader instead.
+
+    Components
+    ----------
+    - how_parent: emc2p_validation_inputs
     """
     cols = {"entity_id": "string", "component_index": "int64", "modifier": "string"}
     if fields:
@@ -513,6 +538,10 @@ def _declared_component_types(components: dict) -> set[str]:
     ``entity_id`` -- which, before that table was split into
     definitions-only, silently included every entity with ANY component at
     all, not just ones that actually declared a ``component_type`` tag.
+
+    Components
+    ----------
+    - how_parent: emc2p_validation_inputs
     """
     if "component_type" not in components:
         return set()

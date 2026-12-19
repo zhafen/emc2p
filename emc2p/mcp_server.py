@@ -109,6 +109,7 @@ class RegistrarSessions:
         Components
         ----------
         - how: How does a tool find the session's registry?
+        - how_parent: emc2p_session_registries
         """
         if session not in self._registrars:
             raise ValueError(f"No registry open for this session yet -- call {self._open_tool_name} first.")
@@ -140,6 +141,7 @@ class RegistrarSessions:
         Components
         ----------
         - how: How is an already-loaded registry attached to a session?
+        - how_parent: emc2p_session_registries
         """
         self._registrars[session] = registrar
         if export_dir:
@@ -157,6 +159,7 @@ class RegistrarSessions:
         Components
         ----------
         - how: How does a session find where to trace?
+        - how_parent: emc2p_session_registries
         """
         return self._trace_paths.get(session)
 
@@ -182,6 +185,7 @@ class RegistrarSessions:
         """
         __iacs__ = {
             "how": "How does a session get a registry to work on?",
+            "how_parent": "emc2p_session_registries",
         }
         registrar = Registrar.load(database_url)
         if manifest_dir and not registrar.registry.component_types:
@@ -194,6 +198,7 @@ class RegistrarSessions:
         """View all recorded data for one component type (e.g. "status", "object")."""
         __iacs__ = {
             "how": "How does a client see every row of one component type?",
+            "how_parent": "emc2p_session_tools",
         }
         registrar = self.get_registrar(session)
         return registrar.view(component_type).to_pandas().fillna("null").to_markdown()
@@ -206,6 +211,7 @@ class RegistrarSessions:
         """
         __iacs__ = {
             "how": "How does a client see everything about one entity?",
+            "how_parent": "emc2p_session_tools",
         }
         registrar = self.get_registrar(session)
         return registrar.view_entity(entity_id, format="markdown")
@@ -226,6 +232,7 @@ class RegistrarSessions:
         """
         __iacs__ = {
             "how": "How does a client keep component types from sprawling?",
+            "how_parent": "emc2p_session_tools",
         }
         registrar = self.get_registrar(session)
         return f"{registrar.summarize_components(limit)}\n\n{CONSOLIDATION_GUIDANCE}"
@@ -272,6 +279,7 @@ class RegistrarSessions:
         """
         __iacs__ = {
             "how": "How does a client record what happened?",
+            "how_parent": "emc2p_session_tools",
         }
         registrar = self.get_registrar(session)
 
@@ -300,6 +308,7 @@ class RegistrarSessions:
         """
         __iacs__ = {
             "how": "How does a client get a picture of the registry?",
+            "how_parent": "emc2p_session_tools",
         }
         from emc2p.entity_graph import write_graph
 
@@ -354,6 +363,10 @@ class RegistrarSessions:
         holds the same content, uncollapsed (every row ever recorded). Each
         is a directory, not a fixed filename, since a save can be split
         across multiple files.
+
+        Components
+        ----------
+        - how_parent: emc2p_session_write_support
         """
         current_dir = export_dir / self._export_dirname
         current_yaml = current_dir / f"{SOURCE_KEY}.yaml"
@@ -368,7 +381,12 @@ class RegistrarSessions:
                 Path(path).unlink(missing_ok=True)
 
     def _preview(self, registrar: Registrar, yaml_string: str) -> str:
-        """Validate `yaml_string` without merging it yet, and build a review + confirm_token."""
+        """Validate `yaml_string` without merging it yet, and build a review + confirm_token.
+
+        Components
+        ----------
+        - how_parent: emc2p_session_write_support
+        """
         referenced = _validate_write(registrar, yaml_string)
         known = sorted(registrar.registry.known_component_types)
         token = _encode_pending_write(yaml_string)

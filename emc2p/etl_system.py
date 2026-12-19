@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How are dataflows found and run?
-- how_parent: emc2p_derivation
+- how_parent: emc2p_dataflow_machinery
 """
 from __future__ import annotations
 

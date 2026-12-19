@@ -31,7 +31,7 @@ skip-on-missing-executable behavior), rather than failing.
 Components
 ----------
 - how: How do the three responder paths trace the same way?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: emc2p_trace_tests
 """
 
 from pathlib import Path

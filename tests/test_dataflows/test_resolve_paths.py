@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is reference resolution checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: emc2p_derive_tests
 """
 
 from emc2p.dataflows.derive.resolve_paths import (
@@ -94,6 +94,7 @@ def _resolve(registry):
 
 
 class TestComponentsWithResolvedPaths:
+    """components_with_resolved_paths: which references resolve, and to what."""
     def test_bare_requirement_defaults_to_parent(self):
         registry = Registry.from_component_rows({
             "entity_id": _entity_id_rows(other_entity=True),

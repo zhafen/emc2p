@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do written references become links between entities?
-- how_parent: emc2p_derivation
+- how_parent: emc2p_reference_linking
 """
 import pandas as pd
 import ibis
@@ -77,6 +77,7 @@ def implicit_parent_target_types(components: dict) -> set[str]:
     Components
     ----------
     - how: How are references that default to the owner's parent found?
+    - how_parent: emc2p_parent_resolution
     """
     return flagged_component_type_names(components, "implicit_parent")
 
@@ -176,6 +177,7 @@ def parent_from_hierarchy(entity_id: ir.Table) -> ir.Table:
     Components
     ----------
     - how: How does nesting in a file become parenthood?
+    - how_parent: emc2p_parent_resolution
     """
     df_spine = entity_id.to_pandas()
     df_spine = df_spine.rename(columns={"value": "entity_id"})
@@ -223,6 +225,7 @@ def updated_parent(
     Components
     ----------
     - how: How are nested and declared parents combined?
+    - how_parent: emc2p_parent_resolution
     """
     df_spine = entity_id.to_pandas()
     df_spine = df_spine.rename(columns={"value": "entity_id"})

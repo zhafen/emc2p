@@ -30,7 +30,7 @@ those exact names in a ``conftest.py`` for pytest to discover them as hooks.
 Components
 ----------
 - how: How are flaky live tests run several times and scored?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_result_checking
 """
 
 from __future__ import annotations

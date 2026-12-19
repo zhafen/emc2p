@@ -17,7 +17,7 @@ completion produces trace events in the same shape.
 Components
 ----------
 - how: How is a subagent's tracing checked live?
-- how_parent: emc2p_ai_access_tests
+- how_parent: emc2p_tool_loop_tests
 """
 
 import asyncio

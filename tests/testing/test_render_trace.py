@@ -7,7 +7,7 @@ session: both shapes are just fixed JSONL text here.
 Components
 ----------
 - how: How is trace rendering checked?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: emc2p_trace_tests
 """
 
 import base64
@@ -119,7 +119,12 @@ class TestActorLabel:
     `trace_actor`), identifies which call context produced a turn -- e.g.
     a keyed_subagent responder's nested exchange sharing its parent's
     trace_path -- explicitly, rather than leaving a reader to infer it
-    from tool-name conventions."""
+    from tool-name conventions.
+
+    Components
+    ----------
+    - how_parent: emc2p_actor_display_tests
+    """
 
     def test_actor_captured_on_every_event_type(self, tmp_path: Path):
         trace = "\n".join(
@@ -159,7 +164,12 @@ class TestOriginLabel:
     project's several call sites constructed the prompt a keyed_subagent
     responder is answering -- distinct from `actor` (*who* is answering).
     Never folded into the prompt text itself, so it's inspectable without
-    ever reaching the model's own context."""
+    ever reaching the model's own context.
+
+    Components
+    ----------
+    - how_parent: emc2p_actor_display_tests
+    """
 
     def test_origin_captured_on_every_event_type(self, tmp_path: Path):
         trace = "\n".join(
@@ -207,7 +217,12 @@ class TestActorNestedUnderPendingToolCall:
     the nested call returns. Left flat, a reader sees the outer call
     followed by an unrelated exchange with no result in sight, which
     reads as the result having gone missing. It should nest instead,
-    the same way a native subagent's own turns already do."""
+    the same way a native subagent's own turns already do.
+
+    Components
+    ----------
+    - how_parent: emc2p_actor_display_tests
+    """
 
     def test_interleaved_actor_run_nests_under_the_pending_call(self, tmp_path: Path):
         trace = "\n".join(

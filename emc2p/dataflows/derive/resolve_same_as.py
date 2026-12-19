@@ -7,7 +7,7 @@ already folded into their target's identity, not a disconnected new one.
 Components
 ----------
 - how: How can data from one file add to an entity defined in another?
-- how_parent: emc2p_derivation
+- how_parent: emc2p_reference_linking
 """
 import ibis
 import pandas as pd

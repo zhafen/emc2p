@@ -14,7 +14,7 @@ here.
 Components
 ----------
 - how: How does a test choose an answering strategy?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p_session_drivers
 """
 
 from __future__ import annotations

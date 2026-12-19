@@ -13,7 +13,12 @@ from emc2p.registry import GetterResult, Registry
 
 
 class TestRegistryInitialization:
-    """Tests for initializing a Registry with a connection and components."""
+    """Tests for initializing a Registry with a connection and components.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_lifecycle_tests
+    """
 
     def test_init_with_single_component(self):
         """Registry can be initialized with a single component table."""
@@ -93,7 +98,12 @@ class TestRegistryInitialization:
 
 
 class TestRegistryView:
-    """Tests for viewing components in the Registry."""
+    """Tests for viewing components in the Registry.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_type_read_tests
+    """
 
     @pytest.fixture
     def sample_registry(self):
@@ -148,7 +158,12 @@ class TestRegistryView:
 
 
 class TestRegistryViewAliases:
-    """Tests for the `aliases` filter on view()/view_current()."""
+    """Tests for the `aliases` filter on view()/view_current().
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_type_read_tests
+    """
 
     @pytest.fixture
     def sample_registry(self):
@@ -239,7 +254,12 @@ class TestRegistryViewAliases:
 
 
 class TestRegistryViewMultipleComponents:
-    """Tests for viewing multiple components joined by entity_id."""
+    """Tests for viewing multiple components joined by entity_id.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_type_read_tests
+    """
 
     @pytest.fixture
     def multi_component_registry(self):
@@ -298,7 +318,12 @@ class TestRegistryViewMultipleComponents:
 
 class TestRegistryViewDoesNotCrossJoinSameTable:
     """A component type with multiple rows per entity_id must not self-cross-join
-    when several of its fields are requested together."""
+    when several of its fields are requested together.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_type_read_tests
+    """
 
     @pytest.fixture
     def multi_row_registry(self):
@@ -335,7 +360,12 @@ class TestRegistryViewDoesNotCrossJoinSameTable:
 
 
 class TestRegistryViewCurrent:
-    """Tests for view_current(), which collapses slowly changing dimensions."""
+    """Tests for view_current(), which collapses slowly changing dimensions.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_current_tests
+    """
 
     @pytest.fixture
     def scd_registry(self):
@@ -409,7 +439,12 @@ class TestRegistryViewCurrent:
             scd_registry.view_current("nonexistent")
 
     def test_seq_column_hidden_from_view_current(self, scd_registry):
-        """A `_seq_{field}` column, if present, doesn't leak into view/view_current output."""
+        """A `_seq_{field}` column, if present, doesn't leak into view/view_current output.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_order_tie_tests
+        """
         conn = scd_registry._con
         conn.create_table(
             "status_reading",
@@ -426,7 +461,12 @@ class TestRegistryViewCurrent:
         assert "status_reading._seq_as_of" not in scd_registry.view("status_reading").to_table().columns
 
     def test_seq_column_breaks_ties_most_recent_wins(self, scd_registry):
-        """Two rows tied on the time_dimension value resolve via `_seq_{field}`."""
+        """Two rows tied on the time_dimension value resolve via `_seq_{field}`.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_order_tie_tests
+        """
         conn = scd_registry._con
         conn.create_table(
             "status_reading",
@@ -450,7 +490,12 @@ class TestRegistryViewCurrent:
         data, not the full manifest) must still get a `_seq_{field}` column
         -- falling back to `self`'s (the accumulated registry's) own
         already-known schema, the same fallback time_filled_registry uses
-        for backfilling values."""
+        for backfilling values.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_order_tie_tests
+        """
         conn = ibis.duckdb.connect()
         conn.create_table("entity_id", {"value": ["e3"], "display_alias": ["e3"], "path": ["test:e3"],
                                          "display_key": ["e3"], "filepath": ["test"]})
@@ -464,7 +509,12 @@ class TestRegistryViewCurrent:
         assert scd_registry._seq_column("status_reading", other) == "_seq_as_of"
 
     def test_no_seq_column_falls_back_gracefully(self, scd_registry):
-        """A tie with no `_seq_{field}` column at all still resolves to exactly one row."""
+        """A tie with no `_seq_{field}` column at all still resolves to exactly one row.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_order_tie_tests
+        """
         conn = scd_registry._con
         conn.create_table(
             "status_reading",
@@ -508,7 +558,12 @@ class TestRegistryViewCurrent:
 
 
 class TestRegistrySafeView:
-    """Tests for safe_view()/safe_view_current(), the KeyError-safe view wrappers."""
+    """Tests for safe_view()/safe_view_current(), the KeyError-safe view wrappers.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_type_read_tests
+    """
 
     @pytest.fixture
     def scd_registry(self):
@@ -566,7 +621,12 @@ class TestRegistrySafeView:
 
 
 class TestRegistryCurrentValueViaToScalar:
-    """The old get_current_value's job, now view_current(...).to_scalar()."""
+    """The old get_current_value's job, now view_current(...).to_scalar().
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_current_tests
+    """
 
     @pytest.fixture
     def scd_registry(self):
@@ -619,7 +679,12 @@ class TestRegistryCurrentValueViaToScalar:
 
 
 class TestRegistryDatabaseRoundTrip:
-    """Tests for exporting/loading a Registry to/from a database via ibis.connect."""
+    """Tests for exporting/loading a Registry to/from a database via ibis.connect.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_lifecycle_tests
+    """
 
     @pytest.fixture
     def sample_registry(self):
@@ -664,7 +729,12 @@ class TestRegistryDatabaseRoundTrip:
 
 
 class TestRegistryFromComponentRows:
-    """Tests for building a Registry directly from component-first row data."""
+    """Tests for building a Registry directly from component-first row data.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_lifecycle_tests
+    """
 
     def test_builds_a_registry_with_the_given_component_tables(self):
         registry = Registry.from_component_rows({
@@ -691,7 +761,12 @@ class TestRegistryFromComponentRows:
 
 
 class TestRegistryDeclareSchema:
-    """Tests for declare_schema and the get/view/view_current fallback it enables."""
+    """Tests for declare_schema and the get/view/view_current fallback it enables.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_lifecycle_tests
+    """
 
     @pytest.fixture
     def sample_registry(self):
@@ -778,7 +853,12 @@ class TestRegistryDeclareSchema:
 
 
 class TestRegistryGetEntityId:
-    """Tests for resolving an entity ref to its canonical entity_id hash."""
+    """Tests for resolving an entity ref to its canonical entity_id hash.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_entity_read_tests
+    """
 
     @pytest.fixture
     def registry(self):
@@ -857,7 +937,12 @@ class TestRegistryGetEntityId:
 
 
 class TestGetterResult:
-    """Unit tests for GetterResult's extraction methods, independent of Registry."""
+    """Unit tests for GetterResult's extraction methods, independent of Registry.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_overview_tests
+    """
 
     def _table(self, rows: list[dict]) -> ibis.Table:
         conn = ibis.duckdb.connect()
@@ -907,7 +992,12 @@ class TestGetterResult:
 
 class TestGetterResultToExplodedYaml:
     """Unit tests for GetterResult.to_exploded_yaml (task #15): a vertical,
-    YAML-style row-per-block rendering instead of a wide table."""
+    YAML-style row-per-block rendering instead of a wide table.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_overview_tests
+    """
 
     def _table(self, rows: list[dict]) -> ibis.Table:
         conn = ibis.duckdb.connect()
@@ -958,7 +1048,12 @@ class TestGetterResultToExplodedYaml:
 
 
 class TestRegistryViewEntities:
-    """Tests for view_entities()/view_entities_current()/safe_view_entities*()."""
+    """Tests for view_entities()/view_entities_current()/safe_view_entities*().
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_entity_read_tests
+    """
 
     @pytest.fixture
     def registry(self):
@@ -1103,7 +1198,12 @@ class TestViewEntity:
     entity's own data -- not the registry's internal bookkeeping about
     that data (see the fix's own commit for the motivating example: a
     live-test trace where a real entity was buried under near-identical
-    "component_type" blocks and redundant resolved-hash columns)."""
+    "component_type" blocks and redundant resolved-hash columns).
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_entity_read_tests
+    """
 
     def _registry(self) -> Registry:
         return Registry.from_component_rows(
@@ -1156,7 +1256,12 @@ class TestViewEntity:
 class TestComponentInstances:
     """Tests for Registry.component_instances(): the full per-instance
     inventory, derived on demand from the registry's own other component
-    tables rather than stored as a components-dict entry of its own."""
+    tables rather than stored as a components-dict entry of its own.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_overview_tests
+    """
 
     def _registry(self):
         return Registry.from_component_rows({
@@ -1232,7 +1337,12 @@ class TestComponentInstances:
 
 class TestComponentTypeOverview:
     """Tests for Registry.component_type_overview (task #18): one row per
-    declared component type, with description, entity count, and origin."""
+    declared component type, with description, entity count, and origin.
+
+    Components
+    ----------
+    - how_parent: emc2p_registry_overview_tests
+    """
 
     def _registry(self):
         return Registry.from_component_rows({

@@ -7,11 +7,12 @@ view matches the running state without re-ingesting a manifest.
 Components
 ----------
 - how: How do people browse what a registry holds?
-- how_parent: emc2p_visualization
+- how_parent: emc2p_viewer_foundations
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -41,6 +42,7 @@ def registry_to_graph(registry) -> dict:
     Components
     ----------
     - how: How does a registry become nodes and edges?
+    - how_parent: emc2p_entity_graph_view
     """
     nodes = {
         r.value: dict(id=r.value, name=r.display_key, alias=_clean(r.display_alias),
@@ -71,6 +73,7 @@ def render_graph_html(graph: dict) -> str:
     Components
     ----------
     - how: How is the entity graph viewed?
+    - how_parent: emc2p_entity_graph_view
     """
     data = json.dumps(graph, default=str).replace("</", "<\\/")
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
@@ -83,6 +86,7 @@ def write_graph(registry, output_path: str | Path) -> Path:
     Components
     ----------
     - how: How is the entity graph saved?
+    - how_parent: emc2p_entity_graph_view
     """
     path = Path(output_path)
     graph = registry_to_graph(registry)
@@ -100,7 +104,12 @@ VALIDATED_TEST_PREFIXES = ("test_human_validated", "test_acceptance")
 
 
 def _is_validated_location(loc: str | None) -> bool:
-    """True if any path segment of `loc` (``path::name``) starts with a VALIDATED_TEST_PREFIXES entry."""
+    """True if any path segment of `loc` (``path::name``) starts with a VALIDATED_TEST_PREFIXES entry.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     if not loc:
         return False
     path = loc.split("::", 1)[0].split(":", 1)[-1]
@@ -108,7 +117,12 @@ def _is_validated_location(loc: str | None) -> bool:
 
 
 def _py_module(key: str, filepath: str) -> str:
-    """The module part of a Python entity's dotted `key`, matched against its `filepath`."""
+    """The module part of a Python entity's dotted `key`, matched against its `filepath`.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     bare = key.lstrip("/.")  # keys of absolute paths can start with "/."
     off = len(key) - len(bare)
     dotted = filepath[:-3].replace("/", ".").lstrip(".")
@@ -122,7 +136,12 @@ def _py_module(key: str, filepath: str) -> str:
 
 
 def _how_kind(key: str, filepath: str, comps: dict) -> str:
-    """Rough object kind for display: concept, file, definition, module, class, function, variable."""
+    """Rough object kind for display: concept, file, definition, module, class, function, variable.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
     if "source_file" in comps:
         loc = comps["source_file"][0].get("value") or ""
         if _clean(comps["source_file"][0].get("kind")):
@@ -172,6 +191,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     Components
     ----------
     - how: How does the how graph become a drill-down tree?
+    - how_parent: emc2p_how_tree_views
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -303,7 +323,12 @@ def _attach_components(registry, nodes: dict, skip=()) -> None:
 
 
 def _relation_parents(registry, relation: str) -> dict:
-    """``{child: [(parent, note), ...]}`` from `relation`'s rows (its ``value_eid``, else its one ``*_eid`` column)."""
+    """``{child: [(parent, note), ...]}`` from `relation`'s rows (its ``value_eid``, else its one ``*_eid`` column).
+
+    Components
+    ----------
+    - how_parent: emc2p_drilldown_trees
+    """
     if relation not in registry.component_types:
         return {}
     df = registry.get(relation).to_pandas()
@@ -333,7 +358,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     Components
     ----------
     - how: How can any hierarchy of entities be browsed one level at a time, with every fact on each?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_drilldown_trees
     """
     ids = registry.get("entity_id").to_pandas()
     info = {}
@@ -390,12 +415,22 @@ _IRREGULAR = {"found": "find", "made": "make", "built": "build", "ran": "run", "
 
 
 def _stem(word: str) -> str:
-    """Base form for irregular verbs (``found`` -> ``find``); other words pass through."""
+    """Base form for irregular verbs (``found`` -> ``find``); other words pass through.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     return _IRREGULAR.get(word, word)
 
 
 def _same_word(a: str, b: str) -> bool:
-    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one)."""
+    """Whether two stems are one word: equal, or sharing a prefix of 5 letters (or all of a shorter one).
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     if a == b:
         return True
     shorter = min(len(a), len(b))
@@ -405,13 +440,23 @@ def _same_word(a: str, b: str) -> bool:
 
 
 def _words(text: str) -> list[str]:
-    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes."""
+    """Lower-case words of `text`, splitting snake_case, camelCase, dots and dashes.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return [w for w in re.split(r"[^a-z0-9]+", text.lower()) if w]
 
 
 def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
-    """Significant stems of a how-tree node's own name, project prefix removed."""
+    """Significant stems of a how-tree node's own name, project prefix removed.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
+    """
     name = node["name"]
     if name == "__init__" and node.get("location"):
         name = Path(node["location"].split("::")[0]).parent.name
@@ -425,8 +470,8 @@ def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
     return {_stem(w) for w in _words(name) if w not in _HOW_STOPWORDS}
 
 
-def audit_how_tree(tree: dict) -> list[dict]:
-    """Check that no ``how`` question in `tree` (from `registry_to_how_tree`) loops back on itself.
+def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
+    """Check `tree` (from `registry_to_how_tree`) against the rules relating a node to its neighbours.
 
     ``self_reference`` / ``child_reference``: a question never names its own
     entity or one of its children (every significant word of the name
@@ -435,9 +480,18 @@ def audit_how_tree(tree: dict) -> list[dict]:
     would loop back on itself. The per-question rules (form, no pronouns)
     are field validators on ``how`` instead; `audit_how` reports both.
 
+    ``max_children``: no node has more than `max_children` children; a node
+    with more should be broken up into further subtrees. Checked on every
+    node, asked or not, when a limit is given (`audit_how` passes the
+    registry's own); skipped when `max_children` is None.
+
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
     ``id``, ``name``, ``question``, ``rule`` and ``detail``.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_neighbour_rules
     """
     nodes = tree["nodes"]
     roots = nodes[tree["root"]]["children"] if tree["root"] == "__how_root__" else [tree["root"]]
@@ -445,6 +499,9 @@ def audit_how_tree(tree: dict) -> list[dict]:
                             key=len, reverse=True))
     out = []
     for i, n in nodes.items():
+        if max_children is not None and i != tree["root"] and len(n["children"]) > max_children:
+            out.append(dict(id=i, name=n["name"], question=n.get("question"), rule="max_children",
+                            detail=f"{len(n['children'])} children > {max_children}"))
         q = n.get("question")
         if not q:
             continue
@@ -473,11 +530,14 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     loaded and recorded as ``invalid_field`` rows; the rules relating a
     question to its neighbours come from `audit_how_tree`. `root` is as for
     `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
+    The sibling limit is the registry's ``max_children`` config row on the
+    ``how`` component type: a project's own row when there is one, else the
+    builtin default (``is_default``).
 
     Components
     ----------
     - how: How are the how rules checked across a whole graph?
-    - how_parent: emc2p_how_graph
+    - how_parent: emc2p_how_checks
     """
     tree = registry_to_how_tree(registry, root=root)
     nodes = tree["nodes"]
@@ -489,11 +549,19 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
             n = nodes.get(row["entity_id"], {})
             out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
                             question=row.get("value"), rule=rule, detail=detail))
-    return tree, out + audit_how_tree(tree)
+    cfg = registry.get("config").to_pandas()
+    cfg = cfg[(cfg["entity_id"] == registry.get_entity_id("how")) & (cfg["key"] == "max_children")]
+    max_children = int(cfg.sort_values("is_default", kind="stable")["value"].iloc[0])  # own row before default
+    return tree, out + audit_how_tree(tree, max_children=max_children)
 
 
 def _repo_root(path: str) -> str | None:
-    """The nearest directory at or above `path` holding a ``.git`` entry."""
+    """The nearest directory at or above `path` holding a ``.git`` entry.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_checks
+    """
     d = os.path.dirname(os.path.abspath(path))
     while d != os.path.dirname(d):
         if os.path.exists(os.path.join(d, ".git")):
@@ -514,7 +582,7 @@ def how_coverage(registry, tree: dict, repo_roots) -> list[dict]:
     Components
     ----------
     - how: How is every line of a project checked for a place in the how graph?
-    - how_parent: emc2p_how_graph
+    - how_parent: emc2p_how_checks
     """
     import subprocess
 
@@ -561,7 +629,7 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     Components
     ----------
     - how: How is any entity hierarchy viewed in a browser?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_drilldown_trees
     """
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
@@ -572,12 +640,214 @@ _DIFF_FIELDS = ("question", "description", "note", "location", "components")
 
 
 def _tree_parents(tree: dict) -> dict:
-    """``{child: [parent, ...]}`` of a tree's nodes."""
+    """``{child: [parent, ...]}`` of a tree's nodes.
+
+    Components
+    ----------
+    - how_parent: emc2p_change_views
+    """
     out: dict = {}
     for i, n in tree["nodes"].items():
         for c in n["children"]:
             out.setdefault(c, []).append(i)
     return out
+
+
+def change_signature(change: str, old_node: dict | None, new_node: dict | None,
+                     old_parents=(), new_parents=()) -> str:
+    """Return a short, stable hash of one node's change: its kind plus the node's old and new content.
+
+    The content is each of question, description, note, location and
+    components, and the node's parents, on each side. Two identical
+    changes give the same signature; any further change to the node gives
+    a new one, so a viewer's "Viewed" check keyed to it resets.
+
+    Components
+    ----------
+    - how: How does a "Viewed" check reset once the checked change is edited again?
+    - how_parent: emc2p_change_views
+    """
+
+    def side(n, parents):
+        if n is None:
+            return None
+        return {f: n.get(f) or None for f in _DIFF_FIELDS} | {"parents": sorted(parents)}
+
+    blob = json.dumps([change, side(old_node, old_parents), side(new_node, new_parents)],
+                      sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:12]
+
+
+_BLOB_URL = re.compile(r"^(https://github\.com/[^/]+/[^/]+)/blob/([0-9a-f]+)/([^#]+)(?:#L(\d+))?$")
+
+
+def _add_diff_urls(nodes: dict, old: dict, new: dict) -> None:
+    """Give each added, removed or changed node a ``diff_url`` to its file (and line) in GitHub's compare view.
+
+    The two commits compared are the ones each tree's ``source_url`` links
+    are pinned to, per repository. An added node links to its new line
+    (``R<line>``), a removed one to its old line (``L<line>``); a changed
+    node links to its file in the diff, since its own line may lie outside
+    the changed hunks.
+
+    Components
+    ----------
+    - how: How does a reader jump from a changed node to the changed lines on GitHub?
+    - how_parent: emc2p_change_code_views
+    """
+    def commits(tree):
+        out = {}
+        for n in tree["nodes"].values():
+            m = _BLOB_URL.match(n.get("source_url") or "")
+            if m:
+                out.setdefault(m[1], m[2])
+        return out
+
+    base, head = commits(old), commits(new)
+    for d in nodes.values():
+        m = _BLOB_URL.match(d.get("source_url") or "") if d.get("change") else None
+        if not m or m[1] not in base or m[1] not in head:
+            continue
+        repo, _, path, line = m.groups()
+        side = {"added": "R", "removed": "L"}.get(d["change"])
+        d["diff_url"] = (f"{repo}/compare/{base[repo]}...{head[repo]}#diff-"
+                         + hashlib.sha256(path.encode()).hexdigest() + (f"{side}{line}" if side and line else ""))
+
+
+def _diff_rows(root: str, base: str, head: str, path: str) -> list[tuple[str, int, int, str]]:
+    """``(kind, old_line, new_line, text)`` for every line of ``git diff base head -- path``'s hunks.
+
+    `kind` is ``" "``, ``"+"`` or ``"-"``; a removed line's new_line is the new
+    line it sits before, and an added line's old_line the old line it sits before.
+    """
+    import subprocess
+
+    out = subprocess.run(["git", "-C", root, "diff", "--no-color", "-U3", base, head, "--", path],
+                         capture_output=True, text=True, check=False).stdout
+    rows, o, n = [], 0, 0
+    for line in out.splitlines():
+        m = re.match(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
+        if m:
+            o, n = int(m[1]), int(m[2])
+            rows.append(("@", o, n, ""))
+        elif not rows or line.startswith(("\\", "+++", "---")):
+            continue
+        elif line[:1] == "+":
+            rows.append(("+", o, n, line[1:])); n += 1
+        elif line[:1] == "-":
+            rows.append(("-", o, n, line[1:])); o += 1
+        else:
+            rows.append((" ", o, n, line[1:])); o += 1; n += 1
+    return rows
+
+
+def add_inline_diffs(tree: dict, checkouts: list[str], max_lines: int = 300) -> dict:
+    """Give each added, removed or changed node of a `diff_trees` overlay the slice of the git diff behind it.
+
+    A node's span runs from its own line to just before the next node's line
+    in the same file (or the file's end), on the new side for added and changed
+    nodes and the old side for removed ones. Its ``inline_diff`` is that span's
+    lines from ``git diff`` between the two commits its ``diff_url`` compares,
+    as ``[kind, line, text]`` rows (kind ``+``, ``-``, `` `` or ``@`` for a gap),
+    capped at `max_lines`; nodes whose span holds no changed line get none.
+    `checkouts` are local clones of the repositories the links point to.
+
+    Components
+    ----------
+    - how: How does a reader see a change's own lines without leaving the tree?
+    - how_parent: emc2p_change_code_views
+    """
+    from .source_links import _repo_info
+
+    roots = {}
+    for c in checkouts:
+        info = _repo_info(os.path.abspath(c))
+        if info:
+            roots[info["url"].rstrip("/")] = os.path.abspath(c)
+    starts: dict = {}
+    for d in tree["nodes"].values():
+        m = _BLOB_URL.match(d.get("source_url") or "")
+        if m and m[4]:
+            starts.setdefault((m[1], m[2], m[3]), set()).add(int(m[4]))
+    cache: dict = {}
+    for d in tree["nodes"].values():
+        m = _BLOB_URL.match(d.get("source_url") or "") if d.get("change") else None
+        c = re.match(r"^(.+)/compare/([0-9a-f]+)\.\.\.([0-9a-f]+)#", d.get("diff_url") or "")
+        if not (m and m[4] and c and m[1] in roots):
+            continue
+        repo, sha, path, start = m[1], m[2], m[3], int(m[4])
+        later = [s for s in starts[(repo, sha, path)] if s > start]
+        end = min(later) - 1 if later else float("inf")
+        key = (repo, c[2], c[3], path)
+        if key not in cache:
+            cache[key] = _diff_rows(roots[repo], c[2], c[3], path)
+        old_side = d["change"] == "removed"
+        rows, out, gap = cache[key], [], False
+        for kind, o, n, text in rows:
+            at = o if old_side else n
+            if kind == "@" or not start <= at <= end:
+                gap = bool(out)
+                continue
+            if gap:
+                out.append(["@", at, ""]); gap = False
+            out.append([kind, at, text])
+        if any(r[0] in "+-" for r in out):
+            d["inline_diff"] = out[:max_lines] + ([["@", 0, f"... {len(out) - max_lines} more lines"]] if len(out) > max_lines else [])
+    return tree
+
+
+# A line that only carries how-graph data: a how or how_parent entry (docstring,
+# YAML or __iacs__ dict), the dict's braces, a Components header, or blank.
+_HOW_LINE = re.compile(r"""^\s*(?:(?:-\s*)?["']?how(?:_parent)?["']?\s*:.*|__iacs__\s*=\s*\{|\},?|Components|-{5,}|#.*|)\s*$""")
+# A how-graph group node's own lines in YAML: its name and its description.
+_HOW_GROUP_LINE = re.compile(r"^(?:[A-Za-z_][\w.]*:|\s*-\s*description:.*)\s*$")
+
+
+def _how_lines_only(rows: list) -> bool:
+    """Whether a change's ``+``/``-`` rows only add, move or drop how entries, once a docstring reflowed to hold them is set aside.
+
+    A one-line docstring opened up for a Components section shows as its
+    line removed and re-added without the closing quotes, plus a lone
+    closing ``\"\"\"``; those pairs and quote-only lines don't count.
+    """
+    norm = lambda t: t.replace('"""', "").strip()
+    added = [norm(r[2]) for r in rows if r[0] == "+"]
+    for r in rows:
+        if r[0] == "-" and not _HOW_LINE.match(r[2]):
+            if norm(r[2]) not in added:
+                return False
+            added.remove(norm(r[2]))
+    return all(_HOW_LINE.match(t) for t in added)
+
+
+def mark_how_only(tree: dict) -> dict:
+    """Flag each change that only adds or moves how-graph data with ``how_only``.
+
+    Not part of the default build: apps/entity_graph/mark_viewed_once.py uses
+    it to check off the changes found once, as a one-time manual toggle.
+
+    That is a changed node whose changed lines are all how/how_parent
+    entries, one whose only change is its parents (moved under another
+    node), or an added group node made of nothing but its name,
+    description and how entries. Needs ``inline_diff`` (`add_inline_diffs`).
+
+    Components
+    ----------
+    - how: How are changes that only add or move how-graph data told apart from the rest?
+    - how_parent: emc2p_change_code_views
+    """
+    for d in tree["nodes"].values():
+        rows = [r for r in d.get("inline_diff", []) if r[0] in "+-"]
+        if d.get("change") == "changed":
+            only = _how_lines_only(rows) if rows else set(d.get("was") or {}) == {"parents"}
+        elif d.get("change") == "added":
+            only = bool(rows) and all(r[0] == "+" and (_HOW_LINE.match(r[2]) or _HOW_GROUP_LINE.match(r[2])) for r in rows) \
+                and not (d.get("location") or "").split("::")[0].endswith(".py")
+        else:
+            only = False
+        if only:
+            d["how_only"] = True
+    return tree
 
 
 def diff_trees(old: dict, new: dict) -> dict:
@@ -590,13 +860,16 @@ def diff_trees(old: dict, new: dict) -> dict:
     differ), or None. A changed node's ``was`` holds the old value of each
     field that differs (components as the list of changed types, parents
     as names). Nodes are matched by id, so a renamed or moved file shows
-    as a removal plus an addition. The viewer bolds the route down to
-    every change.
+    as a removal plus an addition. Every added, removed or changed node
+    also gets a ``change_sig`` (`change_signature`), which the viewer's
+    "Viewed" checks are keyed to, and a ``diff_url`` (`_add_diff_urls`)
+    when both trees carry GitHub source links. The viewer bolds the route
+    down to every change.
 
     Components
     ----------
     - how: How does a reader see what changed between two versions, anchored in the needs each change serves?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_change_views
     """
     on, nn = old["nodes"], new["nodes"]
     op, np_ = _tree_parents(old), _tree_parents(new)
@@ -620,10 +893,13 @@ def diff_trees(old: dict, new: dict) -> dict:
                 was["parents"] = [on[p]["name"] for p in op.get(i, []) if p in on]
             if was:
                 d["change"], d["was"] = "changed", was
+        if d["change"]:
+            d["change_sig"] = change_signature(d["change"], on.get(i), n, op.get(i, []), np_.get(i, []))
         nodes[i] = d
     for i, n in on.items():
         if i not in nn:
-            nodes[i] = dict(n, children=list(n["children"]), change="removed")
+            nodes[i] = dict(n, children=list(n["children"]), change="removed",
+                            change_sig=change_signature("removed", n, None, op.get(i, [])))
     for i, n in on.items():
         for c in n["children"]:
             if c not in nn and c not in nodes[i]["children"]:
@@ -631,18 +907,23 @@ def diff_trees(old: dict, new: dict) -> dict:
     root = new["root"]
     if old["root"] != root and old["root"] in nodes and old["root"] not in nn:
         nodes[root]["children"].append(old["root"])
+    _add_diff_urls(nodes, old, new)
     return dict(new, root=root, nodes=nodes, diff=True)
 
 
-def render_trees_html(views, title: str = "Trees") -> str:
+def render_trees_html(views, title: str = "Trees", pages=()) -> str:
     """Embed several trees in one drill-down page with a view switch; `views` is ``[(label, tree), ...]``.
+
+    `pages` (``[(label, href), ...]``) adds tabs that open sibling pages, such as
+    the infrastructure tower published next to this one.
 
     Components
     ----------
     - how: How can several hierarchies share one page, a switch away?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_multi_view_pages
     """
-    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views]}, title)
+    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views],
+                             "pages": [{"label": label, "href": href} for label, href in pages]}, title)
 
 
 def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
@@ -651,5 +932,6 @@ def render_how_tree_html(tree: dict, title: str = "How Chain") -> str:
     Components
     ----------
     - how: How is the how graph viewed?
+    - how_parent: emc2p_how_tree_views
     """
     return render_tree_html(tree, title)

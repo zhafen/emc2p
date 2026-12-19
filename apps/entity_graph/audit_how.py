@@ -10,7 +10,7 @@ Prints one line per violation and exits 1 if there are any.
 Components
 ----------
 - how: How are the how rules checked from the command line?
-- how_parent: emc2p_how_graph
+- how_parent: emc2p_how_checks
 """
 import sys
 from pathlib import Path

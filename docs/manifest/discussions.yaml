@@ -436,6 +436,476 @@ how_graph:
                   build's --changes mode); --since WHEN for anything else.
               status: answered
 
+    max_children:
+        - topic:
+              prompt: >
+                  New how-graph rule, checked by the validator: no more
+                  than max_children siblings, set in a config (default 5);
+                  a node with more should be broken up into further
+                  subtrees.
+              prompt_time: "2026-12-14T22:38:48Z"
+              response: >
+                  audit_how_tree gained a max_children rule, its limit
+                  read from emc2p.config.HOW_MAX_CHILDREN = 5 (the existing
+                  config module). The joined audit now reports 72 nodes
+                  over the limit (48 of them Python modules or classes
+                  with many functions); breaking them up is not done yet.
+        - topic:
+              prompt: Have a subagent break up nodes with more than 5 children.
+              prompt_time: "2026-12-15T20:22:44Z"
+              response: >
+                  One agent per repository added grouping concepts (about
+                  91 in emc2p, 20 in iacs, 66 in story-simulator) and
+                  re-parented children through YAML, docstrings and
+                  __iacs__ dicts, docstring-only with no behaviour change.
+                  The joined audit is at 0 violations across 839 questions
+                  with every line placed. Caveat: a YAML how_parent
+                  resolves by a two-segment alias, so a few groups sit
+                  next to (not under) a module whose short name is shared
+                  across repositories.
+        - topic:
+              prompt: >
+                  Why were how_parent and how hard coded on view_registry?
+                  We should very rarely hard code anything.
+              prompt_time: "2026-12-17T23:13:49Z"
+              response: >
+                  The __iacs__ dict is how-graph data next to the function,
+                  read into the registry, not code behaviour. how is the
+                  function's question; how_parent was added by the
+                  max_children split to move it under emc2p_session_tools.
+                  how_parent does duplicate structure the code already has.
+        - question:
+              value: >
+                  Should how-graph grouping stop being written as how_parent
+                  on each function?
+              suggestion: >
+                  Keep the grouping in how.yaml (each group node lists its
+                  members) so code only carries its how question; or group
+                  automatically past max_children.
+              answer: >
+                  No change: it's iacs documentation notation, not hard
+                  coding.
+              status: answered
+        - topic:
+              prompt: >
+                  Mark all changes that are just adding a how parent or
+                  how data as viewed.
+              prompt_time: "2026-12-18T00:00:00Z"
+              response: >
+                  mark_how_only flags a change whose changed lines are all
+                  how/how_parent entries, one only moved under another
+                  parent, or an added group node of just name,
+                  description and how; the Changes view starts those as
+                  viewed (654 of 866), and unchecking one sticks.
+        - topic:
+              prompt: >
+                  (Comment) A one-line docstring opened up to add a
+                  Components how_parent should also be marked viewed.
+              prompt_time: "2026-12-18T03:14:08Z"
+              response: >
+                  A removed line re-added without its closing quotes, and
+                  a lone closing quote line, no longer count against a
+                  change; 793 of 867 now start as viewed.
+        - topic:
+              prompt: >
+                  (Comment) A how_parent line swapped for another is also
+                  a how-only change.
+              prompt_time: "2026-12-18T15:42:17Z"
+              response: >
+                  Removed how lines no longer count against a change; 811
+                  of 871 now start as viewed.
+        - topic:
+              prompt: >
+                  (Comment) Hard to find the changes nested under a node
+                  with a +2 count.
+              prompt_time: "2026-12-18T15:49:03Z"
+              response: >
+                  The unviewed count on any node now jumps to the first
+                  unviewed change below it, in tree order; Back returns.
+        - topic:
+              prompt: >
+                  The how-only marking was meant as a one-time manual
+                  toggle, not on by default; keep the scripts for later.
+              prompt_time: "2026-12-19T00:00:00Z"
+              response: >
+                  The default build no longer flags anything.
+                  apps/entity_graph/mark_viewed_once.py finds the how-only
+                  changes and stores them as a named one-time batch; the
+                  page checks them off once per viewer (810 now) and never
+                  re-applies, so later changes stay unchecked.
+    config_component_design:
+        - topic:
+              prompt: >
+                  Propose a component design to hold config data, ideally
+                  in a single config table (not required).
+              prompt_time: "2026-12-14T22:38:48Z"
+              response: >
+                  Proposed a single config component: one row per setting
+                  on the entity it configures (key, value, value_type,
+                  description), defaults in emc2p builtins, overridden by a
+                  later row for the same entity and key; emc2p.config reads
+                  it with the Python constants as fallback.
+        - question:
+              value: Should config data live in one generic config component?
+              suggestion: >
+                  Yes: a config row (key, value, value_type, description)
+                  on the entity it configures, e.g. max_children on
+                  emc2p_how_graph; typed per-domain components only where
+                  validation needs more than a value_type.
+              answer: >
+                  Approved and implemented: a config component (key, value,
+                  value_type, description, plus is_default) in the
+                  builtins; the max_children = 5 default is a row on the
+                  builtin how type; emc2p.config.config_value(registry,
+                  entity, key, default) reads it, and audit_how uses it.
+                  is_default was added because builtins load after a
+                  project's files, so "later source wins" alone would let
+                  the default beat a project's override.
+              status: answered
+        - topic:
+              prompt: Approved. Go ahead and have a subagent implement.
+              prompt_time: "2026-12-14T23:49:04Z"
+              response: >
+                  Implemented on the emc2p branch (6422098), with the
+                  is_default field added so a project's row outranks the
+                  builtin default.
+
+    config_python_changes:
+        - topic:
+              prompt: >
+                  Why were Python changes needed for config, instead of a
+                  config component looked up like any other table (value
+                  flattened to a string)?
+              prompt_time: "2026-12-15T00:17:00Z"
+              response: >
+                  emc2p.config gained a config_value helper (entity
+                  resolution, casting through value_type, is_default
+                  precedence, fallback to a Python constant) and audit_how
+                  calls it. None strictly needs Python: value as a string,
+                  no constant fallback (the builtin row is always loaded),
+                  and a direct table read cast at the point of use would do;
+                  only precedence between a project row and the default
+                  needs a rule.
+        - question:
+              value: Simplify config to a plain table lookup with value stored as a string?
+              suggestion: >
+                  Yes: drop config_value and HOW_MAX_CHILDREN; value_type
+                  and value as str; audit_how reads the config row and
+                  casts; keep is_default for precedence.
+              answer: >
+                  Approved and done (4a1ad8c): config_value and
+                  HOW_MAX_CHILDREN removed; config.value is a string;
+                  audit_how reads the config table directly, own row before
+                  the is_default row, and casts to int.
+              status: answered
+
+    viewed_checks:
+        - topic:
+              prompt: >
+                  Add a way to check off changed nodes as viewed, with the
+                  check resetting when new changes come in (as on GitHub
+                  PRs).
+              prompt_time: "2026-12-15T00:26:27Z"
+              response: >
+                  Each changed node in the Changes view has a Viewed
+                  checkbox, stored per viewer against a signature of the
+                  change (diff_trees' change_sig), so a further change
+                  clears it. A progress bar shows "N of M changes viewed",
+                  +/-/~ counts and the bold route count only unviewed
+                  changes, and "Hide viewed" hides finished nodes.
+
+    single_home_nodes:
+        - topic:
+              prompt: >
+                  Show each node in only one place; where a node also serves
+                  another parent (e.g. story-simulator's storage need
+                  leading to emc2p's mission), navigate to its real location
+                  instead of nesting its children there, with an easy way
+                  back.
+              prompt_time: "2026-12-15T03:04:48Z"
+              response: >
+                  Each node now lives under the parent on its shortest
+                  route from the root. Its other parents list it under
+                  "Also needed here, lives elsewhere" as a dashed link card
+                  naming where it lives; tapping jumps there and shows a
+                  "Back to ..." button (browser back works too). Counts
+                  below a node no longer double-count linked subtrees.
+
+    source_links:
+        - topic:
+              prompt: Make it easy to see the source behind a node, linking to the line on GitHub.
+              prompt_time: "2026-12-15T04:31:58Z"
+              response: >
+                  Each node carries a source_url (blob/tree link pinned to
+                  the commit it was built from, with the definition line for
+                  Python and YAML); the selected node shows a "Source" link
+                  that opens it in a new tab.
+        - topic:
+              prompt: >
+                  Is it feasible to link a changed node's source to its
+                  changed lines in a GitHub-hosted diff?
+              prompt_time: "2026-12-16T00:27:58Z"
+              response: >
+                  Yes: GitHub's compare view (base...branch) anchors each
+                  file as #diff-<sha256 of its path> and each line as a
+                  suffix R<new line> or L<old line>, so a changed node can
+                  link to its exact line in the diff. Caveats: very large
+                  diffs load files lazily, so the jump can land before the
+                  file loads, and the branch must be pushed.
+        - topic:
+              prompt: Implement the diff links.
+              prompt_time: "2026-12-16T00:40:00Z"
+              response: >
+                  diff_trees now gives each added, removed or changed node
+                  a diff_url into GitHub's compare view between the two
+                  commits the trees' source links are pinned to: added
+                  nodes jump to their new line, removed ones to their old
+                  line, changed ones to their file. The viewer shows a
+                  "Diff" link beside "Source".
+        - topic:
+              prompt: Rebuild the changes view and test a diff link.
+              prompt_time: "2026-12-16T01:30:00Z"
+              response: >
+                  Rebuilt (223 added, 639 changed; 843 with diff links).
+                  For apps/infra_tower/build.py's link_lines, the compare
+                  page loads and GitHub's own file link uses the same
+                  #diff-<sha256> anchor, and line 101 at the head commit is
+                  the definition. The line anchor itself couldn't be
+                  confirmed from the session: that file is past the first
+                  7 of 64 and loads progressively through an endpoint the
+                  session's proxy blocks.
+        - topic:
+              prompt: >
+                  The diff link doesn't land on the right line on mobile
+                  (it opens the GitHub app first); try an expandable inline
+                  diff view.
+              prompt_time: "2026-12-17T05:40:00Z"
+              response: >
+                  add_inline_diffs reads git diff from the local checkouts
+                  and gives each change the diff lines between its own line
+                  and the next node's line in the same file (old side for
+                  removals). The viewer shows them in a collapsed "Diff +a
+                  −r" block under the node; build_how_graph.sh --changes
+                  passes the three checkouts.
+        - topic:
+              prompt: >
+                  Add the tower view to the topics artifact, so it doesn't
+                  get forgotten.
+              prompt_time: "2026-12-17T06:10:00Z"
+              response: >
+                  merge_views takes LABEL=PAGE.html for a tab that opens a
+                  sibling page; the topics page now has an "Infrastructure
+                  tower" tab opening tower.html, published alongside it,
+                  with a "‹ Topics" link back. CLAUDE.md and the
+                  orchestrate skill's rebuild steps include it.
+
+    open_question_visibility:
+        - topic:
+              prompt: >
+                  Make open questions much more noticeable than a small
+                  red question mark and count.
+              prompt_time: "2026-12-14T23:49:04Z"
+              response: >
+                  The viewer now shows a red banner ("N open questions need
+                  your answer") that jumps to each one, filled pills and
+                  red-tinted cards on nodes with open questions, "open
+                  below" pills on their parents, per-tab counts, and an
+                  "Open question: needs your answer" heading on each open
+                  question block.
+
+infrastructure_tower:
+    data:
+        - description: >
+              A visualization of a repository as a tower: floors by import
+              depth, each file a column shaped like its own text.
+    emc2p_tower:
+        - topic:
+              prompt: >
+                  Visualize emc2p as a tower: each floor a collection of
+                  files at the same dependency depth, each file a column
+                  shaped like its text. Store new data as components,
+                  deriving from existing ones where possible.
+              prompt_time: "2026-12-15T20:08:50Z"
+              response: >
+                  apps/infra_tower/build.py derives floors from the
+                  existing imports and entity_id components (longest chain
+                  of in-repo imports; cycles share a floor) and reads line
+                  lengths from the files, so no new components were needed.
+                  Published as the Infrastructure tower artifact: 7 floors,
+                  tap a column to light up its imports and importers.
+        - topic:
+              prompt: >
+                  Connect each column to the ceiling (the floor above) with
+                  a thin straight line, so each column is a supporting
+                  pillar.
+              prompt_time: "2026-12-15T23:04:36Z"
+              response: >
+                  Each column now has a thin line from its top to the plate
+                  above; plates widen to cover the floor below, and a roof
+                  plate caps the top floor.
+        - topic:
+              prompt: Remove the breakdown by category.
+              prompt_time: "2026-12-15T23:05:54Z"
+              response: >
+                  Area buttons and per-area colours removed; columns share
+                  one colour, sorted by size within each floor, with the
+                  import and imported-by highlights kept.
+        - topic:
+              prompt: Don't add support lines for the top floor; let it stand on its own.
+              prompt_time: "2026-12-15T23:06:42Z"
+              response: The roof plate and the top floor's pillar lines are removed.
+        - topic:
+              prompt: >
+                  Order pillars with the largest file in the centre,
+                  decreasing outwards alternately left and right; minimize
+                  the gap between the tallest file and the floor above, with
+                  floor labels to the side.
+              prompt_time: "2026-12-15T23:08:28Z"
+              response: >
+                  Each floor now has its largest file in the middle and
+                  sizes alternating outwards; floors are spaced so the
+                  tallest file almost touches the plate above, and the floor
+                  name, file count and line count sit in a left gutter.
+        - topic:
+              prompt: >
+                  Have particles trace the path from the imported file to
+                  the importing file; show the paths when a file is
+                  selected, otherwise just have particles moving upwards.
+              prompt_time: "2026-12-15T23:09:00Z"
+              response: >
+                  Unselected, dots rise up each pillar to the floor above.
+                  Selecting a file draws a line from each file it imports
+                  to it and from it to each importer, with dots flowing
+                  along them in the highlight colours. Motion stops under
+                  reduced-motion settings.
+        - topic:
+              prompt: >
+                  Make the gap above the tallest file zero, and use one
+                  colour for pillars, floors, ceilings and files.
+              prompt_time: "2026-12-15T23:12:12Z"
+              response: >
+                  The tallest file on each floor now touches the plate
+                  above, and pillars, plates and files share the column
+                  colour.
+        - topic:
+              prompt: >
+                  Particle paths should be the same whether or not a file
+                  is highlighted, just clearer when highlighted, and run
+                  from the called object inside the imported file to the
+                  calling object inside the importing file.
+              prompt_time: "2026-12-15T23:15:02Z"
+              response: >
+                  build.py now records line-level links from the calls and
+                  imports components: the called definition's line to the
+                  calling function's line, or to the import statement when
+                  no recorded call uses it. Particles always flow along all
+                  of them; selecting a file draws its links and brightens
+                  their particles.
+        - topic:
+              prompt: Add some random curvature to each of the connections.
+              prompt_time: "2026-12-15T23:15:59Z"
+              response: >
+                  Each link is now a curve with its own fixed random bend,
+                  in either direction; particles follow the curve.
+        - topic:
+              prompt: Try drawing the arcs very lightly, always on.
+              prompt_time: "2026-12-15T23:20:00Z"
+              response: >
+                  Every arc is now drawn faintly at all times (fainter
+                  still while a file is selected), with the selected
+                  file's arcs drawn over them in its highlight colours.
+        - topic:
+              prompt: Get rid of the big "Tap a column" box.
+              prompt_time: "2026-12-15T23:20:40Z"
+              response: The side panel is hidden until a column is selected.
+        - topic:
+              prompt: Enable zooming out far enough to see the entire tower at once.
+              prompt_time: "2026-12-15T23:21:26Z"
+              response: >
+                  Added −, + and "Fit whole tower" buttons above the tower;
+                  fit scales the drawing to the window height and follows
+                  resizes.
+        - topic:
+              prompt: >
+                  Add the files from story-simulator and iacs; repository
+                  structure can come later.
+              prompt_time: "2026-12-15T23:30:00Z"
+              response: >
+                  build.py now takes several repo directories, loads each
+                  repo's registry, and resolves imports within the
+                  importing repo first, then to another repo's package, so
+                  imports of emc2p land on emc2p's files. Joined: 240
+                  files, 10 floors, 577 links (90 across repos). Columns
+                  narrow to fit the wider ground floor.
+        - question:
+              value: >
+                  What overall structure should distinguish the
+                  repositories in the joined tower?
+              status: answered
+              answer: Leave it as is for now.
+        - topic:
+              prompt: >
+                  Try different colours for the different repos, and
+                  suggest palette resources in the style of video games or
+                  animation rather than clean, colourblind-friendly
+                  visualization palettes.
+              prompt_time: "2026-12-16T00:40:00Z"
+              response: >
+                  Each repo's columns, pillars and particles now have their
+                  own colour (teal emc2p, violet iacs, magenta
+                  story-simulator), with a key above the tower. Palette
+                  sources suggested: Lospec's palette list, film colour
+                  references (Movies in Color, animation colour scripts),
+                  Adobe Color and Coolors, and Gurney's Color and Light.
+        - topic:
+              prompt: >
+                  Separate each floor's files by repository, each region
+                  with its own tallest file in the middle.
+              prompt_time: "2026-12-16T00:50:00Z"
+              response: >
+                  Each floor is now split into regions left to right
+                  (emc2p, iacs, story-simulator), each ordered centre-out
+                  by size.
+        - topic:
+              prompt: >
+                  Use Lospec's BrewerViridis colours #402859, #275f77 and
+                  #5a9e5c for emc2p, iacs and story-simulator.
+              prompt_time: "2026-12-16T01:00:00Z"
+              response: >
+                  Applied in light mode; dark mode uses lighter tints of
+                  the same hues so the columns stay visible on the dark
+                  background.
+        - topic:
+              prompt: Try one tower per repo.
+              prompt_time: "2026-12-16T01:05:00Z"
+              response: >
+                  Each repository is now its own tower, side by side,
+                  sharing floor levels (floors still come from the joined
+                  import graph, so links between repositories stay level).
+                  Within a tower each plate spans its floor and the next one
+                  down, and a tower's top floor stands on its own.
+        - topic:
+              prompt: >
+                  Place the repos by repository-level dependencies: emc2p
+                  at the bottom, iacs and story-simulator a level above if
+                  story-simulator doesn't import iacs; each tower gets its
+                  own floors.
+              prompt_time: "2026-12-16T01:15:00Z"
+              response: >
+                  story-simulator imports only emc2p, so emc2p is level 0
+                  and iacs and story-simulator sit side by side on level 1,
+                  on one slab over emc2p's top floor. Each tower's floors
+                  now come from its own imports only (emc2p 7, iacs 5,
+                  story-simulator 4); floors within a level share heights.
+        - topic:
+              prompt: Don't share heights.
+              prompt_time: "2026-12-16T01:20:00Z"
+              response: >
+                  Each tower's floors now take their own heights; towers
+                  on a level stand on the same ground line. The gutter
+                  labels the leftmost tower of each level (named by repo);
+                  other towers' floors are named in column tooltips.
+
 conversation_topics:
     data:
         - description: >
@@ -516,6 +986,17 @@ workflow:
                   The change view joined the topics branch, which went in
                   as one PR (with a matching one for the joined build
                   script), each merged once CI passed.
+    orchestrate_skill:
+        - topic:
+              prompt: >
+                  Create an /orchestrate skill that talks with the user,
+                  edits this artifact and assigns out subagents as needed.
+              prompt_time: "2026-12-15T04:31:58Z"
+              response: >
+                  emc2p/.claude/skills/orchestrate/SKILL.md: brief replies,
+                  record topics and republish this page each turn, handle
+                  its comment threads, delegate with self-contained subagent
+                  prompts, and describe changes through the Changes view.
     wrap_up:
         - topic:
               prompt: >
@@ -528,3 +1009,57 @@ workflow:
                   view compares to main by default; the separate how-graph
                   artifact was deleted in favour of the combined page; a
                   handoff prompt was written for other sessions.
+combat_reference_data:
+    data:
+        - description: The combat research's measured values, kept as EC data.
+    reference_data_as_ec:
+        - topic:
+              prompt: (Comment) Please store all reference data as EC data.
+              prompt_time: "2026-12-18T03:18:47Z"
+              response: >
+                  Done (story-simulator 3ee51af): docs/research/data holds
+                  one EC YAML per report, 730 entities with 1,301
+                  reference_value rows (quantity, text, value, sd, min,
+                  max, units, n, population, method, notes, verification)
+                  and 632 citation rows, both defined in builtins. The .md
+                  reports stay as the narrative.
+        - topic:
+              prompt: >
+                  No need to keep the script. Delete the old Markdown if
+                  all its data was copied; otherwise cut what was copied
+                  and leave only what wasn't.
+              prompt_time: "2026-12-18T04:00:00Z"
+              response: >
+                  No report was fully copied (qualitative tables and the
+                  prose weren't), so none was deleted. 607 table rows whose
+                  every cell is in the EC data were cut, leaving 198 rows
+                  and the prose (story-simulator 4d20125).
+    combat_in_how_graph:
+        - topic:
+              prompt: >
+                  (Comment) The combat work is hard to find under design
+                  records; suggest places closer to physics or the code
+                  that will run it. Design records should live beside the
+                  live code, not in their own section.
+              prompt_time: "2026-12-18T15:54:48Z"
+              response: >
+                  Suggested: under story_sim_physical_mechanics beside
+                  physics (recommended); under event-driven simulation; or
+                  a new story_sim_combat function node (needs a group to
+                  stay at 5 children). Offered to dissolve design records,
+                  moving each record beside the code it describes.
+        - question:
+              value: >
+                  Where should combat go in the how graph, and should the
+                  design-records section be dissolved?
+              suggestion: >
+                  Beside physics under story_sim_physical_mechanics, and
+                  yes, move each design record next to its code.
+              answer: >
+                  Accepted and done (story-simulator 7635461): combat
+                  design under story_sim_physical_mechanics (question now
+                  covers blows); architecture manifest under the mission,
+                  architecture docs under world state, project records
+                  under the readme, graph upkeep under development
+                  tooling; story_sim_design_records removed.
+              status: answered

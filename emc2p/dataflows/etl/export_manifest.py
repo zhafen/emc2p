@@ -74,6 +74,10 @@ def _exportable_mask(filepath: pd.Series) -> pd.Series:
     ``emc2p.dataflows.etl.load_python``) — live in source code, not a
     standalone YAML file, so they have nowhere to round-trip to and are
     excluded from export by default.
+
+    Components
+    ----------
+    - how_parent: emc2p_export_filtering
     """
     is_builtin = pd.Series(False, index=filepath.index)
     for tag in builtins_tags():
@@ -129,12 +133,22 @@ _METADATA_COLS = {"entity_id", "component_index", "modifier", "is_primary", "is_
 
 
 def _derived_comp_types(components: dict) -> set[str]:
-    """Return component type names marked derived=True in the component_type table."""
+    """Return component type names marked derived=True in the component_type table.
+
+    Components
+    ----------
+    - how_parent: emc2p_export_filtering
+    """
     return flagged_component_type_names(components, "derived")
 
 
 def _skip_on_export_types(components: dict) -> set[str]:
-    """Return component type names marked skip_on_export=True in the component_type table."""
+    """Return component type names marked skip_on_export=True in the component_type table.
+
+    Components
+    ----------
+    - how_parent: emc2p_export_filtering
+    """
     return flagged_component_type_names(components, "skip_on_export")
 
 
@@ -161,6 +175,7 @@ def entity_hierarchy(parent: ir.Table, entity_id: ir.Table) -> dict[str, str | N
     Components
     ----------
     - how: How is each entity's place in the file found?
+    - how_parent: emc2p_export_nesting
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
@@ -223,6 +238,7 @@ def non_hierarchy_parents(
     Components
     ----------
     - how: How are parents that must be written out explicitly found?
+    - how_parent: emc2p_export_nesting
     """
     parent_df = parent.execute()
     if parent_df.empty:
@@ -306,6 +322,7 @@ def non_inherited_fields(components: dict) -> ir.Table:
     Components
     ----------
     - how: How are fields that must be written out explicitly found?
+    - how_parent: emc2p_export_filtering
     """
     if "field" not in components:
         return ibis.memtable(pd.DataFrame())
@@ -344,6 +361,7 @@ def components_for_export(
     Components
     ----------
     - how: How are derived rows left out?
+    - how_parent: emc2p_export_filtering
     """
     result = dict(components)
     nhp_df = non_hierarchy_parents.execute()
@@ -388,6 +406,7 @@ def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
     Components
     ----------
     - how: How are tables turned back into entities?
+    - how_parent: emc2p_export_shaping
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
@@ -453,6 +472,7 @@ def condensed_entity_first_data(entity_first_data: dict) -> dict:
     Components
     ----------
     - how: How is the output kept terse?
+    - how_parent: emc2p_export_shaping
     """
     result: dict[str, list] = {}
     for eid, entries in entity_first_data.items():
@@ -477,6 +497,10 @@ def _get_or_create_node(
     ``node_of[path]`` stores the entity's own dict value (after any list→dict conversion).
     If the entity's value is still a list (no children have been added yet), it is
     converted to ``{"data": list}`` on first access as a parent.
+
+    Components
+    ----------
+    - how_parent: emc2p_export_nesting
     """
     if not path_parts:
         return hierarchical
@@ -539,6 +563,7 @@ def hierarchical_entity_first_data(
     Components
     ----------
     - how: How are entities nested back into place?
+    - how_parent: emc2p_export_nesting
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]

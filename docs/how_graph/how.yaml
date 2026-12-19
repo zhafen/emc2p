@@ -75,19 +75,19 @@ emc2p_ingestion:
           Entity-centered (EC) YAML files, Python docstrings/``__iacs__``
           metadata and CSV tables are flattened into component tables.
     - how: How does authored data get into a registry?
-    - how_parent: emc2p_function
+    - how_parent: emc2p_data_pipeline
 
 emc2p_derivation:
     - description: >
           Hamilton dataflows resolve references and same_as, inherit
           fields, backfill times and validate every table against its schema.
     - how: How does raw data become consistent and checked?
-    - how_parent: emc2p_function
+    - how_parent: emc2p_data_pipeline
 
 emc2p_export:
     - description: A registry is written back to EC files, one per original source file.
     - how: How does data get back out as editable files?
-    - how_parent: emc2p_function
+    - how_parent: emc2p_data_pipeline
 
 emc2p_program_access:
     - description: The Registrar is the one Python entry point for loading, querying, updating and saving.
@@ -145,12 +145,12 @@ emc2p_storage_tests:
 emc2p_ai_access_tests:
     - description: Tests of the MCP tools, write checks, similarity search and tool loop, some live.
     - how: How is AI access checked?
-    - how_parent: emc2p_verification
+    - how_parent: emc2p_ai_facing_tests
 
 emc2p_testing_kit_tests:
     - description: Tests of emc2p.testing itself.
     - how: How is the live-AI toolkit checked?
-    - how_parent: emc2p_verification
+    - how_parent: emc2p_ai_facing_tests
 
 emc2p_tooling_tests:
     - description: Tests of the viewers and the git hooks.
@@ -166,7 +166,7 @@ emc2p_pre_commit_hook:
     - description: Runs the downstream-mentions and PR-size checks before each commit.
     - source_file: .githooks/pre-commit
     - how: How are the checks run automatically?
-    - how_parent: emc2p_dev_tooling
+    - how_parent: emc2p_automatic_checks
 
 emc2p_no_downstream_mentions_hook:
     - description: Fails a commit that names a specific downstream project.
@@ -184,7 +184,7 @@ emc2p_session_start_hook:
     - description: Enables the repo's git hooks in every fresh cloud session.
     - source_file: .claude/hooks/session-start.sh
     - how: How do the hooks survive a fresh container?
-    - how_parent: emc2p_dev_tooling
+    - how_parent: emc2p_ai_session_setup
 
 emc2p_architecture_manifest:
     - description: emc2p's own requirements, solutions, discussions and history.
@@ -257,11 +257,11 @@ emc2p_def_entity_ref:
 emc2p_def_timestamp:
     - same_as: base_data_type.timestamp
     - how: How are dates and instants typed?
-    - how_parent: base_data_type
+    - how_parent: emc2p_temporal_types
 emc2p_def_timedelta:
     - same_as: base_data_type.timedelta
     - how: How are durations typed?
-    - how_parent: base_data_type
+    - how_parent: emc2p_temporal_types
 emc2p_def_rating:
     - same_as: base_data_type.rating
     - how: How are qualitative scores typed?
@@ -316,27 +316,31 @@ emc2p_def_invalid_field:
     - same_as: emc2p_component.invalid_field
     - how: How are values that fail the declared schema reported?
     - how_parent: emc2p_component
+emc2p_def_config:
+    - same_as: emc2p_component.config
+    - how: How is a tunable setting recorded on an entity, with a shipped default each project can override?
+    - how_parent: emc2p.config
 
 emc2p_def_requirement:
     - same_as: requirement
     - how: How does an entity state a need?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_requirement_details
 emc2p_def_solution:
     - same_as: solution
     - how: How is the requirement an entity fulfills recorded?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_solution_choices
 emc2p_def_requirement_priority:
     - same_as: requirement_priority
     - how: How is a requirement's importance recorded?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_requirement_details
 emc2p_def_dependence:
     - same_as: dependence
     - how: How does a chosen solution record what the solution can't work without?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_solution_choices
 emc2p_def_consideration:
     - same_as: consideration
     - how: How are arguments for and against an option recorded?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_solution_choices
 emc2p_def_consideration_rating:
     - same_as: consideration_rating
     - how: How is a pro or con weighed?
@@ -344,12 +348,12 @@ emc2p_def_consideration_rating:
 emc2p_def_question:
     - same_as: question
     - how: How are open issues tracked until answered?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_discussion_tracking
 
 emc2p_def_topic:
     - same_as: topic
     - how: How are discussed subjects kept from getting lost in chat?
-    - how_parent: emc2p_planning_schema
+    - how_parent: emc2p_discussion_tracking
 
 emc2p_def_how:
     - same_as: how
@@ -363,3 +367,409 @@ emc2p_def_source_file:
     - same_as: source_file
     - how: How does a non-loadable file get a place in the graph?
     - how_parent: emc2p_how_graph
+
+# ---------------------------------------------------------------------------
+# Intermediate groups, so no node has more than max_children children
+# (see the ``config`` row on ``how`` in builtins/how_graph.yaml).
+# ---------------------------------------------------------------------------
+
+# Function
+emc2p_data_pipeline:
+    - description: Loading, deriving and exporting, the round trip authored data takes.
+    - how: How does authored data become checked, stored and editable again?
+    - how_parent: emc2p_function
+
+emc2p_temporal_types:
+    - description: The field types for instants and durations.
+    - how: How are moments and spans typed?
+    - how_parent: base_data_type
+
+emc2p_requirement_details:
+    - description: Stating a need and ranking it.
+    - how: How is a need stated and ranked?
+    - how_parent: emc2p_planning_schema
+emc2p_solution_choices:
+    - description: Candidate answers, the arguments about each, and what a chosen one depends on.
+    - how: How are candidate answers recorded, weighed and tied to prerequisites?
+    - how_parent: emc2p_planning_schema
+emc2p_discussion_tracking:
+    - description: Open questions and talked-over subjects, kept as data.
+    - how: How are open issues and talked-over subjects kept from slipping away?
+    - how_parent: emc2p_planning_schema
+
+emc2p_dataflow_machinery:
+    - description: Finding, chaining, running and configuring the Hamilton dataflows.
+    - how: How are the steps found, chained, run and tuned?
+    - how_parent: emc2p_derivation
+emc2p_reference_linking:
+    - description: Written names and same_as targets resolved to entity ids.
+    - how: How do written names turn into links between entities?
+    - how_parent: emc2p_derivation
+
+emc2p_write_hygiene:
+    - description: Mechanical checks and duplicate detection on what a model writes.
+    - how: How are an AI's writes kept tidy?
+    - how_parent: emc2p_ai_access
+
+# Registry
+emc2p_registry_lifecycle:
+    - description: Creating a registry, saving it to a database, reopening and releasing it.
+    - how: How does a store come into being, persist and get released?
+    - how_parent: registry.Registry
+emc2p_registry_writes:
+    - description: Adding, replacing, declaring and merging component tables.
+    - how: How does new data get into a store?
+    - how_parent: registry.Registry
+emc2p_registry_merging:
+    - description: Combining another registry's tables while keeping write order.
+    - how: How are two stores combined without losing row order?
+    - how_parent: emc2p_registry_writes
+emc2p_registry_type_reads:
+    - description: Reading one component type's table, raw, joined, safe or current.
+    - how: How is one kind of data read?
+    - how_parent: registry.Registry
+emc2p_registry_current_values:
+    - description: Collapsing a time-dimensioned table to each record's latest row.
+    - how: How is only the newest row of each record read?
+    - how_parent: emc2p_registry_type_reads
+emc2p_registry_table_lookup:
+    - description: Turning a requested type name or alias into a held or declared table.
+    - how: How is a requested name matched to a held or merely declared kind of data?
+    - how_parent: emc2p_registry_type_reads
+emc2p_registry_entity_reads:
+    - description: Reading everything about chosen entities.
+    - how: How are particular things looked up and read?
+    - how_parent: registry.Registry
+emc2p_registry_entity_views:
+    - description: Joined reads across component types for a set of entities, raw, safe or current.
+    - how: How is everything about chosen records gathered at once?
+    - how_parent: emc2p_registry_entity_reads
+emc2p_registry_overview:
+    - description: Listings and summaries of a whole registry.
+    - how: How does a reader see what the store holds as a whole?
+    - how_parent: registry.Registry
+
+# Registrar
+emc2p_registrar_files:
+    - description: Building a registry from EC files, merging more in, and writing back out.
+    - how: How does authored text flow in and back out?
+    - how_parent: emc2p.registrar
+emc2p_registrar_writes:
+    - description: Checked updates and whole-table replacement.
+    - how: How is stored data changed safely?
+    - how_parent: emc2p.registrar
+emc2p_registrar_dataflows:
+    - description: Attaching dataflow modules and computing their outputs.
+    - how: How are pipelines attached and computed?
+    - how_parent: emc2p.registrar
+
+# Loading
+emc2p_source_gathering:
+    - description: Finding the YAML and Python sources and reading them into entity-first data.
+    - how: How are authored files located and read in?
+    - how_parent: load_manifest.registry
+emc2p_csv_loading:
+    - description: CSV files as entities with per-type rows.
+    - how: How do spreadsheet-style tables get in?
+    - how_parent: load_manifest.registry
+emc2p_yaml_flattening:
+    - description: Entity-first YAML walked into a spine and path/value pairs.
+    - how: How does nested YAML become one row per path and value?
+    - how_parent: load_manifest.registry
+emc2p_row_bucketing:
+    - description: Path/value pairs sorted into the entity list, definitions and per-type tables.
+    - how: How are flat rows sorted into per-kind tables and an entity list?
+    - how_parent: load_manifest.registry
+
+emc2p_python_reading:
+    - description: Parsing source text and naming each module.
+    - how: How is source text turned into syntax trees, each with an import path?
+    - how_parent: etl.load_python
+emc2p_docstring_parsing:
+    - description: Docstring Components sections and ``__iacs__`` metadata turned into components.
+    - how: How do documentation text and metadata become facts?
+    - how_parent: etl.load_python
+emc2p_call_collection:
+    - description: What each function or class body calls and imports.
+    - how: How is what a body calls and imports recorded?
+    - how_parent: etl.load_python
+
+# Derivation
+emc2p_parent_resolution:
+    - description: Hierarchy parents from nesting, explicit parents, and empty references that default to the owner's parent.
+    - how: How do nesting and explicit declaration combine into one hierarchy?
+    - how_parent: derive.resolve_paths
+
+emc2p_validation_inputs:
+    - description: The tables to check and the per-type schemas they are checked against.
+    - how: How does checking get the tables and the rules to apply?
+    - how_parent: validation.validate_components
+emc2p_value_checking:
+    - description: Per-table validation, numeric parsing and collecting violations.
+    - how: How does one table get checked row by row, with every failure collected?
+    - how_parent: validation.validate_components
+emc2p_meta_schema:
+    - description: The field table describing columns, validated by the same rules.
+    - how: How is the column-declaration table held to the same rules?
+    - how_parent: validation.validate_components
+
+# Export
+emc2p_export_filtering:
+    - description: Leaving out derived rows, inherited fields and skipped types.
+    - how: How are rows that need no writing left out?
+    - how_parent: etl.export_manifest
+emc2p_export_nesting:
+    - description: Nesting entities back under their file-level parents.
+    - how: How does each entity land back at the right depth in a file?
+    - how_parent: etl.export_manifest
+emc2p_export_shaping:
+    - description: Tables turned back into terse per-entity data.
+    - how: How do table rows turn back into terse per-entity data?
+    - how_parent: etl.export_manifest
+
+# AI access
+emc2p_session_registries:
+    - description: Each MCP session's own registrar and trace file.
+    - how: How does each client get a separate working store, and a place to trace?
+    - how_parent: mcp_server.RegistrarSessions
+emc2p_session_write_support:
+    - description: Preview before a write and export after it.
+    - how: How is a write shown before landing and copied to disk after?
+    - how_parent: mcp_server.RegistrarSessions
+
+emc2p_similarity_math:
+    - description: Cosine similarity between embeddings, singly and pairwise.
+    - how: How is closeness between embeddings measured?
+    - how_parent: emc2p.similarity
+emc2p_duplicate_search:
+    - description: Likely duplicate entities found and grouped.
+    - how: How are likely repeats spotted across a registry?
+    - how_parent: emc2p.similarity
+emc2p_similarity_search:
+    - description: Entities ranked against a query.
+    - how: How are entities like a query found and ordered?
+    - how_parent: emc2p.similarity
+
+# Visualization
+emc2p_viewer_foundations:
+    - description: The viewer package and the HTML page templates every view uses.
+    - how: How do all the browser views share one code base and one layout?
+    - how_parent: emc2p_visualization
+emc2p_entity_graph_view:
+    - description: The whole registry as a network of nodes and links.
+    - how: How is a whole registry drawn as one network of linked nodes?
+    - how_parent: entity_graph.__init__
+emc2p_drilldown_trees:
+    - description: Any hierarchy as a drill-down page, from Python or the command line.
+    - how: How can any hierarchy be browsed one level at a time?
+    - how_parent: emc2p_visualization
+emc2p_multi_view_pages:
+    - description: Several separately built hierarchies on one page.
+    - how: How can separately built hierarchies sit one switch apart?
+    - how_parent: emc2p_drilldown_trees
+emc2p_change_views:
+    - description: Two versions of a hierarchy overlaid, with per-change review checks.
+    - how: How does a reader see what moved between two versions?
+    - how_parent: emc2p_visualization
+emc2p_change_code_views:
+    - description: Each change tied to its code lines, inline and on GitHub.
+    - how: How does a reader get from a change to the code lines behind the change?
+    - how_parent: emc2p_change_views
+emc2p_how_checks:
+    - description: The how rules and line coverage, checked in code and from the command line.
+    - how: How is a graph held to the rules, with every line placed?
+    - how_parent: emc2p_how_graph
+emc2p_how_neighbour_rules:
+    - description: The word matching behind the self- and child-reference rules.
+    - how: How does a question avoid naming the answer or a child?
+    - how_parent: emc2p_how_checks
+emc2p_how_tree_views:
+    - description: The how graph turned into a drill-down tree and page.
+    - how: How does the graph become a browsable page?
+    - how_parent: emc2p_how_graph
+emc2p_how_node_details:
+    - description: Each node's kind, location and validated flag.
+    - how: How is each node's kind, location and checked status worked out?
+    - how_parent: emc2p_how_tree_views
+
+# Live testing kit
+emc2p_session_drivers:
+    - description: Real AI CLIs, an in-process MCP client, and the responder choice.
+    - how: How does a test talk to a real or stand-in AI?
+    - how_parent: emc2p_live_testing_kit
+emc2p_result_checking:
+    - description: Checks on what was written, expected-value fixtures and repeated trials.
+    - how: How are an AI's outcomes judged?
+    - how_parent: emc2p_live_testing_kit
+emc2p_table_comparisons:
+    - description: Expected rows, round-tripped tables and whole registries compared.
+    - how: How are tabular results matched against expectations?
+    - how_parent: testing.expected_fixtures
+emc2p_nested_comparisons:
+    - description: Nested values and manifest entries compared as subsets.
+    - how: How are nested values and manifest entries matched against expectations?
+    - how_parent: testing.expected_fixtures
+emc2p_trace_normalizing:
+    - description: Both trace formats, and subagent traces, turned into one list of turns.
+    - how: How do differently shaped log events become one list of turns?
+    - how_parent: testing.render_trace
+emc2p_trace_rendering:
+    - description: Turns, steps and decoded payloads laid out as HTML.
+    - how: How are turns and embedded payloads laid out as a page?
+    - how_parent: testing.render_trace
+
+# Verification
+emc2p_test_support:
+    - description: Shared fixtures, inputs and known answers.
+    - how: How do tests get shared inputs and helpers?
+    - how_parent: emc2p_verification
+emc2p_ai_facing_tests:
+    - description: Tests of the AI tools and of the live-AI toolkit.
+    - how: How is everything that works with a live AI checked?
+    - how_parent: emc2p_verification
+emc2p_load_tests:
+    - description: Tests of reading manifests and Python source.
+    - how: How is reading authored files checked?
+    - how_parent: emc2p_pipeline_tests
+emc2p_derive_tests:
+    - description: Tests of the derive and validate dataflows.
+    - how: How are the derivation and validation steps verified?
+    - how_parent: emc2p_pipeline_tests
+emc2p_example_tests:
+    - description: Export and the hand-validated example manifests.
+    - how: How are complete manifests and the written-back output verified end to end?
+    - how_parent: emc2p_pipeline_tests
+emc2p_registrar_state_tests:
+    - description: Registrar saving, updating and reading tests.
+    - how: How are saving, changing and reading through the one entry object verified?
+    - how_parent: emc2p_pipeline_tests
+emc2p_tool_loop_tests:
+    - description: Tests of the in-process tool-calling loop and its tracing.
+    - how: How is the in-process model loop verified?
+    - how_parent: emc2p_ai_access_tests
+emc2p_live_write_tests:
+    - description: Live tests of how accurately an AI writes, with their shared setup.
+    - how: How is a live AI's writing accuracy measured?
+    - how_parent: emc2p_ai_access_tests
+emc2p_driver_tests:
+    - description: Tests of the session drivers and responder choice.
+    - how: How are the ways of talking to an AI verified?
+    - how_parent: emc2p_testing_kit_tests
+emc2p_trace_tests:
+    - description: Tests of trace rendering and of tracing across responder paths.
+    - how: How is session logging and display verified?
+    - how_parent: emc2p_testing_kit_tests
+
+emc2p_source_reading_tests:
+    - description: Tests of finding and reading YAML and Python sources.
+    - how: How is gathering authored files verified?
+    - how_parent: test_dataflows.test_load_manifest
+emc2p_csv_loading_tests:
+    - description: Tests of CSV input.
+    - how: How is reading spreadsheet-style tables verified?
+    - how_parent: test_dataflows.test_load_manifest
+emc2p_csv_path_form_tests:
+    - description: Tests of how CSV inputs may be named and what comes back.
+    - how: How are the accepted input forms and the returned frames verified?
+    - how_parent: test_load_manifest.TestRawCsvData
+emc2p_flattening_tests:
+    - description: Tests of path/value flattening.
+    - how: How is turning nested YAML into one row per leaf value verified?
+    - how_parent: test_dataflows.test_load_manifest
+emc2p_fact_form_tests:
+    - description: Scalar, tag, dict and spaced-key components flattened.
+    - how: How is each way of writing a fact flattened correctly?
+    - how_parent: test_load_manifest.TestPathvaluePairs
+emc2p_table_split_tests:
+    - description: Tests of definitions and per-type tables.
+    - how: How is sorting flat rows into per-kind tables verified?
+    - how_parent: test_dataflows.test_load_manifest
+emc2p_value_column_tests:
+    - description: Which columns each shape of component gets.
+    - how: How are the columns given to each shape of fact verified?
+    - how_parent: emc2p_table_split_tests
+emc2p_row_bookkeeping_tests:
+    - description: Modifiers, entity ids and component indexes kept on every row.
+    - how: How are the per-row identifiers and modifiers verified?
+    - how_parent: emc2p_table_split_tests
+emc2p_python_entity_tests:
+    - description: Tests of what entities and components come out of Python source.
+    - how: How is pulling entities and facts out of code verified?
+    - how_parent: test_dataflows.test_load_python
+
+emc2p_rule_break_tests:
+    - description: Range, pattern and nullability violations caught.
+    - how: How are broken rules caught?
+    - how_parent: test_validate_components.TestValidationResults
+emc2p_violation_report_tests:
+    - description: How violations are combined and returned.
+    - how: How is the list of failures assembled?
+    - how_parent: test_validate_components.TestValidationResults
+emc2p_default_fill_tests:
+    - description: Missing columns and null values filled with defaults.
+    - how: How are absent values filled in?
+    - how_parent: test_validate_components.TestValidationResults
+emc2p_validation_scope_tests:
+    - description: Which component types are checked at all.
+    - how: How is the set of checked kinds verified?
+    - how_parent: test_validate_components.TestValidationResults
+emc2p_row_independence_tests:
+    - description: Every row kept, and each component type checked on its own.
+    - how: How is checking kept from dropping or mixing rows?
+    - how_parent: test_validate_components.TestValidationResults
+emc2p_field_test_rows:
+    - description: Sample rows of the field table.
+    - how: How are sample column-declaration rows made?
+    - how_parent: test_validate_components.TestFieldValidationResults
+emc2p_field_violation_tests:
+    - description: Violations in the field table itself.
+    - how: How are broken column declarations caught?
+    - how_parent: test_validate_components.TestFieldValidationResults
+
+emc2p_registry_lifecycle_tests:
+    - description: Tests of creating, saving and declaring.
+    - how: How are opening, persisting and pre-declaring verified?
+    - how_parent: ecs_system.test_registry
+emc2p_registry_type_read_tests:
+    - description: Tests of reading one component type.
+    - how: How is reading one kind of data verified?
+    - how_parent: ecs_system.test_registry
+emc2p_registry_current_tests:
+    - description: Tests of reading only current values.
+    - how: How is reading only the newest values verified?
+    - how_parent: ecs_system.test_registry
+emc2p_registry_entity_read_tests:
+    - description: Tests of entity reads and reference lookup.
+    - how: How is looking up particular things verified?
+    - how_parent: ecs_system.test_registry
+emc2p_registry_overview_tests:
+    - description: Tests of listings and result formatting.
+    - how: How are listings and result formatting verified?
+    - how_parent: ecs_system.test_registry
+emc2p_write_order_tie_tests:
+    - description: The sequence column that breaks ties between same-time rows.
+    - how: How are ties between same-time rows settled?
+    - how_parent: test_registry.TestRegistryViewCurrent
+
+emc2p_actor_display_tests:
+    - description: Tests of the origin and actor labels on each step.
+    - how: How is showing who did each step verified?
+    - how_parent: testing.test_render_trace
+
+# Development tooling
+emc2p_repo_setup:
+    - description: Package config, lock file and ignore rules.
+    - how: How is emc2p installed reproducibly, with build output kept out of commits?
+    - how_parent: emc2p_dev_tooling
+emc2p_ai_session_setup:
+    - description: Instructions, settings and the session-start hook for AI assistants.
+    - how: How does an AI assistant begin work already knowing the rules?
+    - how_parent: emc2p_dev_tooling
+emc2p_automatic_checks:
+    - description: The pre-commit hook and CI.
+    - how: How are mistakes caught without anyone remembering to look?
+    - how_parent: emc2p_dev_tooling
+emc2p_session_tools:
+    - description: The MCP tools a client calls to view, review, write and draw a registry.
+    - how: How does a client read, tidy and record data through the server?
+    - how_parent: mcp_server.RegistrarSessions

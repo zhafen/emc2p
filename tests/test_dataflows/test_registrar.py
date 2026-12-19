@@ -154,7 +154,12 @@ class TestFromManifestRunsDeriveComponents:
 
 
 class TestRegistrarUX:
-    """This class tests Registrar as we expect to use it."""
+    """This class tests Registrar as we expect to use it.
+
+    Components
+    ----------
+    - how_parent: emc2p_registrar_state_tests
+    """
 
     pytestmark = pytest.mark.slow
 
@@ -179,7 +184,12 @@ class TestRegistrarUX:
 
 
 class TestSaveAndLoadDatabase:
-    """Tests for exporting/loading a Registrar's registry via a database file."""
+    """Tests for exporting/loading a Registrar's registry via a database file.
+
+    Components
+    ----------
+    - how_parent: emc2p_registrar_state_tests
+    """
 
     def test_save_creates_file(self, tmp_path):
         a = Registrar(_sample_registry())
@@ -312,6 +322,7 @@ class TestLoadManifestWithTime:
 
 
 class TestLoadManifest:
+    """Registrar.load_manifest: the path forms it accepts."""
     pytestmark = pytest.mark.slow
 
     def test_load_each_yaml_matches_directory(self, tmp_path):
@@ -373,7 +384,12 @@ class TestLoadManifest:
 
 
 class TestUpdate:
-    """Tests for `update`, the general-purpose incremental-merge method."""
+    """Tests for `update`, the general-purpose incremental-merge method.
+
+    Components
+    ----------
+    - how_parent: emc2p_registrar_state_tests
+    """
 
     pytestmark = pytest.mark.slow
 
@@ -581,7 +597,12 @@ class TestExportManifestMethod:
 
 
 class TestViewProxies:
-    """Tests that Registrar exposes the same view helpers as Registry, without `.registry`."""
+    """Tests that Registrar exposes the same view helpers as Registry, without `.registry`.
+
+    Components
+    ----------
+    - how_parent: emc2p_registrar_state_tests
+    """
 
     pytestmark = pytest.mark.slow
 
