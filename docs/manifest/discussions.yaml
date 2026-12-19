@@ -80,3 +80,14 @@ god_name_generation:
               sweetheart + gloomy -> Sweetomy, assist + mundo -> Assndo,
               fresh + trigger -> Frgger. CLIP's web-caption vocab includes
               hashtag-style compounds and names.
+    - topic:
+          prompt: Try tiktoken again (explicit permission given).
+          prompt_time: '2026-12-19T04:35:00Z'
+          response: >
+              The block was the network policy, not permission: added
+              openaipublic.blob.core.windows.net to the story-sim
+              environment's allowed hosts (user approved). Seed 19,
+              lowercase whole-word tokens of 5+ letters. o200k_base
+              (35,715 candidates, multilingual): Owzek, Anhes, Dolris,
+              Institites. cl100k_base (18,896, mostly English): Traing,
+              Transfohouse, Esserooms, Bearaughter.
