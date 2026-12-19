@@ -688,3 +688,80 @@ def test_render_tree_html_has_a_source_link_that_does_not_navigate():
     assert "https://github.com/o/r/blob/abc/m.py#L1" in html
     assert 'class="src" href="${esc(n.source_url)}" target="_blank" rel="noopener"' in html
     assert "e.target.closest('.viewed, a[href]')" in html
+
+
+def _registry_builder():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parents[1] / "apps" / "entity_graph"))
+    import build_registry_tree
+    return build_registry_tree
+
+
+def test_registry_tree_reads_one_source_preferring_the_current_world_export(tmp_path):
+    b = _registry_builder()
+    save = tmp_path / "save"
+    save.mkdir()
+    (save / "scenario.yaml").write_text("a: []\n")
+    assert b.save_sources(save) == [save / "scenario.yaml"]
+    (save / "world_history").mkdir()
+    (save / "world_history" / "w.yaml").write_text("a: []\n")
+    assert b.save_sources(save) == [save / "world_history" / "w.yaml"]
+    (save / "world" / "sub").mkdir(parents=True)
+    (save / "world" / "sub" / "w.yml").write_text("a: []\nb: []\n")
+    assert b.save_sources(save) == [save / "world" / "sub" / "w.yml"]
+    assert b.top_level_keys(b.save_sources(save) + [save / "scenario.yaml"]) == ["a", "b"]
+
+
+@pytest.mark.slow
+def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
+    b = _registry_builder()
+    save = tmp_path / "data" / "my_save"
+    (save / "world").mkdir(parents=True)
+    (save / "scenario.yaml").write_text("stale: []\n")
+    (save / "world" / "world.yaml").write_text(textwrap.dedent("""\
+        rock:
+        - description: A grey rock.
+        - position: {x: 1.0, y: 2.0, z: 0.0}
+        desk:
+          pen:
+          - object: {type: pen}
+        """))
+    builtins = tmp_path / "builtins.yaml"
+    builtins.write_text(textwrap.dedent("""\
+        position:
+        - description: Where an entity is.
+        - component_type
+        - field:
+            x: {type: float}
+            y: {type: float}
+            z: {type: float}
+        """))
+    tree = b.world_tree(save, builtins)
+    nodes = tree["nodes"]
+    root = nodes[tree["root"]]
+    assert tree["filters"] == ["component"]
+    assert root["name"].startswith("my_save")
+    by_name = {n["name"]: i for i, n in nodes.items()}
+    assert "stale" not in by_name and "position" not in by_name  # world/ only; builtins aren't world entities
+    # Leaves are kept, not only entities with children.
+    assert set(root["children"]) == {by_name["rock"], by_name["desk"]}
+    rock = nodes[by_name["rock"]]
+    assert rock["description"] == "A grey rock." and rock["components"]["position"][0]["x"] == 1.0
+    assert nodes[by_name["desk"]]["children"] == [by_name["pen"]]
+    assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen"}]
+
+
+def test_component_filter_appears_only_for_trees_that_ask_for_it():
+    import json
+    import re
+    from emc2p.entity_graph import render_trees_html
+
+    def tree(**extra):
+        return {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[])}, **extra}
+
+    html = render_trees_html([("Topics", tree()), ("Registry", tree(filters=["component"]))], "Both")
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    assert "filters" not in data["views"][0]["tree"] and data["views"][1]["tree"]["filters"] == ["component"]
+    assert 'id="filterbar"' in html and "includes('component')" in html and " AND " in html
