@@ -15,3 +15,42 @@ file_info:
 
 # Earlier topics were cleared for a fresh start; see this file at
 # emc2p commit c158cb2 for them.
+
+olympus_gods:
+    - topic:
+          prompt: >
+              Start building the world's imaginary infrastructure: a
+              Mount Olympus equivalent with 4 gods, each a named AI
+              persona with a stick-figure form and a memory (no roles
+              or event-driven simulation yet); the player talks to the
+              world through Claude. Names come from random concepts.
+          prompt_time: '2026-12-19T00:00:00Z'
+          response: null
+    - question:
+          value: Which god details come next once names exist (memory storage shape, form component)?
+          suggestion: Model each god as an entity with description, a stick_figure form and a memory log component, defined in builtins first.
+          answer: null
+          status: open
+
+god_name_generation:
+    - parent: olympus_gods
+    - topic:
+          prompt: >
+              Which Python packages randomly sample words, names and
+              things, to seed god names (creativity as concept
+              combination plus a fitting function)? Fallback is NumPy
+              RNG over literal word lists.
+          prompt_time: '2026-12-19T00:00:00Z'
+          response: >
+              Found wonderwords (offline categorised nouns/verbs/
+              adjectives, length/letter filters), coolname (adjective-
+              noun slugs), Faker and mimesis (person names, many
+              locales), names-generator (Docker-style adjective_
+              surname), random_word, wordfreq (frequency-ranked word
+              lists in many languages, good for NumPy sampling), nltk
+              (WordNet corpus, enabling semantic fit scoring).
+    - question:
+          value: Which word source should seed the god names?
+          suggestion: wonderwords for the random concepts (seeded via a NumPy/stdlib RNG), with WordNet via nltk later for the fitting function.
+          answer: null
+          status: open
