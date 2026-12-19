@@ -727,6 +727,8 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
         desk:
           pen:
           - object: {type: pen}
+        god:
+        - parent: desk
         """))
     builtins = tmp_path / "builtins.yaml"
     builtins.write_text(textwrap.dedent("""\
@@ -749,7 +751,8 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     assert set(root["children"]) == {by_name["rock"], by_name["desk"]}
     rock = nodes[by_name["rock"]]
     assert rock["description"] == "A grey rock." and rock["components"]["position"][0]["x"] == 1.0
-    assert nodes[by_name["desk"]]["children"] == [by_name["pen"]]
+    # A top-level key with its own parent row lives under that parent, not under the root too.
+    assert nodes[by_name["desk"]]["children"] == [by_name["pen"], by_name["god"]]
     assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen"}]
 
 

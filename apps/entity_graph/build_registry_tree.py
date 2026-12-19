@@ -77,12 +77,15 @@ def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict
     files = save_sources(save)
     builtins = Path(builtins) if builtins else save.resolve().parent.parent / "manifest" / "builtins.yaml"
     registry = Registrar.from_manifest(([str(builtins)] if builtins.exists() else []) + [str(f) for f in files]).registry
-    tree = add_source_urls(registry, registry_to_tree(registry, root=top_level_keys(files), child_noun="entity"))
+    tree = add_source_urls(registry, registry_to_tree(registry, root=top_level_keys(files), child_noun="node"))
     nodes, root = tree["nodes"], tree["root"]
     if root != "__tree_root__":  # one top-level entity: still give the save its own root
         nodes["__tree_root__"] = dict(nodes[root], name="", children=[root], components={}, open_questions=0,
                                       description=None, question=None, note=None, location=None, source_url=None)
         tree["root"] = root = "__tree_root__"
+    # A top-level YAML key can still name a parent (``- parent: olympus``): keep it under that parent only.
+    nested = {c for i, n in nodes.items() if i != root for c in n["children"]}
+    nodes[root]["children"] = [c for c in nodes[root]["children"] if c not in nested]
     src = files[0].parent if len(files) == 1 else save
     nodes[root].update(name=f"{save.resolve().name} (world registry)", location=str(src),
                        description=f"Current state of the {save.resolve().name} world save, read from {src}.")
