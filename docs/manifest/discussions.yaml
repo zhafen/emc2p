@@ -156,3 +156,9 @@ registry_viewer_tab:
           suggestion: Prosate (prossimo + slate, "next" + a clean slate) fits a home where a world begins.
           answer: null
           status: open
+    - topic:
+          prompt: Include the original words that inspired each name as components too.
+          prompt_time: '2026-12-19T17:05:00Z'
+          response: >
+              New name_source component (word, language, meaning), two
+              rows per god in data/olympus (story-simulator 3bcd0f6).
