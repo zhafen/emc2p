@@ -232,5 +232,10 @@ domain_model:
               rule, the parent rule moved there from CLAUDE.md (CLAUDE.md
               keeps a pointer). Add B's narrator exposure later if the
               narrator needs the rules at play time.
-          answer: null
-          status: open
+          answer: >
+              A. story-simulator docs/how_graph/domain_model.yaml
+              (cca5a43): story_sim_domain_model under world state, with
+              data-modeling and simulation branches; the parent rule is
+              its first rule, the world schema moved under data modeling,
+              and CLAUDE.md now points there.
+          status: answered
