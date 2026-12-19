@@ -52,8 +52,11 @@ god_name_generation:
     - question:
           value: Which word source should seed the god names?
           suggestion: wonderwords for the random concepts (seeded via a NumPy/stdlib RNG), with WordNet via nltk later for the fitting function.
-          answer: null
-          status: open
+          answer: >
+              tiktoken's o200k_base vocab, whole-word tokens blended in
+              pairs with NumPy RNG (seed 19); wonderwords rejected as an
+              odd dependency.
+          status: answered
     - topic:
           prompt: Generate a few candidate god names before settling.
           prompt_time: '2026-12-19T04:25:00Z'
@@ -100,3 +103,10 @@ god_name_generation:
               anois (Irish, now); cohes (fragment of cohesion/cohesive);
               dollars (English); appris (French, learned/taught);
               instituciones (Spanish, institutions); termites (English).
+    - topic:
+          prompt: Settle the names, shortening Institites to Instites.
+          prompt_time: '2026-12-19T12:30:00Z'
+          response: >
+              The four gods are Owzek (owing + verzek), Anhes (anois +
+              cohes), Dolris (dollars + appris) and Instites
+              (instituciones + termites).
