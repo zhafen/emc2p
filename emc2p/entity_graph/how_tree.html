@@ -175,9 +175,9 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .dcount.next:hover { background: color-mix(in srgb, var(--ok) 14%, transparent); text-decoration: underline; }
 @media (max-width: 480px) { .viewed .vt { display: none; } .kwrap.hasview .kid { padding-right: 62px; } }
 /* View switch: one segmented control when the page holds several trees. */
-.tabs { display: flex; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .tabs[hidden] { display: none; }
-.tab { flex: 1; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
+.tab { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
 .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
 .tablink { text-align: center; text-decoration: none; }
 
