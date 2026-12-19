@@ -65,3 +65,18 @@ god_name_generation:
               the Ugly Mileage, the Alert Meat, the Cultured Epee, etc.
               Blends read as names; epithets mostly need a fitting
               function to weed out junk.
+    - topic:
+          prompt: >
+              Drop the wonderwords dependency; instead sample random
+              tokens from a tokenizer's vocabulary as the words, and
+              blend 4 pairs.
+          prompt_time: '2026-12-19T04:30:00Z'
+          response: >
+              tiktoken's vocab host is blocked by the network policy, so
+              used CLIP's BPE vocab (bundled in the open_clip_torch wheel,
+              read without installing it): 48,894 tokens, 23,627
+              whole-word alphabetic ones of 5+ letters, sampled with NumPy
+              (seed 19). Got hillaryclinton + dreams -> Hillaryams,
+              sweetheart + gloomy -> Sweetomy, assist + mundo -> Assndo,
+              fresh + trigger -> Frgger. CLIP's web-caption vocab includes
+              hashtag-style compounds and names.
