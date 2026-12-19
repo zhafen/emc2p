@@ -239,3 +239,19 @@ domain_model:
               its first rule, the world schema moved under data modeling,
               and CLAUDE.md now points there.
           status: answered
+
+agentic_workflows:
+    - topic:
+          prompt: >
+              Define how agentic workflows are handled, with the basis in
+              emc2p: a domain model (data model + well-defined actions)
+              plus just-in-time instructions for what can't be
+              pre-programmed. A WorkflowAction base class (steps + one
+              repeatedly called function), a CreativeProcess on top
+              (generate options with randomness, rate for fit, select),
+              and a name class whose name_entity function describes the
+              workflow with no arguments, generates options with rating
+              guidelines, stores ratings, and stores the chosen name on an
+              entity.
+          prompt_time: '2026-12-19T19:20:00Z'
+          response: null
