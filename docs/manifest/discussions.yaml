@@ -151,6 +151,20 @@ registry_viewer_tab:
               home-name candidates (generate_god_names.py, seed 20):
               Typrcept, Prosate, Disseraum, Wardefon, Avntud, Movimgetic,
               Sintment, Roohul.
+    - topic:
+          prompt: >
+              The world itself needs its own name too, picked from the
+              same pool of drawn names as the pantheon location.
+          prompt_time: '2026-12-19T19:05:00Z'
+          response: >
+              Both picks come from the pool (seeds 20 and 21). The world
+              name will also rename the save dir (data/olympus) and the
+              registry tab's root.
+    - question:
+          value: Which drawn name should the world as a whole take?
+          suggestion: Pick after the home, from the remaining pool.
+          answer: null
+          status: open
     - question:
           value: Which name should the gods' home take in place of Olympus?
           suggestion: Prosate (prossimo + slate, "next" + a clean slate) fits a home where a world begins.
