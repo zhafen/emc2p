@@ -119,7 +119,13 @@ olympus_world_state:
               (named AI personas, stick-figure form, memory) and the
               player.
           prompt_time: '2026-12-19T16:35:00Z'
-          response: null
+          response: >
+              New save story-simulator data/olympus (d15657b): the home
+              (id olympus, name pending), the four gods with parent home,
+              stick-figure form and a naming memory, and the player. New
+              form (current value) and memory (accumulating log)
+              component types; scripts/generate_god_names.py reproduces
+              the names. Loads through start_world.
 
 registry_viewer_tab:
     - parent: olympus_world_state
@@ -130,7 +136,13 @@ registry_viewer_tab:
               tabs, with filtering by which entities have a given
               component.
           prompt_time: '2026-12-19T16:35:00Z'
-          response: null
+          response: >
+              Added the World registry tab (emc2p d7253ab, 6890b8a):
+              build_registry_tree.py reads a save's current world/ (else
+              world_history/, else its seed) with story-simulator's
+              builtins, nests by parent, and marks the tree for the
+              viewer's component filter (chips with counts, AND across
+              selections, ancestors of matches kept dimmed).
     - topic:
           prompt: Olympus was not meant as the home's name; draw more random names for it, and rename Instites to Instes.
           prompt_time: '2026-12-19T16:50:00Z'
