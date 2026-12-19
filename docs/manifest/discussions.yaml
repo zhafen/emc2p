@@ -522,6 +522,17 @@ how_graph:
               response: >
                   The unviewed count on any node now jumps to the first
                   unviewed change below it, in tree order; Back returns.
+        - topic:
+              prompt: >
+                  The how-only marking was meant as a one-time manual
+                  toggle, not on by default; keep the scripts for later.
+              prompt_time: "2026-12-19T00:00:00Z"
+              response: >
+                  The default build no longer flags anything.
+                  apps/entity_graph/mark_viewed_once.py finds the how-only
+                  changes and stores them as a named one-time batch; the
+                  page checks them off once per viewer (810 now) and never
+                  re-applies, so later changes stay unchecked.
     config_component_design:
         - topic:
               prompt: >
