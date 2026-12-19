@@ -205,3 +205,32 @@ mobile_tab_overflow:
           prompt: On mobile the tabs spill over the bar they're in.
           prompt_time: '2026-12-19T17:20:00Z'
           response: Tabs now wrap onto a second row inside the bar (emc2p ace064a).
+
+domain_model:
+    - parent: world_parent_rule
+    - topic:
+          prompt: >
+              Where should world rules like the parent rule live? A set
+              of rules for how the world is simulated and how its data is
+              modeled (the domain model), probably in a how graph rather
+              than in world state.
+          prompt_time: '2026-12-19T19:15:00Z'
+          response: >
+              Options: (A) a new story-simulator how-graph file
+              docs/how_graph/domain_model.yaml, rooted at a
+              story_sim_domain_model node beside story_sim_world_schema,
+              with branches for data modeling and simulation and one
+              entity per rule; (B) rules inside manifest/builtins.yaml
+              next to the components they govern, so they reach every
+              world registry and the narrator; (C) per-world rules in each
+              save dir; (D) a generic domain model in emc2p shared across
+              projects.
+    - question:
+          value: Where should the domain model live?
+          suggestion: >
+              A: a how-graph subtree in story-simulator, one entity per
+              rule, the parent rule moved there from CLAUDE.md (CLAUDE.md
+              keeps a pointer). Add B's narrator exposure later if the
+              narrator needs the rules at play time.
+          answer: null
+          status: open
