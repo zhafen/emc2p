@@ -110,3 +110,24 @@ god_name_generation:
               The four gods are Owzek (owing + verzek), Anhes (anois +
               cohes), Dolris (dollars + appris) and Instites
               (instituciones + termites).
+
+olympus_world_state:
+    - parent: olympus_gods
+    - topic:
+          prompt: >
+              Create a new world state recording Olympus, the four gods
+              (named AI personas, stick-figure form, memory) and the
+              player.
+          prompt_time: '2026-12-19T16:35:00Z'
+          response: null
+
+registry_viewer_tab:
+    - parent: olympus_world_state
+    - topic:
+          prompt: >
+              Add a registry tab to the topics/how page showing the
+              active world state's entities as nodes like the other
+              tabs, with filtering by which entities have a given
+              component.
+          prompt_time: '2026-12-19T16:35:00Z'
+          response: null
