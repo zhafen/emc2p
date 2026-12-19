@@ -821,7 +821,10 @@ def _how_lines_only(rows: list) -> bool:
 
 
 def mark_how_only(tree: dict) -> dict:
-    """Flag each change that only adds or moves how-graph data with ``how_only``, so the page starts it as viewed.
+    """Flag each change that only adds or moves how-graph data with ``how_only``.
+
+    Not part of the default build: apps/entity_graph/mark_viewed_once.py uses
+    it to check off the changes found once, as a one-time manual toggle.
 
     That is a changed node whose changed lines are all how/how_parent
     entries, one whose only change is its parents (moved under another

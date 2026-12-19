@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from emc2p.entity_graph import add_inline_diffs, diff_trees, mark_how_only, render_tree_html
+from emc2p.entity_graph import add_inline_diffs, diff_trees, render_tree_html
 
 if __name__ == "__main__":
     args, repos = [], []
@@ -29,7 +29,7 @@ if __name__ == "__main__":
     out, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
     tree = diff_trees(json.loads(Path(old).read_text()), json.loads(Path(new).read_text()))
     if repos:
-        mark_how_only(add_inline_diffs(tree, repos))
+        add_inline_diffs(tree, repos)
     counts = {c: sum(1 for n in tree["nodes"].values() if n.get("change") == c) for c in ("added", "removed", "changed")}
     Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json")
                          else render_tree_html(tree, sys.argv[4] if len(sys.argv) > 4 else "Changes"))
