@@ -1151,3 +1151,18 @@ llm_reasoning:
               Reverted (emc2p a293a4e, keeping the later rules argument);
               the story is in docs/manifest/history.yaml as
               project_history.creative_rating_direct_before_reasoned_tried_and_reverted.
+merge_to_main:
+    - topic:
+          prompt: Merge the branches directly into main, no PRs.
+          prompt_time: '2026-12-20T13:40:00Z'
+          response: >
+              Full not-live suites passed (emc2p 638, story-simulator 92).
+              emc2p main fast-forwarded to a3d0658. story-simulator main
+              refused the push: a ruleset requires the "test" CI check, and
+              CI only runs on pull requests and pushes to master, so the
+              branch head has no check.
+    - question:
+          value: How should story-simulator's branch reach main, given main requires the "test" check that only a pull request runs?
+          suggestion: Open a PR only to trigger CI and merge it once green; or relax the ruleset, or add the branch to CI's push triggers.
+          answer: null
+          status: open
