@@ -110,6 +110,19 @@ god_name_generation:
               The four gods are Owzek (owing + verzek), Anhes (anois +
               cohes), Dolris (dollars + appris) and Instites
               (instituciones + termites).
+    - topic:
+          prompt: >
+              Creativity also means choosing from a limited selection and
+              making it work, balancing finding connections against
+              obvious ones. Generate 4 more for the world.
+          prompt_time: '2026-12-20T03:30:00Z'
+          response: >
+              name_entity seed 23, 4 pairs (12 options), rated for the
+              world: Recoping +3 (camping + recorder: a world that records
+              everything and keeps re-coping), Numendo +3 and Numcuando +3
+              (numerical + cuando, Spanish "when": numbers and a world
+              clock; puns on innuendo and taekwondo), Momeite +2 (fwrite +
+              momenten, "moments": a world written moment by moment).
 
 olympus_world_state:
     - parent: olympus_gods
