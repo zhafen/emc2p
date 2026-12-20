@@ -48,7 +48,7 @@ def test_too_few_words_is_an_error():
 def test_name_guidelines_cover_the_agreed_criteria():
     criteria = " ".join(NameEntity(words=WORDS)(count=1, seed=0)["rating_guidelines"]["criteria"]).lower()
     for label in ("sounds good", "does not sound good", "overly serious", "slightly humorous",
-                  "meaning is makeable"):
+                  "meaning is makeable", "memorable", "not memorable"):
         assert label in criteria
 
 

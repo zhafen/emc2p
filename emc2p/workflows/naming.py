@@ -118,6 +118,8 @@ NAME_GUIDELINES = [
     "hint of humor. Neither if neutral.",
     "Meaning: pro 'meaning is makeable' if meaning can be made out of the combination of the source "
     "words, as a name for the entity. No con: a name without makeable meaning just earns no pro.",
+    "Memorable: pro 'memorable' if the name sticks after hearing or reading it once; otherwise con "
+    "'not memorable'.",
 ]
 
 
