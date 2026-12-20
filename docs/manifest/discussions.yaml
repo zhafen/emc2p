@@ -231,6 +231,45 @@ god_personality_seeding:
           answer: Builder-Devourer.
           status: answered
 
+illacc_first_turn:
+    - parent: olympus_gods
+    - topic:
+          prompt: >
+              Start up the world and, as the first event, ask each god
+              what they want their portion of the home (Relere, so far a
+              giant, pure-white empty space) to look like; communal areas
+              come after. Progress will follow the looser creative
+              workflow used for naming, not the pure event simulation.
+          prompt_time: '2026-12-20T18:55:00Z'
+          response: >
+              Opened data/illacc via core.start_world (the MCP server was
+              not attached to this session). Each god answered in
+              character from only their own entity data (one subagent
+              each): Owzek a counting-house with a ledger-desk, a shelf
+              per god and plank bridges to each neighbor; Anhes an open
+              floor of light threads all passing through them; Dolris a
+              market of plain stalls with worth-and-reason tags, many
+              blank; Instes a never-finished lattice eaten and rebuilt.
+              Recorded via update_registry as a memory per god plus
+              Relere's new description; world/ and world_history/
+              exports committed (story-simulator 32185e3).
+    - topic:
+          prompt: >
+              World state must be recorded consistently and safely, all
+              of it in the registry, using a minimal set of components.
+          prompt_time: '2026-12-20T18:58:00Z'
+          response: >
+              This turn wrote only through update_registry, with the
+              components the save already uses (description, memory).
+              The event components (event, event_state, involved_entity,
+              outcome) are not defined in this save's registry, so the
+              first event was not recorded as an event entity.
+    - question:
+          value: Should the looser creative turns be recorded as event entities (defining the event components in this save), or stay as description/memory rows only?
+          suggestion: Stay with description and memory until a turn needs scheduling or time; add event components only then, keeping the set minimal.
+          answer: null
+          status: open
+
 registry_viewer_tab:
     - parent: olympus_world_state
     - topic:
