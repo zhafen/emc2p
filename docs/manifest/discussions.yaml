@@ -1165,6 +1165,7 @@ merge_to_main:
           value: How should story-simulator's branch reach main, given main requires the "test" check that only a pull request runs?
           suggestion: Open a PR only to trigger CI and merge it once green; or relax the ruleset, or add the branch to CI's push triggers.
           answer: >
-              Open a PR to run CI and merge once green: story-simulator #95,
-              watched for its CI result.
+              Open a PR to run CI and merge once green: story-simulator #95
+              passed test and was merged (main 9b7c6f0). Both repos' main now
+              hold this work.
           status: answered
