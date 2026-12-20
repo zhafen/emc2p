@@ -653,3 +653,22 @@ project_history:
               run_tool_calling_loop call uses ("record_note") -- a trace
               search matching by equality missed the subagent case
               entirely; matching by suffix covers both.
+    creative_rating_direct_before_reasoned_tried_and_reverted:
+        - description: >
+              CreativeProcess briefly let each rating criterion be marked
+              judge: direct (taste: give the verdict at once, no reasoning
+              first) or reasoned (checkable: think it through), and
+              generate returned a rating procedure deciding the direct
+              ones first (commit d92eaea). The idea came from verbal
+              overshadowing and work on chain-of-thought hurting
+              intuitive judgments: reasoning written before a taste
+              verdict can pull it toward what is easy to put into words.
+              For names, sound and tone were direct and makeable meaning
+              reasoned. A blind re-rating of 22 name candidates by a
+              fresh agent under the procedure matched the earlier ratings
+              on 14 of 22 names per target; the taste verdicts barely
+              moved and nearly all differences were in the reasoned
+              criterion, and the player's own taste disagreed with both
+              raters on sound anyway. With no visible benefit, it was
+              reverted to keep the workflow basis simple; criteria are
+              plain strings again.

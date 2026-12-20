@@ -180,10 +180,8 @@ class CreativeProcess(WorkflowAction, ABC):
         """
 
     @abstractmethod
-    def rating_guidelines(self) -> list:
-        """Return the criteria an option is rated against: one string each, or a dict
-        ``{criterion, judge}`` where ``judge`` is ``"direct"`` (a matter of taste: give the verdict at
-        once, with no reasoning first) or ``"reasoned"`` (checkable: think it through before deciding).
+    def rating_guidelines(self) -> list[str]:
+        """Return the criteria an option is rated against, one per string.
 
         Components
         ----------
@@ -200,31 +198,6 @@ class CreativeProcess(WorkflowAction, ABC):
         - how: How does a specific process act on the kept candidate?
         - how_parent: CreativeProcess.select
         """
-
-    def rating_procedure(self, criteria: list) -> list[str]:
-        """Order the rating so taste is judged before any reasoning that could sway it.
-
-        Reasoning written before a verdict on a matter of taste tends to pull the verdict toward what
-        is easy to put into words (verbal overshadowing), so criteria marked ``direct`` are decided
-        first, without reasoning, and only ``reasoned`` criteria get thought through.
-
-        Components
-        ----------
-        - how: How is judging by impression kept apart from judging by working things out?
-        - how_parent: CreativeProcess.generate
-        """
-        modes = {c.get("judge") for c in criteria if isinstance(c, dict)}
-        if not modes:
-            return []
-        steps = []
-        if "direct" in modes:
-            steps.append("First, for every option, decide each 'direct' criterion by immediate impression: "
-                         "give the verdict without writing or thinking through reasons first.")
-        if "reasoned" in modes:
-            steps.append(("Then " if steps else "") + "reason about each 'reasoned' criterion (meanings, facts) "
-                         "before deciding it; keep earlier 'direct' verdicts unchanged.")
-        steps.append("Put reasoning only in the rationale, and only for 'reasoned' criteria.")
-        return steps
 
     def generate(self, args: GenerateArgs) -> dict:
         """Draw options with a seeded RNG, give each an id, store the run and return the options with guidelines.
@@ -248,13 +221,10 @@ class CreativeProcess(WorkflowAction, ABC):
         else:
             how = {"scale": {"min": lo, "max": hi, "higher_is_better": True}}
             form = f"{{option_id, score ({lo}-{hi}), rationale}}"
-        criteria = self.rating_guidelines()
-        procedure = self.rating_procedure(criteria)
-        guidelines = {**how, "criteria": criteria} | ({"procedure": procedure} if procedure else {})
-        order = " following the procedure, in order" if procedure else ""
         return {
-            "run_id": run["run_id"], "seed": seed, "options": options, "rating_guidelines": guidelines,
-            "next": (f"Rate every option against the criteria{order}: call again with ratings=[{form}, ...] "
+            "run_id": run["run_id"], "seed": seed, "options": options,
+            "rating_guidelines": {**how, "criteria": self.rating_guidelines()},
+            "next": (f"Rate every option against the criteria: call again with ratings=[{form}, ...] "
                      f"(run_id={run['run_id']!r} optional)."),
         }
 
