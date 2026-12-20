@@ -297,6 +297,14 @@ illacc_first_turn:
               Closed the two questions. The living-quarters topic and the
               open communal-areas question remain, as does the built-ins topic (involved_entity fix). "Miltons" meant built-ins.
     - topic:
+          prompt: What does each god want again, and which model answered for each god's subagent?
+          prompt_time: '2026-12-20T19:06:00Z'
+          response: >
+              All four ran on the same model, requested as the "sonnet"
+              alias (Sonnet 5.5), one subagent per god, with no tools and
+              only that god's own entity data. Their wishes are recorded
+              as memories and in the gods_choose_their_portions outcome.
+    - topic:
           prompt: >
               Asking the gods about their living quarters should show up
               as a topic; it was blocked.
