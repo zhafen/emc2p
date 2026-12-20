@@ -113,11 +113,13 @@ COMBINATION_RULES: dict[str, Callable[[str, str], str]] = {
 }
 
 NAME_GUIDELINES = [
-    "Sound: pro 'sounds good' if the name sounds good said aloud; otherwise con 'does not sound good'.",
-    "Tone: con 'overly serious' if the name is overly serious; pro 'slightly humorous' if it carries a "
-    "hint of humor. Neither if neutral.",
-    "Meaning: pro 'meaning is makeable' if meaning can be made out of the combination of the source "
-    "words, as a name for the entity. No con: a name without makeable meaning just earns no pro.",
+    {"criterion": "Sound: pro 'sounds good' if the name sounds good said aloud; otherwise con 'does not "
+                  "sound good'.", "judge": "direct"},
+    {"criterion": "Tone: con 'overly serious' if the name is overly serious; pro 'slightly humorous' if it "
+                  "carries a hint of humor. Neither if neutral.", "judge": "direct"},
+    {"criterion": "Meaning: pro 'meaning is makeable' if meaning can be made out of the combination of the "
+                  "source words (in whatever language each is), as a name for the entity. No con: a name "
+                  "without makeable meaning just earns no pro.", "judge": "reasoned"},
 ]
 
 
@@ -216,8 +218,8 @@ class NameEntity(CreativeProcess):
                     options.append({"words": [a, b], "rule": rule, "name": name})
         return options
 
-    def rating_guidelines(self) -> list[str]:
-        """The criteria a name is rated on.
+    def rating_guidelines(self) -> list[dict]:
+        """The criteria a name is rated on: sound and tone by impression, meaning by reasoning.
 
         Components
         ----------

@@ -46,7 +46,8 @@ def test_too_few_words_is_an_error():
 
 
 def test_name_guidelines_cover_the_agreed_criteria():
-    criteria = " ".join(NameEntity(words=WORDS)(count=1, seed=0)["rating_guidelines"]["criteria"]).lower()
+    criteria = " ".join(c["criterion"] for c in
+                        NameEntity(words=WORDS)(count=1, seed=0)["rating_guidelines"]["criteria"]).lower()
     for label in ("sounds good", "does not sound good", "overly serious", "slightly humorous",
                   "meaning is makeable"):
         assert label in criteria
@@ -124,3 +125,12 @@ def test_default_word_source_reproduces_the_original_god_names():
         pytest.skip(out["error"])
     names = [o["name"] for o in out["options"] if o["rule"] == "front_a_back_b"]
     assert names == ["Owzek", "Anhes", "Dolris", "Institites"]
+
+
+def test_taste_is_judged_directly_before_meaning_is_reasoned():
+    g = NameEntity(words=WORDS)(count=1, seed=0)
+    judge = {c["criterion"].split(":")[0]: c["judge"] for c in g["rating_guidelines"]["criteria"]}
+    assert judge == {"Sound": "direct", "Tone": "direct", "Meaning": "reasoned"}
+    first, then = g["rating_guidelines"]["procedure"][:2]
+    assert "'direct'" in first and "without" in first and "'reasoned'" in then
+    assert "procedure" in g["next"]
