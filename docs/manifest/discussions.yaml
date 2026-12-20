@@ -1080,3 +1080,16 @@ llm_reasoning:
               +2). Wardefon and Glorting top both lists in both ratings.
               Not a clean test: the rater, its context and the procedure
               all changed at once, with one run each.
+    - topic:
+          prompt: >
+              Glorting does not sound good at all to the player, yet both
+              model raters gave it "sounds good"; not contamination, a
+              matter of taste, but worth being aware of.
+          prompt_time: '2026-12-20T03:20:00Z'
+          response: >
+              A model judges "sound" from spelling and tokens, not hearing,
+              so a pleasant source word (glorious) can leak into the sound
+              verdict; and two raters of the same model share that bias,
+              so their agreement is not independent evidence. Taste
+              verdicts from the model are a weak signal; the player's
+              taste is the authority on sound.
