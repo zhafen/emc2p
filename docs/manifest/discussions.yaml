@@ -465,7 +465,7 @@ agentic_workflows:
               a world that runs on questions, and Wardefon for the home, a
               wardrobe you phone the gods from), or add a fourth guideline
               to separate them.
-          answer: Picked by hand: Illacc for the world (8e05acd) and Relere for the home (e5e45d1).
+          answer: "Picked by hand: Illacc for the world (8e05acd) and Relere for the home (e5e45d1)."
           status: answered
 
 # Component types for rated candidates (name_candidates below).
