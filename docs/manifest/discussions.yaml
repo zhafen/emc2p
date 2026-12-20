@@ -324,6 +324,26 @@ illacc_first_turn:
           answer: null
           status: open
 
+god_space_design:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Hold a design conversation with each god in turn about
+              their space, starting with Owzek, through one subagent per
+              god kept open across messages, on the best frontier model.
+          prompt_time: '2026-12-20T19:08:00Z'
+          response: >
+              Owzek's subagent (Fable 5.2, agent a8068f311102d2d7f) is
+              open. First answer: one long plain hall of white planks,
+              24 paces by 8, walls twice Owzek's height, flat plank roof,
+              no upper floor or back rooms ("nothing owed should have a
+              place to hide"); door at one short end with stool,
+              strongbox and sign; ledger-desk at the exact center; a
+              shelf section per god on both long walls; three openings,
+              one per neighbor, for the bridges. Wants to sit between
+              the other three but defers to them; unsure about windows.
+              To be written to the registry once the design settles.
+
 registry_viewer_tab:
     - parent: olympus_world_state
     - topic:
