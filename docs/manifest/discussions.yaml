@@ -1064,3 +1064,19 @@ llm_reasoning:
               first and keeps reasoning to the reasoned ones (emc2p, new
               CreativeProcess.rating_procedure). Names: sound and tone are
               direct, meaning is reasoned.
+    - topic:
+          prompt: >
+              Have a subagent re-rate the candidates under the new
+              direct-before-reasoned procedure, told nothing of the earlier
+              ratings, to see whether results change.
+          prompt_time: '2026-12-20T02:30:00Z'
+          response: >
+              14 of 22 names identical for each target. Taste verdicts
+              barely moved (only Disseraum's sound and Opermbre's tone
+              changed); nearly every difference was the reasoned
+              criterion, meaning is makeable (6 flips per target). Top:
+              world Prosate, Wardefon, Glorting (+3; Runanju fell to +2);
+              home Wardefon, Glorting (+3; Prosate and Roohul fell to
+              +2). Wardefon and Glorting top both lists in both ratings.
+              Not a clean test: the rater, its context and the procedure
+              all changed at once, with one run each.
