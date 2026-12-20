@@ -1054,3 +1054,13 @@ llm_reasoning:
               and agreement with the rubric's author. For taste, reasoning
               can hurt, as verbal overshadowing does in people; split taste
               criteria (judge directly) from checkable ones (reason).
+    - topic:
+          prompt: Build the taste/checkable split into name_entity's rating instructions.
+          prompt_time: '2026-12-20T02:20:00Z'
+          response: >
+              Criteria now carry judge: direct (taste, decide at once with
+              no reasoning first) or reasoned (checkable, think it through);
+              generate returns a rating procedure that decides direct ones
+              first and keeps reasoning to the reasoned ones (emc2p, new
+              CreativeProcess.rating_procedure). Names: sound and tone are
+              direct, meaning is reasoned.
