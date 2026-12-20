@@ -184,9 +184,20 @@ god_personality_seeding:
               are on hold while the user reflects on what each name means
               to them; options will be revised by that before being shown.
               Nothing written to the world yet.
+    - topic:
+          prompt: >
+              Anhes: primarily searching for cohesion, the meaning
+              underneath all this, with a little of the mediator.
+          prompt_time: '2026-12-20T18:46:00Z'
+          response: >
+              Anhes's personality: The Seeker of Cohesion. Draft first
+              memory: "Now, everything seems scattered, yet something
+              holds it together. I want to find the meaning underneath
+              all of this, and help the others find it with me."
+              Held with Owzek's until all four are chosen.
     - question:
-          value: What do the names Anhes, Dolris and Instes mean to the user, and which personality option does each take?
-          suggestion: Hear the user's readings first, then revise the held options (Anhes present-minded / urgent binder / mediator; Dolris merchant-scholar / price of lessons / appraiser; Instes colony / hollower / builder-devourer).
+          value: What do the names Dolris and Instes mean to the user, and which personality option does each take?
+          suggestion: Hear the user's readings first, then revise the held options (Dolris merchant-scholar / price of lessons / appraiser; Instes colony / hollower / builder-devourer).
           answer: null
           status: open
 
