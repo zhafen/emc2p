@@ -123,6 +123,17 @@ god_name_generation:
               (numerical + cuando, Spanish "when": numbers and a world
               clock; puns on innuendo and taekwondo), Momeite +2 (fwrite +
               momenten, "moments": a world written moment by moment).
+    - topic:
+          prompt: Literally just 4 world names, all shown, ranked and rated.
+          prompt_time: '2026-12-20T03:40:00Z'
+          response: >
+              Added a rules argument to name_entity's generate (emc2p
+              109903e) so one rule gives exactly count options. Seed 24, 4
+              pairs, front_a_back_b: 1. Weagai +2 (weiss + sebagai; sounds
+              good, slightly humorous, no makeable meaning), 2. Gesaarden +2
+              (gestern "yesterday" + voorwaarden "conditions"; sounds good,
+              meaning makeable), 3. Argumstore +1 (argumentos + datastore),
+              4. Acutrates 0 (acumul + illustrates).
 
 olympus_world_state:
     - parent: olympus_gods
