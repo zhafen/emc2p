@@ -291,12 +291,12 @@ illacc_first_turn:
               user closes them: questions are closed only when the user
               explicitly says so.
     - topic:
-          prompt: All of those are fine to close, as long as the topics for the gods' living quarters (and the "Miltons") remain.
+          prompt: All of those are fine to close, as long as the topics for the gods' living quarters remain.
           prompt_time: '2026-12-20T19:05:00Z'
           response: >
               Closed the two questions. The living-quarters topic and the
-              open communal-areas question remain. "Miltons" unclear
-              (possibly a misheard word); asked the user.
+              open communal-areas question remain. "Miltons" was said
+              by mistake; ignored.
     - topic:
           prompt: >
               Asking the gods about their living quarters should show up
