@@ -47,6 +47,9 @@ Every turn that raises a topic or answers a question:
              answer: null                           # filled when answered
              status: open                           # -> answered
    ```
+   Close a question (`status: answered`) only when the user explicitly
+   answers or closes it; one that later work seems to resolve stays open,
+   with that noted in its suggestion or a topic response.
 2. Commit and push that file (`git pull --no-rebase` first).
 3. Rebuild. Topics, from `emc2p/`:
    ```bash
