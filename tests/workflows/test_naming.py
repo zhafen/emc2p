@@ -47,8 +47,21 @@ def test_too_few_words_is_an_error():
 
 def test_name_guidelines_cover_the_agreed_criteria():
     criteria = " ".join(NameEntity(words=WORDS)(count=1, seed=0)["rating_guidelines"]["criteria"]).lower()
-    for word in ("pronounce", "distinct", "meaning", "brand", "unfortunate"):
-        assert word in criteria
+    for label in ("sounds good", "does not sound good", "overly serious", "slightly humorous",
+                  "meaning is makeable"):
+        assert label in criteria
+
+
+def test_names_are_scored_by_pros_minus_cons_and_select_names_entity_id():
+    ne = NameEntity(words=WORDS)
+    run = ne(count=2, seed=0)
+    assert run["rating_guidelines"]["scoring"] == "pros_cons"
+    a, b = run["options"][0]["id"], run["options"][1]["id"]
+    out = ne(ratings=[{"option_id": a, "pros": ["sounds good"], "cons": ["overly serious"]},
+                      {"option_id": b, "pros": ["sounds good", "meaning is makeable"]}])
+    assert [(o["id"], o["score"]) for o in out["ranked"]] == [(b, 2.0), (a, 0.0)]
+    assert out["ranked"][1]["cons"] == ["overly serious"]
+    assert "entity_id" in out["next"]
 
 
 def test_full_flow_with_hand_edited_name():
@@ -56,7 +69,7 @@ def test_full_flow_with_hand_edited_name():
     assert name_entity()["workflow"] == "name_entity"
     run = name_entity(count=3, seed=19)
     target = run["options"][1]
-    name_entity(ratings=[{"option_id": target["id"], "score": 8, "rationale": "Sounds like a god."}])
+    name_entity(ratings=[{"option_id": target["id"], "pros": ["sounds good"], "rationale": "Sounds like a god."}])
     out = name_entity(option_id=target["id"], entity_id="instes", name="Instes")
     sel = out["selection"]
     assert sel["name"] == "Instes" and sel["generated_name"] == target["name"] != "Instes"

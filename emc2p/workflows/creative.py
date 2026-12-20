@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import secrets
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import MISSING, dataclass, fields
 from typing import Any, ClassVar
 
 import numpy as np
@@ -121,8 +121,9 @@ class RateArgs:
     - how_parent: CreativeProcess.rate
     """
 
-    ratings: list = arg("One dict per rated option: {option_id, score, rationale}. "
-                        "score is a number on the scale given with the options; rationale is one short sentence.")
+    ratings: list = arg("One dict per rated option: {option_id, score, rationale}, or {option_id, pros, cons, "
+                        "rationale} when the guidelines' scoring is pros_cons (score = number of pros minus "
+                        "number of cons). rationale is one short sentence.")
     run_id: str | None = arg("The run the options came from; omit for the latest run.", None)
 
 
@@ -156,6 +157,7 @@ class CreativeProcess(WorkflowAction, ABC):
     purpose: ClassVar[str] = ("Draw options at random, rate each for fit against the guidelines, "
                               "then select the best fit.")
     score_scale: ClassVar[tuple[float, float]] = (1, 10)
+    scoring: ClassVar[str] = "scale"  # or "pros_cons": +1 per pro, -1 per con, no fixed scale
     steps: ClassVar[tuple[Step, ...]] = (
         Step("generate", "Draw a set of options at random, with guidelines for rating them.", GenerateArgs,
              "generate", "run_id, seed, options (each with an id), rating_guidelines, next"),
@@ -213,12 +215,17 @@ class CreativeProcess(WorkflowAction, ABC):
                "selection": None}
         self.store.save_run(run)
         lo, hi = self.score_scale
+        if self.scoring == "pros_cons":
+            how = {"scoring": "pros_cons", "rule": "+1 for every pro, -1 for every con; higher is better"}
+            form = "{option_id, pros: [...], cons: [...], rationale}"
+        else:
+            how = {"scale": {"min": lo, "max": hi, "higher_is_better": True}}
+            form = f"{{option_id, score ({lo}-{hi}), rationale}}"
         return {
             "run_id": run["run_id"], "seed": seed, "options": options,
-            "rating_guidelines": {"scale": {"min": lo, "max": hi, "higher_is_better": True},
-                                  "criteria": self.rating_guidelines()},
-            "next": (f"Rate every option against the criteria: call again with ratings=[{{option_id, score "
-                     f"({lo}-{hi}), rationale}}, ...] (run_id={run['run_id']!r} optional)."),
+            "rating_guidelines": {**how, "criteria": self.rating_guidelines()},
+            "next": (f"Rate every option against the criteria: call again with ratings=[{form}, ...] "
+                     f"(run_id={run['run_id']!r} optional)."),
         }
 
     def rate(self, args: RateArgs) -> dict:
@@ -233,21 +240,33 @@ class CreativeProcess(WorkflowAction, ABC):
         lo, hi = self.score_scale
         new = {}
         for r in args.ratings:
-            if not isinstance(r, dict) or not {"option_id", "score"} <= set(r):
-                raise ValueError(f"each rating needs option_id and score, got {r!r}")
-            oid, score = str(r["option_id"]), float(r["score"])
+            if self.scoring == "pros_cons":
+                if not isinstance(r, dict) or "option_id" not in r or not {"pros", "cons"} & set(r):
+                    raise ValueError(f"each rating needs option_id and pros and/or cons, got {r!r}")
+                pros, cons = [str(x) for x in r.get("pros", [])], [str(x) for x in r.get("cons", [])]
+                oid, score = str(r["option_id"]), float(len(pros) - len(cons))
+                rating = {"score": score, "pros": pros, "cons": cons}
+            else:
+                if not isinstance(r, dict) or not {"option_id", "score"} <= set(r):
+                    raise ValueError(f"each rating needs option_id and score, got {r!r}")
+                oid, score = str(r["option_id"]), float(r["score"])
+                if not lo <= score <= hi:
+                    raise ValueError(f"score {score} for {oid!r} is outside {lo}-{hi}")
+                rating = {"score": score}
             if oid not in known:
                 raise ValueError(f"unknown option_id {oid!r} in run {run['run_id']!r}")
-            if not lo <= score <= hi:
-                raise ValueError(f"score {score} for {oid!r} is outside {lo}-{hi}")
-            new[oid] = {"score": score, "rationale": str(r.get("rationale", ""))}
+            new[oid] = rating | {"rationale": str(r.get("rationale", ""))}
         run["ratings"].update(new)
         self.store.save_run(run)
         ranked = sorted((o | run["ratings"][o["id"]] for o in run["options"] if o["id"] in run["ratings"]),
                         key=lambda o: -o["score"])
         unrated = [o["id"] for o in run["options"] if o["id"] not in run["ratings"]]
+        sel = next(st for st in self.steps if st.name == "select")
+        extra = [f.name for f in fields(sel.args) if f.name not in ("option_id", "run_id")
+                 and f.default is MISSING and f.default_factory is MISSING]
+        plus = f", plus {', '.join(extra)}" if extra else ""
         nxt = (f"Select the best fit: call again with option_id={ranked[0]['id']!r} (the top score) or "
-               f"another option's id, plus any target the select step requires.") if ranked else "Rate options first."
+               f"another option's id{plus}.") if ranked else "Rate options first."
         if unrated:
             nxt = f"Unrated options remain ({', '.join(unrated)}); rate them too, or " + nxt[0].lower() + nxt[1:]
         return {"run_id": run["run_id"], "ranked": ranked, "unrated": unrated, "next": nxt}

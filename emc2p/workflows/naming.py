@@ -113,11 +113,11 @@ COMBINATION_RULES: dict[str, Callable[[str, str], str]] = {
 }
 
 NAME_GUIDELINES = [
-    "Pronounceability: easy to say aloud and to spell after hearing it once.",
-    "Distinctiveness: not easily confused with other names in the same world or with common words.",
-    "Fit: the source words' meanings (in any language) suit the entity being named.",
-    "No real person, brand, product or well-known fictional names.",
-    "No unfortunate or offensive meanings in common languages.",
+    "Sound: pro 'sounds good' if the name sounds good said aloud; otherwise con 'does not sound good'.",
+    "Tone: con 'overly serious' if the name is overly serious; pro 'slightly humorous' if it carries a "
+    "hint of humor. Neither if neutral.",
+    "Meaning: pro 'meaning is makeable' if meaning can be made out of the combination of the source "
+    "words, as a name for the entity. No con: a name without makeable meaning just earns no pro.",
 ]
 
 
@@ -165,6 +165,7 @@ class NameEntity(CreativeProcess):
     """
 
     name: ClassVar[str] = "name_entity"
+    scoring: ClassVar[str] = "pros_cons"
     purpose: ClassVar[str] = ("Name an entity: draw random word pairs and the names they blend into, rate each "
                               "name for fit against the guidelines, then give the best one to the entity.")
     steps: ClassVar[tuple[Step, ...]] = (
