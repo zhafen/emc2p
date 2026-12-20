@@ -213,6 +213,18 @@ god_personality_seeding:
               Appraiser, Instes the Builder-Devourer ("I keep a structure
               alive by eating it and rebuilding it"). New domain rule
               story_sim_rule_personality_from_namesake records the step.
+    - topic:
+          prompt: >
+              These are the gods' first memories, so none may be in the
+              past tense (at least one was about being taught); check and
+              make them present tense.
+          prompt_time: '2026-12-20T18:52:00Z'
+          response: >
+              Fixed (story-simulator 0a1d0c9): naming memories now read
+              "My name is X, from ..." (was "I was named"), and Dolris's
+              reads "Everything has a worth, and I am learning what each
+              thing is worth, and why." The domain rule now requires the
+              present tense for a first memory.
     - question:
           value: What does the name Instes mean to the user, and which personality option does it take?
           suggestion: Hear the user's readings first, then revise the held options (Instes colony / hollower / builder-devourer).
