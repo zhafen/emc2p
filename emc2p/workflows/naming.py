@@ -133,8 +133,11 @@ class NameGenerateArgs(GenerateArgs):
     - how_parent: NameEntity.make_options
     """
 
-    count: int = arg("How many word pairs to draw; each pair is offered through every combination rule.", 8)
+    count: int = arg("How many word pairs to draw; each pair is offered through every combination rule in "
+                     "rules.", 8)
     encoding: str = arg("tiktoken encoding whose vocabulary supplies the words.", "o200k_base")
+    rules: str | None = arg("Comma-separated combination rules to use (front_a_back_b, front_b_back_a, "
+                            "syllable_a_whole_b); omit for all. One rule gives exactly count options.", None)
 
 
 @dataclass(kw_only=True)
@@ -208,10 +211,15 @@ class NameEntity(CreativeProcess):
         words = list(self.word_list(args.encoding))
         if len(words) < 2 * args.count:
             raise ValueError(f"need at least {2 * args.count} words for count={args.count}, have {len(words)}")
+        names = [r.strip() for r in args.rules.split(",") if r.strip()] if args.rules else list(COMBINATION_RULES)
+        unknown = [r for r in names if r not in COMBINATION_RULES]
+        if unknown or not names:
+            raise ValueError(f"unknown rules {unknown}; choose from {', '.join(COMBINATION_RULES)}")
+        rules = {r: COMBINATION_RULES[r] for r in names}
         options = []
         for a, b in rng.choice(words, size=(args.count, 2), replace=False):
             a, b, seen = str(a), str(b), set()
-            for rule, combine in COMBINATION_RULES.items():
+            for rule, combine in rules.items():
                 name = combine(a, b)
                 if name not in seen:
                     seen.add(name)

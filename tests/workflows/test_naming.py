@@ -134,3 +134,12 @@ def test_taste_is_judged_directly_before_meaning_is_reasoned():
     first, then = g["rating_guidelines"]["procedure"][:2]
     assert "'direct'" in first and "without" in first and "'reasoned'" in then
     assert "procedure" in g["next"]
+
+
+def test_rules_limit_the_blends_so_count_is_exact():
+    ne = NameEntity(words=WORDS)
+    g = ne(count=2, seed=0, rules="front_a_back_b")
+    assert len(g["options"]) == 2 and {o["rule"] for o in g["options"]} == {"front_a_back_b"}
+    strip = lambda opts: [(o["words"], o["name"]) for o in opts]
+    assert strip(g["options"]) == strip(ne(count=2, seed=0)["options"][::3])
+    assert "unknown rules" in ne(count=2, seed=0, rules="nope")["error"]
