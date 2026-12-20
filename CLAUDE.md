@@ -66,7 +66,7 @@ when how data changed, and reuse the last one otherwise.
 ```bash
 uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
   topics.json - docs/manifest/discussions.yaml
-uv run python apps/entity_graph/build_registry_tree.py registry.json ../story-simulator/data/olympus
+uv run python apps/entity_graph/build_registry_tree.py registry.json ../story-simulator/data/illacc
 uv run python apps/infra_tower/build.py tower.html . ../iacs ../story-simulator --back "Topics=index.html"
 uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversation Topics" \
   "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json" \
@@ -74,7 +74,7 @@ uv run python apps/entity_graph/merge_views.py OUT.html "How Graph & Conversatio
 ```
 
 ``registry.json`` is the active story-simulator world save (the save dir
-passed in; currently ``data/olympus``) as of its current state, one node
+passed in; currently ``data/illacc``) as of its current state, one node
 per entity, with a component filter on its tab. Rebuild it whenever the
 world changed.
 

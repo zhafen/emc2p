@@ -62,9 +62,9 @@ Every turn that raises a topic or answers a question:
    World registry (the active story-simulator world save's current
    entities, with a component filter), tower and merge, from `emc2p/` (the
    tower is a tab that opens `tower.html`, published beside the page).
-   Pass the active save dir (currently `../story-simulator/data/olympus`):
+   Pass the active save dir (currently `../story-simulator/data/illacc`):
    ```bash
-   uv run python apps/entity_graph/build_registry_tree.py $SP/registry.json ../story-simulator/data/olympus
+   uv run python apps/entity_graph/build_registry_tree.py $SP/registry.json ../story-simulator/data/illacc
    uv run python apps/infra_tower/build.py $SP/tower.html . ../iacs ../story-simulator --back "Topics=index.html"
    uv run python apps/entity_graph/merge_views.py $SP/topics_page.html \
      "How Graph & Conversation Topics" "Conversation topics=$SP/topics.json" \
