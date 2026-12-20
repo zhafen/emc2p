@@ -300,3 +300,757 @@ agentic_workflows:
               to separate them.
           answer: null
           status: open
+
+# Component types for rated candidates (name_candidates below).
+pro:
+    - description: A point in a candidate's favor, under one rating guideline.
+    - component_type
+    - field:
+          value:
+              description: The pro, as the guideline words it (e.g. "sounds good").
+              type: str
+          target:
+              description: What the candidate is being judged for (e.g. world, home).
+              type: str
+              nullable: true
+con:
+    - description: A point against a candidate, under one rating guideline.
+    - component_type
+    - field:
+          value:
+              description: The con, as the guideline words it (e.g. "overly serious").
+              type: str
+          target:
+              description: What the candidate is being judged for (e.g. world, home).
+              type: str
+              nullable: true
+candidate_rating:
+    - description: A candidate's score (pros minus cons) and its rank among the candidates.
+    - component_type
+    - field:
+          value:
+              description: The score, +1 per pro and -1 per con.
+              type: float
+          rank:
+              description: Position among all candidates for the same target (1 is best; ties share a rank).
+              type: int
+          target:
+              description: What the candidate is being judged for (e.g. world, home).
+              type: str
+              nullable: true
+name_source:
+    - description: One source word a candidate name was blended from.
+    - component_type
+    - field:
+          word:
+              description: The source word, as the tokenizer gave it.
+              type: str
+          language:
+              description: The word's language, where known.
+              type: str
+              nullable: true
+          meaning:
+              description: The word's English meaning, where it differs from the word.
+              type: str
+              nullable: true
+
+name_candidates:
+    - parent: olympus_world_state
+    - topic:
+          prompt: List every world and home name candidate so far with its rating, rank, pros, cons and source words.
+          prompt_time: '2026-12-20T01:55:00Z'
+          response: >
+              One child per candidate (seeds 20-22), each with pro/con rows and a candidate_rating
+              (pros minus cons, with its rank) for the world and for the home, and a name_source row per
+              source word with its language and meaning where not English.
+
+name_candidate_glorting:
+    - parent: name_candidates
+    - description: "Glorting: glorious + inviting (name_entity seed 21)."
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: glorious
+          language: English
+    - name_source:
+          word: inviting
+          language: English
+
+name_candidate_prosate:
+    - parent: name_candidates
+    - description: "Prosate: prossimo + slate (name_entity seed 20)."
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: prossimo
+          language: Italian
+          meaning: next
+    - name_source:
+          word: slate
+          language: English
+
+name_candidate_roohul:
+    - parent: name_candidates
+    - description: "Roohul: rooted + juhul (name_entity seed 20)."
+    - candidate_rating:
+          value: 2
+          rank: 4
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: rooted
+          language: English
+    - name_source:
+          word: juhul
+          language: Estonian
+          meaning: in case of
+
+name_candidate_runanju:
+    - parent: name_candidates
+    - description: "Runanju: pitanju + runway (name_entity seed 22)."
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - candidate_rating:
+          value: 2
+          rank: 5
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - name_source:
+          word: pitanju
+          language: Serbo-Croatian
+          meaning: question, matter
+    - name_source:
+          word: runway
+          language: English
+
+name_candidate_wardefon:
+    - parent: name_candidates
+    - description: "Wardefon: wardrobe + telefon (name_entity seed 20)."
+    - candidate_rating:
+          value: 2
+          rank: 4
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - candidate_rating:
+          value: 3
+          rank: 1
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: wardrobe
+          language: English
+    - name_source:
+          word: telefon
+          language: German/Nordic
+          meaning: telephone
+
+name_candidate_gempar:
+    - parent: name_candidates
+    - description: "Gempar: separ + gemaak (name_entity seed 22)."
+    - candidate_rating:
+          value: 2
+          rank: 4
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - candidate_rating:
+          value: 2
+          rank: 5
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: separ
+          language: fragment
+          meaning: of separate
+    - name_source:
+          word: gemaak
+          language: Afrikaans
+          meaning: made
+
+name_candidate_strible:
+    - parent: name_candidates
+    - description: "Strible: doble + stripped (name_entity seed 22)."
+    - candidate_rating:
+          value: 2
+          rank: 4
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - candidate_rating:
+          value: 2
+          rank: 5
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - name_source:
+          word: doble
+          language: Spanish
+          meaning: double
+    - name_source:
+          word: stripped
+          language: English
+
+name_candidate_clorcaya:
+    - parent: name_candidates
+    - description: "Clorcaya: cloning + terpercaya (name_entity seed 21)."
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - candidate_rating:
+          value: 2
+          rank: 5
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - name_source:
+          word: cloning
+          language: English
+    - name_source:
+          word: terpercaya
+          language: Indonesian
+          meaning: trusted
+
+name_candidate_dereane:
+    - parent: name_candidates
+    - description: "Dereane: liyane + derechos (name_entity seed 22)."
+    - candidate_rating:
+          value: 2
+          rank: 4
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - name_source:
+          word: liyane
+          language: Javanese
+          meaning: other
+    - name_source:
+          word: derechos
+          language: Spanish
+          meaning: rights
+
+name_candidate_disseraum:
+    - parent: name_candidates
+    - description: "Disseraum: dissertations + traum (name_entity seed 20)."
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: overly serious
+          target: world
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - con:
+          value: overly serious
+          target: home
+    - name_source:
+          word: dissertations
+          language: English
+    - name_source:
+          word: traum
+          language: German
+          meaning: dream (Traum)
+
+name_candidate_endwing:
+    - parent: name_candidates
+    - description: "Endwing: endless + blowing (name_entity seed 22)."
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: overly serious
+          target: world
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - pro:
+          value: meaning is makeable
+          target: home
+    - con:
+          value: overly serious
+          target: home
+    - name_source:
+          word: endless
+          language: English
+    - name_source:
+          word: blowing
+          language: English
+
+name_candidate_maesai:
+    - parent: name_candidates
+    - description: "Maesai: maroc + selesai (name_entity seed 21)."
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: world
+    - pro:
+          value: sounds good
+          target: world
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: home
+    - pro:
+          value: sounds good
+          target: home
+    - name_source:
+          word: maroc
+          language: French
+          meaning: Morocco
+    - name_source:
+          word: selesai
+          language: Malay/Indonesian
+          meaning: finished
+
+name_candidate_bankues:
+    - parent: name_candidates
+    - description: "Bankues: bankrupt + neues (name_entity seed 21)."
+    - candidate_rating:
+          value: 1
+          rank: 9
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: 0
+          rank: 13
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: bankrupt
+          language: English
+    - name_source:
+          word: neues
+          language: German
+          meaning: new
+
+name_candidate_ehetible:
+    - parent: name_candidates
+    - description: "Ehetible: ehemal + deductible (name_entity seed 21)."
+    - candidate_rating:
+          value: 0
+          rank: 14
+          target: world
+    - pro:
+          value: slightly humorous
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: 0
+          rank: 13
+          target: home
+    - pro:
+          value: slightly humorous
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: ehemal
+          language: German fragment
+          meaning: of ehemalig, former
+    - name_source:
+          word: deductible
+          language: English
+
+name_candidate_avntud:
+    - parent: name_candidates
+    - description: "Avntud: avail + juventud (name_entity seed 20)."
+    - candidate_rating:
+          value: 0
+          rank: 14
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: avail
+          language: English
+    - name_source:
+          word: juventud
+          language: Spanish
+          meaning: youth
+
+name_candidate_geogrder:
+    - parent: name_candidates
+    - description: "Geogrder: geographic + zonder (name_entity seed 21)."
+    - candidate_rating:
+          value: 0
+          rank: 14
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: geographic
+          language: English
+    - name_source:
+          word: zonder
+          language: Dutch
+          meaning: without
+
+name_candidate_movimgetic:
+    - parent: name_candidates
+    - description: "Movimgetic: movimentos + energetic (name_entity seed 20)."
+    - candidate_rating:
+          value: 0
+          rank: 14
+          target: world
+    - pro:
+          value: meaning is makeable
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: movimentos
+          language: Portuguese
+          meaning: movements
+    - name_source:
+          word: energetic
+          language: English
+
+name_candidate_akmische:
+    - parent: name_candidates
+    - description: "Akmische: aking + economische (name_entity seed 21)."
+    - candidate_rating:
+          value: -1
+          rank: 18
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: aking
+          language: Tagalog
+          meaning: my
+    - name_source:
+          word: economische
+          language: Dutch
+          meaning: economic
+
+name_candidate_intnot:
+    - parent: name_candidates
+    - description: "Intnot: intense + hypnot (name_entity seed 21)."
+    - candidate_rating:
+          value: -1
+          rank: 18
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: intense
+          language: English
+    - name_source:
+          word: hypnot
+          language: fragment
+          meaning: of hypnotic
+
+name_candidate_opermbre:
+    - parent: name_candidates
+    - description: "Opermbre: setembre + operasyon (name_entity seed 22)."
+    - candidate_rating:
+          value: -1
+          rank: 18
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: setembre
+          language: Catalan
+          meaning: September
+    - name_source:
+          word: operasyon
+          language: Turkish
+          meaning: operation
+
+name_candidate_sintment:
+    - parent: name_candidates
+    - description: "Sintment: singer + investment (name_entity seed 20)."
+    - candidate_rating:
+          value: -1
+          rank: 18
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: singer
+          language: English
+    - name_source:
+          word: investment
+          language: English
+
+name_candidate_typrcept:
+    - parent: name_candidates
+    - description: "Typrcept: typical + intercept (name_entity seed 20)."
+    - candidate_rating:
+          value: -1
+          rank: 18
+          target: world
+    - con:
+          value: does not sound good
+          target: world
+    - candidate_rating:
+          value: -1
+          rank: 15
+          target: home
+    - con:
+          value: does not sound good
+          target: home
+    - name_source:
+          word: typical
+          language: English
+    - name_source:
+          word: intercept
+          language: English
+
+llm_reasoning:
+    - topic:
+          prompt: >
+              What is the terminology for an LLM answering yes/no directly
+              versus first generating "reasoning" text that then sits in
+              its context? How much does prompting for reasoning change
+              the decision, with or without reasoning guidelines, and is
+              reasoning of little use for matters of taste?
+          prompt_time: '2026-12-20T01:55:00Z'
+          response: >
+              Direct answering vs chain-of-thought (CoT) prompting; the
+              reasoning conditions the answer autoregressively, and spending
+              more generated tokens before answering is test-time compute
+              (reasoning models do this natively). Whether the stated
+              reasoning is the actual cause is CoT faithfulness; reasoning
+              written after the answer is post-hoc rationalization. CoT
+              changes answers mainly on multi-step math and logic; elsewhere
+              the gains are small and the answer is often fixed before the
+              reasoning. Rubric-guided reasoning mostly improves consistency
+              and agreement with the rubric's author. For taste, reasoning
+              can hurt, as verbal overshadowing does in people; split taste
+              criteria (judge directly) from checkable ones (reason).
