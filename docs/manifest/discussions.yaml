@@ -29,8 +29,8 @@ olympus_gods:
     - question:
           value: Which god details come next once names exist (memory storage shape, form component)?
           suggestion: Model each god as an entity with description, a stick_figure form and a memory log component, defined in builtins first.
-          answer: null
-          status: open
+          answer: Each god is an entity with description, a stick-figure form, name_source rows and a memory log (d15657b, 3bcd0f6); closed by the user.
+          status: answered
 
 god_name_generation:
     - parent: olympus_gods
@@ -291,6 +291,13 @@ illacc_first_turn:
               user closes them: questions are closed only when the user
               explicitly says so.
     - topic:
+          prompt: All of those are fine to close, as long as the topics for the gods' living quarters (and the "Miltons") remain.
+          prompt_time: '2026-12-20T19:05:00Z'
+          response: >
+              Closed the two questions. The living-quarters topic and the
+              open communal-areas question remain. "Miltons" unclear
+              (possibly a misheard word); asked the user.
+    - topic:
           prompt: >
               Asking the gods about their living quarters should show up
               as a topic; it was blocked.
@@ -487,8 +494,8 @@ agentic_workflows:
               a world that runs on questions, and Wardefon for the home, a
               wardrobe you phone the gods from), or add a fourth guideline
               to separate them.
-          answer: null
-          status: open
+          answer: "Picked by hand: Illacc for the world (8e05acd) and Relere for the home (e5e45d1); closed by the user."
+          status: answered
 
 # Component types for rated candidates (name_candidates below).
 pro:
