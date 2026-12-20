@@ -213,8 +213,11 @@ registry_viewer_tab:
     - question:
           value: Which name should the gods' home take in place of Olympus?
           suggestion: Prosate (prossimo + slate, "next" + a clean slate) fits a home where a world begins.
-          answer: null
-          status: open
+          answer: >
+              Relere (relato "story" + there, seed 25): the olympus entity
+              is now relere, with its name sources, and the gods reside at
+              Relere (story-simulator, data/illacc).
+          status: answered
     - topic:
           prompt: Include the original words that inspired each name as components too.
           prompt_time: '2026-12-19T17:05:00Z'
