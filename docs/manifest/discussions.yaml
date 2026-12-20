@@ -1117,3 +1117,13 @@ llm_reasoning:
               so their agreement is not independent evidence. Taste
               verdicts from the model are a weak signal; the player's
               taste is the authority on sound.
+    - topic:
+          prompt: >
+              The direct-before-reasoned rating procedure showed no
+              benefit; undo it to keep the beginning simple, recording its
+              history where history is kept.
+          prompt_time: '2026-12-20T03:50:00Z'
+          response: >
+              Reverted (emc2p a293a4e, keeping the later rules argument);
+              the story is in docs/manifest/history.yaml as
+              project_history.creative_rating_direct_before_reasoned_tried_and_reverted.
