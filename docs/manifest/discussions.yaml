@@ -203,11 +203,21 @@ god_personality_seeding:
               "I was taught that everything has a worth. I want to learn
               what each thing is worth, and why." Held until all four
               are chosen.
+    - topic:
+          prompt: Instes takes the builder-devourer.
+          prompt_time: '2026-12-20T18:50:00Z'
+          response: >
+              All four personalities written as each god's second memory
+              in data/illacc (story-simulator 24bcea0): Owzek the
+              Guarantor, Anhes the Seeker of Cohesion, Dolris the
+              Appraiser, Instes the Builder-Devourer ("I keep a structure
+              alive by eating it and rebuilding it"). New domain rule
+              story_sim_rule_personality_from_namesake records the step.
     - question:
           value: What does the name Instes mean to the user, and which personality option does it take?
           suggestion: Hear the user's readings first, then revise the held options (Instes colony / hollower / builder-devourer).
-          answer: null
-          status: open
+          answer: Builder-Devourer.
+          status: answered
 
 registry_viewer_tab:
     - parent: olympus_world_state
