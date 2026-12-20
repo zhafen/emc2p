@@ -142,6 +142,16 @@ god_name_generation:
               24: 1. Weagai +3 (sounds good, slightly humorous, memorable),
               2. Argumstore +2 (memorable added), 3. Gesaarden +1 (not
               memorable), 4. Acutrates -1 (not memorable).
+    - topic:
+          prompt: Illacc is the world name. Generate 4 for the pantheon location.
+          prompt_time: '2026-12-20T04:10:00Z'
+          response: >
+              Seed 25, 4 pairs, front_a_back_b, rated for the home: 1.
+              Relere +3 (relato "story" + there; sounds good, meaning,
+              memorable), 2. Formuserv +2 (formulaire "form" + preserv: a
+              divine forms office; humorous, meaning, memorable; does not
+              sound good), 3. Partnektu -1 (partnerships + waktu "time"),
+              4. Topctifs -1 (toplant "meeting" + objectifs "objectives").
 
 olympus_world_state:
     - parent: olympus_gods
@@ -195,8 +205,11 @@ registry_viewer_tab:
     - question:
           value: Which drawn name should the world as a whole take?
           suggestion: Pick after the home, from the remaining pool.
-          answer: null
-          status: open
+          answer: >
+              Illacc (illustrates + accumulates), hand-shortened from
+              Acutrates (seed 24). Added as the world entity illacc and
+              the save renamed to story-simulator data/illacc (8e05acd).
+          status: answered
     - question:
           value: Which name should the gods' home take in place of Olympus?
           suggestion: Prosate (prossimo + slate, "next" + a clean slate) fits a home where a world begins.
