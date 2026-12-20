@@ -265,3 +265,14 @@ agentic_workflows:
               hand-edited name override, optional registrar write of name
               and name_source). tiktoken is an optional extra. Runs and
               ratings are in memory only so far.
+    - topic:
+          prompt: Use the new name_entity tool to suggest some names.
+          prompt_time: '2026-12-20T00:00:00Z'
+          response: >
+              First real run (seed 22, 8 pairs, 24 options), rated by
+              Claude against the guidelines: Endwing 8 (endless +
+              blowing), Gempar 7 (gemaak + separ), Dereane 7 (liyane +
+              derechos), Runanju 6, Opermbre 5, Strible 5. Suggested
+              Endwing for the world and Gempar or Dereane for the home.
+              Gap found: rate's next instruction says "plus any target
+              the select step requires" instead of naming entity_id.
