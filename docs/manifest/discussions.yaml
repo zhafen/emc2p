@@ -287,6 +287,25 @@ illacc_first_turn:
               Three questions were still marked open; all had been
               resolved by later work and are now closed with their
               answers. None remain open.
+    - topic:
+          prompt: >
+              Asking the gods about their living quarters should show up
+              as a topic; it was blocked.
+          prompt_time: '2026-12-20T19:03:00Z'
+          response: >
+              It is this topic (illacc_first_turn, under olympus_gods). It
+              was blocked only on involved_entity; that is fixed and the
+              event is recorded as complete. The next step, communal
+              areas, is the open question below.
+    - question:
+          value: What communal areas should Relere have, now that each god has described their own portion?
+          suggestion: >
+              Review the gods' answers first, then ask the gods together,
+              as the next event, which shared spaces they want, building
+              on the links they already proposed (Owzek's plank bridges
+              to each neighbor, Anhes's threads joining places).
+          answer: null
+          status: open
 
 registry_viewer_tab:
     - parent: olympus_world_state
