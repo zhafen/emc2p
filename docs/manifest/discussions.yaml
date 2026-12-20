@@ -276,3 +276,27 @@ agentic_workflows:
               Endwing for the world and Gempar or Dereane for the home.
               Gap found: rate's next instruction says "plus any target
               the select step requires" instead of naming entity_id.
+    - topic:
+          prompt: >
+              Add name rating guidelines (pro "sounds good" / con "does
+              not sound good"; con "overly serious" / pro "slightly
+              humorous"; pro "meaning is makeable"), attach pros and cons
+              to every candidate so far, separately for the world and the
+              pantheon location, and score +1 per pro, -1 per con.
+          prompt_time: '2026-12-20T00:15:00Z'
+          response: >
+              name_entity now scores by pros minus cons with exactly those
+              guidelines (emc2p 2784461; rate's next instruction also names
+              entity_id now). Rated all 22 candidates through the tool.
+              World: Prosate, Glorting, Runanju tie at +3. Home: Prosate,
+              Wardefon, Roohul, Glorting tie at +3. The guidelines cap a
+              name at +3, so ties at the top are likely.
+    - question:
+          value: How should the ties at +3 be broken for the world and the home?
+          suggestion: >
+              Pick by hand among the tied names (e.g. Runanju for the world,
+              a world that runs on questions, and Wardefon for the home, a
+              wardrobe you phone the gods from), or add a fourth guideline
+              to separate them.
+          answer: null
+          status: open
