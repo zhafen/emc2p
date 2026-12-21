@@ -343,6 +343,66 @@ god_space_design:
               one per neighbor, for the bridges. Wants to sit between
               the other three but defers to them; unsure about windows.
               To be written to the registry once the design settles.
+    - topic:
+          prompt: >
+              Sidestep: design each god's appearance first, which also sets
+              the pixel-art scale. Start fresh with Owzek (new subagent,
+              appearance first, living quarters later).
+          prompt_time: '2026-12-20T22:00:00Z'
+          response: >
+              Fresh Owzek (Fable subagent a46e392fd1542d276): 1.8 m,
+              slate-grey skin, bald, long ink-blue sleeveless coat with
+              brass clasps, cream tunic and trousers, bare feet, a brass
+              chain with one link per promise, red ledger and brass stylus.
+              Saved to the registry (description, form, sprite, memory;
+              story-simulator 2026-12-21).
+    - topic:
+          prompt: >
+              Draw base body sprites; after many rounds, settle on flat,
+              unshaded chibi sprites inspired by old Final Fantasy field
+              sprites, coloured with the Lospec Apollo palette.
+          prompt_time: '2026-12-21T03:00:00Z'
+          response: >
+              A person is about 20 x 28 px (16 px per metre). Owzek's
+              chosen design is variant C (ledger raised), drawn front, side
+              and back. Scripts in story-simulator scripts/sprite_drafts/.
+    - topic:
+          prompt: >
+              Redraw Owzek's proposed lodging at that scale in Owzek's
+              colours, and host it in a phone-friendly viewer where tapping
+              an object shows what it is.
+          prompt_time: '2026-12-21T05:05:00Z'
+          response: >
+              Drawn (owzek_lodging.py) and hosted as the "Owzek's
+              counting-house" artifact (story-simulator
+              apps/owzek_viewer). The layout is still the old Owzek's;
+              the fresh Owzek's living-quarters talk was skipped when the
+              user moved on to the next god.
+    - topic:
+          prompt: Move on to the next god.
+          prompt_time: '2026-12-21T05:12:00Z'
+          response: >
+              Owzek closed out (appearance saved). Anhes next: a fresh
+              Fable subagent, appearance first.
+
+god_demographics:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Randomly sample the gods' genders and sexual orientations
+              from Gen Z-like distributions; save the distributions as
+              reference data.
+          prompt_time: '2026-12-20T21:00:00Z'
+          response: >
+              Reference data in story-simulator
+              docs/research/data/character_demographics.yaml: gender man
+              0.40, woman 0.40, nonbinary 0.10, transgender 0.10;
+              orientation straight 0.50, bisexual 0.20, gay/lesbian 0.20,
+              asexual 0.10. For the gods only, no two share a category.
+              Gods are born as their gender (Relere is an ideal state).
+              Result: Owzek nonbinary, asexual; Anhes man, straight;
+              Dolris woman, straight; Instes woman, bisexual. Draws (seeds
+              2026-2030) recorded in the gender component's description.
 
 registry_viewer_tab:
     - parent: olympus_world_state
