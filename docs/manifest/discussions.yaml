@@ -595,6 +595,17 @@ god_space_design:
               (earnest, searching); Dolris her right brow raised
               (appraising; her eyes went back to 4 px to make room); Instes
               angled down to the centre (intent, hungry). Drafts only.
+    - topic:
+          prompt: >
+              500 m is smaller than pictured: no mountain. Instead one
+              enormous stone tablet with the code tablets embedded in it as
+              smaller tablets, and every floor a floor a human can stand on.
+          prompt_time: '2026-12-21T20:05:00Z'
+          response: >
+              In progress: a subagent retires the mountain and cliff, adds
+              relere_great_tablet framing the three code tablets, gives each
+              tier a walkable floor with stairs between them, updates the
+              domain rule, and redraws the viewer.
 
 god_demographics:
     - parent: illacc_first_turn
