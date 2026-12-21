@@ -1855,3 +1855,19 @@ cairn_playtest:
               four gods' front/side/back on the new base (d35c419); sheet
               shown, not yet in the registry or viewer -- asked whether to
               put them in.
+    - topic:
+          prompt: >
+              Less floofy base hair; load Owzek in the editor; gods need both
+              left and right sides; a "save all" that exposes working
+              versions without overwriting recorded ones.
+          prompt_time: '2026-12-21T23:05:00Z'
+          response: >
+              Base hair saved (81efd3a). Owzek's front saved from the user's
+              edit (3629b08). A subagent drew a left-facing side per god and
+              fixed Owzek's right side and back to the new front (c159dde).
+              The Pixel Editor now loads Base and all four gods in front,
+              left, right and back (4f148b6), and a "Save all for Claude"
+              button writes each changed working copy to the artifact's db
+              (working/<who>-<view>, owner-only) without touching the saved
+              sprites or the browser's working copies (cde98c9). Not yet
+              tested end to end in the user's browser.
