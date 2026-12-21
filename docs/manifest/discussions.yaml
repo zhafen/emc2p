@@ -539,9 +539,12 @@ god_space_design:
               not identical to before but with the same end characteristics.
           prompt_time: '2026-12-21T19:30:00Z'
           response: >
-              Waiting on the edited sprite: the editor keeps it only in the
-              user's browser, so it has to be pasted back with "Copy sprite
-              text".
+              The pasted front is saved as the base (story-simulator
+              caa4d8a, scripts/sprite_drafts/base_template.py): no outlines,
+              parts split by a darker mid-tone, brows, no mouth. A side view
+              facing right was drawn from it in that style. A subagent is
+              redrawing the four gods' fronts from the base as drafts, kept
+              out of the registry until reviewed.
 
 god_demographics:
     - parent: illacc_first_turn
