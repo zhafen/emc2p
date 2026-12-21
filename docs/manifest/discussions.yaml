@@ -416,6 +416,21 @@ god_space_design:
               an overview map in the viewer, natural object names, a cast
               lineup.
 
+    - topic:
+          prompt: >
+              Never draw from a pure top-down view: redraw the rooms from a
+              little in front and above, like Owzek's hall. And have a
+              subagent quickly draft some music for Owzek.
+          prompt_time: '2026-12-21T05:40:00Z'
+          response: >
+              Anhes's, Dolris's and Instes's rooms redrawn in a 3/4 view with
+              shared helpers (story-simulator scripts/sprite_drafts/room3q.py:
+              16 px per metre of floor, 11 px per metre of height); the rule is
+              in the sprite drafts' style rules and the viewer uses the new
+              art. A subagent sketched a 40 s chiptune theme for Owzek (D
+              minor, 96 BPM, AABA; walking bass like counting coins, pen-tick
+              percussion, F major bridge), scripts/music_drafts/owzek_theme.py.
+
 god_demographics:
     - parent: illacc_first_turn
     - topic:
