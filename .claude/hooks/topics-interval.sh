@@ -17,7 +17,11 @@ transcript=$(echo "$payload" | jq -r '.transcript_path // empty')
 [[ -n "$transcript" && -f "$transcript" ]] || exit 0
 grep -qE '"skill" *: *"orchestrate"|<command-name>/?orchestrate</command-name>' "$transcript" || exit 0
 
-page="$(echo "$payload" | jq -r '.scratchpad_dir // empty')/topics_page.html"
+sp=$(echo "$payload" | jq -r '.scratchpad_dir // empty')
+# The Stop payload may carry no scratchpad_dir: then use the newest page
+# under any session scratchpad.
+if [[ -n "$sp" ]]; then page="$sp/topics_page.html"
+else page=$(ls -t /tmp/claude-*/s/*/scratchpad/topics_page.html 2>/dev/null | head -1); fi
 [[ -f "$page" ]] || exit 0
 
 age=$(( $(date +%s) - $(stat -c %Y "$page" 2>/dev/null || stat -f %m "$page") ))

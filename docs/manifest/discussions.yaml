@@ -602,10 +602,11 @@ god_space_design:
               smaller tablets, and every floor a floor a human can stand on.
           prompt_time: '2026-12-21T20:05:00Z'
           response: >
-              In progress: a subagent retires the mountain and cliff, adds
-              relere_great_tablet framing the three code tablets, gives each
-              tier a walkable floor with stairs between them, updates the
-              domain rule, and redraws the viewer.
+              Done (story-simulator 911624b, f3b67d0): the mountain and cliff
+              are retired; relere_great_tablet (500 x 60 x 720 m) frames the
+              three code tablets; 16 walkable 3 m gallery floors with
+              parapets and stairs between tiers; domain rule
+              story_sim_rule_floors_walkable_at_human_scale; viewer redrawn.
     - topic:
           prompt: >
               Voice session while playing Minecraft: pause per-turn topic
@@ -618,6 +619,29 @@ god_space_design:
               republish. Typed sessions refresh every turn so it stays
               quiet there. The orchestrate skill notes the voice-mode
               cadence. Tests first (5 pass).
+    - topic:
+          prompt: The topics hook should have fired by now; update the topics.
+          prompt_time: '2026-12-21T20:55:00Z'
+          response: >
+              It never ran: this session's project is /home/user, so only
+              the user-level ~/.claude/settings.json Stop hooks load, and it
+              wired only the iacs check-in. The topics hook is now added
+              there too, and falls back to the newest scratchpad
+              topics_page.html when the Stop payload carries no
+              scratchpad_dir. Tested by hand against this session: it
+              blocks with the update prompt (page 34 min stale).
+    - topic:
+          prompt: >
+              Update the Relere image to use the newest front sprites; have
+              a subagent draw side and back views for the base and all the
+              gods in the same style.
+          prompt_time: '2026-12-21T20:48:00Z'
+          response: >
+              The four gods' registry sprites are now the base-style fronts
+              with brows, and Owzek's description says dark plum tunic
+              (story-simulator 15f32d5); Relere viewer updated. Side and
+              back views: a subagent is drawing them as drafts, out of the
+              registry until reviewed.
 
 god_demographics:
     - parent: illacc_first_turn
@@ -1638,3 +1662,42 @@ merge_to_main:
               passed test and was merged (main 9b7c6f0). Both repos' main now
               hold this work.
           status: answered
+
+cairn_playtest:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Test how the world's mortals move about and form
+              civilizations: place characters somewhere for an adventure.
+          prompt_time: '2026-12-21T20:20:00Z'
+          response: >
+              Mortals live beyond Relere (domain rule
+              story_sim_rule_mortals_live_beyond_relere). Pisloop, a river
+              hamlet at (20000, -15000), seeded with Obrad, Celets and Hofon
+              and an open event (story-simulator 225ff6e).
+    - topic:
+          prompt: >
+              Use an open-source ruleset and a human-written, free published
+              adventure, played by a party of agents.
+          prompt_time: '2026-12-21T20:30:00Z'
+          response: >
+              Cairn 2e with "Trouble in Twin Lakes" (both CC-BY-SA, Yochai
+              Gal). Kit in story-simulator playtests/cairn_twin_lakes
+              (7992fd7). The party is four rolled Cairn characters (Patch,
+              Mireille, Ebon, Hester), traditional Cairn rather than the
+              Pisloop villagers. The Warden (this session) rolls all dice;
+              each player is an Opus subagent that sees only the player
+              rules and its own sheet.
+    - topic:
+          prompt: Run round 1, and update the topics every round of the game.
+          prompt_time: '2026-12-21T20:55:00Z'
+          response: >
+              Round 1 (Day 1, afternoon): the Cities' wagon sits unused a
+              week with no tithe chest; Flavia says Aldra vanished mid-count
+              two weeks ago, pendant of Rivulus gone; his ledger stops
+              mid-column; a rat leads to the west window; below it the
+              Inn's chained trapdoor shows many heavy boot prints and an
+              older broad set following them. Plan: drinks at the Inn at
+              three, cut the chain after dark. From now on the topics page,
+              the registry tab and the viewers are refreshed at the end of
+              every round.
