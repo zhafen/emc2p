@@ -1701,3 +1701,18 @@ cairn_playtest:
               three, cut the chain after dark. From now on the topics page,
               the registry tab and the viewers are refreshed at the end of
               every round.
+    - topic:
+          prompt: Save the side and back views to the registry and the Relere viewer; then run round 2.
+          prompt_time: '2026-12-21T21:00:00Z'
+          response: >
+              The gods' sprites gain side and back views (sprite component
+              grows optional side/back fields; story-simulator 57375b5,
+              459be9e); tapping a god in the Relere viewer shows the
+              turnaround. Round 2 (Day 1, three o'clock, the Inn): Reeve
+              Trellis has rope-chafed hands and alley dirt on his boots,
+              refuses Hester the cellar and calls the hatch a delivery chute,
+              then locks himself in his office. Drum (paid 16gp) saw a
+              stranger swallowed by the ground at Deadmill's south door a
+              week ago. Jandy's room is untouched but his satchel is gone.
+              Mireille took the shuttered room; she and Ebon are out of gold.
+              Transcript in playtests/cairn_twin_lakes/transcript.md.
