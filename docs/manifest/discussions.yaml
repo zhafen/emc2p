@@ -1716,3 +1716,16 @@ cairn_playtest:
               week ago. Jandy's room is untouched but his satchel is gone.
               Mireille took the shuttered room; she and Ebon are out of gold.
               Transcript in playtests/cairn_twin_lakes/transcript.md.
+    - topic:
+          prompt: >
+              The Warden is telling the players everything. Start fresh with
+              the same characters; players drive, the Warden answers only
+              when prompted.
+          prompt_time: '2026-12-21T21:08:00Z'
+          response: >
+              Restarted as take 2 with fresh player agents (take 1 kept as
+              transcript_take1.md); the reveal-on-request rule is in the
+              playtest README. Round 1: Flavia at the shop; Aldra vanished
+              mid-count two weeks ago with his boots and coat; 870gp and the
+              half-finished ledger in the locked drawer; a painting of a
+              lake god; windows latched, the west pair facing the Inn.
