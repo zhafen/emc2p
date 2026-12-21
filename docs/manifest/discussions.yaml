@@ -454,6 +454,27 @@ god_space_design:
               seven tiers (one per Python file, tiered by import depth,
               across emc2p, iacs and story-simulator), plus the
               provisional room layout. Replies are relayed word for word.
+    - topic:
+          prompt: >
+              Use Opus for Instes (Fable credits ran out). After her turn,
+              compute the Towers' size assuming each line of code spans
+              roughly an arm's width.
+          prompt_time: '2026-12-21T15:00:00Z'
+          response: >
+              Round one: Owzek 1,400 m tall / 600 m wide, 200 m away;
+              Anhes, Dolris and Instes (on Opus) 2,100 m / 900 m, 500 m
+              away; Instes adds that the Towers keep growing (bottom tier
+              eaten, new tier laid on top). Agreed: central 20 x 20 m
+              commons with a table for four (Owzek west, Anhes north, Dolris
+              south, Instes east), a path north to a 30 m reading ground,
+              Dolris's weighing stone and Instes's 10 m salvage yard.
+              Computed from the tower's data (emc2p is the bottom level;
+              iacs and story-simulator stand on it side by side). If a
+              typical 72-character line is 1.8 m long (an arm span) and line
+              pitch is two character widths: about 510 m tall, base 61 m,
+              upper level about 310 m wide. If instead each line is 1.8 m
+              tall: about 18.4 km tall, base 2.2 km, upper level about 11 km
+              wide.
 
 god_demographics:
     - parent: illacc_first_turn
