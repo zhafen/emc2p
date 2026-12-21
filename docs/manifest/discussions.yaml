@@ -1795,3 +1795,15 @@ cairn_playtest:
               west pair look straight down on the hatch. One Warden slip:
               Mireille's prompt put the stable on the alley side; corrected,
               no effect. Each turn is now relayed as it finishes.
+    - topic:
+          prompt: Start round 5 of take 3.
+          prompt_time: '2026-12-21T21:41:00Z'
+          response: >
+              Round 5 (three o'clock): Flavia says the hatch is the Inn's
+              cellar, the Reeve's, and she has heard boots there some nights;
+              the Inn's boy says the wagon is Jandy's, who wandered off on
+              foot a week ago, and for 2gp that the hatch lock is the
+              Reeve's; he wants 15gp for what he saw. Ebon repeated his
+              round-4 action because his prompts never carried the answer
+              to his own turn: logged as a known problem on the playtest,
+              and every prompt now opens with the player's own last result.
