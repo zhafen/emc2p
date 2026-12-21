@@ -1871,3 +1871,16 @@ cairn_playtest:
               (working/<who>-<view>, owner-only) without touching the saved
               sprites or the browser's working copies (cde98c9). Not yet
               tested end to end in the user's browser.
+    - topic:
+          prompt: >
+              Held items now sit on the inside; update Dolris's and Instes's
+              sides and back to match the fronts without overriding other
+              edits (Instes's hair). The editor still showed old versions.
+          prompt_time: '2026-12-21T23:16:00Z'
+          response: >
+              Save all worked (14 working copies read from the db). A
+              subagent saved all 14 exactly as drawn (ceadba1) and moved the
+              balance and trowel inside on the sides and backs (86c6a9d);
+              Dolris's right-side post, removed by accident, was restored.
+              The editor now opens a newer saved sprite over a stale browser
+              copy, keeping the old copy one Undo away (9dcae7d).
