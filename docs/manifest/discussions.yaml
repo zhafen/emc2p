@@ -321,8 +321,8 @@ illacc_first_turn:
               as the next event, which shared spaces they want, building
               on the links they already proposed (Owzek's plank bridges
               to each neighbor, Anhes's threads joining places).
-          answer: null
-          status: open
+          answer: Settled by the commons council (gods_agree_the_commons); closed by the user.
+          status: closed
 
 god_space_design:
     - parent: illacc_first_turn
