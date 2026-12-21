@@ -1773,3 +1773,13 @@ cairn_playtest:
               its horse tended; Ebon was let upstairs (the coins were left
               half counted); Hester found the painting of a figure in a robe
               with three wavy lines is new, with nothing behind it.
+    - topic:
+          prompt: Keep going (take 3 round 3).
+          prompt_time: '2026-12-21T21:31:00Z'
+          response: >
+              Round 3: the painting is Rivulus, the river god; Aldra was a
+              devout Tideborn and wore the same three-line mark on a
+              pendant. The Cities wagon hides nothing and hasn't moved in a
+              week. Flavia unlocked the desk: coins and a ledger whose last
+              tally stops mid-column, with ordinary trade before it. All
+              four kept to one action and two questions.
