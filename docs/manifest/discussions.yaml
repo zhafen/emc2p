@@ -571,7 +571,12 @@ god_space_design:
               parts split by a darker mid-tone, brows, no mouth. A side view
               facing right was drawn from it in that style. A subagent is
               redrawing the four gods' fronts from the base as drafts, kept
-              out of the registry until reviewed.
+              out of the registry until reviewed. Done (story-simulator
+              700eb2b, scripts/sprite_drafts/gods_from_base.py): each god on
+              the base body, their own mid-tone in place of outlines, held
+              and worn items on their sides; Dolris's bun is left to the
+              side and back views, since every front try read as a bun on
+              top. Awaiting review before saving to the registry.
 
 god_demographics:
     - parent: illacc_first_turn
