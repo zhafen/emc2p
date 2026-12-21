@@ -577,6 +577,16 @@ god_space_design:
               and worn items on their sides; Dolris's bun is left to the
               side and back views, since every front try read as a bun on
               top. Awaiting review before saving to the registry.
+    - topic:
+          prompt: >
+              Owzek reads as a grey head on pale arms with grey gloves:
+              change the cream tunic.
+          prompt_time: '2026-12-21T19:50:00Z'
+          response: >
+              Tunic and trousers are now dark plum (#4d2b32) under the
+              ink-blue coat, so the arms read as sleeves and the slate hands
+              match the head. Still a draft; the registry description
+              ("cream tunic") changes when the sprites are saved.
 
 god_demographics:
     - parent: illacc_first_turn
