@@ -542,6 +542,14 @@ god_space_design:
           answer: null
           status: open
     - topic:
+          prompt: No session wrap-ups when using /orchestrate; turn the check-in hook off when orchestrate is used.
+          prompt_time: '2026-12-21T19:40:00Z'
+          response: >
+              iacs's Stop hook .claude/hooks/session-checkin.sh now exits
+              quietly when the session transcript shows the orchestrate
+              skill (Skill tool or typed /orchestrate); other sessions keep
+              their check-ins. Tests added first (11 pass); iacs c412a56.
+    - topic:
           prompt: The pixel editor's "Reset to template" asks a question and does not work; make it work.
           prompt_time: '2026-12-21T19:20:00Z'
           response: >
