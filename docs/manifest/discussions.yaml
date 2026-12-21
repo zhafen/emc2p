@@ -1884,3 +1884,14 @@ cairn_playtest:
               Dolris's right-side post, removed by accident, was restored.
               The editor now opens a newer saved sprite over a stale browser
               copy, keeping the old copy one Undo away (9dcae7d).
+    - topic:
+          prompt: >
+              Dolris's back had a floating scale; show before/after for the
+              base and each god; update the registry and the Relere viewer.
+          prompt_time: '2026-12-21T23:21:00Z'
+          response: >
+              Dolris's back scale reconnected with one beam pixel (2a527f2).
+              Before/after sheet shown. The sprite component gained a
+              nullable left field (left-facing side); the four gods' sprites
+              went in at time 3.0 with front, left, right and back, and the
+              Relere viewer's card shows all four views (790161e).
