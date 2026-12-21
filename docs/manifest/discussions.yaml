@@ -431,6 +431,14 @@ god_space_design:
               minor, 96 BPM, AABA; walking bass like counting coins, pen-tick
               percussion, F major bridge), scripts/music_drafts/owzek_theme.py.
 
+    - topic:
+          prompt: Bigger eyes; enlarge the small ones.
+          prompt_time: '2026-12-21T05:46:00Z'
+          response: >
+              Dolris's and Instes's 2 px dot eyes became the same 4 px tall
+              eyes as Owzek's and Anhes's, in every view; sprites,
+              descriptions, rooms and viewer updated.
+
 god_demographics:
     - parent: illacc_first_turn
     - topic:
