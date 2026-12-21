@@ -385,6 +385,37 @@ god_space_design:
               Owzek closed out (appearance saved). Anhes next: a fresh
               Fable subagent, appearance first.
 
+    - topic:
+          prompt: >
+              Anhes: appearance first, then his room; save his look and room,
+              and make the tappable viewer general for every room.
+          prompt_time: '2026-12-21T05:14:00Z'
+          response: >
+              Anhes (fresh Fable subagent): warm brown skin, indigo hair with
+              one gold streak, violet-indigo robe with a gold cord, gold
+              thread on his left wrist. Room: round, 8 m, no walls, a ring of
+              24 gold posts and one thread, a spiral to the Knot Stone, a
+              Loom, Thread Basket, Gathering Bench and Sleeping Mat. Saved to
+              the registry; placed for now north of Owzek's hall. The Owzek
+              page became the general "Relere viewer"
+              (story-simulator scripts/build_world_viewer.py).
+    - topic:
+          prompt: >
+              Do the remaining gods (Dolris, Instes) at once and review as a
+              batch; then a general polish round.
+          prompt_time: '2026-12-21T05:27:00Z'
+          response: >
+              Dolris (verdigris-blue dress, wine-red bun at the back, hand
+              balance; 6 x 5 m weighing room with low walls) and Instes
+              (cream skin, rust bob, moss-green smock, trowel; hexagonal
+              never-finished cell around the Mound) saved with their rooms,
+              placed for now south and east of Owzek's hall. Dolris changed
+              from green so as not to match Instes. Style rules recorded in
+              scripts/sprite_drafts/README.md: no mouths, side views drawn
+              separately, nothing over a limb's outline. Polish: room floors,
+              an overview map in the viewer, natural object names, a cast
+              lineup.
+
 god_demographics:
     - parent: illacc_first_turn
     - topic:
