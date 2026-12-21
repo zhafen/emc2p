@@ -489,6 +489,23 @@ god_space_design:
               kept in the browser. The base template
               (scripts/sprite_drafts/base_template.py) is Instes's front
               body in Apollo greys without the trowel.
+    - topic:
+          prompt: Give the gods the 510 m figure for round two.
+          prompt_time: '2026-12-21T17:30:00Z'
+          response: >
+              Fable credits ran out, so all four gods spoke through Opus
+              stand-ins briefed from their registry entries. Each withdrew
+              2,100 m as unmeasured. Agreed: Towers about 510 m, nearest
+              edge 500 m north; path north from behind Anhes's Loom;
+              reading ground moved past the upper towers' overhang, about
+              130 m from the Towers' centre, with Instes's salvage yard
+              beside it; commons, table and Dolris's weighing stone
+              unchanged. New: Owzek keeps a shelf for what the two upper
+              towers owe the oldest (emc2p); Anhes ties a gold thread from
+              it to that tower's base; Dolris hangs a blank tag on it;
+              Instes would widen the old base with a new ring of beams
+              rather than eat it, entered as repayment, while growth on
+              top is entered as new debt.
 
 god_demographics:
     - parent: illacc_first_turn
