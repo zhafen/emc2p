@@ -539,8 +539,8 @@ god_space_design:
               Likely an export gap in emc2p or story-simulator; the layout
               agent recorded "set into the cliff" in descriptions instead.
               Worth a small investigation before more parent-based data.
-          answer: null
-          status: open
+          answer: Not a bug to chase now -- recording parent relations needs a more thorough data model. The tablets didn't need a parent relation; what matters is that objects are clearly located spatially, and parent-like relations can be derived from that later if needed. Closed by the user.
+          status: closed
     - topic:
           prompt: No session wrap-ups when using /orchestrate; turn the check-in hook off when orchestrate is used.
           prompt_time: '2026-12-21T19:40:00Z'
