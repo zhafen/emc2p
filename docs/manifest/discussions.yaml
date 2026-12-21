@@ -526,9 +526,12 @@ god_space_design:
           prompt: The pixel editor's "Reset to template" asks a question and does not work; make it work.
           prompt_time: '2026-12-21T19:20:00Z'
           response: >
-              In progress: a subagent is checking whether confirm() is
-              blocked in the artifact's sandboxed iframe, and is making
-              Reset immediate (undoable) with no dialog.
+              The artifact's iframe has no allow-modals, so confirm()
+              returned false and Reset never ran; Load errors used alert(),
+              also ignored. Reset now acts at once (undoable, with an inline
+              note) and load errors show inline (story-simulator 7188864);
+              verified in a sandboxed iframe at iPhone size; Pixel Editor
+              artifact updated.
 
 god_demographics:
     - parent: illacc_first_turn
