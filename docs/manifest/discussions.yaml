@@ -1783,3 +1783,15 @@ cairn_playtest:
               week. Flavia unlocked the desk: coins and a ledger whose last
               tally stops mid-column, with ordinary trade before it. All
               four kept to one action and two questions.
+    - topic:
+          prompt: Start round 4 of take 3, and read each turn aloud as it finishes.
+          prompt_time: '2026-12-21T21:33:00Z'
+          response: >
+              Round 4: Patch found a latch under the butcher block and, out
+              the back door, a chained trapdoor at the foot of the Inn's
+              wall; Mireille found its brass padlock new and oiled, the dirt
+              trodden by heavy boots, and smelled stores below; the latch
+              hides the day's takings (48gp); no window was opened, and the
+              west pair look straight down on the hatch. One Warden slip:
+              Mireille's prompt put the stable on the alley side; corrected,
+              no effect. Each turn is now relayed as it finishes.
