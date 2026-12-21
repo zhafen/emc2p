@@ -475,6 +475,20 @@ god_space_design:
               upper level about 310 m wide. If instead each line is 1.8 m
               tall: about 18.4 km tall, base 2.2 km, upper level about 11 km
               wide.
+    - topic:
+          prompt: >
+              Use the 1.8 m line. Make a minimal pixel editor, starting with
+              the base character template's front view: tap a palette
+              colour, then tap a pixel to set it.
+          prompt_time: '2026-12-21T17:05:00Z'
+          response: >
+              Towers settled at about 510 m tall by the code's own lines.
+              Pixel Editor artifact made (story-simulator apps/pixel_editor):
+              Apollo palette plus outline and clear, paint, fill, pick,
+              mirror, undo/redo, 1x/3x preview, copy/load sprite text,
+              kept in the browser. The base template
+              (scripts/sprite_drafts/base_template.py) is Instes's front
+              body in Apollo greys without the trowel.
 
 god_demographics:
     - parent: illacc_first_turn
