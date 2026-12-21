@@ -1895,3 +1895,32 @@ cairn_playtest:
               nullable left field (left-facing side); the four gods' sprites
               went in at time 3.0 with front, left, right and back, and the
               Relere viewer's card shows all four views (790161e).
+    - topic:
+          prompt: >
+              Next: one training/test area (one area, not two), a god who
+              volunteers to spar with the player (the base character), and
+              the player's fight sprite. The fight uses the event-based
+              simulation, worked out step by step together with the user
+              from the physical combat reference data; Claude generates no
+              combat on its own.
+          prompt_time: '2026-12-21T23:30:00Z'
+          response: >
+              Sparring council held, one Opus subagent per god, recorded word
+              for word in story-simulator playtests/sparring_council/
+              transcript.md. All four back Owzek to spar. Ground: a 14 m
+              packed-earth square on the Towers road north of the commons,
+              white plank boundary, open waist-high beam frame at the corners
+              (Instes builds it, raked between exchanges, prints kept as clay
+              tiles), bench, stool and strongbox at the south edge. Terms:
+              bow before and after, a one-word stop, single exchanges; Owzek
+              records each blow's cost, Anhes ties loose wrist threads (north
+              edge), Dolris weighs both fighters first and writes why each
+              exchange cost what it did (east edge), Instes mends between
+              exchanges (west edge); harm owed by Owzek is settled only after
+              it is understood. Fight sprite subagent running.
+    - question:
+          prompt: >
+              Record the sparring ground and the council as an event in the
+              registry and the Relere viewer?
+          answer: null
+          status: open
