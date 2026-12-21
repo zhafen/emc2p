@@ -1924,3 +1924,30 @@ cairn_playtest:
               registry and the Relere viewer?
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Fight data model: position is the centre of mass, plus a
+              hitbox relative to it; review existing component types and
+              reuse names rather than add spatial_configuration. Then start
+              the event-based simulation with the player and Owzek spaced
+              apart; show every step.
+          prompt_time: '2026-12-21T23:40:00Z'
+          response: >
+              Setup written at world time 1 s (ground, council event, player
+              as the base character, player and Owzek 6 m apart, watchers at
+              the edges, sparring_bout planned). advance_simulation popped
+              sparring_bout, set the clock to 1 s and paused for the host to
+              resolve it; nothing decided yet. spatial_configuration was
+              replaced by existing components: position is the centre of
+              mass (z = 1.0 m) and dimensions is the hitbox (0.45 x 0.3 x
+              1.8 m) with a new nullable z_offset (-1.0) placing it relative
+              to position; physics.py honours z_offset (8f17e6a). The two
+              spatial_configuration rows already written stay in the
+              registry's history (nothing is deleted). Fight sprite drawn
+              (6e45645).
+    - question:
+          prompt: >
+              Is there a topic auditor that checks each user prompt is
+              recorded under a topic? None exists today; build one?
+          answer: null
+          status: open
