@@ -606,6 +606,18 @@ god_space_design:
               relere_great_tablet framing the three code tablets, gives each
               tier a walkable floor with stairs between them, updates the
               domain rule, and redraws the viewer.
+    - topic:
+          prompt: >
+              Voice session while playing Minecraft: pause per-turn topic
+              updates and use a hook that prompts one every 10 minutes.
+          prompt_time: '2026-12-21T20:15:00Z'
+          response: >
+              New Stop hook emc2p/.claude/hooks/topics-interval.sh: in an
+              /orchestrate session, once the topics page is 10 minutes
+              stale it blocks the stop with a prompt to update and
+              republish. Typed sessions refresh every turn so it stays
+              quiet there. The orchestrate skill notes the voice-mode
+              cadence. Tests first (5 pass).
 
 god_demographics:
     - parent: illacc_first_turn
