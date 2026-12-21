@@ -1729,3 +1729,14 @@ cairn_playtest:
               mid-count two weeks ago with his boots and coat; 870gp and the
               half-finished ledger in the locked drawer; a painting of a
               lake god; windows latched, the west pair facing the Inn.
+    - topic:
+          prompt: Full restart from the very beginning; the players decide everything from the start.
+          prompt_time: '2026-12-21T21:12:00Z'
+          response: >
+              Take 3 starts on the Farming Path before town, with fresh
+              player agents; takes 1 and 2 kept as transcript_take1/2.md.
+              Round 1: the party stopped the lumber wagon and, by asking,
+              learned the Reeve pays the brothers to rebuild the Crawko
+              place in Dunston for an unnamed backer, where talk and Flavia
+              are, where the dead are buried, and that a Cities wagon sits
+              in the Inn's stable.
