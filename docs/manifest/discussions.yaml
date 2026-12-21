@@ -1762,3 +1762,14 @@ cairn_playtest:
               and story_sim_short_turns, open, with a note: Ebon asked six or
               seven questions in one turn, Mireille five, Hester three. Audit
               0 violations.
+    - topic:
+          prompt: Start round 2 of take 3.
+          prompt_time: '2026-12-21T21:25:00Z'
+          response: >
+              Each player prompt now limits a turn to one action and at most
+              two questions; all four kept to it. Patch went to Flavia (Aldra
+              went up to count coins two weeks ago and was gone by morning,
+              boots and coat too); Mireille found the Cities wagon empty and
+              its horse tended; Ebon was let upstairs (the coins were left
+              half counted); Hester found the painting of a figure in a robe
+              with three wavy lines is new, with nothing behind it.
