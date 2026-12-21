@@ -1840,3 +1840,18 @@ cairn_playtest:
               user's edit. The user's side draft came back with the body
               (collar row down) moved one pixel right; not saved until the
               user says it's done.
+    - topic:
+          prompt: >
+              Pixel editor pixels uneven and shifting while scrolling; save
+              the user's base side, front and back edits; redraw the gods
+              from the updated base.
+          prompt_time: '2026-12-21T22:50:00Z'
+          response: >
+              Editor now draws every sprite pixel as a whole number of device
+              pixels and ignores height-only resizes (a28cb8f). The user's
+              side, front (solid trousers) and back (solid trousers, nape
+              hair, collar) are saved as the base and as the editor's
+              templates (bd44a1c, 73282a9, 111391c). A subagent redrew all
+              four gods' front/side/back on the new base (d35c419); sheet
+              shown, not yet in the registry or viewer -- asked whether to
+              put them in.
