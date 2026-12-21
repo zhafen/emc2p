@@ -1740,3 +1740,25 @@ cairn_playtest:
               place in Dunston for an unnamed backer, where talk and Flavia
               are, where the dead are buried, and that a Cities wagon sits
               in the Inn's stable.
+    - topic:
+          prompt: >
+              Record known problems as components. In story-simulator's how
+              graph, add how stories are told and advanced, with how agents
+              interact with the world under it; and a node, no solution yet,
+              for keeping agent turns short, with a note of the long turns
+              seen so far as evidence.
+          prompt_time: '2026-12-21T21:22:00Z'
+          response: >
+              New components in iacs builtins: known_problem (value,
+              workaround) and note. Known problems recorded on the Cairn
+              playtest (Warden over-sharing; the voice relay calling Patch
+              "he"), the pixel editor (artifact iframes block dialogs and
+              downloads) and emc2p's agent setup (repo hooks don't load when
+              the session's project is /home/user). How graph:
+              story_sim_narrative ("How are stories told and advanced?")
+              now holds story_sim_agent_play ("How do agents interact with
+              the world?"), event-driven simulation and AI judgment;
+              agent_play holds the game-master interface, the Cairn playtest
+              and story_sim_short_turns, open, with a note: Ebon asked six or
+              seven questions in one turn, Mireille five, Hester three. Audit
+              0 violations.
