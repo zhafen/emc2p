@@ -587,6 +587,14 @@ god_space_design:
               ink-blue coat, so the arms read as sleeves and the slate hands
               match the head. Still a draft; the registry description
               ("cream tunic") changes when the sprites are saved.
+    - topic:
+          prompt: Give each god a default expression with the brows, fitting their personality.
+          prompt_time: '2026-12-21T20:00:00Z'
+          response: >
+              Owzek level and heavy (steady, grave); Anhes inner ends raised
+              (earnest, searching); Dolris her right brow raised
+              (appraising; her eyes went back to 4 px to make room); Instes
+              angled down to the centre (intent, hungry). Drafts only.
 
 god_demographics:
     - parent: illacc_first_turn
