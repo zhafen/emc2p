@@ -1807,3 +1807,14 @@ cairn_playtest:
               round-4 action because his prompts never carried the answer
               to his own turn: logged as a known problem on the playtest,
               and every prompt now opens with the player's own last result.
+    - topic:
+          prompt: Start round 6 of take 3.
+          prompt_time: '2026-12-21T21:47:00Z'
+          response: >
+              Round 6: Patch paid Drum 15gp; a week ago at Deadmill, up Old
+              Mill Road, Drum saw a stranger walk out the south door and be
+              swallowed by the ground. Jandy's room at the Inn is untouched
+              (Reeve's orders, but he's out): clothes, a spare Cities coat,
+              no bag. Flavia says Aldra only sold the Inn its meat and never
+              went to Deadmill. Each prompt now opened with the player's own
+              last result; no repeats.
