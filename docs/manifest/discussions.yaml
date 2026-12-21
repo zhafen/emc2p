@@ -1818,3 +1818,10 @@ cairn_playtest:
               no bag. Flavia says Aldra only sold the Inn its meat and never
               went to Deadmill. Each prompt now opened with the player's own
               last result; no repeats.
+    - topic:
+          prompt: Stop the Cairn rounds here; show a before/after comparison of each sprite.
+          prompt_time: '2026-12-21T22:25:00Z'
+          response: >
+              Playtest paused after take 3 round 6. Comparison sheet: each
+              god's old outlined registry front beside the new base-style
+              front, side and back.
