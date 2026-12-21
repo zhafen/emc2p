@@ -517,11 +517,30 @@ god_space_design:
               correction; keep the conversation as it is.
           prompt_time: '2026-12-21T19:20:00Z'
           response: >
-              In progress: a subagent writes the commons, rooms around it,
-              Towers in the cliff, path, reading ground, salvage yard, debt
-              shelf and thread to data/illacc, adds a domain-model rule that
-              tower size derives from line counts, and reworks the world
-              viewer into one searchable, pannable, zoomable map.
+              Written to data/illacc (story-simulator 2d5edc1): commons at
+              the origin with table and weighing stone; Owzek's hall turned
+              north-south on the west, Anhes north, Dolris south (mirrored,
+              door north), Instes east (new west gap); three stone tablets
+              (emc2p 60.8 x 305.4 m at the bottom, iacs 132.1 x 204.8 m and
+              story-simulator 177.8 x 112.5 m on top; 510.1 m in all) in the
+              cut cliff face of a 900 x 500 x 650 m mountain, their south
+              face 500 m north of the rooms; path, reading ground (130 m from
+              the Towers' centre), salvage yard, debt shelf with Dolris's
+              blank tag and Anhes's 511 m gold thread; council memories and
+              event gods_agree_the_commons. New domain rule
+              story_sim_rule_tower_size_from_code. dimensions gained a
+              time_dimension time field so a resize replaces the old size.
+              The world viewer (8d046a8) is now one map: search jumps to any
+              entity, drag pans, pinch/wheel/buttons zoom, tablets carved
+              with each file's spire; Relere viewer artifact updated.
+    - question:
+          value: A parent row written through update_registry does not appear in the world/ or world_history/ exports; is that a bug to fix?
+          suggestion: >
+              Likely an export gap in emc2p or story-simulator; the layout
+              agent recorded "set into the cliff" in descriptions instead.
+              Worth a small investigation before more parent-based data.
+          answer: null
+          status: open
     - topic:
           prompt: The pixel editor's "Reset to template" asks a question and does not work; make it work.
           prompt_time: '2026-12-21T19:20:00Z'
