@@ -1825,3 +1825,18 @@ cairn_playtest:
               Playtest paused after take 3 round 6. Comparison sheet: each
               god's old outlined registry front beside the new base-style
               front, side and back.
+    - topic:
+          prompt: >
+              Show the base sprite's before/after; open the editor on the
+              base side view; shift the side's body one pixel right of the
+              head.
+          prompt_time: '2026-12-21T22:30:00Z'
+          response: >
+              Base comparison sheet: the first outlined template beside the
+              user's edited front and the side and back drawn from it. The
+              Pixel Editor (story-simulator c6a1ae7) now switches between the
+              base front, side and back, each kept separately in the
+              browser, opening on side; its front template is now the
+              user's edit. The user's side draft came back with the body
+              (collar row down) moved one pixel right; not saved until the
+              user says it's done.
