@@ -2112,3 +2112,21 @@ cairn_playtest:
               realistic running power). Selected in the how graph: landing
               absorbed with energy (vertical KE, forward kept), max-distance
               launch angle, all available energy.
+    - topic:
+          prompt: >
+              Standard pace lengths for jogging, running and sprinting? Add an
+              energy approach that, once a cruise speed (default running) is
+              reached, spends only enough to hold it and banks the rest. What
+              is "relaunch at"?
+          prompt_time: '2026-12-22T20:10:00Z'
+          response: >
+              From the research notes: step length jog ~1.04 m (2.78 m/s),
+              run 1.32 m (3.53 m/s), trained sprint ~2.05 m (9 m/s), Bolt
+              2.44 m; the explorer's 5 m/s run line was faster than the
+              notes' recreational run. Cruise added to the explorer and the
+              how graph (not selected): all available until a kick can bring
+              vx to 3.53 m/s with a 0.1 s hop (a running step's flight
+              phase), then only that; reaches 6 m at 1.94 s with the store
+              banked near full. Relaunch: a stopgap for an emptied store
+              (wait on the ground to that level), unused with the absorb
+              landing.
