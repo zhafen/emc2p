@@ -2005,3 +2005,18 @@ cairn_playtest:
               sqrt2). 2c finished: a quartic in sin theta with no cubic term,
               solved by Ferrari; zero, one or two angles. Both verified
               against brute force over 3000 random cases (jump_angles.py).
+    - topic:
+          prompt: >
+              Plot distance vs time for each launch-angle approach; then
+              simulate covering a larger distance D by jump, land, jump,
+              spending all available energy, with landing costing the
+              downward KE. The user will scan their own code to check.
+          prompt_time: '2026-12-22T15:10:00Z'
+          response: >
+              d vs t for one kick is a curve swept by the angle (not a
+              line); 2b is its peak, 2c points sit on its rising side.
+              jump_travel.py: flat, frequent hops win (15 deg reaches 6 m
+              in 0.78 s; max distance is slowest, 1.77 s) because forward
+              speed is never lost and landing only costs the vertical KE;
+              speeds run away over long distances (no drag or cap).
+              Assumptions listed for the user's check.
