@@ -2072,3 +2072,11 @@ cairn_playtest:
               (100 J) before kicking. The three stop-all-motion landings
               were added to the how graph under one group. Default run is
               now 1 s.
+    - topic:
+          prompt: Make the numbers at the top of the Jump explorer editable.
+          prompt_time: '2026-12-22T18:20:00Z'
+          response: >
+              Clearing a box to type made it read as 0, which sent the axis
+              ticks into an endless loop and froze the page. Empty or invalid
+              values now keep the last valid one (every number box), and each
+              simulation run has a time limit.
