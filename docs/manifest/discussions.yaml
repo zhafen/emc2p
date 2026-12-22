@@ -2130,3 +2130,24 @@ cairn_playtest:
               banked near full. Relaunch: a stopgap for an emptied store
               (wait on the ground to that level), unused with the absorb
               landing.
+    - topic:
+          prompt: >
+              Drop relaunch (hold position when a landing can't be paid).
+              Why a cruise air time, shouldn't it follow the angle rule?
+              Keeping speed isn't free: each hop must still be paid for.
+              Then: at cruise only vertical energy, 45 degrees; but cruise
+              was affordable in the first place, so what's off? The user
+              will derive it from scratch.
+          prompt_time: '2026-12-22T20:30:00Z'
+          response: >
+              Relaunch removed; cruise now spends just enough by the angle
+              rule to reach the cruise speed, then (absorb landing, no
+              friction) glides with no kicks, which wrongly makes holding
+              speed free. A vertical hop of air time t costs m vz^2 (kick +
+              landing) and gathers P t; balance at vz = 2P/(mg) = 1.63 m/s.
+              A 45 degree path at 3.53 m/s costs 934 J per hop against 432 J
+              gathered. Resolution: only the first max-distance jump has a
+              45 degree path; later kicks are 63-74 degrees in the kick
+              frame, vz pinned near 1.5-1.6 m/s by power, forward speed
+              accumulating, path flattening (27, 24, 21, 17 degrees). The
+              cruise hop rule is still open, for the user's derivation.
