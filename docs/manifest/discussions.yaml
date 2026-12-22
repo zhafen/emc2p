@@ -2055,3 +2055,20 @@ cairn_playtest:
               degree jump): at or below, the first landing empties the
               store and motion stops; just above, the chain continues;
               above about 700 W the 300 J cap binds instead.
+    - topic:
+          prompt: >
+              Make a quick HTML explorer comparing two options, each with any
+              implemented angle, energy and landing approach; add landings
+              that stop all motion (free; paid; free below a threshold, paid
+              above). Then default the run to 1 s instead of 5 s.
+          prompt_time: '2026-12-22T16:05:00Z'
+          response: >
+              Jump explorer artifact (story-simulator
+              docs/combat/ui/jump_explorer.html): position, path, speed and
+              store plots for options A and B. Option A at the earlier
+              settings matches the Python (6 m at 1.77 s). Assumption to
+              check: a landing costing more than the store is paid on the
+              ground at P, and an empty store waits to a relaunch level
+              (100 J) before kicking. The three stop-all-motion landings
+              were added to the how graph under one group. Default run is
+              now 1 s.
