@@ -2036,3 +2036,22 @@ cairn_playtest:
               1.75 s. Target approaches adapt their angle to the carried
               speed (0.2 m: 7 then 13-15 deg); max distance steepens to
               69 deg and lags. All accelerate (no speed loss).
+    - topic:
+          prompt: >
+              Why doesn't landing cap speed? Then: x-z paths to Owzek (6 m)
+              per approach, coloured by time; and distance vs time for max
+              distance at several powers, including the power that just
+              absorbs the landing.
+          prompt_time: '2026-12-22T15:55:00Z'
+          response: >
+              Landing costs only the vertical KE, which settles each kick's
+              energy (about 100 J at 600 W) whatever the forward speed;
+              nothing removes forward speed, so it keeps growing, like
+              sqrt(t) (v^2/t about 16 under max distance). A cap needs
+              horizontal loss on landing, the match-the-forward-speed angle
+              rule, or drag. Paths: after the first jump every approach
+              settles into same-height arcs; flat ones are a near-shuffle.
+              Power threshold 368 W (= m g vz / 4 for the first 300 J 45
+              degree jump): at or below, the first landing empties the
+              store and motion stops; just above, the chain continues;
+              above about 700 W the 300 J cap binds instead.
