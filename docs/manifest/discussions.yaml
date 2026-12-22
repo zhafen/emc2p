@@ -2097,3 +2097,18 @@ cairn_playtest:
               unchanged. A live page edit not made in this session (dashed
               idle boxes, typing switches the setting on) was kept and
               synced to the repo.
+    - topic:
+          prompt: >
+              How were the jog/run/sprint lines derived? (The run line nearly
+              matches max-distance jumping.) Use max distance, absorbing the
+              vertical, all available energy at 600 W for now; select those
+              in the how graph.
+          prompt_time: '2026-12-22T19:40:00Z'
+          response: >
+              Reference shape is the Furusawa-Hill-Parkinson exponential
+              start; jog speed from the research notes' 2-3 m/s, run speed,
+              sprint speed and all time constants are rough estimates, so
+              the run match is suggestive, not evidence (though 600 W is a
+              realistic running power). Selected in the how graph: landing
+              absorbed with energy (vertical KE, forward kept), max-distance
+              launch angle, all available energy.
