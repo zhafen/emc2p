@@ -53,7 +53,7 @@ once the page is 10 minutes stale, and the user says when typing resumes):
    Close a question (`status: answered`) only when the user explicitly
    answers or closes it; one that later work seems to resolve stays open,
    with that noted in its suggestion or a topic response.
-2. Commit and push that file (`git pull --no-rebase` first).
+2. Commit and push that file (`git pull --no-rebase` first). Then run `uv run python apps/topic_audit/audit_topics.py --since <session start>` and add rows for any prompts it lists as uncovered.
 3. Rebuild. Topics, from `emc2p/`:
    ```bash
    uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
