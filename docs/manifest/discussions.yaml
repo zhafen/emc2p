@@ -2151,3 +2151,21 @@ cairn_playtest:
               frame, vz pinned near 1.5-1.6 m/s by power, forward speed
               accumulating, path flattening (27, 24, 21, 17 degrees). The
               cruise hop rule is still open, for the user's derivation.
+    - topic:
+          prompt: >
+              Review agents-of-glass (subagent) into a new how tree on a new
+              branch. Why doesn't max distance keep v0 and kick straight up
+              when the kick is smaller than v0, to get the launch angle
+              nearer 45 degrees?
+          prompt_time: '2026-12-22T21:10:00Z'
+          response: >
+              Subagent running: lessons go to a how tree on branch
+              claude/agents-of-glass-how-tree, nothing selected, no PR.
+              Physics: d = (2/g) vz vx; tilting a vertical kick forward loses
+              vz only to second order but gains vx to first order, so the
+              optimum is always below 90 degrees (71 degrees at v0 = 4 m/s
+              with a 100 J kick: 1.42 m vs 1.33 m straight up). 45 degrees
+              is optimal only for a fixed total speed; here v0 is free. A
+              vertical kick's path angle atan(vk/v0) is already under 45
+              degrees once v0 > vk. Holding a 45 degree path is a separate
+              "target path angle" rule.
