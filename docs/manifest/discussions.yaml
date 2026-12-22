@@ -1958,7 +1958,7 @@ cairn_playtest:
               the topic auditor. The simulation should be at t = 0 with a
               check-in for the player and Owzek at each one's first
               reaction time.
-          prompt_time: '2026-12-22T01:25:00Z'
+          prompt_time: '2026-12-22T05:42:42Z'
           response: >
               Bout time t = 0 is world time 1 s (setup was at 1 s; the clock
               only moves forward). sparring_bout resolved as the bout
