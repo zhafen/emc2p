@@ -2080,3 +2080,20 @@ cairn_playtest:
               ticks into an endless loop and froze the page. Empty or invalid
               values now keep the last valid one (every number box), and each
               simulation run has a time limit.
+    - topic:
+          prompt: >
+              Jump explorer: add faint jog/run/sprint reference curves to
+              position vs time; default the run to suit running while
+              keeping 6 m; enter and show energies as heights h = E/mg with
+              faint lines every h on the path and position plots (no time
+              scale yet).
+          prompt_time: '2026-12-22T19:25:00Z'
+          response: >
+              References from rest, x = v(t - tau(1 - e^(-t/tau))): jog
+              2.7 m/s, run 5 m/s, sprint 9.5 m/s (rough). Default run 2 s
+              (a run reaches 6 m in about 1.85 s). Energies as heights: the
+              300 J store is h = 0.408 m at 75 kg, also the highest a kick
+              from rest rises; faint grid every h per option; results
+              unchanged. A live page edit not made in this session (dashed
+              idle boxes, typing switches the setting on) was kept and
+              synced to the repo.
