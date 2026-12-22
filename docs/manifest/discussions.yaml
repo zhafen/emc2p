@@ -2169,3 +2169,21 @@ cairn_playtest:
               vertical kick's path angle atan(vk/v0) is already under 45
               degrees once v0 > vk. Holding a 45 degree path is a separate
               "target path angle" rule.
+    - topic:
+          prompt: >
+              45 degrees maximizes distance in freshman physics (actual
+              launch angle)? Then: at cruise speed, repeat the last air time
+              before cruise as the default, with a cruise hop length setting.
+              Agents-of-glass review returned.
+          prompt_time: '2026-12-22T21:20:00Z'
+          response: >
+              Freshman 45 degrees is for a fixed launch speed (circle of
+              launch velocities centred on the origin); here the circle of
+              radius vk is centred on (v0, 0), so the best launch is flatter
+              (35 vs 45 degrees at v0 = 1 m/s, 9% farther) and 45 degrees is
+              unreachable once v0 > sqrt(2) vk. Explorer: cruise hops are
+              straight-up kicks sized by a cruise hop length, default
+              repeating the last full kick's air time: 0.30 s, 1.07 m, 82 J
+              kick + 82 J landing vs 181 J gathered, so the store refills.
+              Agents-of-glass lessons are a how tree on branch
+              claude/agents-of-glass-how-tree (10 lessons, nothing selected).
