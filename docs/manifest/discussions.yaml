@@ -1922,8 +1922,8 @@ cairn_playtest:
           prompt: >
               Record the sparring ground and the council as an event in the
               registry and the Relere viewer?
-          answer: null
-          status: open
+          answer: Yes; both are in the registry, and the Relere viewer now shows the ground and everyone in place (the player drawn by its sprite). Closed by the user.
+          status: closed
     - topic:
           prompt: >
               Fight data model: position is the centre of mass, plus a
