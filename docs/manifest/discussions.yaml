@@ -1949,5 +1949,23 @@ cairn_playtest:
           prompt: >
               Is there a topic auditor that checks each user prompt is
               recorded under a topic? None exists today; build one?
-          answer: null
-          status: open
+          answer: Yes, build it; a subagent is building it in emc2p.
+          status: answered
+    - topic:
+          prompt: >
+              Questions reviewed one by one (communal areas, parent exports,
+              sparring-ground recording closed; no new parent rule). Build
+              the topic auditor. The simulation should be at t = 0 with a
+              check-in for the player and Owzek at each one's first
+              reaction time.
+          prompt_time: '2026-12-22T01:25:00Z'
+          response: >
+              Bout time t = 0 is world time 1 s (setup was at 1 s; the clock
+              only moves forward). sparring_bout resolved as the bout
+              opening (complete); planned player_check_in_1 and
+              owzek_check_in_1, each due at bout t = 0.2 s (t_r = 0.20 s,
+              the draft rules' default). advance_simulation popped the
+              player's check-in (a tie with Owzek's, broken by sort order)
+              and paused at resolving it, waiting on the user's action.
+              The viewer now draws the player by sprite. Topic auditor
+              subagent running.
