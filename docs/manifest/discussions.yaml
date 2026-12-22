@@ -1969,3 +1969,21 @@ cairn_playtest:
               and paused at resolving it, waiting on the user's action.
               The viewer now draws the player by sprite. Topic auditor
               subagent running.
+    - topic:
+          prompt: >
+              Fighters start with a full store. Where does a full-store 45
+              degree kick land and when? Draw it (not in the renderer yet,
+              that was undone); add a second hop using the energy gathered
+              in flight: vertical matched to the forward speed, the rest
+              split evenly between vertical and forward.
+          prompt_time: '2026-12-22T05:58:00Z'
+          response: >
+              First hop, 300 J at 45 degrees: 2.0 m/s each way, 0.41 s in
+              the air, 0.82 m, landing at bout t = 0.61 s. 245 J gathered
+              in flight; 150 J matches the vertical to 2.0 m/s, the other
+              94.6 J split 47.3 J each way, giving 2.29 m/s up and 3.12 m/s
+              forward (36 degrees): 0.47 s, 1.46 m, landing 2.28 m out at
+              t = 1.08 s. Drawn as concentric circles in a standalone
+              picture. Open: is the vertical one release or two summed,
+              and does the second kick wait for the t = 0.8 s check-in?
+              Nothing written to the registry yet.
