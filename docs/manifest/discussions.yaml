@@ -2344,3 +2344,14 @@ cairn_playtest:
               top speed needs a speed-dependent loss (landing braking);
               decision: keep the simple model, cruise speed as a chosen
               limit, power sets acceleration.
+    - topic:
+          prompt: >
+              Bracketing set: A cruises at 2 m/s, B accelerates as fast as
+              possible; B fits a sprint well near 1000 W with the current
+              cap. Set power to 800 W, a bit above running. Calling it a
+              night.
+          prompt_time: '2026-12-23T04:33:00Z'
+          response: >
+              Explorer default power 800 W for both options: A reaches 2 m/s
+              at 0.30 s (3.9 m by 2 s); B reaches 6 m at 1.72 s, 5.4 m/s at
+              2 s. docs/combat/rules.md still says P = 600 W.
