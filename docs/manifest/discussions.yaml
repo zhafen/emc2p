@@ -2834,6 +2834,20 @@ cairn_playtest:
               about 2.53 s? Then how is foot-on-shin contact resolved?
           status: open
     - topic:
+          prompt: >
+              Extend the punch/kick rule to any limb movement by estimating limb
+              mass; how long does Owzek's shin move take?
+          prompt_time: '2026-12-23T20:10:00Z'
+          response: >
+              Yes: same constant-force rule with an effective mass and travel.
+              Shin check, 4 kg effective, D about 0.3 m, plus about 18 J lifting the
+              leg: 20 J 0.19 s, 40 J 0.13 s, 60 J 0.11 s, 100 J 0.085 s. With 0.133 s
+              available (2.4 to 2.53 s) it needs at least about 40 J plus lift. Gap:
+              the shin arrives moving; stopping it isn't costed yet.
+    - question:
+          value: How much energy does Owzek put into the shin check; ask Owzek or set it?
+          status: open
+    - topic:
           prompt: Alternating works just fine.
           prompt_time: '2026-12-23T20:03:00Z'
           response: >
