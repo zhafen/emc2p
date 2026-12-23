@@ -3016,7 +3016,8 @@ cairn_playtest:
               140 at 3.0, not 160 as recorded); 3.10 s contact: land 20 J, brake 190 J
               (2.63 to 1.37 m/s), hop 20 J; 3.25 s contact: land 20 J, brake 70 J, stopped
               about 1.75 m from Owzek, store about 45 J. Agree, and fix the 3.0 s rows?
-          status: open
+          answer: Yes. Recording through the 3.6 s check-ins with the correction.
+          status: closed
 
 how_graph_audits:
     - parent: domain_model
