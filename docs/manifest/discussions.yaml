@@ -2794,6 +2794,25 @@ cairn_playtest:
               conditional plan is the answer; Owzek's 2.0 s choice is first
               visible at 2.2 s. player_check_in_3 is still planned in the
               registry, to be resolved as "continue".
+    - topic:
+          prompt: >
+              How long would Owzek's words take? I see their guard and switch to
+              a 100 J kick at their legs; when does it land under our strike
+              model (constant force?).
+          prompt_time: '2026-12-23T20:00:00Z'
+          response: >
+              "You've stepped in. I'm ready to answer." is about 9 syllables, about
+              2 s at normal speech, so from 2.0 s to about 4.0 s; at 2.2 s only
+              "You've" is heard. rules.md v2 strikes: constant force from rest over
+              limb travel D (kick 1.0 m), 4 kg limb: v = 7.07 m/s, T = 2D/v = 0.28 s
+              (v1 power law would be 0.71 s). The player is mid-hop at 2.2 s, so the
+              kick starts at the 2.25 s touchdown and lands about 2.53 s; Owzek's
+              2.4 s poll sees it coming.
+    - question:
+          value: >
+              Kick starts at the 2.25 s touchdown (after braking 73.5 J), lands about
+              2.53 s; pause at Owzek's 2.4 s check-in to ask them?
+          status: open
 
 how_graph_audits:
     - parent: domain_model
