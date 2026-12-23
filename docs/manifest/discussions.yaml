@@ -2412,3 +2412,16 @@ cairn_playtest:
               docs/combat/rules.md P = 1100 W. A subagent is writing the agreed
               jump model (with the suggested changes) into
               docs/how_graph/jumping_movement.yaml and jumping_movement.md.
+    - topic:
+          prompt: >
+              Add whole store forward as a new first approach, so three
+              approaches span full sprint to cautious; with whole store
+              forward 900 W is enough for a sprint, so use 900 W. Show the
+              updated summary to transcribe.
+          prompt_time: '2026-12-23T14:45:00Z'
+          response: >
+              Three selected approaches: whole store forward (sprint), spare
+              energy forward, cruise (cautious). P = 900 W in rules.md, the
+              explorer (A whole store, B cruise) and the how graph (1100 W
+              kept unselected). Whole store at 900 W: 6.3 m/s at 2 s, 8.5 at
+              4 s, 11.9 at 8 s. Updated summary shown for transcription.
