@@ -2241,3 +2241,15 @@ cairn_playtest:
               vz^2 (the flight's spare energy, 49 J -> +1.15 m/s per hop),
               so 2 m/s is reached after two hops (0.30 s) and the store
               stays near the 300 J cap throughout.
+    - topic:
+          prompt: >
+              Apply the same spare-energy, fixed-air-time approach to the
+              other option, but never reaching a cruise speed.
+          prompt_time: '2026-12-23T01:37:00Z'
+          response: >
+              New energy rule "fixed air time, spare energy forward", default
+              for option B. Speed rises linearly, +1.15 m/s per 0.15 s hop
+              (about 7.7 m/s^2), 6 m at 1.18 s, 16 m/s by 2 s, store near
+              full. Exposes the model's gap: a kick's cost is counted in the
+              kick's own frame and the absorb landing keeps all forward
+              speed, so adding forward speed costs the same at any speed.
