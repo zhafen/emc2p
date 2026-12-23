@@ -2846,7 +2846,8 @@ cairn_playtest:
               the shin arrives moving; stopping it isn't costed yet.
     - question:
           value: How much energy does Owzek put into the shin check; ask Owzek or set it?
-          status: open
+          answer: Ask Owzek to set it.
+          status: closed
     - topic:
           prompt: Alternating works just fine.
           prompt_time: '2026-12-23T20:03:00Z'
