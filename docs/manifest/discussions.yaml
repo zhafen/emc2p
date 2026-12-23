@@ -3030,6 +3030,21 @@ cairn_playtest:
               about 1.75 m from Owzek, store about 45 J. Agree, and fix the 3.0 s rows?
           answer: Yes. Recording through the 3.6 s check-ins with the correction.
           status: closed
+    - topic:
+          prompt: What happened to the Relere viewer being updated?
+          prompt_time: '2026-12-23T23:25:00Z'
+          response: >
+              Waited on the braking slice. Recorded to world 4.6 (story-simulator
+              f722117; rule 65b28ce): player stopped at y 38.315 (gap 1.752 m), both
+              stores 300, binding 1411.15 / 1369.05; resume player_check_in_11. Viewer
+              updated to 3.6 s. Known glitch: corrected same-time rows can't be told
+              from the old ones in the export (component_index restarts per write), so
+              the viewer shows 160 J at 3.0 instead of 140 and no hop arc 2.95-3.10.
+    - question:
+          value: >
+              Fix same-time corrections: make emc2p's export keep write order for rows
+              with the same time (or keep component_index increasing across updates)?
+          status: open
 
 how_graph_audits:
     - parent: domain_model
