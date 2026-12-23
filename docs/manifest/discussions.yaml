@@ -29,8 +29,8 @@ olympus_gods:
     - question:
           value: Which god details come next once names exist (memory storage shape, form component)?
           suggestion: Model each god as an entity with description, a stick_figure form and a memory log component, defined in builtins first.
-          answer: null
-          status: open
+          answer: Each god is an entity with description, a stick-figure form, name_source rows and a memory log (d15657b, 3bcd0f6); closed by the user.
+          status: answered
 
 god_name_generation:
     - parent: olympus_gods
@@ -168,6 +168,636 @@ olympus_world_state:
               form (current value) and memory (accumulating log)
               component types; scripts/generate_god_names.py reproduces
               the names. Loads through start_world.
+
+god_personality_seeding:
+    - parent: olympus_gods
+    - topic:
+          prompt: >
+              Give the gods their first memories by seeding personality:
+              from each god's namesake words, offer a few personality
+              options (the random element is the name's source words).
+          prompt_time: '2026-12-20T17:56:00Z'
+          response: >
+              Drafted three options per god from their name_source words.
+              Owzek's pick: The Guarantor (keeps the ledger of what others
+              owe each other and stands behind their promises). The rest
+              are on hold while the user reflects on what each name means
+              to them; options will be revised by that before being shown.
+              Nothing written to the world yet.
+    - topic:
+          prompt: >
+              Anhes: primarily searching for cohesion, the meaning
+              underneath all this, with a little of the mediator.
+          prompt_time: '2026-12-20T18:46:00Z'
+          response: >
+              Anhes's personality: The Seeker of Cohesion. Draft first
+              memory: "Now, everything seems scattered, yet something
+              holds it together. I want to find the meaning underneath
+              all of this, and help the others find it with me."
+              Held with Owzek's until all four are chosen.
+    - topic:
+          prompt: Dolris takes the appraiser.
+          prompt_time: '2026-12-20T18:48:00Z'
+          response: >
+              Dolris's personality: The Appraiser. Draft first memory:
+              "I was taught that everything has a worth. I want to learn
+              what each thing is worth, and why." Held until all four
+              are chosen.
+    - topic:
+          prompt: Instes takes the builder-devourer.
+          prompt_time: '2026-12-20T18:50:00Z'
+          response: >
+              All four personalities written as each god's second memory
+              in data/illacc (story-simulator 24bcea0): Owzek the
+              Guarantor, Anhes the Seeker of Cohesion, Dolris the
+              Appraiser, Instes the Builder-Devourer ("I keep a structure
+              alive by eating it and rebuilding it"). New domain rule
+              story_sim_rule_personality_from_namesake records the step.
+    - topic:
+          prompt: >
+              These are the gods' first memories, so none may be in the
+              past tense (at least one was about being taught); check and
+              make them present tense.
+          prompt_time: '2026-12-20T18:52:00Z'
+          response: >
+              Fixed (story-simulator 0a1d0c9): naming memories now read
+              "My name is X, from ..." (was "I was named"), and Dolris's
+              reads "Everything has a worth, and I am learning what each
+              thing is worth, and why." The domain rule now requires the
+              present tense for a first memory.
+    - question:
+          value: What does the name Instes mean to the user, and which personality option does it take?
+          suggestion: Hear the user's readings first, then revise the held options (Instes colony / hollower / builder-devourer).
+          answer: Builder-Devourer.
+          status: answered
+
+illacc_first_turn:
+    - parent: olympus_gods
+    - topic:
+          prompt: >
+              Start up the world and, as the first event, ask each god
+              what they want their portion of the home (Relere, so far a
+              giant, pure-white empty space) to look like; communal areas
+              come after. Progress will follow the looser creative
+              workflow used for naming, not the pure event simulation.
+          prompt_time: '2026-12-20T18:55:00Z'
+          response: >
+              Opened data/illacc via core.start_world (the MCP server was
+              not attached to this session). Each god answered in
+              character from only their own entity data (one subagent
+              each): Owzek a counting-house with a ledger-desk, a shelf
+              per god and plank bridges to each neighbor; Anhes an open
+              floor of light threads all passing through them; Dolris a
+              market of plain stalls with worth-and-reason tags, many
+              blank; Instes a never-finished lattice eaten and rebuilt.
+              Recorded via update_registry as a memory per god plus
+              Relere's new description; world/ and world_history/
+              exports committed (story-simulator 32185e3).
+    - topic:
+          prompt: >
+              World state must be recorded consistently and safely, all
+              of it in the registry, using a minimal set of components.
+          prompt_time: '2026-12-20T18:58:00Z'
+          response: >
+              This turn wrote only through update_registry, with the
+              components the save already uses (description, memory).
+              The event components (event, event_state, involved_entity,
+              outcome) are not defined in this save's registry, so the
+              first event was not recorded as an event entity.
+    - question:
+          value: Should the looser creative turns be recorded as event entities (defining the event components in this save), or stay as description/memory rows only?
+          suggestion: Stay with description and memory until a turn needs scheduling or time; add event components only then, keeping the set minimal.
+          answer: Record them as event entities. The event components were already in the builtins; involved_entity lacked its component_type marker, now fixed (story-simulator dae633f), and the first event is recorded as gods_choose_their_portions.
+          status: answered
+    - topic:
+          prompt: Define the event components; shouldn't they have been part of the builtins?
+          prompt_time: '2026-12-20T19:00:00Z'
+          response: >
+              They were: event, event_state and outcome loaded fine, but
+              involved_entity was declared with parent: directed_relation
+              and no component_type marker, so update_registry's write
+              check rejected it. Added the marker (story-simulator
+              dae633f) and recorded the first event,
+              gods_choose_their_portions (complete, with its outcome and
+              links to Relere and the four gods).
+    - topic:
+          prompt: Which topics are open right now?
+          prompt_time: '2026-12-20T19:02:00Z'
+          response: >
+              Three were open. The event-components one is answered by
+              the user's own instruction to define them. Two others
+              (which god details come next; how to break the +3 name
+              ties) look resolved by later work but stay open until the
+              user closes them: questions are closed only when the user
+              explicitly says so.
+    - topic:
+          prompt: All of those are fine to close, as long as the topics for the gods' living quarters and the built-ins remain.
+          prompt_time: '2026-12-20T19:05:00Z'
+          response: >
+              Closed the two questions. The living-quarters topic and the
+              open communal-areas question remain, as does the built-ins topic (involved_entity fix). "Miltons" meant built-ins.
+    - topic:
+          prompt: What does each god want again, and which model answered for each god's subagent?
+          prompt_time: '2026-12-20T19:06:00Z'
+          response: >
+              All four ran on the same model, requested as the "sonnet"
+              alias (Sonnet 5.5), one subagent per god, with no tools and
+              only that god's own entity data. Their wishes are recorded
+              as memories and in the gods_choose_their_portions outcome.
+    - topic:
+          prompt: >
+              Asking the gods about their living quarters should show up
+              as a topic; it was blocked.
+          prompt_time: '2026-12-20T19:03:00Z'
+          response: >
+              It is this topic (illacc_first_turn, under olympus_gods). It
+              was blocked only on involved_entity; that is fixed and the
+              event is recorded as complete. The next step, communal
+              areas, is the open question below.
+    - question:
+          value: What communal areas should Relere have, now that each god has described their own portion?
+          suggestion: >
+              Review the gods' answers first, then ask the gods together,
+              as the next event, which shared spaces they want, building
+              on the links they already proposed (Owzek's plank bridges
+              to each neighbor, Anhes's threads joining places).
+          answer: Settled by the commons council (gods_agree_the_commons); closed by the user.
+          status: closed
+
+god_space_design:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Hold a design conversation with each god in turn about
+              their space, starting with Owzek, through one subagent per
+              god kept open across messages, on the best frontier model.
+          prompt_time: '2026-12-20T19:08:00Z'
+          response: >
+              Owzek's subagent (Fable 5.2, agent a8068f311102d2d7f) is
+              open. First answer: one long plain hall of white planks,
+              24 paces by 8, walls twice Owzek's height, flat plank roof,
+              no upper floor or back rooms ("nothing owed should have a
+              place to hide"); door at one short end with stool,
+              strongbox and sign; ledger-desk at the exact center; a
+              shelf section per god on both long walls; three openings,
+              one per neighbor, for the bridges. Wants to sit between
+              the other three but defers to them; unsure about windows.
+              To be written to the registry once the design settles.
+    - topic:
+          prompt: >
+              Sidestep: design each god's appearance first, which also sets
+              the pixel-art scale. Start fresh with Owzek (new subagent,
+              appearance first, living quarters later).
+          prompt_time: '2026-12-20T22:00:00Z'
+          response: >
+              Fresh Owzek (Fable subagent a46e392fd1542d276): 1.8 m,
+              slate-grey skin, bald, long ink-blue sleeveless coat with
+              brass clasps, cream tunic and trousers, bare feet, a brass
+              chain with one link per promise, red ledger and brass stylus.
+              Saved to the registry (description, form, sprite, memory;
+              story-simulator 2026-12-21).
+    - topic:
+          prompt: >
+              Draw base body sprites; after many rounds, settle on flat,
+              unshaded chibi sprites inspired by old Final Fantasy field
+              sprites, coloured with the Lospec Apollo palette.
+          prompt_time: '2026-12-21T03:00:00Z'
+          response: >
+              A person is about 20 x 28 px (16 px per metre). Owzek's
+              chosen design is variant C (ledger raised), drawn front, side
+              and back. Scripts in story-simulator scripts/sprite_drafts/.
+    - topic:
+          prompt: >
+              Build a top-down pixel renderer: each entity
+              gets a sprite component drawn at its location;
+              show the result.
+          prompt_time: '2026-12-21T01:58:00Z'
+          response: >
+              New sprite component (rows of characters plus
+              a palette, '.' transparent), defined in
+              builtins first; each sprite is stretched over
+              its entity's dimensions footprint centred on
+              position (1 m square without dimensions).
+              scripts/render_top_down.py renders the save's
+              current state, larger footprints first. First
+              render: Owzek's counting-house as Owzek
+              planned it, Owzek at the ledger-desk
+              (story-simulator 6392b1c).
+    - topic:
+          prompt: >
+              Render changes: use the towers' Viridis-like
+              colour scheme, and raise the resolution so it
+              is clear what is going on.
+          prompt_time: '2026-12-21T03:41:00Z'
+          response: >
+              Re-rendered with the tower page's muted
+              purple/teal/green ramp, pale background and
+              orange-red accent (walls and strongbox purple,
+              shelves teal, desk and stool green, sign the
+              accent); sprites at 4 px per pace, image at 48
+              px per metre; sprite made a current-value
+              (time_dimension) component (story-simulator
+              d622692).
+    - topic:
+          prompt: >
+              Start fresh with Owzek: appearance first from
+              their seed personality, nonbinary and asexual,
+              then their living quarters later (rather than
+              telling the old Owzek their gender changed).
+          prompt_time: '2026-12-21T04:27:00Z'
+          response: >
+              Old Owzek subagent closed; a fresh Fable 5.2
+              Owzek holding only name, personality memory,
+              gender/orientation, form and an empty Relere
+              described their look: 1.8 m, lean, slate-grey
+              skin, bald, ink-blue sleeveless coat with
+              brass clasps (details in the appearance row
+              above).
+    - topic:
+          prompt: >
+              Drop the stick figure: treat bodies as
+              particles. Iterate base sprites: round
+              Kirby-like bodies with vertical slit eyes;
+              then arms, legs, a distinguishable body and
+              simple hair; oblong at 1.8 m; the user's own
+              sketches (rounded, no spiky hair, limbs
+              sticking out, no straight lines but the eyes);
+              back to an earlier set with anime spiky hair;
+              old Final Fantasy pixel art as reference; flat
+              neutral grey chibi; bigger face with taller
+              eyes, side locks of hair.
+          prompt_time: '2026-12-21T04:38:00Z'
+          response: >
+              Several rounds of 24-52 px drafts. Domain rule
+              recorded: dimensions hold real human
+              measurements while sprite and physics use the
+              rounded particle figure (story-simulator
+              03d2b1b). Settled direction: chibi proportions
+              after old Final Fantasy field sprites, flat
+              neutral greys, a face covering most of the
+              head with 4 px eye slits, side locks past the
+              eyes on the spiky, swept and ponytail styles.
+    - topic:
+          prompt: >
+              Redraw Owzek's proposed lodging at that scale in Owzek's
+              colours, and host it in a phone-friendly viewer where tapping
+              an object shows what it is.
+          prompt_time: '2026-12-21T05:05:00Z'
+          response: >
+              Drawn (owzek_lodging.py) and hosted as the "Owzek's
+              counting-house" artifact (story-simulator
+              apps/owzek_viewer). The layout is still the old Owzek's;
+              the fresh Owzek's living-quarters talk was skipped when the
+              user moved on to the next god.
+    - topic:
+          prompt: Move on to the next god.
+          prompt_time: '2026-12-21T05:12:00Z'
+          response: >
+              Owzek closed out (appearance saved). Anhes next: a fresh
+              Fable subagent, appearance first.
+
+    - topic:
+          prompt: >
+              Anhes: appearance first, then his room; save his look and room,
+              and make the tappable viewer general for every room.
+          prompt_time: '2026-12-21T05:14:00Z'
+          response: >
+              Anhes (fresh Fable subagent): warm brown skin, indigo hair with
+              one gold streak, violet-indigo robe with a gold cord, gold
+              thread on his left wrist. Room: round, 8 m, no walls, a ring of
+              24 gold posts and one thread, a spiral to the Knot Stone, a
+              Loom, Thread Basket, Gathering Bench and Sleeping Mat. Saved to
+              the registry; placed for now north of Owzek's hall. The Owzek
+              page became the general "Relere viewer"
+              (story-simulator scripts/build_world_viewer.py).
+    - topic:
+          prompt: >
+              Do the remaining gods (Dolris, Instes) at once and review as a
+              batch; then a general polish round.
+          prompt_time: '2026-12-21T05:27:00Z'
+          response: >
+              Dolris (verdigris-blue dress, wine-red bun at the back, hand
+              balance; 6 x 5 m weighing room with low walls) and Instes
+              (cream skin, rust bob, moss-green smock, trowel; hexagonal
+              never-finished cell around the Mound) saved with their rooms,
+              placed for now south and east of Owzek's hall. Dolris changed
+              from green so as not to match Instes. Style rules recorded in
+              scripts/sprite_drafts/README.md: no mouths, side views drawn
+              separately, nothing over a limb's outline. Polish: room floors,
+              an overview map in the viewer, natural object names, a cast
+              lineup.
+
+    - topic:
+          prompt: >
+              Never draw from a pure top-down view: redraw the rooms from a
+              little in front and above, like Owzek's hall. And have a
+              subagent quickly draft some music for Owzek.
+          prompt_time: '2026-12-21T05:40:00Z'
+          response: >
+              Anhes's, Dolris's and Instes's rooms redrawn in a 3/4 view with
+              shared helpers (story-simulator scripts/sprite_drafts/room3q.py:
+              16 px per metre of floor, 11 px per metre of height); the rule is
+              in the sprite drafts' style rules and the viewer uses the new
+              art. A subagent sketched a 40 s chiptune theme for Owzek (D
+              minor, 96 BPM, AABA; walking bass like counting coins, pen-tick
+              percussion, F major bridge), scripts/music_drafts/owzek_theme.py.
+
+    - topic:
+          prompt: Bigger eyes; enlarge the small ones.
+          prompt_time: '2026-12-21T05:46:00Z'
+          response: >
+              Dolris's and Instes's 2 px dot eyes became the same 4 px tall
+              eyes as Owzek's and Anhes's, in every view; sprites,
+              descriptions, rooms and viewer updated.
+
+    - topic:
+          prompt: >
+              The gods discuss placement and communal areas, keeping in
+              mind that Relere also holds the infrastructure towers (the
+              How tab's tower), as in-universe structures and a major
+              magical source. They debate the towers' size too: very
+              large, how large is theirs to argue. Turns rotate: each
+              speaks, then the next.
+          prompt_time: '2026-12-21T06:10:00Z'
+          response: >
+              Council opened in rotation Owzek, Anhes, Dolris, Instes.
+              Each god is given the same facts: 273 text-shaped spires on
+              seven tiers (one per Python file, tiered by import depth,
+              across emc2p, iacs and story-simulator), plus the
+              provisional room layout. Replies are relayed word for word.
+    - topic:
+          prompt: >
+              Use Opus for Instes (Fable credits ran out). After her turn,
+              compute the Towers' size assuming each line of code spans
+              roughly an arm's width.
+          prompt_time: '2026-12-21T15:00:00Z'
+          response: >
+              Round one: Owzek 1,400 m tall / 600 m wide, 200 m away;
+              Anhes, Dolris and Instes (on Opus) 2,100 m / 900 m, 500 m
+              away; Instes adds that the Towers keep growing (bottom tier
+              eaten, new tier laid on top). Agreed: central 20 x 20 m
+              commons with a table for four (Owzek west, Anhes north, Dolris
+              south, Instes east), a path north to a 30 m reading ground,
+              Dolris's weighing stone and Instes's 10 m salvage yard.
+              Computed from the tower's data (emc2p is the bottom level;
+              iacs and story-simulator stand on it side by side). If a
+              typical 72-character line is 1.8 m long (an arm span) and line
+              pitch is two character widths: about 510 m tall, base 61 m,
+              upper level about 310 m wide. If instead each line is 1.8 m
+              tall: about 18.4 km tall, base 2.2 km, upper level about 11 km
+              wide.
+    - topic:
+          prompt: >
+              Use Opus for Instes; after her turn compute
+              the Towers' size with each line of code an
+              arm's width.
+          prompt_time: '2026-12-21T15:29:00Z'
+          response: >
+              Instes answered on Opus, completing round one,
+              and the size was computed from the tower's
+              geometry (results in the row above).
+    - topic:
+          prompt: >
+              Use the 1.8 m line. Make a minimal pixel editor, starting with
+              the base character template's front view: tap a palette
+              colour, then tap a pixel to set it.
+          prompt_time: '2026-12-21T17:05:00Z'
+          response: >
+              Towers settled at about 510 m tall by the code's own lines.
+              Pixel Editor artifact made (story-simulator apps/pixel_editor):
+              Apollo palette plus outline and clear, paint, fill, pick,
+              mirror, undo/redo, 1x/3x preview, copy/load sprite text,
+              kept in the browser. The base template
+              (scripts/sprite_drafts/base_template.py) is Instes's front
+              body in Apollo greys without the trowel.
+    - topic:
+          prompt: Give the gods the 510 m figure for round two.
+          prompt_time: '2026-12-21T17:30:00Z'
+          response: >
+              Fable credits ran out, so all four gods spoke through Opus
+              stand-ins briefed from their registry entries. Each withdrew
+              2,100 m as unmeasured. Agreed: Towers about 510 m, nearest
+              edge 500 m north; path north from behind Anhes's Loom;
+              reading ground moved past the upper towers' overhang, about
+              130 m from the Towers' centre, with Instes's salvage yard
+              beside it; commons, table and Dolris's weighing stone
+              unchanged. New: Owzek keeps a shelf for what the two upper
+              towers owe the oldest (emc2p); Anhes ties a gold thread from
+              it to that tower's base; Dolris hangs a blank tag on it;
+              Instes would widen the old base with a new ring of beams
+              rather than eat it, entered as repayment, while growth on
+              top is entered as new debt.
+    - topic:
+          prompt: >
+              Give the gods the 510 m figure for round two.
+              Separately: is there a Microsoft MCP server
+              for agents to move around in Minecraft?
+          prompt_time: '2026-12-21T19:04:00Z'
+          response: >
+              Round two run with Opus stand-ins for all four
+              gods (Fable credits out); outcome in the
+              round-two row above. Minecraft: no official
+              Microsoft/Mojang MCP server found in one quick
+              search; community ones exist, e.g. a
+              Mineflayer-based bot that joins the world as a
+              player (yuniko-software/minecraft-mcp-server)
+              and the MCP Fabric mod.
+    - topic:
+          prompt: >
+              Write the agreed layout and render it. The Towers are stone
+              tablets set in a flat cliff face, one half of a mountain cut
+              open; their size and the mountain's follow decisions and the
+              codebase's growth. Make the viewer registry-focused (search
+              an entity and jump to it), pannable, with the Towers visible
+              in 3/4 view. The round-two remarks were never meant as a
+              correction; keep the conversation as it is.
+          prompt_time: '2026-12-21T19:20:00Z'
+          response: >
+              Written to data/illacc (story-simulator 2d5edc1): commons at
+              the origin with table and weighing stone; Owzek's hall turned
+              north-south on the west, Anhes north, Dolris south (mirrored,
+              door north), Instes east (new west gap); three stone tablets
+              (emc2p 60.8 x 305.4 m at the bottom, iacs 132.1 x 204.8 m and
+              story-simulator 177.8 x 112.5 m on top; 510.1 m in all) in the
+              cut cliff face of a 900 x 500 x 650 m mountain, their south
+              face 500 m north of the rooms; path, reading ground (130 m from
+              the Towers' centre), salvage yard, debt shelf with Dolris's
+              blank tag and Anhes's 511 m gold thread; council memories and
+              event gods_agree_the_commons. New domain rule
+              story_sim_rule_tower_size_from_code. dimensions gained a
+              time_dimension time field so a resize replaces the old size.
+              The world viewer (8d046a8) is now one map: search jumps to any
+              entity, drag pans, pinch/wheel/buttons zoom, tablets carved
+              with each file's spire; Relere viewer artifact updated.
+    - question:
+          value: A parent row written through update_registry does not appear in the world/ or world_history/ exports; is that a bug to fix?
+          suggestion: >
+              Likely an export gap in emc2p or story-simulator; the layout
+              agent recorded "set into the cliff" in descriptions instead.
+              Worth a small investigation before more parent-based data.
+          answer: Not a bug to chase now -- recording parent relations needs a more thorough data model. The tablets didn't need a parent relation; what matters is that objects are clearly located spatially, and parent-like relations can be derived from that later if needed. Closed by the user.
+          status: closed
+    - topic:
+          prompt: No session wrap-ups when using /orchestrate; turn the check-in hook off when orchestrate is used.
+          prompt_time: '2026-12-21T19:40:00Z'
+          response: >
+              iacs's Stop hook .claude/hooks/session-checkin.sh now exits
+              quietly when the session transcript shows the orchestrate
+              skill (Skill tool or typed /orchestrate); other sessions keep
+              their check-ins. Tests added first (11 pass); iacs c412a56.
+    - topic:
+          prompt: The pixel editor's "Reset to template" asks a question and does not work; make it work.
+          prompt_time: '2026-12-21T19:20:00Z'
+          response: >
+              The artifact's iframe has no allow-modals, so confirm()
+              returned false and Reset never ran; Load errors used alert(),
+              also ignored. Reset now acts at once (undoable, with an inline
+              note) and load errors show inline (story-simulator 7188864);
+              verified in a sandboxed iframe at iPhone size; Pixel Editor
+              artifact updated.
+    - topic:
+          prompt: >
+              Save the user's edited base character front, then show a side
+              view; then rebuild the gods' designs starting from that base,
+              not identical to before but with the same end characteristics.
+          prompt_time: '2026-12-21T19:30:00Z'
+          response: >
+              The pasted front is saved as the base (story-simulator
+              caa4d8a, scripts/sprite_drafts/base_template.py): no outlines,
+              parts split by a darker mid-tone, brows, no mouth. A side view
+              facing right was drawn from it in that style. A subagent is
+              redrawing the four gods' fronts from the base as drafts, kept
+              out of the registry until reviewed. Done (story-simulator
+              700eb2b, scripts/sprite_drafts/gods_from_base.py): each god on
+              the base body, their own mid-tone in place of outlines, held
+              and worn items on their sides; Dolris's bun is left to the
+              side and back views, since every front try read as a bun on
+              top. Awaiting review before saving to the registry.
+    - topic:
+          prompt: >
+              Owzek reads as a grey head on pale arms with grey gloves:
+              change the cream tunic.
+          prompt_time: '2026-12-21T19:50:00Z'
+          response: >
+              Tunic and trousers are now dark plum (#4d2b32) under the
+              ink-blue coat, so the arms read as sleeves and the slate hands
+              match the head. Still a draft; the registry description
+              ("cream tunic") changes when the sprites are saved.
+    - topic:
+          prompt: Give each god a default expression with the brows, fitting their personality.
+          prompt_time: '2026-12-21T20:00:00Z'
+          response: >
+              Owzek level and heavy (steady, grave); Anhes inner ends raised
+              (earnest, searching); Dolris her right brow raised
+              (appraising; her eyes went back to 4 px to make room); Instes
+              angled down to the centre (intent, hungry). Drafts only.
+    - topic:
+          prompt: >
+              500 m is smaller than pictured: no mountain. Instead one
+              enormous stone tablet with the code tablets embedded in it as
+              smaller tablets, and every floor a floor a human can stand on.
+          prompt_time: '2026-12-21T20:05:00Z'
+          response: >
+              Done (story-simulator 911624b, f3b67d0): the mountain and cliff
+              are retired; relere_great_tablet (500 x 60 x 720 m) frames the
+              three code tablets; 16 walkable 3 m gallery floors with
+              parapets and stairs between tiers; domain rule
+              story_sim_rule_floors_walkable_at_human_scale; viewer redrawn.
+    - topic:
+          prompt: >
+              Voice session while playing Minecraft: pause per-turn topic
+              updates and use a hook that prompts one every 10 minutes.
+          prompt_time: '2026-12-21T20:15:00Z'
+          response: >
+              New Stop hook emc2p/.claude/hooks/topics-interval.sh: in an
+              /orchestrate session, once the topics page is 10 minutes
+              stale it blocks the stop with a prompt to update and
+              republish. Typed sessions refresh every turn so it stays
+              quiet there. The orchestrate skill notes the voice-mode
+              cadence. Tests first (5 pass).
+    - topic:
+          prompt: The topics hook should have fired by now; update the topics.
+          prompt_time: '2026-12-21T20:55:00Z'
+          response: >
+              It never ran: this session's project is /home/user, so only
+              the user-level ~/.claude/settings.json Stop hooks load, and it
+              wired only the iacs check-in. The topics hook is now added
+              there too, and falls back to the newest scratchpad
+              topics_page.html when the Stop payload carries no
+              scratchpad_dir. Tested by hand against this session: it
+              blocks with the update prompt (page 34 min stale).
+    - topic:
+          prompt: >
+              Update the Relere image to use the newest front sprites; have
+              a subagent draw side and back views for the base and all the
+              gods in the same style.
+          prompt_time: '2026-12-21T20:48:00Z'
+          response: >
+              The four gods' registry sprites are now the base-style fronts
+              with brows, and Owzek's description says dark plum tunic
+              (story-simulator 15f32d5); Relere viewer updated. Side and
+              back views: a subagent is drawing them as drafts, out of the
+              registry until reviewed.
+
+god_demographics:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Randomly sample the gods' genders and sexual orientations
+              from Gen Z-like distributions; save the distributions as
+              reference data.
+          prompt_time: '2026-12-20T21:00:00Z'
+          response: >
+              Reference data in story-simulator
+              docs/research/data/character_demographics.yaml: gender man
+              0.40, woman 0.40, nonbinary 0.10, transgender 0.10;
+              orientation straight 0.50, bisexual 0.20, gay/lesbian 0.20,
+              asexual 0.10. For the gods only, no two share a category.
+              Gods are born as their gender (Relere is an ideal state).
+              Result: Owzek nonbinary, asexual; Anhes man, straight;
+              Dolris woman, straight; Instes woman, bisexual. Draws (seeds
+              2026-2030) recorded in the gender component's description.
+
+    - topic:
+          prompt: >
+              Sidestep to the gods' designs (gives the
+              pixel-art scale); first sample the gods'
+              genders from a Gen Z distribution and show it,
+              then interview Owzek. Then make one woman
+              nonbinary, raise nonbinary to 15% for future
+              use, and add a sexual orientation distribution
+              to sample from.
+          prompt_time: '2026-12-21T04:05:00Z'
+          response: >
+              gender component added and sampled (seed 2026;
+              story-simulator 3c25d9a), then Dolris made
+              nonbinary at random and gender made a
+              current-value component (240a2b2); a first
+              orientation distribution was proposed. Both
+              superseded by the next row.
+    - topic:
+          prompt: >
+              Settle the distributions: gender 40% man, 40%
+              woman, 10% nonbinary, 10% transgender (trans
+              man/woman follows sex at birth); orientation
+              50% straight, 20% bisexual, 20% gay/lesbian,
+              10% asexual (pansexual and queer/other
+              dropped; pansexual explained). Redraw the
+              gods, no two in the same category; gods are
+              born as their gender (ideal state), a rule for
+              the gods only; then turn one of the others
+              (not Owzek) into a man.
+          prompt_time: '2026-12-21T04:20:00Z'
+          response: >
+              Reference data saved (story-simulator
+              6a6440c); sexual_orientation component;
+              redraws c0bd13e then 5f89fc7 (no repeated
+              pair); no-repeat rule scoped to the gods
+              (dbf15e6); domain rule gods born as their
+              gender (92e053b). Anhes chosen at random and
+              made a man (2f001e9): Owzek nonbinary asexual,
+              Anhes man straight, Dolris woman straight,
+              Instes woman bisexual.
 
 registry_viewer_tab:
     - parent: olympus_world_state
@@ -346,8 +976,8 @@ agentic_workflows:
               a world that runs on questions, and Wardefon for the home, a
               wardrobe you phone the gods from), or add a fourth guideline
               to separate them.
-          answer: null
-          status: open
+          answer: "Picked by hand: Illacc for the world (8e05acd) and Relere for the home (e5e45d1); closed by the user."
+          status: answered
 
 # Component types for rated candidates (name_candidates below).
 pro:
@@ -1169,3 +1799,891 @@ merge_to_main:
               passed test and was merged (main 9b7c6f0). Both repos' main now
               hold this work.
           status: answered
+
+cairn_playtest:
+    - parent: illacc_first_turn
+    - topic:
+          prompt: >
+              Test how the world's mortals move about and form
+              civilizations: place characters somewhere for an adventure.
+          prompt_time: '2026-12-21T20:20:00Z'
+          response: >
+              Mortals live beyond Relere (domain rule
+              story_sim_rule_mortals_live_beyond_relere). Pisloop, a river
+              hamlet at (20000, -15000), seeded with Obrad, Celets and Hofon
+              and an open event (story-simulator 225ff6e).
+    - topic:
+          prompt: >
+              Use an open-source ruleset and a human-written, free published
+              adventure, played by a party of agents.
+          prompt_time: '2026-12-21T20:30:00Z'
+          response: >
+              Cairn 2e with "Trouble in Twin Lakes" (both CC-BY-SA, Yochai
+              Gal). Kit in story-simulator playtests/cairn_twin_lakes
+              (7992fd7). The party is four rolled Cairn characters (Patch,
+              Mireille, Ebon, Hester), traditional Cairn rather than the
+              Pisloop villagers. The Warden (this session) rolls all dice;
+              each player is an Opus subagent that sees only the player
+              rules and its own sheet.
+    - topic:
+          prompt: Run round 1, and update the topics every round of the game.
+          prompt_time: '2026-12-21T20:55:00Z'
+          response: >
+              Round 1 (Day 1, afternoon): the Cities' wagon sits unused a
+              week with no tithe chest; Flavia says Aldra vanished mid-count
+              two weeks ago, pendant of Rivulus gone; his ledger stops
+              mid-column; a rat leads to the west window; below it the
+              Inn's chained trapdoor shows many heavy boot prints and an
+              older broad set following them. Plan: drinks at the Inn at
+              three, cut the chain after dark. From now on the topics page,
+              the registry tab and the viewers are refreshed at the end of
+              every round.
+    - topic:
+          prompt: Save the side and back views to the registry and the Relere viewer; then run round 2.
+          prompt_time: '2026-12-21T21:00:00Z'
+          response: >
+              The gods' sprites gain side and back views (sprite component
+              grows optional side/back fields; story-simulator 57375b5,
+              459be9e); tapping a god in the Relere viewer shows the
+              turnaround. Round 2 (Day 1, three o'clock, the Inn): Reeve
+              Trellis has rope-chafed hands and alley dirt on his boots,
+              refuses Hester the cellar and calls the hatch a delivery chute,
+              then locks himself in his office. Drum (paid 16gp) saw a
+              stranger swallowed by the ground at Deadmill's south door a
+              week ago. Jandy's room is untouched but his satchel is gone.
+              Mireille took the shuttered room; she and Ebon are out of gold.
+              Transcript in playtests/cairn_twin_lakes/transcript.md.
+    - topic:
+          prompt: >
+              The Warden is telling the players everything. Start fresh with
+              the same characters; players drive, the Warden answers only
+              when prompted.
+          prompt_time: '2026-12-21T21:08:00Z'
+          response: >
+              Restarted as take 2 with fresh player agents (take 1 kept as
+              transcript_take1.md); the reveal-on-request rule is in the
+              playtest README. Round 1: Flavia at the shop; Aldra vanished
+              mid-count two weeks ago with his boots and coat; 870gp and the
+              half-finished ledger in the locked drawer; a painting of a
+              lake god; windows latched, the west pair facing the Inn.
+    - topic:
+          prompt: Full restart from the very beginning; the players decide everything from the start.
+          prompt_time: '2026-12-21T21:12:00Z'
+          response: >
+              Take 3 starts on the Farming Path before town, with fresh
+              player agents; takes 1 and 2 kept as transcript_take1/2.md.
+              Round 1: the party stopped the lumber wagon and, by asking,
+              learned the Reeve pays the brothers to rebuild the Crawko
+              place in Dunston for an unnamed backer, where talk and Flavia
+              are, where the dead are buried, and that a Cities wagon sits
+              in the Inn's stable.
+    - topic:
+          prompt: >
+              Record known problems as components. In story-simulator's how
+              graph, add how stories are told and advanced, with how agents
+              interact with the world under it; and a node, no solution yet,
+              for keeping agent turns short, with a note of the long turns
+              seen so far as evidence.
+          prompt_time: '2026-12-21T21:22:00Z'
+          response: >
+              New components in iacs builtins: known_problem (value,
+              workaround) and note. Known problems recorded on the Cairn
+              playtest (Warden over-sharing; the voice relay calling Patch
+              "he"), the pixel editor (artifact iframes block dialogs and
+              downloads) and emc2p's agent setup (repo hooks don't load when
+              the session's project is /home/user). How graph:
+              story_sim_narrative ("How are stories told and advanced?")
+              now holds story_sim_agent_play ("How do agents interact with
+              the world?"), event-driven simulation and AI judgment;
+              agent_play holds the game-master interface, the Cairn playtest
+              and story_sim_short_turns, open, with a note: Ebon asked six or
+              seven questions in one turn, Mireille five, Hester three. Audit
+              0 violations.
+    - topic:
+          prompt: Start round 2 of take 3.
+          prompt_time: '2026-12-21T21:25:00Z'
+          response: >
+              Each player prompt now limits a turn to one action and at most
+              two questions; all four kept to it. Patch went to Flavia (Aldra
+              went up to count coins two weeks ago and was gone by morning,
+              boots and coat too); Mireille found the Cities wagon empty and
+              its horse tended; Ebon was let upstairs (the coins were left
+              half counted); Hester found the painting of a figure in a robe
+              with three wavy lines is new, with nothing behind it.
+    - topic:
+          prompt: Keep going (take 3 round 3).
+          prompt_time: '2026-12-21T21:31:00Z'
+          response: >
+              Round 3: the painting is Rivulus, the river god; Aldra was a
+              devout Tideborn and wore the same three-line mark on a
+              pendant. The Cities wagon hides nothing and hasn't moved in a
+              week. Flavia unlocked the desk: coins and a ledger whose last
+              tally stops mid-column, with ordinary trade before it. All
+              four kept to one action and two questions.
+    - topic:
+          prompt: Start round 4 of take 3, and read each turn aloud as it finishes.
+          prompt_time: '2026-12-21T21:33:00Z'
+          response: >
+              Round 4: Patch found a latch under the butcher block and, out
+              the back door, a chained trapdoor at the foot of the Inn's
+              wall; Mireille found its brass padlock new and oiled, the dirt
+              trodden by heavy boots, and smelled stores below; the latch
+              hides the day's takings (48gp); no window was opened, and the
+              west pair look straight down on the hatch. One Warden slip:
+              Mireille's prompt put the stable on the alley side; corrected,
+              no effect. Each turn is now relayed as it finishes.
+    - topic:
+          prompt: Start round 5 of take 3.
+          prompt_time: '2026-12-21T21:41:00Z'
+          response: >
+              Round 5 (three o'clock): Flavia says the hatch is the Inn's
+              cellar, the Reeve's, and she has heard boots there some nights;
+              the Inn's boy says the wagon is Jandy's, who wandered off on
+              foot a week ago, and for 2gp that the hatch lock is the
+              Reeve's; he wants 15gp for what he saw. Ebon repeated his
+              round-4 action because his prompts never carried the answer
+              to his own turn: logged as a known problem on the playtest,
+              and every prompt now opens with the player's own last result.
+    - topic:
+          prompt: Start round 6 of take 3.
+          prompt_time: '2026-12-21T21:47:00Z'
+          response: >
+              Round 6: Patch paid Drum 15gp; a week ago at Deadmill, up Old
+              Mill Road, Drum saw a stranger walk out the south door and be
+              swallowed by the ground. Jandy's room at the Inn is untouched
+              (Reeve's orders, but he's out): clothes, a spare Cities coat,
+              no bag. Flavia says Aldra only sold the Inn its meat and never
+              went to Deadmill. Each prompt now opened with the player's own
+              last result; no repeats.
+    - topic:
+          prompt: Stop the Cairn rounds here; show a before/after comparison of each sprite.
+          prompt_time: '2026-12-21T22:25:00Z'
+          response: >
+              Playtest paused after take 3 round 6. Comparison sheet: each
+              god's old outlined registry front beside the new base-style
+              front, side and back.
+    - topic:
+          prompt: >
+              Show the base sprite's before/after; open the editor on the
+              base side view; shift the side's body one pixel right of the
+              head.
+          prompt_time: '2026-12-21T22:30:00Z'
+          response: >
+              Base comparison sheet: the first outlined template beside the
+              user's edited front and the side and back drawn from it. The
+              Pixel Editor (story-simulator c6a1ae7) now switches between the
+              base front, side and back, each kept separately in the
+              browser, opening on side; its front template is now the
+              user's edit. The user's side draft came back with the body
+              (collar row down) moved one pixel right; not saved until the
+              user says it's done.
+    - topic:
+          prompt: >
+              Pixel editor pixels uneven and shifting while scrolling; save
+              the user's base side, front and back edits; redraw the gods
+              from the updated base.
+          prompt_time: '2026-12-21T22:50:00Z'
+          response: >
+              Editor now draws every sprite pixel as a whole number of device
+              pixels and ignores height-only resizes (a28cb8f). The user's
+              side, front (solid trousers) and back (solid trousers, nape
+              hair, collar) are saved as the base and as the editor's
+              templates (bd44a1c, 73282a9, 111391c). A subagent redrew all
+              four gods' front/side/back on the new base (d35c419); sheet
+              shown, not yet in the registry or viewer -- asked whether to
+              put them in.
+    - topic:
+          prompt: >
+              Less floofy base hair; load Owzek in the editor; gods need both
+              left and right sides; a "save all" that exposes working
+              versions without overwriting recorded ones.
+          prompt_time: '2026-12-21T23:05:00Z'
+          response: >
+              Base hair saved (81efd3a). Owzek's front saved from the user's
+              edit (3629b08). A subagent drew a left-facing side per god and
+              fixed Owzek's right side and back to the new front (c159dde).
+              The Pixel Editor now loads Base and all four gods in front,
+              left, right and back (4f148b6), and a "Save all for Claude"
+              button writes each changed working copy to the artifact's db
+              (working/<who>-<view>, owner-only) without touching the saved
+              sprites or the browser's working copies (cde98c9). Not yet
+              tested end to end in the user's browser.
+    - topic:
+          prompt: >
+              Held items now sit on the inside; update Dolris's and Instes's
+              sides and back to match the fronts without overriding other
+              edits (Instes's hair). The editor still showed old versions.
+          prompt_time: '2026-12-21T23:16:00Z'
+          response: >
+              Save all worked (14 working copies read from the db). A
+              subagent saved all 14 exactly as drawn (ceadba1) and moved the
+              balance and trowel inside on the sides and backs (86c6a9d);
+              Dolris's right-side post, removed by accident, was restored.
+              The editor now opens a newer saved sprite over a stale browser
+              copy, keeping the old copy one Undo away (9dcae7d).
+    - topic:
+          prompt: >
+              Dolris's back had a floating scale; show before/after for the
+              base and each god; update the registry and the Relere viewer.
+          prompt_time: '2026-12-21T23:21:00Z'
+          response: >
+              Dolris's back scale reconnected with one beam pixel (2a527f2).
+              Before/after sheet shown. The sprite component gained a
+              nullable left field (left-facing side); the four gods' sprites
+              went in at time 3.0 with front, left, right and back, and the
+              Relere viewer's card shows all four views (790161e).
+    - topic:
+          prompt: >
+              Next: one training/test area (one area, not two), a god who
+              volunteers to spar with the player (the base character), and
+              the player's fight sprite. The fight uses the event-based
+              simulation, worked out step by step together with the user
+              from the physical combat reference data; Claude generates no
+              combat on its own.
+          prompt_time: '2026-12-21T23:30:00Z'
+          response: >
+              Sparring council held, one Opus subagent per god, recorded word
+              for word in story-simulator playtests/sparring_council/
+              transcript.md. All four back Owzek to spar. Ground: a 14 m
+              packed-earth square on the Towers road north of the commons,
+              white plank boundary, open waist-high beam frame at the corners
+              (Instes builds it, raked between exchanges, prints kept as clay
+              tiles), bench, stool and strongbox at the south edge. Terms:
+              bow before and after, a one-word stop, single exchanges; Owzek
+              records each blow's cost, Anhes ties loose wrist threads (north
+              edge), Dolris weighs both fighters first and writes why each
+              exchange cost what it did (east edge), Instes mends between
+              exchanges (west edge); harm owed by Owzek is settled only after
+              it is understood. Fight sprite subagent running.
+    - question:
+          value: >
+              Record the sparring ground and the council as an event in the
+              registry and the Relere viewer?
+          answer: Yes; both are in the registry, and the Relere viewer now shows the ground and everyone in place (the player drawn by its sprite). Closed by the user.
+          status: closed
+    - topic:
+          prompt: >
+              Fight data model: position is the centre of mass, plus a
+              hitbox relative to it; review existing component types and
+              reuse names rather than add spatial_configuration. Then start
+              the event-based simulation with the player and Owzek spaced
+              apart; show every step.
+          prompt_time: '2026-12-21T23:40:00Z'
+          response: >
+              Setup written at world time 1 s (ground, council event, player
+              as the base character, player and Owzek 6 m apart, watchers at
+              the edges, sparring_bout planned). advance_simulation popped
+              sparring_bout, set the clock to 1 s and paused for the host to
+              resolve it; nothing decided yet. spatial_configuration was
+              replaced by existing components: position is the centre of
+              mass (z = 1.0 m) and dimensions is the hitbox (0.45 x 0.3 x
+              1.8 m) with a new nullable z_offset (-1.0) placing it relative
+              to position; physics.py honours z_offset (8f17e6a). The two
+              spatial_configuration rows already written stay in the
+              registry's history (nothing is deleted). Fight sprite drawn
+              (6e45645).
+    - question:
+          value: >
+              Is there a topic auditor that checks each user prompt is
+              recorded under a topic? None exists today; build one?
+          answer: Yes, build it; a subagent is building it in emc2p.
+          status: answered
+    - topic:
+          prompt: >
+              Usage limit reset; continue from where you
+              left off.
+          prompt_time: '2026-12-22T01:23:00Z'
+          response: >
+              Resumed: reverted the domain-model rule added
+              for the parent question (which stays closed),
+              closed the third question, and the Relere
+              viewer now shows the sparring ground with the
+              player and Owzek 6 m apart and the other gods
+              at the edges, drawing the player by sprite.
+    - topic:
+          prompt: >
+              Questions reviewed one by one (communal areas, parent exports,
+              sparring-ground recording closed; no new parent rule). Build
+              the topic auditor. The simulation should be at t = 0 with a
+              check-in for the player and Owzek at each one's first
+              reaction time.
+          prompt_time: '2026-12-22T05:42:42Z'
+          response: >
+              Bout time t = 0 is world time 1 s (setup was at 1 s; the clock
+              only moves forward). sparring_bout resolved as the bout
+              opening (complete); planned player_check_in_1 and
+              owzek_check_in_1, each due at bout t = 0.2 s (t_r = 0.20 s,
+              the draft rules' default). advance_simulation popped the
+              player's check-in (a tie with Owzek's, broken by sort order)
+              and paused at resolving it, waiting on the user's action.
+              The viewer now draws the player by sprite. Topic auditor
+              subagent running.
+    - topic:
+          prompt: >
+              Fighters start with a full store. Where does a full-store 45
+              degree kick land and when? Draw it (not in the renderer yet,
+              that was undone); add a second hop using the energy gathered
+              in flight: vertical matched to the forward speed, the rest
+              split evenly between vertical and forward.
+          prompt_time: '2026-12-22T05:58:00Z'
+          response: >
+              First hop, 300 J at 45 degrees: 2.0 m/s each way, 0.41 s in
+              the air, 0.82 m, landing at bout t = 0.61 s. 245 J gathered
+              in flight; 150 J matches the vertical to 2.0 m/s, the other
+              94.6 J split 47.3 J each way, giving 2.29 m/s up and 3.12 m/s
+              forward (36 degrees): 0.47 s, 1.46 m, landing 2.28 m out at
+              t = 1.08 s. Drawn as concentric circles in a standalone
+              picture. Open: is the vertical one release or two summed,
+              and does the second kick wait for the t = 0.8 s check-in?
+              Nothing written to the registry yet.
+    - topic:
+          prompt: >
+              Hop chain written as a recursive Python function for review.
+              Then the user's scanned notes on jumping movement: record the
+              how questions and their candidate answers in the how graph,
+              check the max-distance derivation, and finish solving the
+              target-distance angle.
+          prompt_time: '2026-12-22T06:05:00Z'
+          response: >
+              hop_chain.py (recursive hops). Scan and transcription in
+              story-simulator docs/combat/jumping_movement.md; how graph
+              docs/how_graph/jumping_movement.yaml: landing (4 candidates),
+              launch angle (3), energy spent (2), none selected. 2b checks
+              out up to the quadratic formula, whose denominator should be
+              4, not 2 (the v0 = 0 check gives sqrt2/2, i.e. 45 degrees, not
+              sqrt2). 2c finished: a quartic in sin theta with no cubic term,
+              solved by Ferrari; zero, one or two angles. Both verified
+              against brute force over 3000 random cases (jump_angles.py).
+    - topic:
+          prompt: >
+              The user's own work on jumping movement,
+              scanned: record it, add its how questions and
+              their 2-4 candidate solutions to the how
+              graph, check the derivation for one solution
+              and finish solving another.
+          prompt_time: '2026-12-22T14:56:00Z'
+          response: >
+              Recorded (story-simulator
+              docs/combat/jumping_movement.md, scan under
+              docs/combat/scans/; how graph: landing, launch
+              angle and energy spent questions with their
+              candidates, none chosen); both derivations
+              checked against brute force in
+              docs/combat/jump_angles.py. Details in the
+              hop-chain row above.
+    - topic:
+          prompt: >
+              Plot distance vs time for each launch-angle approach; then
+              simulate covering a larger distance D by jump, land, jump,
+              spending all available energy, with landing costing the
+              downward KE. The user will scan their own code to check.
+          prompt_time: '2026-12-22T15:10:00Z'
+          response: >
+              d vs t for one kick is a curve swept by the angle (not a
+              line); 2b is its peak, 2c points sit on its rising side.
+              jump_travel.py: flat, frequent hops win (15 deg reaches 6 m
+              in 0.78 s; max distance is slowest, 1.77 s) because forward
+              speed is never lost and landing only costs the vertical KE;
+              speeds run away over long distances (no drag or cap).
+              Assumptions listed for the user's check.
+    - topic:
+          prompt: >
+              Scanned jump_move pseudocode: loop while distance travelled is
+              short of the goal; allocate energy (store on the character),
+              choose launch angle -> ProjectileMotion, land -> energy for
+              the next jump. Plot position vs time from rest: fixed angles,
+              max distance, target 0.2 m (a pace) and 0.4 m.
+          prompt_time: '2026-12-22T15:35:00Z'
+          response: >
+              jump_travel.py rebuilt as the loop (Character, ProjectileMotion,
+              allocate_energy / choose_launch_angle / land_jump); scan in
+              docs/combat/scans. To 6 m: target 0.2 m about 0.65 s, fixed
+              15 deg 0.75 s, target 0.4 m 0.8 s, 45 deg 1.45 s, max distance
+              1.75 s. Target approaches adapt their angle to the carried
+              speed (0.2 m: 7 then 13-15 deg); max distance steepens to
+              69 deg and lags. All accelerate (no speed loss).
+    - topic:
+          prompt: >
+              Why doesn't landing cap speed? Then: x-z paths to Owzek (6 m)
+              per approach, coloured by time; and distance vs time for max
+              distance at several powers, including the power that just
+              absorbs the landing.
+          prompt_time: '2026-12-22T15:55:00Z'
+          response: >
+              Landing costs only the vertical KE, which settles each kick's
+              energy (about 100 J at 600 W) whatever the forward speed;
+              nothing removes forward speed, so it keeps growing, like
+              sqrt(t) (v^2/t about 16 under max distance). A cap needs
+              horizontal loss on landing, the match-the-forward-speed angle
+              rule, or drag. Paths: after the first jump every approach
+              settles into same-height arcs; flat ones are a near-shuffle.
+              Power threshold 368 W (= m g vz / 4 for the first 300 J 45
+              degree jump): at or below, the first landing empties the
+              store and motion stops; just above, the chain continues;
+              above about 700 W the 300 J cap binds instead.
+    - topic:
+          prompt: >
+              Make a quick HTML explorer comparing two options, each with any
+              implemented angle, energy and landing approach; add landings
+              that stop all motion (free; paid; free below a threshold, paid
+              above). Then default the run to 1 s instead of 5 s.
+          prompt_time: '2026-12-22T16:05:00Z'
+          response: >
+              Jump explorer artifact (story-simulator
+              docs/combat/ui/jump_explorer.html): position, path, speed and
+              store plots for options A and B. Option A at the earlier
+              settings matches the Python (6 m at 1.77 s). Assumption to
+              check: a landing costing more than the store is paid on the
+              ground at P, and an empty store waits to a relaunch level
+              (100 J) before kicking. The three stop-all-motion landings
+              were added to the how graph under one group. Default run is
+              now 1 s.
+    - topic:
+          prompt: Make the numbers at the top of the Jump explorer editable.
+          prompt_time: '2026-12-22T18:20:00Z'
+          response: >
+              Clearing a box to type made it read as 0, which sent the axis
+              ticks into an endless loop and froze the page. Empty or invalid
+              values now keep the last valid one (every number box), and each
+              simulation run has a time limit.
+    - topic:
+          prompt: >
+              Jump explorer: add faint jog/run/sprint reference curves to
+              position vs time; default the run to suit running while
+              keeping 6 m; enter and show energies as heights h = E/mg with
+              faint lines every h on the path and position plots (no time
+              scale yet).
+          prompt_time: '2026-12-22T19:25:00Z'
+          response: >
+              References from rest, x = v(t - tau(1 - e^(-t/tau))): jog
+              2.7 m/s, run 5 m/s, sprint 9.5 m/s (rough). Default run 2 s
+              (a run reaches 6 m in about 1.85 s). Energies as heights: the
+              300 J store is h = 0.408 m at 75 kg, also the highest a kick
+              from rest rises; faint grid every h per option; results
+              unchanged. A live page edit not made in this session (dashed
+              idle boxes, typing switches the setting on) was kept and
+              synced to the repo.
+    - topic:
+          prompt: >
+              How were the jog/run/sprint lines derived? (The run line nearly
+              matches max-distance jumping.) Use max distance, absorbing the
+              vertical, all available energy at 600 W for now; select those
+              in the how graph.
+          prompt_time: '2026-12-22T19:40:00Z'
+          response: >
+              Reference shape is the Furusawa-Hill-Parkinson exponential
+              start; jog speed from the research notes' 2-3 m/s, run speed,
+              sprint speed and all time constants are rough estimates, so
+              the run match is suggestive, not evidence (though 600 W is a
+              realistic running power). Selected in the how graph: landing
+              absorbed with energy (vertical KE, forward kept), max-distance
+              launch angle, all available energy.
+    - topic:
+          prompt: >
+              Standard pace lengths for jogging, running and sprinting? Add an
+              energy approach that, once a cruise speed (default running) is
+              reached, spends only enough to hold it and banks the rest. What
+              is "relaunch at"?
+          prompt_time: '2026-12-22T20:10:00Z'
+          response: >
+              From the research notes: step length jog ~1.04 m (2.78 m/s),
+              run 1.32 m (3.53 m/s), trained sprint ~2.05 m (9 m/s), Bolt
+              2.44 m; the explorer's 5 m/s run line was faster than the
+              notes' recreational run. Cruise added to the explorer and the
+              how graph (not selected): all available until a kick can bring
+              vx to 3.53 m/s with a 0.1 s hop (a running step's flight
+              phase), then only that; reaches 6 m at 1.94 s with the store
+              banked near full. Relaunch: a stopgap for an emptied store
+              (wait on the ground to that level), unused with the absorb
+              landing.
+    - topic:
+          prompt: >
+              Drop relaunch (hold position when a landing can't be paid).
+              Why a cruise air time, shouldn't it follow the angle rule?
+              Keeping speed isn't free: each hop must still be paid for.
+              Then: at cruise only vertical energy, 45 degrees; but cruise
+              was affordable in the first place, so what's off? The user
+              will derive it from scratch.
+          prompt_time: '2026-12-22T20:30:00Z'
+          response: >
+              Relaunch removed; cruise now spends just enough by the angle
+              rule to reach the cruise speed, then (absorb landing, no
+              friction) glides with no kicks, which wrongly makes holding
+              speed free. A vertical hop of air time t costs m vz^2 (kick +
+              landing) and gathers P t; balance at vz = 2P/(mg) = 1.63 m/s.
+              A 45 degree path at 3.53 m/s costs 934 J per hop against 432 J
+              gathered. Resolution: only the first max-distance jump has a
+              45 degree path; later kicks are 63-74 degrees in the kick
+              frame, vz pinned near 1.5-1.6 m/s by power, forward speed
+              accumulating, path flattening (27, 24, 21, 17 degrees). The
+              cruise hop rule is still open, for the user's derivation.
+    - topic:
+          prompt: >
+              Review agents-of-glass (subagent) into a new how tree on a new
+              branch. Why doesn't max distance keep v0 and kick straight up
+              when the kick is smaller than v0, to get the launch angle
+              nearer 45 degrees?
+          prompt_time: '2026-12-22T21:10:00Z'
+          response: >
+              Subagent running: lessons go to a how tree on branch
+              claude/agents-of-glass-how-tree, nothing selected, no PR.
+              Physics: d = (2/g) vz vx; tilting a vertical kick forward loses
+              vz only to second order but gains vx to first order, so the
+              optimum is always below 90 degrees (71 degrees at v0 = 4 m/s
+              with a 100 J kick: 1.42 m vs 1.33 m straight up). 45 degrees
+              is optimal only for a fixed total speed; here v0 is free. A
+              vertical kick's path angle atan(vk/v0) is already under 45
+              degrees once v0 > vk. Holding a 45 degree path is a separate
+              "target path angle" rule.
+    - topic:
+          prompt: >
+              45 degrees maximizes distance in freshman physics (actual
+              launch angle)? Then: at cruise speed, repeat the last air time
+              before cruise as the default, with a cruise hop length setting.
+              Agents-of-glass review returned.
+          prompt_time: '2026-12-22T21:20:00Z'
+          response: >
+              Freshman 45 degrees is for a fixed launch speed (circle of
+              launch velocities centred on the origin); here the circle of
+              radius vk is centred on (v0, 0), so the best launch is flatter
+              (35 vs 45 degrees at v0 = 1 m/s, 9% farther) and 45 degrees is
+              unreachable once v0 > sqrt(2) vk. Explorer: cruise hops are
+              straight-up kicks sized by a cruise hop length, default
+              repeating the last full kick's air time: 0.30 s, 1.07 m, 82 J
+              kick + 82 J landing vs 181 J gathered, so the store refills.
+              Agents-of-glass lessons are a how tree on branch
+              claude/agents-of-glass-how-tree (10 lessons, nothing selected).
+    - topic:
+          prompt: >
+              For combat, jog forward cautiously and keep as much energy as
+              possible before unleashing: a low cruise speed. Cruise at 2 m/s
+              showed an error.
+          prompt_time: '2026-12-23T01:14:00Z'
+          response: >
+              Bug: below about 2.5 m/s cruise is reached on the first,
+              partial kick, so there was no full-store kick to copy and the
+              hop size was zero (fighter held position). Fixed: the default
+              falls back to the top-up kick's air time, and is capped by what
+              the store affords and by the break-even hop vz = 2P/(mg) so it
+              never drains. At 600 W: 1 m/s gives 0.2 m hops costing 38 J
+              each way; 2 m/s gives 0.65 m hops, 95 J each way; the store
+              stays near full at low speeds.
+    - topic:
+          prompt: >
+              Small hops make direction changes easier, but not absurdly
+              tiny: cruise hop = the smaller of the last jump and the largest
+              affordable hop.
+          prompt_time: '2026-12-23T01:17:00Z'
+          response: >
+              Done: default cruise hop is min(last kick before cruise,
+              affordable now, break-even vz = 2P/(mg)). At 600 W: 1 m/s 0.20
+              m hops, 2 m/s 0.65 m, 3 m/s 0.55 m, 3.53 m/s 0.53 m (0.15 s,
+              20 J each way), store near full.
+    - topic:
+          prompt: >
+              Defaults: both options max distance with absorb landing; A
+              cruise at a low speed (2 m/s), B all available. Remove the
+              every-h grid lines. Why does the page say 3.53 m/s and why is
+              so much energy used? Smallest sensible hop, scaling with speed:
+              fixed air time.
+          prompt_time: '2026-12-23T01:25:00Z'
+          response: >
+              Done. 3.53 m/s was B's idle leftover (now 2). Energy drain came
+              from the hop being sized off the opening 300 J jump, landing
+              near break-even. Cruise hops now use a fixed air time, default
+              0.15 s (a jogging step's flight phase): 0.3 m at 2 m/s, 20 J
+              kick + 20 J landing vs 90 J gathered, so the store refills to
+              the 300 J cap. The h grid lines are removed.
+    - topic:
+          prompt: >
+              Path plot at equal x and z scales. With careful jogging, the
+              speed-up shouldn't dump everything: keep the fixed air time
+              while accelerating, with a smaller forward part.
+          prompt_time: '2026-12-23T01:32:00Z'
+          response: >
+              Path plot now equal-scale (shorter, about 1 m tall). Cruise
+              ignores the angle rule: every hop has the fixed 0.15 s air
+              time; below cruise speed the forward part uses only P t - m
+              vz^2 (the flight's spare energy, 49 J -> +1.15 m/s per hop),
+              so 2 m/s is reached after two hops (0.30 s) and the store
+              stays near the 300 J cap throughout.
+    - topic:
+          prompt: >
+              Apply the same spare-energy, fixed-air-time approach to the
+              other option, but never reaching a cruise speed.
+          prompt_time: '2026-12-23T01:37:00Z'
+          response: >
+              New energy rule "fixed air time, spare energy forward", default
+              for option B. Speed rises linearly, +1.15 m/s per 0.15 s hop
+              (about 7.7 m/s^2), 6 m at 1.18 s, 16 m/s by 2 s, store near
+              full. Exposes the model's gap: a kick's cost is counted in the
+              kick's own frame and the absorb landing keeps all forward
+              speed, so adding forward speed costs the same at any speed.
+    - topic:
+          prompt: >
+              Kicks are modeled in the character's frame, as in particle
+              simulation; does the change in kinetic energy still apply that
+              way?
+          prompt_time: '2026-12-23T02:11:00Z'
+          response: >
+              The particle's own energy change in its frame is 1/2 m dv^2,
+              but the cost must include the reaction body. A rocket's exhaust
+              starts at rest with it (current model); a foot pushes ground
+              moving at -v in the character's frame, which gains m v dv, so
+              the store pays 1/2 m dv^2 + m v dv, frame-independent. Vertical
+              unaffected; the forward part then gives v^2 ~ t (sqrt growth),
+              still no hard cap without a loss. Not yet changed in the
+              explorer.
+    - topic:
+          prompt: >
+              References for the ground-push energy bookkeeping (kick cost
+              m v dv in the character's frame): credible sources, tappable
+              links.
+          prompt_time: '2026-12-23T02:24:00Z'
+          response: >
+              Links given (none read from this session): scielo.br "Work has
+              nothing to do with energy expenditure" (503 for the user);
+              Guemez & Fiolhais arXiv:1402.2861 and arXiv:1402.1843 (car on
+              the ground seen from a moving frame); Sherwood "Pseudowork and
+              real work" AJP 51, 597 (1983), paywalled, which the user judged
+              off-direction; Physics Forums threads on the accelerating-car
+              frame puzzle (the Earth gains m v dv). Informal, check before
+              relying.
+    - topic:
+          prompt: >
+              Walk through the ground push step by step (voice): three
+              bodies, foot m_f, body m_b, Earth M, in the body's frame with
+              the Earth at -S. Then: include leg braking at landing in the
+              model.
+          prompt_time: '2026-12-23T04:16:00Z'
+          response: >
+              Worked and checked by the user: touchdown (foot joins Earth)
+              dissipates 1/2 m_f S^2 / (1 + m_f/M), paid from the Earth's KE;
+              the push to body speed v_k costs the leg 1/2 m_b v_k^2 + m_b S
+              v_k (to first order in 1/M), the same as the ground-frame KE
+              change. Stopping (v_k = -S) is negative work; muscles pay for
+              braking too, so a landing needs a leg-compression (braking)
+              phase before the push. Next: set up that braking step
+              together.
+    - topic:
+          prompt: >
+              Keep the simpler model (no forward braking at landing; the leg
+              aligns with the ground and pushes off again) and show distance
+              vs time for it in the Jump explorer.
+          prompt_time: '2026-12-23T04:19:00Z'
+          response: >
+              Added a kick-cost setting, default "ground push" for both
+              options: cost = change in ground-frame KE, 1/2 m (dvx^2 + vz^2)
+              + m v0 dvx; particle frame kept as an option. Spare energy
+              (0.15 s hops): speed now flattens, 6 m at 2.03 s, 4.3 m/s at
+              2 s (was 16 m/s). Careful jog to 2 m/s takes 0.45 s, store
+              stays full. Max distance with all available caps itself: once
+              v0 > vz the best kick is straight up, so speed settles near the
+              vertical kick speed (path near 45 degrees), 2.0 m/s at 600 W.
+    - topic:
+          prompt: >
+              The landing options duplicate the kick cost; keep landing cost
+              and kick cost, landing only "absorb vertical". Why keep the
+              particle-frame kick cost? Keep it for comparison.
+          prompt_time: '2026-12-23T04:26:00Z'
+          response: >
+              Landing renamed "Landing cost", only absorb vertical (stop-all
+              free/paid/threshold removed; stop-paid was ground push braked
+              to zero, the deferred b = S case). Particle-frame kick cost has
+              no physical basis for a foot on the ground; kept as a
+              comparison option at the user's choice, ground push default.
+    - topic:
+          prompt: >
+              With the push cost included, speeds look low for the power:
+              find powers and caps that fit a real run and sprint. Grey out
+              the launch angle in fixed-air-time modes (max distance given a
+              fixed air time is the spare-energy rule). Keep the simple
+              model.
+          prompt_time: '2026-12-23T04:31:00Z'
+          response: >
+              Launch angle greyed out in fixed-air-time modes. Sweep (ground
+              push, 8 s): max distance + all available tops out at
+              v = sqrt(g h_cap) regardless of power (2.0 m/s at 300 J, 3.1
+              at 735 J; run needs ~920 J, sprint ~6 kJ). Spare energy has no
+              top speed; power sets acceleration, v^2 ~ (P - 270 W) t (8.4
+              m/s at 8 s for 600 W; ~1300 W for 9 m/s in 3 s). A realistic
+              top speed needs a speed-dependent loss (landing braking);
+              decision: keep the simple model, cruise speed as a chosen
+              limit, power sets acceleration.
+    - topic:
+          prompt: >
+              Bracketing set: A cruises at 2 m/s, B accelerates as fast as
+              possible; B fits a sprint well near 1000 W with the current
+              cap. Set power to 800 W, a bit above running. Calling it a
+              night.
+          prompt_time: '2026-12-23T04:33:00Z'
+          response: >
+              Explorer default power 800 W for both options: A reaches 2 m/s
+              at 0.30 s (3.9 m by 2 s); B reaches 6 m at 1.72 s, 5.4 m/s at
+              2 s. docs/combat/rules.md still says P = 600 W.
+    - topic:
+          prompt: >
+              For tomorrow, ask Owzek what they would like to do as the first
+              step in combat.
+          prompt_time: '2026-12-23T04:36:00Z'
+          response: >
+              Asked via a subagent speaking as Owzek, recorded verbatim in
+              playtests/sparring_council/transcript.md (First check-in
+              question, bout t = 0.2 s). Owzek's intention: come forward
+              slowly in small hops at about 2 m/s, keeping the store full,
+              one short hop toward the player first. Intention only; the
+              simulation is still paused at player_check_in_1.
+    - topic:
+          prompt: >
+              Review the user's summary of jump-movement takeaways (jumps,
+              projectile flight, two-phase contact with costs, minimum air
+              time, two bracketing approaches, fit to real data at 700 W run
+              and 1100 W sprint, 1100 W for characters, reuse of the three
+              phases) before it goes into the how graph.
+          prompt_time: '2026-12-23T14:20:00Z'
+          response: >
+              Mostly confirmed. Suggested changes: approach 1 spends only the
+              hop's spare energy (P t - m vz^2), not the rest of the store;
+              there is no top speed, so "once up to speed" holds only over
+              the 2 s window (700 W: 4.7 m/s at 2 s, 9.5 at 8 s; 1100 W: 9.5
+              at 4 s, 13.3 at 8 s); the run/sprint reference curves were
+              rough estimates, not data (notes: run 3.53 m/s, trained sprint
+              ~9 m/s); push cost must count negative work as a cost (braking,
+              stopping, turning) or a backward kick gains energy; landing
+              never brakes forward speed, so stopping and turning are open;
+              fall damage needs a rule for the shortfall; rules.md still says
+              600 W.
+    - topic:
+          prompt: >
+              Add the "whole store forward" rule (fixed air time, everything
+              left after the vertical part goes forward) to the explorer to
+              see how it changes acceleration.
+          prompt_time: '2026-12-23T14:26:00Z'
+          response: >
+              Added "Fixed air time, whole store forward". At 800 W vs spare
+              energy: the first kick dumps the full 300 J store (2.7 m/s vs
+              1.4), then each hop adds the same as spare energy, since the
+              store only holds what the last flight gathered; a lasting lead
+              of about 0.35 m/s (6 m at 1.49 s vs 1.72; 7.9 vs 7.6 m/s at
+              4 s), at the cost of running with the store near empty instead
+              of near full.
+    - topic:
+          prompt: >
+              Make option A the first approach and option B the second;
+              approve the other suggested changes; set characters to 1100 W.
+          prompt_time: '2026-12-23T14:28:00Z'
+          response: >
+              Explorer defaults: A = fixed air time, spare energy forward; B =
+              cruise at 2 m/s; both 1100 W (A: 6 m at 1.48 s, 6.8 m/s at 2 s).
+              docs/combat/rules.md P = 1100 W. A subagent is writing the agreed
+              jump model (with the suggested changes) into
+              docs/how_graph/jumping_movement.yaml and jumping_movement.md.
+    - topic:
+          prompt: >
+              Add whole store forward as a new first approach, so three
+              approaches span full sprint to cautious; with whole store
+              forward 900 W is enough for a sprint, so use 900 W. Show the
+              updated summary to transcribe.
+          prompt_time: '2026-12-23T14:45:00Z'
+          response: >
+              Three selected approaches: whole store forward (sprint), spare
+              energy forward, cruise (cautious). P = 900 W in rules.md, the
+              explorer (A whole store, B cruise) and the how graph (1100 W
+              kept unselected). Whole store at 900 W: 6.3 m/s at 2 s, 8.5 at
+              4 s, 11.9 at 8 s. Updated summary shown for transcription.
+    - topic:
+          prompt: >
+              Can forward braking use the same energy calculation, and would
+              that make braking cheaper the faster we go? Fall damage goes to
+              binding energy. No braking discount for muscles.
+          prompt_time: '2026-12-23T14:55:00Z'
+          response: >
+              Raw formula with a backward push gives 1/2 m dv^2 - m v0 dv,
+              which goes negative and pays more the faster you go; charging
+              its magnitude (the selected negative-work rule) gives
+              m v0 dv - 1/2 m dv^2, so braking costs more the faster you go,
+              a full stop costing 1/2 m v0^2. Recorded as a proposed,
+              unselected answer to forward braking. Fall damage -> binding
+              energy H; weighted braking rejected.
+    - question:
+          value: >
+              Should forward braking at landing use the same energy
+              calculation as a push, charged at its magnitude
+              (m v0 dv - 1/2 m dv^2)?
+          suggestion: Yes; a full stop then costs 1/2 m v0^2.
+          answer: >
+              Approved by the user (2026-12-23T15:00Z); selected in the how
+              graph and recorded in docs/combat/jumping_movement.md.
+          status: answered
+    - question:
+          value: >
+              How-graph descriptions still say "Selected"/"Not selected" in
+              words, now that the badge shows solution.selected. Remove that
+              wording, or keep it for the dates and reasons it gives?
+          suggestion: Keep the dates and reasons, drop the bare "Selected." / "Not selected." sentences.
+          answer: >
+              Neither: the date becomes a field of the solution component
+              next to selected, and the reason a note field beside it
+              (user, 2026-12-23T15:16Z). A subagent is adding the fields,
+              moving the prose into them and showing them in the viewer.
+          status: answered
+    - question:
+          value: >
+              playtests/sparring_council/transcript.md has no place in the
+              how graph (the audit flags it). Add a how node for it?
+          suggestion: Yes, a node under the sparring/combat playtests that points at the transcript.
+          answer: Approved; story_sim_sparring_council_playtest added under story_sim_agent_play (audit 0 violations, nothing left without a place).
+          status: answered
+    - question:
+          value: >
+              35 earlier user prompts were found with no topic row by the
+              topic auditor. Backfill them?
+          suggestion: Backfill them as short topic rows under the nearest existing topics.
+          answer: Approved; a subagent is backfilling them.
+          status: answered
+    - topic:
+          prompt: >
+              Question cards showed only "Closed"/"Answered", no text; then
+              no open questions showed though some were pending. Comments:
+              selection date and reason as fields beside selected; approve
+              a how node for the sparring transcript; approve backfilling
+              uncovered prompts.
+          prompt_time: '2026-12-23T15:15:00Z'
+          response: >
+              Three question rows used topic fields (prompt/response) and
+              were fixed to value/answer/status. Pending questions had only
+              been asked in chat; now recorded as question rows when asked.
+              Sparring transcript node added; date/note fields and the
+              backfill handed to subagents.
+    - topic:
+          prompt: >
+              Where does the agents-of-glass how graph live? Show it as a tab
+              in the artifact.
+          prompt_time: '2026-12-23T15:18:00Z'
+          response: >
+              story-simulator docs/how_graph/agents_of_glass.yaml on branch
+              claude/agents-of-glass-how-tree (0c1487a). Built its change
+              view from a scratch worktree of that branch (siblings
+              symlinked) and added it as the "Agents of Glass changes" tab;
+              it also shows the working branch's emc2p/iacs changes. Backfill
+              done: 10 rows, auditor 0 of 243 prompts uncovered.
+    - topic:
+          prompt: Any way to keep the view from resetting each time the artifact is refreshed?
+          prompt_time: '2026-12-23T15:22:00Z'
+          response: >
+              Yes: remember the last place (tab label + node) in
+              localStorage per page title, and reopen there when the page
+              loads without a hash. Patch prepared for how_tree.html; applied
+              once the date/note subagent finishes editing that file.
+    - topic:
+          prompt: >
+              story_sim_jump_negative_work looks like a duplicate of a node
+              under jump_landing, which seems where it belongs.
+          prompt_time: '2026-12-23T15:24:00Z'
+          response: >
+              Yes, a separate duplicate of forward braking. Merged: braking
+              lives only under the landing (any slowing push charged the
+              full |delta KE|); weighted braking moved there as rejected;
+              ground push points to it. Also done: solution date/note fields
+              (emc2p cfc381b, story-simulator 12b2784) shown in the viewer,
+              and the viewer reopens at the last tab and node after a reload.

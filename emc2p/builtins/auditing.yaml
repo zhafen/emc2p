@@ -96,6 +96,21 @@ solution:
                   rejection, just that a choice hasn't been recorded yet.
               type: bool
               nullable: true
+          date:
+              description: >
+                  When the selection decision on this candidate (selected,
+                  not selected, superseded, rejected) was made, as an ISO
+                  8601 date. Null when no decision has been recorded.
+              type: str
+              nullable: true
+          note:
+              description: >
+                  Why that decision was made: the reason for selecting,
+                  not selecting, superseding or rejecting this candidate.
+                  Keeps decision history out of the source entity's own
+                  description, which says only what the option is.
+              type: str
+              nullable: true
 
 dependence:
     - description: >

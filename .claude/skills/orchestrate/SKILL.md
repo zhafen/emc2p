@@ -31,7 +31,10 @@ The page is "How Graph & Conversation Topics" (last known URL
 https://claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk). If that URL fails, find it
 with the Artifact tool's `list` action by that title. Never create a second one.
 
-Every turn that raises a topic or answers a question:
+Every turn that raises a topic or answers a question (in a voice session,
+when the user says they are talking rather than typing, skip the per-turn
+update instead: the Stop hook `.claude/hooks/topics-interval.sh` prompts one
+once the page is 10 minutes stale, and the user says when typing resumes):
 
 1. Edit `emc2p/docs/manifest/discussions.yaml`, under the right parent entity
    (nest subtopics under their topic):
@@ -47,7 +50,10 @@ Every turn that raises a topic or answers a question:
              answer: null                           # filled when answered
              status: open                           # -> answered
    ```
-2. Commit and push that file (`git pull --no-rebase` first).
+   Close a question (`status: answered`) only when the user explicitly
+   answers or closes it; one that later work seems to resolve stays open,
+   with that noted in its suggestion or a topic response.
+2. Commit and push that file (`git pull --no-rebase` first). Then run `uv run python apps/topic_audit/audit_topics.py --since <session start>` and add rows for any prompts it lists as uncovered.
 3. Rebuild. Topics, from `emc2p/`:
    ```bash
    uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \

@@ -191,6 +191,11 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .qcard { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 8px; padding: 8px 10px; scroll-margin-top: 180px; }
 .qcard p { margin: 4px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
 .qcard .qv { font-weight: 600; }
+.selpill { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; vertical-align: middle; border: 1px solid var(--line); color: var(--muted); }
+.selpill.sel { border-color: var(--ok); color: var(--ok); }
+.selnote { margin-top: 6px; font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 6px; overflow-wrap: anywhere; }
+.selnote.sel { border-left-color: var(--ok); }
+.selnote b { font-weight: 600; }
 .pill { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ok); }
 /* An open question is the most important thing on its card. */
 .qcard.open { border: 2px solid var(--q); background: var(--q-soft); padding: 0 0 12px; overflow: hidden; }
@@ -330,6 +335,19 @@ const testsHtml = id => testGroup(id, true) + testGroup(id, false);
 // Open questions on a node and below it (each node counted once).
 const openBelow = id => memo['q' + id] ??= KIDS[id].reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+// A candidate answer's state, read from its solution component's ``selected``,
+// ``date`` (when decided) and ``note`` (why) fields; the selected row wins.
+const str = v => typeof v === 'string' && v ? v : '';
+const selInfo = n => { const rows = (n.components || {}).solution || [];
+  if (!rows.length) return null;
+  const r = rows.find(r => r.selected) || rows.find(r => str(r.date) || str(r.note)) || rows[0];
+  return { sel: !!r.selected, date: str(r.date), note: str(r.note) }; };
+const selBadge = n => { const s = selInfo(n); if (!s) return '';
+  const tip = s.note || (s.sel ? 'solution.selected is true' : 'a solution, not selected');
+  return `<span class="selpill${s.sel ? ' sel' : ''}" title="${esc(tip)}">${s.sel ? '✓ selected' : 'not selected'}${s.date ? ` · ${esc(s.date)}` : ''}</span>`; };
+// The decision's reason, shown on the current node under its description.
+const selNote = n => { const s = selInfo(n); if (!s || !s.note) return '';
+  return `<div class="selnote${s.sel ? ' sel' : ''}"><b>${s.sel ? 'Selected' : 'Not selected'}${s.date ? ` ${esc(s.date)}` : ''}:</b> ${esc(s.note)}</div>`; };
 const qBadge = id => { const own = N[id].open_questions || 0, below = openBelow(id);
   return own ? `<span class="qpill own" title="${plural(own, 'open question')} here${below ? `, ${below} below` : ''}">? ${plural(own, 'open question')}${below ? `<span class="qsub"> · ${below} below</span>` : ''}</span>`
     : below ? `<span class="qpill below" title="${plural(below, 'open question')} below">? ${below} open below</span>` : ''; };
@@ -537,6 +555,17 @@ if (VIEWS.length > 1 || PAGES.length) {
 }
 // Hash: "#node" for one view, "#view/node" for several.
 const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;
+// The last place shown (view label + node id), kept per page title so a reload or a
+// republished page (which may add tabs or nodes) reopens where the reader left off.
+const PLACE = `emc2p.place:${document.title}`;
+const savePlace = () => { try { localStorage.setItem(PLACE, JSON.stringify({ view: VIEWS[V].label ?? '', id: path[path.length - 1] })); } catch (e) { /* no storage */ } };
+const restorePlace = () => {
+  let p = null; try { p = JSON.parse(localStorage.getItem(PLACE) || 'null'); } catch (e) { return null; }
+  const v = p && VIEWS.findIndex(w => (w.label ?? '') === p.view);
+  if (!p || v < 0 || !VIEWS[v].tree.nodes[p.id]) return null;
+  if (v !== V) load(v);
+  return pathTo(p.id);
+};
 
 let path = [ROOT];
 const expanded = new Set();
@@ -554,9 +583,9 @@ function render() {
     return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}${viewCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
       <span class="body">
-        <span class="name">${esc(label(n))}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
+        <span class="name">${esc(label(n))}${selBadge(n)}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${selNote(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
   }).join('');
   const kids = KIDS[cur].filter(id => shown(id) && (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
@@ -566,7 +595,7 @@ function render() {
     return `<div class="kwrap${viewCls(id)}"><button class="kid${chgCls(id)}${qCls(id)}${MATCH && !MATCH.has(id) ? ' fmiss' : ''}" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
-                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
+                 (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${selBadge(k)}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}${MATCH && !MATCH.has(id) ? '<span class="fnote">doesn’t match · holds matches below</span>' : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
@@ -579,7 +608,7 @@ function render() {
   document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
     const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
     return `<button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
-      <span><span class="name">↗ ${esc(label(k))}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
+      <span><span class="name">↗ ${esc(label(k))}${selBadge(k)}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>`;
   }).join('') : '';
@@ -591,6 +620,7 @@ function render() {
 function go(newPath, push = true) {
   path = newPath;
   if (push) history.pushState({ v: V, path }, '', hashFor(path[path.length - 1]));
+  savePlace();
   render();
   const cur = document.querySelector('.step.current');
   if (cur) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -615,7 +645,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('popstate', e => {
   if (e.state && e.state.v !== undefined && e.state.v !== V) load(e.state.v);
-  path = (e.state && e.state.path) || pathFromHash(); render();
+  path = (e.state && e.state.path) || pathFromHash(); savePlace(); render();
 });
 const pathFromHash = () => {
   let h = decodeURIComponent(location.hash.slice(1));
@@ -651,7 +681,8 @@ results.addEventListener('click', e => { const r = e.target.closest('[data-hit]'
 document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) { results.classList.remove('open'); search.setAttribute('aria-expanded', false); } });
 
 load(0);
-path = pathFromHash();
+path = location.hash.length > 1 ? pathFromHash() : (restorePlace() || [ROOT]);
+savePlace();
 history.replaceState({ v: V, path }, '', hashFor(path[path.length - 1]));
 render();
 </script>
