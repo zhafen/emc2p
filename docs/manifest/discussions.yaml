@@ -2813,6 +2813,13 @@ cairn_playtest:
               Kick starts at the 2.25 s touchdown (after braking 73.5 J), lands about
               2.53 s; pause at Owzek's 2.4 s check-in to ask them?
           status: open
+    - topic:
+          prompt: Alternating works just fine.
+          prompt_time: '2026-12-23T20:03:00Z'
+          response: >
+              Kept: ask each fighter only at the polls where something new has
+              reached them, alternating between the player and Owzek, rather than
+              asking at every simultaneous poll.
 
 how_graph_audits:
     - parent: domain_model
