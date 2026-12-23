@@ -2746,6 +2746,28 @@ cairn_playtest:
               Playback now runs at real time (was quarter speed); story-simulator
               world viewer template, Relere viewer artifact updated.
 
+    - topic:
+          prompt: >
+              Slider steps of 0.1. Next action at t = 1.8 s: hop in to just
+              inside punching radius (several hops if needed) and punch with
+              1/3 of the energy cap; halt if, while polling, I see an
+              aggressive action toward me or Owzek moving away.
+          prompt_time: '2026-12-23T19:42:00Z'
+          response: >
+              Slider and step buttons now move 0.1 s (viewer updated). Proposed
+              resolution: punching radius 0.85 m (0.7 m punch travel plus 0.15 m
+              half-depth); three 0.15 s hops at 1.4 m/s from 1.8 s, touching down
+              at 2.25 s with a 0.75 m gap, braking (73.5 J), then a 100 J punch
+              (4 kg limb, 7.1 m/s, about 0.2 s). Owzek holds at 1.8 s (simultaneous
+              poll, stated plan) and first sees the advance at their 2.0 s poll
+              (gap 1.10 m), where we pause and ask them.
+    - question:
+          value: >
+              Are the punch-in assumptions right: punching radius 0.85 m, hops at
+              1.4 m/s, brake on the third touchdown then punch, pause at Owzek's
+              2.0 s check-in to ask them?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
