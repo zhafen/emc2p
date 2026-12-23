@@ -2953,6 +2953,16 @@ cairn_playtest:
               set the foot down, then a 100 J kick at the shin of the newcomer's
               standing leg, not the raised foot; 190 J left.
 
+    - topic:
+          prompt: If Owzek is pushed back, will their kick still reach me?
+          prompt_time: '2026-12-23T23:10:00Z'
+          response: >
+              Yes. Owzek at 2.8 s: kick continues at its 100 J, braces against the push
+              (15 J, so the 0.61 m/s stops within about 0.02 s, under 1 cm), forearm over
+              the belly (20 J). Gap stays about 0.75 m, well inside kicking reach
+              (1.05 m); even unbraced the drift by 3.0 s would be about 0.12 m (0.87 m).
+              Kick arrives at about 3.0 s.
+
 how_graph_audits:
     - parent: domain_model
     - description: >
