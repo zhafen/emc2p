@@ -2675,3 +2675,15 @@ cairn_playtest:
               localStorage per page title, and reopen there when the page
               loads without a hash. Patch prepared for how_tree.html; applied
               once the date/note subagent finishes editing that file.
+    - topic:
+          prompt: >
+              story_sim_jump_negative_work looks like a duplicate of a node
+              under jump_landing, which seems where it belongs.
+          prompt_time: '2026-12-23T15:24:00Z'
+          response: >
+              Yes, a separate duplicate of forward braking. Merged: braking
+              lives only under the landing (any slowing push charged the
+              full |delta KE|); weighted braking moved there as rejected;
+              ground push points to it. Also done: solution date/note fields
+              (emc2p cfc381b, story-simulator 12b2784) shown in the viewer,
+              and the viewer reopens at the last tab and node after a reload.
