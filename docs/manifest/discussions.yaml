@@ -2739,6 +2739,13 @@ cairn_playtest:
               store values are in the outcomes. Relere viewer has the slider
               (d176033), artifact updated.
 
+    - topic:
+          prompt: Viewer comment, when playing, play at real time.
+          prompt_time: '2026-12-23T19:39:00Z'
+          response: >
+              Playback now runs at real time (was quarter speed); story-simulator
+              world viewer template, Relere viewer artifact updated.
+
 how_graph_audits:
     - parent: domain_model
     - description: >
