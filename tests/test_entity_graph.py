@@ -454,15 +454,172 @@ def test_render_tree_html_makes_open_questions_stand_out():
     # Page-level banner that jumps (cycling) to the next node with an open question.
     assert '<button id="qnav" hidden></button>' in html
     assert "function nextQuestion()" in html and "qnav.addEventListener('click', nextQuestion)" in html
-    # Labelled pills and card treatments: own open questions vs. only below.
-    assert "qpill own" in html and "qpill below" in html and "open below" in html
-    assert ".kid.hasq" in html and ".kid.qbelow" in html
-    # Open question blocks lead with a strong heading; tabs carry a per-view count.
-    assert "Open question — needs your answer" in html and ".qcard.open .qhead" in html
+    # Badges and card treatments: what needs someone here vs. only below.
+    assert 'data-tone="attention"' in html and 'data-below="attention"' in html
+    assert '.kid[data-tone="attention"]' in html and ".kid[data-below]" in html
+    # Tabs carry a per-view count.
     assert 'class="tabq"' in html
+    # An older payload's count alone, with no question listed, still marks the node.
+    node = _page_data(html)["nodes"]["r"]
+    assert node["tone"] == "attention" and node["badges"] == [dict(text="open question", tone="attention", count=1)]
     # The filled warning colour is defined for both themes.
     assert len(re.findall(r"--q-fill: #", html)) == 3 and len(re.findall(r"--q-on: #", html)) == 3
     assert "qcount" not in html
+
+
+def _page_data(html):
+    import re
+
+    return json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+
+
+def test_resolve_style_lets_later_rules_override_and_covers_matched_fields():
+    from emc2p.entity_graph.component_styles import DEFAULT_STYLES, resolve_style
+
+    def tone(t, extra=(), **row):
+        return resolve_style(DEFAULT_STYLES + list(extra), t, row).get("tone")
+
+    assert tone("question", value="A?") == tone("question", value="A?", status="open") == "attention"
+    assert tone("question", value="A?", status="answered") == "quiet"
+    assert tone("question", value="A?", status="parked") is None
+    assert tone("topic", prompt="P") == tone("topic", prompt="P", response="") == "pending"
+    assert tone("topic", prompt="P", response="R") is None
+    assert tone("solution", value="need", selected=True) == "good"
+    assert tone("solution", value="need", selected=False) == tone("solution", value="need") == "quiet"
+    assert resolve_style(DEFAULT_STYLES, "colour", {"value": "red"}) == {}
+    # The label says what the matched field says, so that field isn't listed again; an absent one is nothing to hide.
+    assert resolve_style(DEFAULT_STYLES, "question", {"value": "A?", "status": "open"})["said"] == ["status"]
+    assert "said" not in resolve_style(DEFAULT_STYLES, "question", {"value": "A?"})
+    # A caller's rule comes later: it can set a new type's look, or clear a default.
+    plain = {"type": "solution", "when": {"selected": None, "date": None}, "tone": None, "label": None, "badge": None}
+    assert resolve_style(DEFAULT_STYLES + [plain], "solution", {"value": "need"}) == {}
+    assert tone("solution", [plain], value="need", date="2026-01-01") == "quiet"
+    # Labels for fields add up; an attention style always has a badge to count by.
+    both = [{"type": "t", "labels": {"a": "A"}}, {"labels": {"b": ""}}, {"type": ["s", "t"], "tone": "attention"}]
+    assert resolve_style(both, "t", {}) == {"labels": {"a": "A", "b": ""}, "tone": "attention", "badge": "t"}
+
+
+def test_style_rules_with_unknown_keys_or_tones_are_refused():
+    from emc2p.entity_graph import render_tree_html
+
+    for bad in ({"type": "t", "colour": "red"}, {"type": "t", "tone": "loud"}):
+        with pytest.raises(ValueError, match="style rule"):
+            render_tree_html({"root": "r", "nodes": {"r": dict(name="r", children=[])}, "styles": [bad]})
+
+
+def test_entity_look_follows_from_its_components():
+    from emc2p.entity_graph import render_trees_html
+
+    def node(**comps):
+        return dict(name="n", question=None, children=[], components=comps)
+
+    nodes = {
+        "open": node(solution=[{"value": "x", "selected": True}], topic=[{"prompt": "P"}],
+                     question=[{"value": "A?", "status": "open"}, {"value": "B?"}, {"value": "C?", "status": "answered"}]),
+        "answered": node(question=[{"value": "C?", "status": "answered"}]),
+        "waiting": node(topic=[{"prompt": "P"}], question=[{"value": "C?", "status": "answered"}]),
+        "chosen": node(solution=[{"value": "x"}, {"value": "y", "selected": True}]),
+        "plain": node(note=[{"value": "N"}]),
+        "blocked": node(ticket=[{"state": "blocked"}]),
+    }
+    tree = {"root": "open", "nodes": nodes, "styles": [
+        {"type": "ticket", "when": {"state": "blocked"}, "tone": "attention", "badge": "blocked ticket"}]}
+    before = json.dumps(tree)
+    view, other = (v["tree"] for v in _page_data(render_trees_html([("A", tree), ("B", {**tree, "styles": []})]))["views"])
+    assert json.dumps(tree) == before  # the caller's tree is left as it was
+    look = {i: (n["tone"], [(b["text"], b["count"]) for b in n["badges"]]) for i, n in view["nodes"].items()}
+    assert look == {
+        "open": ("attention", [("open question", 2), ("✓ selected", 1)]),
+        "answered": ("quiet", []),
+        "waiting": ("pending", []),
+        "chosen": ("good", [("✓ selected", 1)]),
+        "plain": (None, []),
+        "blocked": ("attention", [("blocked ticket", 1)]),
+    }
+    assert other["nodes"]["blocked"]["tone"] is None  # a tree's rules are its own
+    row = view["nodes"]["blocked"]["components"]["ticket"][0]
+    assert view["component_styles"][row["_style"]]["badge"] == "blocked ticket"
+
+
+def test_older_payload_fields_become_components_once():
+    from emc2p.entity_graph import render_tree_html
+
+    old = dict(name="n", question=None, children=[], description="D.", note="N.", open_questions=1,
+               components={"question": [{"value": "A?", "status": "open"}]})
+    new = dict(old, open_questions=0, components={"description": [{"value": "D.", "_index": 0}], "link": [{"value": "x", "note": "N."}]})
+    nodes = _page_data(render_tree_html({"root": "o", "nodes": {"o": old, "n": new, "bare": dict(name="b", children=[])}}))["nodes"]
+    texts = {i: {t: [r["value"] for r in rows] for t, rows in n["components"].items()} for i, n in nodes.items()}
+    assert texts == {"o": {"question": ["A?"], "description": ["D."], "note": ["N."]},
+                     "n": {"description": ["D."], "link": ["x"]}, "bare": {}}
+    assert nodes["o"]["badges"][0]["count"] == 1  # the listed question, not that and the count
+    assert "_index" not in nodes["o"]["components"]["description"][0]
+
+
+def test_component_index_is_left_out_where_it_does_not_identify_a_row():
+    from emc2p.entity_graph import registry_to_tree
+
+    def row(eid, i, **f):
+        return dict(entity_id=eid, component_index=i, **f)
+
+    ids = [_entity(i, i) for i in ("a", "b", "c", "d")]
+    ids[2]["filepath"] = "c.py"
+    tree = registry_to_tree(FakeRegistry({
+        "entity_id": ids,
+        "parent": [row("a", 0, parent_eid="x")],
+        "field": [row("a", 1, value="own", is_inherited=False), row("a", 2, value="taken", is_inherited=True)],
+        "note": [row("a", 2, value="kept"), row("a", 4, value="one"), row("b", 0, value="mine"), row("c", 0, value="doc")],
+        "todo": [row("a", 4, value="two"), row("b", 1, value="theirs")],
+        "same_as": [row("b", 0, value="b")],
+        "loose": [dict(entity_id="d", value="no index at all")],
+        "invalid_field": [row("a", 1, value="reported")],
+    }), root=["f.a", "f.b", "f.c", "f.d"])
+    got = {(i, r["value"]): r.get("_index") for i, n in tree["nodes"].items() for rows in n["components"].values() for r in rows}
+    assert got == {("a", "own"): 1, ("a", "taken"): None, ("a", "kept"): 2, ("a", "one"): None, ("a", "two"): None,
+                   ("b", "mine"): None, ("b", "theirs"): None, ("b", "b"): None, ("c", "doc"): None,
+                   ("d", "no index at all"): None}
+
+
+@pytest.mark.slow
+def test_component_index_finds_the_item_in_the_yaml_list(tmp_path):
+    import yaml
+
+    from emc2p.entity_graph import registry_to_how_tree, registry_to_tree
+    from emc2p.registrar import Registrar
+
+    text = textwrap.dedent("""\
+        kitchen:
+            data:
+                - description: A kitchen.
+                - seasonal
+                - topic:
+                      prompt: Plan it.
+                - how: How is bread made?
+            oven:
+                - parent: tool
+                - topic:
+                      prompt: Which one?
+                - question: A deck oven?
+                - how_parent: kitchen
+                - topic:
+                      prompt: Where?
+        tool:
+            - description: Something used.
+        """)
+    (tmp_path / "k.yaml").write_text(text)
+    data = yaml.safe_load(text)
+    lists = {"kitchen": data["kitchen"]["data"], "oven": data["kitchen"]["oven"], "tool": data["tool"]}
+    registry = Registrar.from_manifest([str(tmp_path)]).registry
+    found = {}
+    for tree in (registry_to_tree(registry, root=["kitchen", "tool"]), registry_to_how_tree(registry, root="kitchen")):
+        for n in tree["nodes"].values():
+            for t, rows in n["components"].items():
+                for r in rows:
+                    item = lists[n["name"].rsplit(".", 1)[-1]][r["_index"]]
+                    assert t == (item if isinstance(item, str) else next(iter(item)))
+                    if t == "topic":
+                        assert r["prompt"] == item["topic"]["prompt"]
+                    found.setdefault(n["name"].rsplit(".", 1)[-1], set()).add(r["_index"])
+    assert found == {"kitchen": {0, 1, 2, 3}, "oven": {1, 2, 3, 4}, "tool": {0}}  # oven's 0 is its parent row
 
 
 def test_render_trees_html_embeds_every_view_behind_a_switch():
@@ -630,12 +787,28 @@ def test_diff_trees_ignores_a_different_or_missing_path():
     assert changes(with_paths(a, "e"), with_paths(gone, "f")) == changes(a, gone)
 
 
+def test_diff_trees_ignores_moved_components_and_rows_a_node_also_holds_as_fields():
+    from emc2p.entity_graph import diff_trees
+
+    def tree(**comps):
+        t = _sig_tree("How A?")
+        t["nodes"]["a"]["components"] = comps
+        return t
+
+    older = tree(topic=[{"prompt": "P"}])  # built before components carried an index, or listed the question
+    newer = tree(topic=[{"prompt": "P", "_index": 3}], how=[{"value": "How A?", "_index": 0, "_in_fields": True}])
+    edited = tree(topic=[{"prompt": "Q", "_index": 3}])
+    assert diff_trees(older, newer)["nodes"]["a"]["change"] is None
+    a, b = (diff_trees(t, edited)["nodes"]["a"] for t in (older, newer))
+    assert a["was"] == b["was"] == {"components": ["topic"]} and a["change_sig"] == b["change_sig"]
+
+
 def test_render_tree_html_has_a_button_that_copies_the_entity_path():
     from emc2p.entity_graph import render_tree_html
 
     html = render_tree_html(_sig_tree(), "D")
-    assert "!N[id].path ? ''" in html  # older tree data without paths shows no button
-    for hook in ("data-copy=", "Copy entity path of ", "navigator.clipboard.writeText", "document.execCommand('copy')",
+    assert "!N[id].path || (type && index === undefined) ? ''" in html  # no path (older data) or no index: no button
+    for hook in ("data-copy=", "entity path of", "component path of", "navigator.clipboard.writeText", "document.execCommand('copy')",
                  "Copy the path from here", 'id="said" class="vh" role="status" aria-live="polite"'):
         assert hook in html
 
@@ -851,7 +1024,7 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     assert rock["description"] == "A grey rock." and rock["components"]["position"][0]["x"] == 1.0
     # A top-level key with its own parent row lives under that parent, not under the root too.
     assert nodes[by_name["desk"]]["children"] == [by_name["pen"], by_name["god"]]
-    assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen"}]
+    assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen", "_index": 0}]
     # A made-up root is no entity, so it has no entity path, even over a single top-level one.
     assert nodes[by_name["pen"]]["path"].endswith(":desk.pen") and not root.get("path")
     (save / "world" / "world.yaml").write_text("desk:\n  pen:\n  - object: {type: pen}\n")

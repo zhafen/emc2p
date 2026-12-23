@@ -1,0 +1,182 @@
+"""How the drill-down viewer styles each component box, as data.
+
+The viewer draws every component the same way. What sets one apart (an
+open question, a selected solution) is a list of rules, resolved here for
+each component when a page is rendered; an entity's own look then follows
+from its components. A page builder adds rules of its own, applied after
+`DEFAULT_STYLES`, under the tree's ``styles`` key::
+
+    tree["styles"] = [{"type": "ticket", "when": {"state": "blocked"}, "tone": "attention", "badge": "blocked ticket"}]
+
+A rule applies to the components of its ``type`` (a name or a list of
+names; every type when left out) whose fields match ``when``: each field
+equals the given value, or one of a list of them, where None matches a
+field that is absent. Later rules override earlier ones key by key, and
+None clears a key. A rule may set:
+
+- ``tone``: one of `TONES`, which the page turns into colors.
+- ``label``: a short text on the box. The fields its rule matched aren't
+  listed again below it.
+- ``badge``: a short text beside the entity's name. In the ``attention``
+  tone it names what is counted (singular), there and on every ancestor.
+- ``hint``: a line beside the label.
+- ``labels``: ``{field: text}`` shown instead of a field's name; an empty text shows none.
+- ``order``: a number (default 0); lower comes first.
+- ``open``: whether the type's section starts open. Short sections do by default.
+- ``anchor``: the start of the box's element id, instead of the type name.
+
+Components
+----------
+- how: How do differences between kinds of component stay data rather than code?
+- how_parent: render_tree_html
+"""
+
+from __future__ import annotations
+
+import json
+
+TONES = ("attention", "pending", "good", "quiet")  # strongest first
+_SETTINGS = {"tone", "label", "badge", "hint", "labels", "order", "open", "anchor"}
+
+DEFAULT_STYLES = [
+    {"type": "how", "order": -50},
+    {"type": "description", "order": -40},
+    {"type": "question", "order": -20, "anchor": "q", "labels": {"suggestion": "suggested"}},
+    {"type": "question", "when": {"status": ["open", None]}, "tone": "attention", "label": "Open question",
+     "badge": "open question", "hint": "Comment on this block to answer it.", "order": -30},
+    {"type": "question", "when": {"status": "answered"}, "tone": "quiet", "label": "Answered"},
+    {"type": "topic", "order": -10, "open": True, "labels": {"prompt": "", "prompt_time": "time"}},
+    {"type": "topic", "when": {"response": None}, "tone": "pending", "label": "No response yet"},
+    {"type": "solution", "when": {"selected": [False, None]}, "tone": "quiet", "label": "Not selected", "badge": "not selected"},
+    {"type": "solution", "when": {"selected": True}, "tone": "good", "label": "✓ Selected", "badge": "✓ selected"},
+    {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
+]
+
+
+def _value(row: dict, field: str):
+    """`row`'s value for `field`, with an empty text read as absent.
+
+    Components
+    ----------
+    - how_parent: resolve_style
+    """
+    v = row.get(field)
+    return None if v == "" else v
+
+
+def _matches(rule: dict, component_type: str, row: dict) -> bool:
+    """Whether `rule` applies to a `component_type` component with `row`'s fields.
+
+    Components
+    ----------
+    - how_parent: resolve_style
+    """
+    types = rule.get("type")
+    if types is not None and component_type not in ([types] if isinstance(types, str) else types):
+        return False
+    return all(_value(row, f) in (want if isinstance(want, list) else [want]) for f, want in rule.get("when", {}).items())
+
+
+def check_styles(rules: list[dict]) -> None:
+    """Raise ValueError for a rule with an unknown key or tone, which would otherwise just do nothing.
+
+    Components
+    ----------
+    - how: How does a misspelled styling rule get noticed?
+    - how_parent: styled_tree
+    """
+    for rule in rules:
+        unknown = set(rule) - _SETTINGS - {"type", "when"}
+        if unknown:
+            raise ValueError(f"unknown key {sorted(unknown)} in style rule {rule}")
+        if rule.get("tone") not in (None, *TONES):
+            raise ValueError(f"unknown tone {rule['tone']!r} in style rule {rule}; expected one of {TONES}")
+
+
+def resolve_style(rules: list[dict], component_type: str, row: dict) -> dict:
+    """The settings `rules` give one component, plus ``said``: the fields its label already covers.
+
+    Components
+    ----------
+    - how: How do several rules for one component become one look?
+    """
+    out: dict = {}
+    for rule in rules:
+        if not _matches(rule, component_type, row):
+            continue
+        for k in _SETTINGS & set(rule):
+            out[k] = {**(out.get(k) or {}), **(rule[k] or {})} if k == "labels" else rule[k]
+        if "label" in rule:
+            out["said"] = sorted(f for f in rule.get("when", {}) if _value(row, f) is not None) if rule["label"] else None
+    if out.get("tone") == "attention" and not out.get("badge"):
+        out["badge"] = out.get("label") or component_type  # it is counted, so it needs a name
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+def entity_style(styles: list[tuple[str, dict]]) -> dict:
+    """An entity's ``tone`` and ``badges`` from its components' ``(type, resolved style)`` pairs.
+
+    The tone is the strongest among the components. Each component type
+    adds one badge, its strongest, with the number of components sharing it.
+
+    Components
+    ----------
+    - how: How does an entity's look follow from the parts inside?
+    - how_parent: styled_tree
+    """
+    rank = {t: i for i, t in enumerate((*TONES, None))}
+    tones = [s.get("tone") for _, s in styles]
+    by_type: dict = {}
+    for t, s in styles:
+        if s.get("badge"):
+            by_type.setdefault(t, []).append((s.get("tone"), s["badge"]))
+    badges = []
+    for found in by_type.values():
+        tone, text = min(found, key=lambda b: rank[b[0]])
+        badges.append(dict(text=text, tone=tone, count=found.count((tone, text))))
+    return dict(tone=min(tones, key=rank.get, default=None), badges=sorted(badges, key=lambda b: rank[b["tone"]]))
+
+
+def _with_older_fields(node: dict) -> dict:
+    """`node`'s components, plus what older tree data (or a made-up node) holds only as node fields.
+
+    That is its description and note, and an ``open_questions`` count with no question listed.
+
+    Components
+    ----------
+    - how_parent: styled_tree
+    """
+    comps = {t: list(rows) for t, rows in (node.get("components") or {}).items()}
+    texts = {v for rows in comps.values() for r in rows for v in r.values() if isinstance(v, str)}
+    for f in ("description", "note"):
+        if node.get(f) and node[f] not in texts:
+            comps.setdefault(f, []).append({"value": node[f]})
+    return comps
+
+
+def styled_tree(tree: dict) -> dict:
+    """A copy of `tree` for the viewer, with every component's and entity's style resolved.
+
+    The distinct resolved styles are listed under ``component_styles``, and
+    each component row names its own by position as ``_style``. Each node
+    gets a ``tone`` and ``badges`` (`entity_style`). Rules are
+    `DEFAULT_STYLES`, then the tree's own ``styles``.
+
+    Components
+    ----------
+    - how: How does a page get every component's look worked out before opening?
+    """
+    own = tree.get("styles") or []
+    check_styles(own)
+    rules, known, nodes = DEFAULT_STYLES + own, {}, {}
+    for i, n in tree["nodes"].items():
+        comps, styles = _with_older_fields(n), []
+        for t, rows in comps.items():
+            for at, row in enumerate(rows):
+                style = resolve_style(rules, t, row)
+                styles.append((t, style))
+                rows[at] = {**row, "_style": known.setdefault(json.dumps(style, sort_keys=True), len(known))}
+        if n.get("open_questions") and "question" not in comps:
+            styles += [("question", resolve_style(rules, "question", {}))] * n["open_questions"]
+        nodes[i] = {**n, "components": comps, **entity_style(styles)}
+    return {**tree, "nodes": nodes, "component_styles": [json.loads(s) for s in known]}
