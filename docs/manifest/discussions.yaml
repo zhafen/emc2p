@@ -2991,6 +2991,22 @@ cairn_playtest:
               proportions, real 0.75 m spacing and Owzek's lifted shin clearly visible;
               no mouths, 3/4 view.
 
+    - topic:
+          prompt: At 3.0 s I brake to a stop and let my store refill.
+          prompt_time: '2026-12-23T23:28:00Z'
+          response: >
+              Owzek at 3.0 s: sets the foot down (10 J), forearm on belly, won't chase,
+              holds 290 J; says both answers are still owed. A full stop costs 260 J but
+              the store holds about 160 J. Proposed: spend the 160 J at once (2.63 to
+              1.63 m/s), then keep braking at 900 W as it refills; stopped at about 3.11 s,
+              about 0.12 m further back (gap about 1.41 m); store empty then, full by
+              about 3.44 s.
+    - question:
+          value: >
+              When a brake costs more than the store holds, spend it all at once and keep
+              braking at 900 W as it refills (stop at about 3.11 s, gap about 1.41 m)?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
