@@ -2720,6 +2720,19 @@ cairn_playtest:
               one more step from either crosses the line, the first blow is
               theirs to open. Registry not yet updated.
 
+    - topic:
+          prompt: >
+              Resolve Owzek's stop at 1.7 s, write the positions to the
+              registry, update the viewer to the current state, and add a
+              time slider over the encounter from start to finish.
+          prompt_time: '2026-12-23T19:02:00Z'
+          response: >
+              Contact-by-contact timeline computed (player stops at
+              y 38.68 at t 1.4 s, Owzek at y 40.062 at t 1.7 s, gap 1.38 m);
+              a subagent is writing position/velocity rows and resolving the
+              check-ins through the registry, and adding the slider to the
+              world viewer. Player's next check-in: t = 1.8 s.
+
 how_graph_audits:
     - parent: domain_model
     - description: >
