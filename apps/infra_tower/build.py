@@ -7,7 +7,8 @@ Usage: uv run python apps/infra_tower/build.py OUT.html [REPO_DIR ...] [--back L
 
 Floors come from the registry's existing components, not new data: each
 Python entity's ``imports`` rows, grouped by the file its ``entity_id``
-row records (``filepath``), give a file-to-file import graph; a file's
+row records (``filepath``), give a file-to-file import graph, completed by
+the import statements of code no entity records; a file's
 floor is the length of its longest chain of in-repo imports (files in an
 import cycle share one floor). A column's silhouette is the file's own
 text: one horizontal slice per run of lines, as wide as those lines.
@@ -48,9 +49,10 @@ def file_imports(repos: list[Path]) -> tuple[dict[str, set[str]], dict[str, Path
     Files are keyed ``<repo name>/<path>``. A dotted import resolves first within the
     importing file's own repo (package path or bare stem, for sys.path-style imports), then
     to another repo's package, so a downstream repo's imports of emc2p land on emc2p's
-    files. Also returns each file's path on disk, the files the registry holds any entity
-    for (a file with none, e.g. an empty ``__init__.py``, has no recorded imports), and the
-    line-level links from ``link_lines``.
+    files. A package under ``src/`` is imported without that prefix. The registry only holds
+    imports of documented code, so ``written_imports`` supplies the rest. Also returns each
+    file's path on disk, the files the registry holds any entity for, and the line-level links
+    from ``link_lines``.
 
     Components
     ----------
@@ -61,15 +63,16 @@ def file_imports(repos: list[Path]) -> tuple[dict[str, set[str]], dict[str, Path
     for repo in repos:
         rels = subprocess.run(["git", "-C", str(repo), "ls-files", "*.py"], capture_output=True, text=True,
                               check=True).stdout.split()
-        packages = {r.split("/")[0] for r in rels if r.count("/") == 1 and r.endswith("/__init__.py")}
+        inner = {r: r.removeprefix("src/") for r in rels}  # path as imported: src/ itself is never part of it
+        packages = {i.split("/")[0] for i in inner.values() if i.count("/") == 1 and i.endswith("/__init__.py")}
         names = local[repo.name] = {}
         for r in rels:
             q = f"{repo.name}/{r}"
             disk[q] = repo / r
-            names[module(r)] = q
+            names[module(r)] = names[module(inner[r])] = q
             names.setdefault(Path(r).stem, q)
-            if r.split("/")[0] in packages:
-                shared[module(r)] = q
+            if inner[r].split("/")[0] in packages:
+                shared[module(inner[r])] = q
         dirs = sorted({r.split("/")[0] for r in rels if "/" in r})
         here = os.getcwd(); os.chdir(repo)  # load with repo-relative paths, so entity paths and modules match
         try:
@@ -88,7 +91,8 @@ def file_imports(repos: list[Path]) -> tuple[dict[str, set[str]], dict[str, Path
         return local[src.split("/")[0]].get(dotted) or shared.get(dotted)
 
     deps = {f: set() for f in disk}
-    for src, target in zip(imp["filepath"], imp["value"]):
+    written = [(f, t) for f in disk for t in written_imports(disk[f], module(f.split("/", 1)[1].removeprefix("src/")))]
+    for src, target in [*zip(imp["filepath"], imp["value"]), *written]:
         if src not in deps:
             continue
         parts = target.split(".")
@@ -99,6 +103,28 @@ def file_imports(repos: list[Path]) -> tuple[dict[str, set[str]], dict[str, Path
                     deps[src].add(hit)
                 break
     return deps, disk, known, link_lines(disk, imp, calls, find, deps)
+
+
+def written_imports(path: Path, name: str) -> list[str]:
+    """Dotted targets of every import statement in the file at `path`, whose module is `name`.
+
+    Relative imports are made absolute, and imports inside functions count.
+
+    Components
+    ----------
+    - how: How are links found for code that no stored entity describes?
+    - how_parent: apps.infra_tower.build.file_imports
+    """
+    package = name.split(".") if path.name == "__init__.py" else name.split(".")[:-1]
+    out = []
+    for node in ast.walk(ast.parse(path.read_text(errors="replace"))):
+        if isinstance(node, ast.Import):
+            out += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = package[:len(package) - node.level + 1] if node.level else []
+            base = ".".join([*base, *([node.module] if node.module else [])])
+            out += [f"{base}.{a.name}" if base else a.name for a in node.names]
+    return out
 
 
 def link_lines(disk: dict[str, Path], imp, calls, find, deps: dict[str, set[str]]) -> list[list]:
