@@ -2455,16 +2455,37 @@ cairn_playtest:
               words, now that the badge shows solution.selected. Remove that
               wording, or keep it for the dates and reasons it gives?
           suggestion: Keep the dates and reasons, drop the bare "Selected." / "Not selected." sentences.
-          status: open
+          answer: >
+              Neither: the date becomes a field of the solution component
+              next to selected, and the reason a note field beside it
+              (user, 2026-12-23T15:16Z). A subagent is adding the fields,
+              moving the prose into them and showing them in the viewer.
+          status: answered
     - question:
           value: >
               playtests/sparring_council/transcript.md has no place in the
               how graph (the audit flags it). Add a how node for it?
           suggestion: Yes, a node under the sparring/combat playtests that points at the transcript.
-          status: open
+          answer: Approved; story_sim_sparring_council_playtest added under story_sim_agent_play (audit 0 violations, nothing left without a place).
+          status: answered
     - question:
           value: >
               35 earlier user prompts were found with no topic row by the
               topic auditor. Backfill them?
           suggestion: Backfill them as short topic rows under the nearest existing topics.
-          status: open
+          answer: Approved; a subagent is backfilling them.
+          status: answered
+    - topic:
+          prompt: >
+              Question cards showed only "Closed"/"Answered", no text; then
+              no open questions showed though some were pending. Comments:
+              selection date and reason as fields beside selected; approve
+              a how node for the sparring transcript; approve backfilling
+              uncovered prompts.
+          prompt_time: '2026-12-23T15:15:00Z'
+          response: >
+              Three question rows used topic fields (prompt/response) and
+              were fixed to value/answer/status. Pending questions had only
+              been asked in chat; now recorded as question rows when asked.
+              Sparring transcript node added; date/note fields and the
+              backfill handed to subagents.
