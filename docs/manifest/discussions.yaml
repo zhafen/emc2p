@@ -2931,7 +2931,16 @@ cairn_playtest:
               parallel for their simultaneous 2.6 s choice.
     - question:
           value: How many joules for the second kick, and aimed where?
+          answer: 200 J (target not yet given).
           status: open
+    - topic:
+          prompt: Have a subagent draw a fancy image of our first clash.
+          prompt_time: '2026-12-23T22:56:00Z'
+          response: >
+              Subagent drawing a pixel-art PNG of the foot-on-shin clash at 2.53 s
+              (existing sprite style, no mouths, 3/4 view). Owzek at 2.6 s: 10 J to
+              set the foot down, then a 100 J kick at the shin of the newcomer's
+              standing leg, not the raised foot; 190 J left.
 
 how_graph_audits:
     - parent: domain_model
