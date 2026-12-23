@@ -39,7 +39,7 @@ header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bot
 h1 { font: 600 20px/1.1 var(--font-display); margin: 0; letter-spacing: -0.01em; }
 .counts { font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
 .searchbox { position: relative; }
-#search { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+#search { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--surface); color: var(--ink); font: 15px var(--font-body); }
 #results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line);
   border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); max-height: 60vh; overflow-y: auto; display: none; }
@@ -153,12 +153,10 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 /* "Viewed" check-off on each change (like a PR's per-file checkbox); a check
    holds only while the change it was made on is unchanged. */
 .kwrap { position: relative; }
-.kwrap.hasview .kid { padding-right: 104px; }
 .step.hasview { grid-template-columns: 26px 1fr auto; }
 .viewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer;
   font: 600 12px var(--font-body); user-select: none; -webkit-tap-highlight-color: transparent; }
-.kwrap .viewed { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
 .viewed:hover { border-color: var(--ok); color: var(--ink); }
 .viewed input { appearance: none; -webkit-appearance: none; margin: 0; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: 4px;
   display: grid; place-items: center; background: var(--surface); cursor: pointer; flex: none; }
@@ -173,22 +171,44 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .dcount .done { color: var(--ok); }
 .dcount.next { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
 .dcount.next:hover { background: color-mix(in srgb, var(--ok) 14%, transparent); text-decoration: underline; }
-@media (max-width: 480px) { .viewed .vt { display: none; } .kwrap.hasview .kid { padding-right: 62px; } }
+@media (max-width: 480px) { .viewed .vt { display: none; } }
+/* Copy and bookmark buttons (and the "Viewed" check in diff views) on each card and the
+   current node. On a card they lie over its right side, outside the card's own button. */
+.acts { display: flex; align-items: center; gap: 0; pointer-events: none; }
+.acts > * { pointer-events: auto; }
+.kwrap .acts { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+.kwrap .kid { min-height: 46px; padding-right: calc(10px + var(--mark, 0px) + var(--copy, 0px) + var(--view, 0px)); }
+.kwrap.hasmark { --mark: 44px; } .kwrap.hascopy { --copy: 44px; } .kwrap.hasview { --view: 100px; }
+.kwrap .viewed { margin: 0 4px; }
+/* On the current node they float, so a long description keeps the row's full width. */
+.step .acts { float: right; margin: -6px -8px 0 6px; }
+.copy { position: relative; }
+/* After a copy that worked: a tick and a small "Copied" under the button, for a moment. */
+.copy .tick, .copy.copied .bmi { display: none; }
+.copy.copied { color: var(--ok); }
+.copy.copied .tick { display: block; }
+.copy.copied::after { content: "Copied"; position: absolute; z-index: 3; top: calc(100% - 6px); left: 50%; transform: translateX(-50%); padding: 2px 8px;
+  border: 1px solid var(--ok); border-radius: 6px; background: var(--surface); color: var(--ok); font: 600 11px var(--font-body); pointer-events: none; }
+/* When the browser refuses to copy: the path itself, selected, to copy by hand. */
+.byhand { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.byhand textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; resize: none;
+  background: var(--surface); color: var(--ink); font: 13px/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A phone has no room for a name beside three buttons, so a change's buttons go below its text. */
+@media (max-width: 480px) {
+  .kwrap.hasview .kid { padding-right: 12px; padding-bottom: 50px; }
+  .kwrap.hasview .acts { top: auto; bottom: 4px; transform: none; }
+  .step.current.hasview { grid-template-columns: 26px 1fr; }
+  .step.current.hasview > .viewed { grid-column: 2; justify-self: end; }
+}
 /* Bookmarks: a toggle on each card and on the current node (outline off, filled on),
    and a panel beside the search box listing the bookmarked nodes of every view. */
 .bmi { display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.mark { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none;
+.mark, .copy { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none;
   color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mark:hover { color: var(--accent); background: var(--accent-soft); }
+.mark:hover, .copy:hover { color: var(--accent); background: var(--accent-soft); }
 .mark[aria-pressed="true"] { color: var(--accent); }
 .mark[aria-pressed="true"] .bmi, .marked .bmi { fill: currentColor; }
-.kwrap .mark { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
-.kwrap .kid { min-height: 46px; padding-right: 54px; }
-.kwrap .viewed { right: 50px; }
-.kwrap.hasview .kid { padding-right: 150px; }
-@media (max-width: 480px) { .kwrap.hasview .kid { padding-right: 104px; } }
-/* On the current node the toggle floats, so a long description keeps the row's full width. */
-.step .mark { float: right; margin: -6px -8px 0 6px; }
 .marked { display: inline-block; margin-right: 5px; color: var(--accent); vertical-align: -1px; }
 .marked[hidden] { display: none; }
 .marked .bmi { width: 12px; height: 12px; }
@@ -319,6 +339,7 @@ button.bmgo:hover { background: var(--accent-soft); }
   <div class="label" id="kidsLabel"></div>
   <div id="kids"></div>
   <div id="links"></div>
+  <div id="said" class="vh" role="status" aria-live="polite"></div>
 </main>
 
 <script id="data" type="application/json">/*__DATA__*/null</script>
@@ -680,6 +701,40 @@ const isMarked = id => MARKED.has(markKey({ view: viewName(V), id }));
 const markTip = on => on ? 'Remove bookmark' : 'Bookmark this node';
 const markBtn = id => SYNTH.includes(id) ? '' : `<button type="button" class="mark" data-mark="${esc(id)}" aria-pressed="${isMarked(id)}" aria-label="Bookmark ${esc(label(N[id]))}" title="${markTip(isMarked(id))}">${BMI}</button>`;
 const markIcon = id => SYNTH.includes(id) ? '' : `<span class="marked" data-marked="${esc(id)}" role="img" aria-label="Bookmarked" title="Bookmarked"${isMarked(id) ? '' : ' hidden'}>${BMI}</span>`;
+// "Copy": a node's entity path (absent in older tree data, and on made-up roots).
+const copyBtn = id => !N[id].path ? '' : `<button type="button" class="copy" data-copy="${esc(id)}" aria-label="Copy entity path of ${esc(label(N[id]))}" title="${esc(N[id].path)}">` +
+  '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg><svg class="bmi tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></button>';
+const acts = (id, view = '') => { const h = copyBtn(id) + markBtn(id) + view; return h && `<span class="acts">${h}</span>`; };
+const actCls = id => (SYNTH.includes(id) ? '' : ' hasmark') + (N[id].path ? ' hascopy' : '');
+// The older way to copy, for pages (e.g. in a sandboxed frame) refused the clipboard API.
+function copyBySelection(text) {
+  const t = document.createElement('textarea'), was = document.activeElement;
+  t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.append(t); t.focus({ preventScroll: true }); t.select();
+  let ok = false; try { ok = document.activeElement === t && document.execCommand('copy'); } catch (e) { /* refused too */ }
+  t.remove(); if (was) was.focus({ preventScroll: true });
+  return ok;
+}
+async function copyPath(b) {
+  const text = N[b.dataset.copy].path, said = document.getElementById('said');
+  document.querySelectorAll('.byhand').forEach(x => x.remove()); said.textContent = '';
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = copyBySelection(text); }
+  if (!b.isConnected) return ok && (said.textContent = 'Copied');  // the reader has moved on
+  if (ok) {
+    said.textContent = 'Copied'; b.classList.add('copied');
+    clearTimeout(b.timer); b.timer = setTimeout(() => b.classList.remove('copied'), 1600);
+    return;
+  }
+  // Neither way worked: show the path, selected, under the node.
+  const box = document.createElement('label'), t = document.createElement('textarea');
+  box.className = 'byhand'; box.textContent = 'This browser refused to copy. Copy the path from here:';
+  t.readOnly = true; t.rows = 1; t.value = text; box.append(t);
+  b.closest('.kwrap, .step').after(box);
+  t.style.height = `${t.scrollHeight + 2}px`; t.focus(); t.select();
+  t.addEventListener('keydown', e => { if (e.key === 'Escape') { box.remove(); b.focus(); } });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyPath(b); });
 // The panel, grouped by view (in tab order, then views this page no longer has).
 function renderMarks() {
   if (bmPanel.hidden) return;
@@ -748,7 +803,7 @@ function render() {
       : '';
     return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}${viewCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
-      <span class="body">${isCur ? markBtn(id) : ''}
+      <span class="body">${isCur ? acts(id) : ''}
         <span class="name">${isCur ? '' : markIcon(id)}${esc(label(n))}${selBadge(n)}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
         ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${selNote(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
@@ -758,14 +813,14 @@ function render() {
   document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], below = sizeOf(id) - 1;
-    return `<div class="kwrap${viewCls(id)}"><button class="kid${chgCls(id)}${qCls(id)}${MATCH && !MATCH.has(id) ? ' fmiss' : ''}" style="--c:${color(d)}" data-id="${id}">
+    return `<div class="kwrap${actCls(id)}${viewCls(id)}"><button class="kid${chgCls(id)}${qCls(id)}${MATCH && !MATCH.has(id) ? ' fmiss' : ''}" style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${esc(label(k))}${(() => { const hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
           return (hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : '') +
                  (t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''); })()}${selBadge(k)}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}${MATCH && !MATCH.has(id) ? '<span class="fnote">doesn’t match · holds matches below</span>' : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
-    </button>${viewBox(id)}${markBtn(id)}</div>`;
+    </button>${acts(id, viewBox(id))}</div>`;
   }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
     : SHOWN && !KIDS[cur].some(shown) ? 'Nothing below this node has every selected component.'
     : DIFF && hideViewed && KIDS[cur].some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
@@ -773,10 +828,10 @@ function render() {
   const links = LINKS[cur].filter(id => shown(id) && !(DIFF && onlyChanges) || touched(id));
   document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
     const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
-    return `<div class="kwrap"><button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
+    return `<div class="kwrap${actCls(id)}"><button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
       <span><span class="name">↗ ${esc(label(k))}${selBadge(k)}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
-        <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>${markBtn(id)}</div>`;
+        <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>${acts(id)}</div>`;
   }).join('') : '';
   const back = document.getElementById('back'), top = backStack[backStack.length - 1];
   back.hidden = !top;

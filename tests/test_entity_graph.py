@@ -169,6 +169,9 @@ def test_registry_to_how_tree(tmp_path):
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
     assert root["name"] == "mission"
+    # Every node carries its full entity path, however its name is shortened.
+    assert root["path"].endswith("t.yaml:mission")
+    assert {n["name"]: n["path"] for n in nodes.values()}["f"].endswith("m.f")
     assert [nodes[c]["question"] for c in root["children"]] == ["How A?", "How B?"]
     a, b = (nodes[c] for c in root["children"])
     assert [nodes[c]["name"] for c in a["children"]] == ["part_c"]
@@ -434,6 +437,7 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     (kid,) = root["children"]
     k = nodes[kid]
     assert k["name"] == "status_field" and k["open_questions"] == 1
+    assert root["path"].endswith("topics.yaml:viewer") and k["path"] == root["path"] + ".status_field"
     (topic,) = k["components"]["topic"]
     assert topic["prompt_time"] == "2026-12-13T01:05:00Z" and "response" not in topic
     assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
@@ -607,6 +611,35 @@ def test_diff_trees_signs_each_change_by_its_content():
     assert "change_sig" not in first["m"]  # unchanged nodes carry no signature
 
 
+def test_diff_trees_ignores_a_different_or_missing_path():
+    from emc2p.entity_graph import diff_trees
+
+    def with_paths(tree, prefix):
+        return dict(tree, nodes={i: dict(n, path=f"{prefix}:{i}") for i, n in tree["nodes"].items()})
+
+    def changes(old, new):
+        return {i: (n["change"], n.get("change_sig"), n.get("was")) for i, n in diff_trees(old, new)["nodes"].items()}
+
+    a, b = _sig_tree("How A?"), _sig_tree("How B?")
+    assert {c for c, _, _ in changes(a, with_paths(a, "f")).values()} == {None}  # an older tree has no paths
+    assert {c for c, _, _ in changes(with_paths(a, "e"), with_paths(a, "f")).values()} == {None}
+    # A real change keeps the signature it had before nodes carried paths, so "Viewed" checks hold.
+    assert changes(with_paths(a, "e"), with_paths(b, "f")) == changes(a, b)
+    gone = _sig_tree(kids=())
+    del gone["nodes"]["a"]
+    assert changes(with_paths(a, "e"), with_paths(gone, "f")) == changes(a, gone)
+
+
+def test_render_tree_html_has_a_button_that_copies_the_entity_path():
+    from emc2p.entity_graph import render_tree_html
+
+    html = render_tree_html(_sig_tree(), "D")
+    assert "!N[id].path ? ''" in html  # older tree data without paths shows no button
+    for hook in ("data-copy=", "Copy entity path of ", "navigator.clipboard.writeText", "document.execCommand('copy')",
+                 "Copy the path from here", 'id="said" class="vh" role="status" aria-live="polite"'):
+        assert hook in html
+
+
 def test_render_diff_tree_has_viewed_checks_and_progress():
     from emc2p.entity_graph import diff_trees, render_tree_html
 
@@ -624,8 +657,8 @@ def test_render_tree_html_has_bookmarks():
                  "addEventListener('storage'", "no longer on the page", "No bookmarks yet", "isn’t keeping bookmarks"):
         assert hook in html
     # The toggle sits beside the card's button, never inside it, on child cards and link cards alike.
-    assert "</button>${viewBox(id)}${markBtn(id)}</div>" in html
-    assert "go ›</span></button>${markBtn(id)}</div>" in html
+    assert "</button>${acts(id, viewBox(id))}</div>" in html
+    assert "go ›</span></button>${acts(id)}</div>" in html
     # The synthetic roots that join several top-level nodes aren't nodes to bookmark.
     assert "SYNTH.includes(id) ? ''" in html and "SYNTH = ['__tree_root__', '__how_root__']" in html
     # Stored text is escaped before it goes into the page.
@@ -819,6 +852,11 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     # A top-level key with its own parent row lives under that parent, not under the root too.
     assert nodes[by_name["desk"]]["children"] == [by_name["pen"], by_name["god"]]
     assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen"}]
+    # A made-up root is no entity, so it has no entity path, even over a single top-level one.
+    assert nodes[by_name["pen"]]["path"].endswith(":desk.pen") and not root.get("path")
+    (save / "world" / "world.yaml").write_text("desk:\n  pen:\n  - object: {type: pen}\n")
+    single = b.world_tree(save, builtins)
+    assert single["root"] == "__tree_root__" and not single["nodes"]["__tree_root__"].get("path")
 
 
 def test_component_filter_appears_only_for_trees_that_ask_for_it():
