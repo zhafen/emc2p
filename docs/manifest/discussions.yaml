@@ -2701,6 +2701,7 @@ cairn_playtest:
               The audit-rule subagent's later commits need merging again.
 
 how_graph_audits:
+    - parent: domain_model
     - description: >
           The how graph's audit rules (self_reference, child_reference,
           max_children, option_how) and how candidate options and their
