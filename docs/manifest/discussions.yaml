@@ -2202,3 +2202,14 @@ cairn_playtest:
               never drains. At 600 W: 1 m/s gives 0.2 m hops costing 38 J
               each way; 2 m/s gives 0.65 m hops, 95 J each way; the store
               stays near full at low speeds.
+    - topic:
+          prompt: >
+              Small hops make direction changes easier, but not absurdly
+              tiny: cruise hop = the smaller of the last jump and the largest
+              affordable hop.
+          prompt_time: '2026-12-23T01:17:00Z'
+          response: >
+              Done: default cruise hop is min(last kick before cruise,
+              affordable now, break-even vz = 2P/(mg)). At 600 W: 1 m/s 0.20
+              m hops, 2 m/s 0.65 m, 3 m/s 0.55 m, 3.53 m/s 0.53 m (0.15 s,
+              20 J each way), store near full.
