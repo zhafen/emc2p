@@ -2812,7 +2812,11 @@ cairn_playtest:
           value: >
               Kick starts at the 2.25 s touchdown (after braking 73.5 J), lands about
               2.53 s; pause at Owzek's 2.4 s check-in to ask them?
-          status: open
+          answer: >
+              Yes. Correction: the store after the kick is about 106.5 J, not 66 J
+              (it refills to 300 J in the last hop before the 20 J landing, 73.5 J
+              brake and 100 J kick).
+          status: closed
     - topic:
           prompt: Alternating works just fine.
           prompt_time: '2026-12-23T20:03:00Z'
