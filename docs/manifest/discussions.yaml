@@ -2883,6 +2883,14 @@ cairn_playtest:
           value: >
               Per-part e: 0.5 for shins, feet, hands, forearms, knees, elbows; a
               0.35 muscle tier (thighs, upper arms, shoulders); 0.2 elsewhere?
+          answer: Yes (added to story-simulator docs/combat/rules.md).
+          status: closed
+    - question:
+          value: >
+              Foot on raised shin (e 0.5, v_rel 7.07 m/s, shin taken as set): is the
+              target mass Owzek's whole body (75 kg: 71 J damage, 0.54 m/s knockback)
+              or the lifted leg (4 kg: 37.5 J, leg knocked 5.3 m/s); and who takes
+              the damage, Owzek only or split with the striker's foot?
           status: open
 
 how_graph_audits:
