@@ -2766,7 +2766,8 @@ cairn_playtest:
               Are the punch-in assumptions right: punching radius 0.85 m, hops at
               1.4 m/s, brake on the third touchdown then punch, pause at Owzek's
               2.0 s check-in to ask them?
-          status: open
+          answer: Yes (shorter replies please).
+          status: closed
 
 how_graph_audits:
     - parent: domain_model
