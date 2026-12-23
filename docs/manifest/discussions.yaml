@@ -2700,6 +2700,22 @@ cairn_playtest:
               merged the branch at 38770b1 (merge 5d2749e, clean, pushed).
               The audit-rule subagent's later commits need merging again.
 
+    - topic:
+          prompt: >
+              Back to the fight: walk slowly toward Owzek until about 1.5
+              times kicking distance, then ask Owzek what they want to do.
+              Is Owzek a him?
+          prompt_time: '2026-12-23T16:00:00Z'
+          response: >
+              Owzek is they/them. Kicking distance taken as 1.05 m (0.9 m leg
+              plus half the 0.3 m body depth), so 1.5x = 1.58 m. Both from
+              t = 0.2 s in 0.15 s hops at 900 W: player 1.4 m/s (comfortable
+              walk), Owzek 2 m/s from t = 0.5 s; the gap closes 0.68 m per
+              0.2 s check-in. Player brakes at the t = 1.4 s touchdown (gap
+              1.98 m, ~74 J), Owzek keeps coming, gap 1.58 m at the t = 1.6 s
+              check-in (Owzek mid-hop, landing at 1.7 s, 1.38 m). Owzek asked
+              (transcript, second check-in). Registry not yet updated.
+
 how_graph_audits:
     - parent: domain_model
     - description: >
