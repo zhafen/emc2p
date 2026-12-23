@@ -2731,7 +2731,13 @@ cairn_playtest:
               y 38.68 at t 1.4 s, Owzek at y 40.062 at t 1.7 s, gap 1.38 m);
               a subagent is writing position/velocity rows and resolving the
               check-ins through the registry, and adding the slider to the
-              world viewer. Player's next check-in: t = 1.8 s.
+              world viewer. Player's next check-in: t = 1.8 s. Done:
+              registry rows via core.update_registry/advance_simulation
+              (story-simulator ae1ef3f); player_check_in_1, owzek_check_in_1
+              and owzek_check_in_2 resolved, player_check_in_2 planned and the
+              loop paused on it (world 2.8). No store component exists, so
+              store values are in the outcomes. Relere viewer has the slider
+              (d176033), artifact updated.
 
 how_graph_audits:
     - parent: domain_model
