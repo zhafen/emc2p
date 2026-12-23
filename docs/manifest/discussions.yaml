@@ -2387,3 +2387,17 @@ cairn_playtest:
               never brakes forward speed, so stopping and turning are open;
               fall damage needs a rule for the shortfall; rules.md still says
               600 W.
+    - topic:
+          prompt: >
+              Add the "whole store forward" rule (fixed air time, everything
+              left after the vertical part goes forward) to the explorer to
+              see how it changes acceleration.
+          prompt_time: '2026-12-23T14:26:00Z'
+          response: >
+              Added "Fixed air time, whole store forward". At 800 W vs spare
+              energy: the first kick dumps the full 300 J store (2.7 m/s vs
+              1.4), then each hop adds the same as spare energy, since the
+              store only holds what the last flight gathered; a lasting lead
+              of about 0.35 m/s (6 m at 1.49 s vs 1.72; 7.9 vs 7.6 m/s at
+              4 s), at the cost of running with the store near empty instead
+              of near full.
