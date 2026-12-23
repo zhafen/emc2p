@@ -615,6 +615,24 @@ def test_render_diff_tree_has_viewed_checks_and_progress():
         assert hook in html
 
 
+def test_render_tree_html_has_bookmarks():
+    from emc2p.entity_graph import render_tree_html, render_trees_html
+
+    html = render_tree_html(_sig_tree(), "D")
+    # A toggle per node, a panel listing them, and storage per page title.
+    for hook in ('id="bmbtn"', 'id="bmpanel"', "data-mark=", "aria-pressed=", "emc2p.bookmarks:${document.title}",
+                 "addEventListener('storage'", "no longer on the page", "No bookmarks yet", "isn’t keeping bookmarks"):
+        assert hook in html
+    # The toggle sits beside the card's button, never inside it, on child cards and link cards alike.
+    assert "</button>${viewBox(id)}${markBtn(id)}</div>" in html
+    assert "go ›</span></button>${markBtn(id)}</div>" in html
+    # The synthetic roots that join several top-level nodes aren't nodes to bookmark.
+    assert "SYNTH.includes(id) ? ''" in html and "SYNTH = ['__tree_root__', '__how_root__']" in html
+    # Stored text is escaped before it goes into the page.
+    assert "esc(name)" in html and "${m.name}" not in html
+    assert 'id="bmpanel"' in render_trees_html([("A", _sig_tree()), ("B", _sig_tree())], "Both")
+
+
 def _git_repo(path, remote):
     """A one-commit git checkout at `path` whose origin is `remote`; returns its HEAD."""
     import subprocess

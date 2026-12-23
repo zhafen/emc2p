@@ -174,6 +174,51 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .dcount.next { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
 .dcount.next:hover { background: color-mix(in srgb, var(--ok) 14%, transparent); text-decoration: underline; }
 @media (max-width: 480px) { .viewed .vt { display: none; } .kwrap.hasview .kid { padding-right: 62px; } }
+/* Bookmarks: a toggle on each card and on the current node (outline off, filled on),
+   and a panel beside the search box listing the bookmarked nodes of every view. */
+.bmi { display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.mark { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none;
+  color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mark:hover { color: var(--accent); background: var(--accent-soft); }
+.mark[aria-pressed="true"] { color: var(--accent); }
+.mark[aria-pressed="true"] .bmi, .marked .bmi { fill: currentColor; }
+.kwrap .mark { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+.kwrap .kid { min-height: 46px; padding-right: 54px; }
+.kwrap .viewed { right: 50px; }
+.kwrap.hasview .kid { padding-right: 150px; }
+@media (max-width: 480px) { .kwrap.hasview .kid { padding-right: 104px; } }
+/* On the current node the toggle floats, so a long description keeps the row's full width. */
+.step .mark { float: right; margin: -6px -8px 0 6px; }
+.marked { display: inline-block; margin-right: 5px; color: var(--accent); vertical-align: -1px; }
+.marked[hidden] { display: none; }
+.marked .bmi { width: 12px; height: 12px; }
+.findrow { position: relative; display: flex; gap: 8px; }
+.findrow .searchbox { flex: 1; min-width: 0; }
+#bmbtn { display: flex; align-items: center; gap: 6px; height: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--muted); font: 600 13px var(--font-body); white-space: nowrap; cursor: pointer; }
+#bmbtn:hover, #bmbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--ink); }
+#bmbtn .bmi { color: var(--accent); }
+#bmcount { font: 600 12px var(--font-mono); }
+#bmpanel { position: absolute; right: 0; top: calc(100% + 4px); width: min(100%, 520px); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+#bmpanel[hidden] { display: none; }
+#bmpanel ul { list-style: none; margin: 0; padding: 0; }
+#bmpanel li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+#bmpanel ul:last-child li:last-child { border-bottom: 0; }
+.bmgroup { margin: 0; padding: 10px 12px 4px; font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); overflow-wrap: anywhere; }
+.bmgo { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; padding: 8px 4px 8px 12px; text-align: left; overflow-wrap: anywhere; }
+button.bmgo { cursor: pointer; }
+button.bmgo:hover { background: var(--accent-soft); }
+.bmgo .name { display: block; font: 500 13px var(--font-mono); }
+.bmgo .q, .bmgo .crumb { display: block; font-size: 12px; color: var(--muted); }
+.bmgo .crumb { font: 11px var(--font-mono); margin-top: 2px; }
+.bmgone .name { color: var(--muted); text-decoration: line-through; }
+.bmrm { flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.bmrm:hover { color: var(--ink); background: var(--accent-soft); }
+#bmpanel :focus-visible { outline-offset: -2px; }
+.bmnote { margin: 0; padding: 12px; font-size: 13px; color: var(--muted); }
+.bmwarn { color: var(--hv); background: var(--hv-soft); border-bottom: 1px solid var(--line); }
+@media (max-width: 480px) { #bmbtn .bmt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* View switch: one segmented control when the page holds several trees. */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .tabs[hidden] { display: none; }
@@ -259,11 +304,15 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
     <span id="viewprog" aria-live="polite"></span>
   </div>
   <div class="filterbar" id="filterbar" role="group" aria-label="Filter by component" hidden></div>
-  <div class="searchbox">
+  <div class="findrow"><div class="searchbox">
     <input id="search" type="search" placeholder="Find any node by name, question, or description…" autocomplete="off"
       role="combobox" aria-expanded="false" aria-controls="results">
     <div id="results" role="listbox"></div>
   </div>
+  <div id="bmbox">
+    <button id="bmbtn" type="button" aria-expanded="false" aria-controls="bmpanel"></button>
+    <div id="bmpanel" role="region" aria-label="Bookmarks" hidden></div>
+  </div></div>
 </div></header>
 <main class="wrap">
   <ol id="path" aria-label="Selected path"></ol>
@@ -378,7 +427,17 @@ const compsHtml = id => {
 };
 
 const sizeOf = id => size[id] ??= 1 + KIDS[id].reduce((t, c) => t + sizeOf(c), 0);
-const pathTo = id => { const p = [id]; while (parent[p[0]]) p.unshift(parent[p[0]]); return p; };
+// Each node lives in one place: under the parent on its shortest route from the root (first in
+// breadth-first order). Its other parents list it as a link that jumps to that home instead.
+const PARENTS = [];
+const parentsIn = v => PARENTS[v] ??= (() => {
+  const { nodes, root } = VIEWS[v].tree, up = {}, seen = new Set([root]), queue = [root];
+  while (queue.length) { const id = queue.shift(); for (const c of nodes[id].children) if (!seen.has(c)) { seen.add(c); up[c] = id; queue.push(c); } }
+  Object.entries(nodes).forEach(([id, n]) => n.children.forEach(c => { if (!(c in up) && c !== root) up[c] = id; }));
+  return up;
+})();
+const climb = (id, up) => { const p = [id]; while (up[p[0]]) p.unshift(up[p[0]]); return p; };
+const pathTo = id => climb(id, parent);
 document.getElementById('title').textContent = document.title;
 // Diff views: the added/removed/changed nodes below each node (each counted once).
 const CHG = ['added', 'removed', 'changed'];
@@ -474,12 +533,7 @@ document.addEventListener('change', e => {
 // Switch to view `v`: its nodes, and the lookups derived from them.
 function load(v) {
   V = v; N = VIEWS[v].tree.nodes; ROOT = VIEWS[v].tree.root; NOUN = VIEWS[v].tree.child_noun || 'how';
-  parent = {}; size = {}; testedBy = {}; memo = {};
-  // Each node lives in one place: under the parent on its shortest route from the root (first in
-  // breadth-first order). Its other parents list it as a link that jumps to that home instead.
-  const seenB = new Set([ROOT]), queue = [ROOT];
-  while (queue.length) { const id = queue.shift(); for (const c of N[id].children) if (!seenB.has(c)) { seenB.add(c); parent[c] = id; queue.push(c); } }
-  Object.entries(N).forEach(([id, n]) => n.children.forEach(c => { if (!(c in parent) && c !== ROOT) parent[c] = id; }));
+  parent = parentsIn(v); size = {}; testedBy = {}; memo = {};
   KIDS = {}; LINKS = {};
   Object.entries(N).forEach(([id, n]) => { KIDS[id] = n.children.filter(c => parent[c] === id); LINKS[id] = n.children.filter(c => parent[c] !== id); });
   Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
@@ -567,6 +621,118 @@ const restorePlace = () => {
   return pathTo(p.id);
 };
 
+// Bookmarks: [{view, id, name}], per viewer (localStorage) and page title, across all views.
+const BKEY = `emc2p.bookmarks:${document.title}`, SYNTH = ['__tree_root__', '__how_root__'];  // made-up roots over several top-level nodes
+const bmBox = document.getElementById('bmbox'), bmBtn = document.getElementById('bmbtn'), bmPanel = document.getElementById('bmpanel');
+const BMI = '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+let MARKS = [], MARKED = new Set(), LISTED = [], unsaved = [], bmFail = false;
+const viewName = v => VIEWS[v].label ?? '';
+const markKey = m => JSON.stringify([m.view, m.id]);
+const viewOf = m => VIEWS.findIndex((w, v) => viewName(v) === m.view);
+const nodeOf = m => { const v = viewOf(m); return v >= 0 && !SYNTH.includes(m.id) && Object.hasOwn(VIEWS[v].tree.nodes, m.id) ? VIEWS[v].tree.nodes[m.id] : null; };
+const nameOf = n => String(n.name ?? '');
+// The saved list; anything that isn't one (or an entry without an id) reads as nothing.
+function storedMarks() {
+  let raw = null, l = null;
+  try { raw = localStorage.getItem(BKEY); } catch (e) { bmFail = true; }
+  try { l = JSON.parse(raw); } catch (e) { /* corrupt: start over */ }
+  const text = x => typeof x === 'string' ? x : '', seen = new Set();
+  return (Array.isArray(l) ? l : []).filter(m => m && typeof m.id === 'string' && m.id)
+    .map(m => ({ view: text(m.view), id: m.id, name: text(m.name) || m.id }))
+    .filter(m => !seen.has(markKey(m)) && seen.add(markKey(m)));
+}
+// A moved node has a new id: find it again by name when exactly one node in its view has that
+// name and isn't bookmarked already. Otherwise the entry stays as it is, listed as gone.
+function reattach(list) {
+  const taken = new Set(list.filter(nodeOf).map(markKey));
+  return list.map(m => {
+    const n = nodeOf(m), v = viewOf(m);
+    if (n) return { ...m, name: nameOf(n) || m.name };
+    if (v < 0) return m;
+    const same = Object.entries(VIEWS[v].tree.nodes).filter(([id, k]) => !SYNTH.includes(id) && nameOf(k) === m.name);
+    const to = same.length === 1 && { ...m, id: same[0][0] };
+    return to && !taken.has(markKey(to)) ? (taken.add(markKey(to)), to) : m;
+  });
+}
+// Re-read what is stored (another tab may have changed it), then apply the changes not yet saved:
+// `change` ({m, on}) and any earlier ones a failed save left only in memory. Only a change here or
+// a page load saves; hearing from another tab doesn't, or an older copy of the page, holding a
+// node's old id, would trade writes with this one forever.
+function syncMarks(change, save = !!change) {
+  if (change) unsaved.push(change);
+  const was = storedMarks();
+  MARKS = reattach(was);
+  for (const { m, on } of unsaved) {
+    const at = MARKS.findIndex(x => markKey(x) === markKey(m));
+    if (on && at < 0) MARKS.push(m); else if (!on && at >= 0) MARKS.splice(at, 1);
+  }
+  if (save && (change || JSON.stringify(was) !== JSON.stringify(MARKS))) {
+    try { localStorage.setItem(BKEY, JSON.stringify(MARKS)); unsaved = []; bmFail = false; } catch (e) { bmFail = true; }
+  }
+  MARKED = new Set(MARKS.map(markKey));
+  // Update the icons in place: a full render would close opened sections and lose the focus.
+  document.querySelectorAll('[data-mark]').forEach(b => { const on = isMarked(b.dataset.mark); b.setAttribute('aria-pressed', on); b.title = markTip(on); });
+  document.querySelectorAll('[data-marked]').forEach(i => { i.hidden = !isMarked(i.dataset.marked); });
+  bmBtn.innerHTML = `${BMI}<span class="bmt">Bookmarks</span><span id="bmcount">${MARKS.length}</span>`;
+  renderMarks();
+}
+const isMarked = id => MARKED.has(markKey({ view: viewName(V), id }));
+const markTip = on => on ? 'Remove bookmark' : 'Bookmark this node';
+const markBtn = id => SYNTH.includes(id) ? '' : `<button type="button" class="mark" data-mark="${esc(id)}" aria-pressed="${isMarked(id)}" aria-label="Bookmark ${esc(label(N[id]))}" title="${markTip(isMarked(id))}">${BMI}</button>`;
+const markIcon = id => SYNTH.includes(id) ? '' : `<span class="marked" data-marked="${esc(id)}" role="img" aria-label="Bookmarked" title="Bookmarked"${isMarked(id) ? '' : ' hidden'}>${BMI}</span>`;
+// The panel, grouped by view (in tab order, then views this page no longer has).
+function renderMarks() {
+  if (bmPanel.hidden) return;
+  // Keep the focus on the same entry, or on the one that takes a removed entry's place.
+  const f = bmPanel.contains(document.activeElement) ? document.activeElement : null, at = f ? +f.dataset.bm : -1, held = LISTED[at] && markKey(LISTED[at]);
+  const views = [...new Set([...VIEWS.map((w, v) => viewName(v)), ...MARKS.map(m => m.view)])].filter(w => MARKS.some(m => m.view === w));
+  LISTED = views.flatMap(w => MARKS.filter(m => m.view === w));
+  const entry = (m, i) => {
+    const n = nodeOf(m), v = viewOf(m), name = n ? label(n) : m.name;
+    const crumb = n && (climb(m.id, parentsIn(v)).slice(1, -1).map(p => label(VIEWS[v].tree.nodes[p])).join(' › ') || 'top level');
+    return `<li>${n ? `<button type="button" class="bmgo" data-bm="${i}"><span class="name">${esc(name)}</span>${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}<span class="crumb">${esc(crumb)}</span></button>`
+      : `<div class="bmgo bmgone"><span class="name">${esc(name)}</span><span class="crumb">no longer on the page</span></div>`}` +
+      `<button type="button" class="bmrm" data-bm="${i}" aria-label="Remove bookmark: ${esc(name)}" title="Remove bookmark">×</button></li>`;
+  };
+  bmPanel.innerHTML = (bmFail ? '<p class="bmnote bmwarn" role="status">This browser isn’t keeping bookmarks: they will be gone after a reload.</p>' : '') +
+    (LISTED.length ? views.map(w => (VIEWS.length > 1 || views.length > 1 ? `<p class="bmgroup">${esc(w || 'Tree')}</p>` : '') +
+      `<ul>${LISTED.map((m, i) => m.view === w ? entry(m, i) : '').join('')}</ul>`).join('')
+      : '<p class="bmnote">No bookmarks yet. Use the bookmark icon on any node to keep it here.</p>');
+  if (!f) return;
+  const now = LISTED.findIndex(m => markKey(m) === held), i = now < 0 ? Math.min(at, LISTED.length - 1) : now;
+  (bmPanel.querySelector(`.${f.classList[0]}[data-bm="${i}"]`) || bmPanel.querySelector(`.bmrm[data-bm="${i}"]`) || bmBtn).focus({ preventScroll: now >= 0 });
+}
+function openMarks(on) {
+  bmPanel.hidden = !on; bmBtn.setAttribute('aria-expanded', on);
+  if (!on) return;
+  // The header is sticky, so the panel must end inside the window for its last entry to be reachable.
+  bmPanel.style.maxHeight = `${Math.max(160, innerHeight - bmBtn.getBoundingClientRect().bottom - 16)}px`;
+  syncMarks();
+}
+function goMark(m) {
+  const v = viewOf(m);
+  openMarks(false);
+  if (v !== V) { backStack = []; load(v); } else if (!shown(m.id)) { FILT.clear(); applyFilter(); }
+  go(pathTo(m.id));
+  document.querySelector('.step.current .mark').focus({ preventScroll: true });
+}
+bmBtn.addEventListener('click', () => openMarks(bmPanel.hidden));
+bmPanel.addEventListener('click', e => {
+  const b = e.target.closest('[data-bm]'); if (!b) return;
+  const m = LISTED[+b.dataset.bm];
+  if (b.classList.contains('bmrm')) syncMarks({ m, on: false }); else goMark(m);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mark]');
+  if (b) { const id = b.dataset.mark; syncMarks({ m: { view: viewName(V), id, name: nameOf(N[id]) || id }, on: b.getAttribute('aria-pressed') !== 'true' }); }
+  // composedPath, not closest: a removed entry's button is already out of the page here.
+  if (!e.composedPath().includes(bmBox)) openMarks(false);
+});
+document.addEventListener('focusin', e => { if (!bmBox.contains(e.target)) openMarks(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bmPanel.hidden) { openMarks(false); bmBtn.focus(); } });
+addEventListener('resize', () => { if (!bmPanel.hidden) openMarks(true); });
+addEventListener('storage', e => { if (e.key === BKEY || e.key === null) syncMarks(); });
+
 let path = [ROOT];
 const expanded = new Set();
 
@@ -582,8 +748,8 @@ function render() {
       : '';
     return `<li><div class="step${isCur ? ' current' : ''}${chgCls(id)}${qCls(id)}${viewCls(id)}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
-      <span class="body">
-        <span class="name">${esc(label(n))}${selBadge(n)}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
+      <span class="body">${isCur ? markBtn(id) : ''}
+        <span class="name">${isCur ? '' : markIcon(id)}${esc(label(n))}${selBadge(n)}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
         ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${selNote(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
@@ -599,7 +765,7 @@ function render() {
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
         ${kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : ''}${MATCH && !MATCH.has(id) ? '<span class="fnote">doesn’t match · holds matches below</span>' : ''}</span>
       ${k.children.length ? `<span class="count" title="${below} nodes below">${k.children.length} ›</span>` : ''}
-    </button>${viewBox(id)}</div>`;
+    </button>${viewBox(id)}${markBtn(id)}</div>`;
   }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
     : SHOWN && !KIDS[cur].some(shown) ? 'Nothing below this node has every selected component.'
     : DIFF && hideViewed && KIDS[cur].some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
@@ -607,10 +773,10 @@ function render() {
   const links = LINKS[cur].filter(id => shown(id) && !(DIFF && onlyChanges) || touched(id));
   document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
     const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
-    return `<button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
+    return `<div class="kwrap"><button class="kid linkcard" style="--c:${color(path.length)}" data-link="${id}">
       <span><span class="name">↗ ${esc(label(k))}${selBadge(k)}${qBadge(id)}${chgPill(k)}${dBadge(id)}</span>
         ${k.question ? `<span class="q">${esc(k.question)}</span>` : ''}
-        <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>`;
+        <span class="crumb">lives under ${esc(home)}</span></span><span class="count">go ›</span></button>${markBtn(id)}</div>`;
   }).join('') : '';
   const back = document.getElementById('back'), top = backStack[backStack.length - 1];
   back.hidden = !top;
@@ -681,6 +847,7 @@ results.addEventListener('click', e => { const r = e.target.closest('[data-hit]'
 document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) { results.classList.remove('open'); search.setAttribute('aria-expanded', false); } });
 
 load(0);
+syncMarks(null, true);
 path = location.hash.length > 1 ? pathFromHash() : (restorePlace() || [ROOT]);
 savePlace();
 history.replaceState({ v: V, path }, '', hashFor(path[path.length - 1]));
