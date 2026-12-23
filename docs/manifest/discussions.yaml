@@ -2228,3 +2228,16 @@ cairn_playtest:
               0.15 s (a jogging step's flight phase): 0.3 m at 2 m/s, 20 J
               kick + 20 J landing vs 90 J gathered, so the store refills to
               the 300 J cap. The h grid lines are removed.
+    - topic:
+          prompt: >
+              Path plot at equal x and z scales. With careful jogging, the
+              speed-up shouldn't dump everything: keep the fixed air time
+              while accelerating, with a smaller forward part.
+          prompt_time: '2026-12-23T01:32:00Z'
+          response: >
+              Path plot now equal-scale (shorter, about 1 m tall). Cruise
+              ignores the angle rule: every hop has the fixed 0.15 s air
+              time; below cruise speed the forward part uses only P t - m
+              vz^2 (the flight's spare energy, 49 J -> +1.15 m/s per hop),
+              so 2 m/s is reached after two hops (0.30 s) and the store
+              stays near the 300 J cap throughout.
