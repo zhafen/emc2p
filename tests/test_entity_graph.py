@@ -317,6 +317,13 @@ def test_audit_how_flags_a_how_on_an_option_unless_allowed(tmp_path):
             - how: How is a kick timed?
             - how_parent: need
             - requirement: need
+        rival_need:
+            - how_parent: acme_mission
+            - requirement: need
+        sole_implementation:
+            - how: How is a kick recorded?
+            - how_parent: acme_mission
+            - solution: needs_of_option
         """))
     _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
     assert sorted((v["name"], v["rule"], v["detail"]) for v in found) == [
