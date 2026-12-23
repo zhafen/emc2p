@@ -2355,3 +2355,15 @@ cairn_playtest:
               Explorer default power 800 W for both options: A reaches 2 m/s
               at 0.30 s (3.9 m by 2 s); B reaches 6 m at 1.72 s, 5.4 m/s at
               2 s. docs/combat/rules.md still says P = 600 W.
+    - topic:
+          prompt: >
+              For tomorrow, ask Owzek what they would like to do as the first
+              step in combat.
+          prompt_time: '2026-12-23T04:36:00Z'
+          response: >
+              Asked via a subagent speaking as Owzek, recorded verbatim in
+              playtests/sparring_council/transcript.md (First check-in
+              question, bout t = 0.2 s). Owzek's intention: come forward
+              slowly in small hops at about 2 m/s, keeping the store full,
+              one short hop toward the player first. Intention only; the
+              simulation is still paused at player_check_in_1.
