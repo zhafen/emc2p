@@ -3011,6 +3011,14 @@ cairn_playtest:
               Research subagent writing story-simulator
               docs/research/llm_acting_and_image_models.md (role-play/persona LLMs and
               benchmarks; text-to-image models, consistent characters, pixel art).
+              Done (f1f0f85; leaderboard hosts unreachable, numbers from aggregators,
+              rough). Acting: one agent call per god with a persona card re-sent each
+              turn; Claude Opus 5.5 / Fable 5.1 lead long-form writing; mix vendors to
+              keep voices apart; personas drift toward the default voice in long runs.
+              Images: GPT-Image 2.5/2.6 leads overall; Nano Banana best for consistent
+              characters from reference sheets; open route is a LoRA per god in ComfyUI;
+              PixelLab / Retro Diffusion for pixel art; "no mouth" only via references,
+              the no_mouth tag, or a LoRA, not negative prompts.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
