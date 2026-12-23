@@ -2187,3 +2187,18 @@ cairn_playtest:
               kick + 82 J landing vs 181 J gathered, so the store refills.
               Agents-of-glass lessons are a how tree on branch
               claude/agents-of-glass-how-tree (10 lessons, nothing selected).
+    - topic:
+          prompt: >
+              For combat, jog forward cautiously and keep as much energy as
+              possible before unleashing: a low cruise speed. Cruise at 2 m/s
+              showed an error.
+          prompt_time: '2026-12-23T01:14:00Z'
+          response: >
+              Bug: below about 2.5 m/s cruise is reached on the first,
+              partial kick, so there was no full-store kick to copy and the
+              hop size was zero (fighter held position). Fixed: the default
+              falls back to the top-up kick's air time, and is capped by what
+              the store affords and by the break-even hop vz = 2P/(mg) so it
+              never drains. At 600 W: 1 m/s gives 0.2 m hops costing 38 J
+              each way; 2 m/s gives 0.65 m hops, 95 J each way; the store
+              stays near full at low speeds.
