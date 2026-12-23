@@ -193,6 +193,9 @@ details.idiff pre .gap { color: var(--muted); background: var(--hv-soft); }
 .qcard .qv { font-weight: 600; }
 .selpill { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; vertical-align: middle; border: 1px solid var(--line); color: var(--muted); }
 .selpill.sel { border-color: var(--ok); color: var(--ok); }
+.selnote { margin-top: 6px; font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 6px; overflow-wrap: anywhere; }
+.selnote.sel { border-left-color: var(--ok); }
+.selnote b { font-weight: 600; }
 .pill { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ok); }
 /* An open question is the most important thing on its card. */
 .qcard.open { border: 2px solid var(--q); background: var(--q-soft); padding: 0 0 12px; overflow: hidden; }
@@ -332,10 +335,19 @@ const testsHtml = id => testGroup(id, true) + testGroup(id, false);
 // Open questions on a node and below it (each node counted once).
 const openBelow = id => memo['q' + id] ??= KIDS[id].reduce((t, c) => t + (N[c].open_questions || 0) + openBelow(c), 0);
 const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-// A candidate answer's state, read from its solution component's ``selected`` field.
-const selBadge = n => { const rows = (n.components || {}).solution || [];
-  return !rows.length ? '' : rows.some(r => r.selected) ? '<span class="selpill sel" title="solution.selected is true">✓ selected</span>'
-    : '<span class="selpill" title="a solution, not selected">not selected</span>'; };
+// A candidate answer's state, read from its solution component's ``selected``,
+// ``date`` (when decided) and ``note`` (why) fields; the selected row wins.
+const str = v => typeof v === 'string' && v ? v : '';
+const selInfo = n => { const rows = (n.components || {}).solution || [];
+  if (!rows.length) return null;
+  const r = rows.find(r => r.selected) || rows.find(r => str(r.date) || str(r.note)) || rows[0];
+  return { sel: !!r.selected, date: str(r.date), note: str(r.note) }; };
+const selBadge = n => { const s = selInfo(n); if (!s) return '';
+  const tip = s.note || (s.sel ? 'solution.selected is true' : 'a solution, not selected');
+  return `<span class="selpill${s.sel ? ' sel' : ''}" title="${esc(tip)}">${s.sel ? '✓ selected' : 'not selected'}${s.date ? ` · ${esc(s.date)}` : ''}</span>`; };
+// The decision's reason, shown on the current node under its description.
+const selNote = n => { const s = selInfo(n); if (!s || !s.note) return '';
+  return `<div class="selnote${s.sel ? ' sel' : ''}"><b>${s.sel ? 'Selected' : 'Not selected'}${s.date ? ` ${esc(s.date)}` : ''}:</b> ${esc(s.note)}</div>`; };
 const qBadge = id => { const own = N[id].open_questions || 0, below = openBelow(id);
   return own ? `<span class="qpill own" title="${plural(own, 'open question')} here${below ? `, ${below} below` : ''}">? ${plural(own, 'open question')}${below ? `<span class="qsub"> · ${below} below</span>` : ''}</span>`
     : below ? `<span class="qpill below" title="${plural(below, 'open question')} below">? ${below} open below</span>` : ''; };
@@ -562,7 +574,7 @@ function render() {
       <span class="body">
         <span class="name">${esc(label(n))}${selBadge(n)}${chgPill(n)}${dBadge(id)}${qBadge(id)}</span>
         ${n.question ? `<span class="q">${esc(n.question)}</span>` : ''}
-        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
+        ${isCur ? `${kindBadge(n) || n.location || n.source_url ? `<span class="meta">${kindBadge(n)}${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${srcLink(n)}${diffLink(n)}</span>` : ''}${wasHtml(n)}${inlineDiffHtml(n)}${desc}${selNote(n)}${n.note ? `<div class="note">${esc(n.note)}</div>` : ''}${compsHtml(id)}${testsHtml(id)}` : ''}
       </span>${viewBox(id)}</div></li>`;
   }).join('');
   const kids = KIDS[cur].filter(id => shown(id) && (!(DIFF && onlyChanges) || touched(id)) && (!(DIFF && hideViewed) || !touched(id) || pending(id))), d = path.length;
