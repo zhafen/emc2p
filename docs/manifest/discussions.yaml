@@ -2891,7 +2891,12 @@ cairn_playtest:
               target mass Owzek's whole body (75 kg: 71 J damage, 0.54 m/s knockback)
               or the lifted leg (4 kg: 37.5 J, leg knocked 5.3 m/s); and who takes
               the damage, Owzek only or split with the striker's foot?
-          status: open
+          answer: >
+              Lifted leg (4 kg) and damage split by 1 - e, as recommended; mechanics
+              can change as we learn more. Contact at about 2.53 s: 37.5 J, 18.75 J to
+              Owzek's shin and 18.75 J to the player's foot; Owzek's leg knocked back
+              at 5.3 m/s, the player's foot carries on at 1.8 m/s.
+          status: closed
 
 how_graph_audits:
     - parent: domain_model
