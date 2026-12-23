@@ -2918,6 +2918,10 @@ cairn_playtest:
               story-simulator builtins, writing rows for the whole bout, resolving
               2.4 s (shin check, contact at 2.533 s, 18.75 J off each binding),
               pausing at the 2.6 s check-ins, and adding slider-driven bars.
+              Done: energy component and 43/40 rows (story-simulator a850fa2),
+              bars bottom left/right following the slider (2a4a265); slider now
+              runs to 2.6 s. Loop paused at the 2.6 s check-ins (resume
+              player_check_in_6). Viewer updated.
 
 how_graph_audits:
     - parent: domain_model
