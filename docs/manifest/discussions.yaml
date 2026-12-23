@@ -2993,6 +2993,15 @@ cairn_playtest:
               Done (story-simulator b789f92, docs/combat/art/first_clash_painted.png):
               film-concept-art style, rim light, depth of field, Owzek's bare shin
               visible at the impact. Sent to the user.
+    - topic:
+          prompt: >
+              The images look bad. One more: anime style, minimal, large effects,
+              creative liberties.
+          prompt_time: '2026-12-23T23:16:00Z'
+          response: >
+              Subagent making an anime impact frame: tight low-angle crop on foot meets
+              shin, bold silhouettes, radial speed lines, big flash and shockwave, flat
+              cel shading, no scenery; no mouths.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
