@@ -2962,6 +2962,9 @@ cairn_playtest:
               the belly (20 J). Gap stays about 0.75 m, well inside kicking reach
               (1.05 m); even unbraced the drift by 3.0 s would be about 0.12 m (0.87 m).
               Kick arrives at about 3.0 s.
+              Registry recorded to world 3.8 (story-simulator 3f05032), both 2.8 s
+              check-ins paused; viewer updated (bars to 2.8 s; the push-back doesn't
+              move Owzek's sprite yet, no position row).
 
 how_graph_audits:
     - parent: domain_model
