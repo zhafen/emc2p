@@ -1,4 +1,10 @@
-"""The infrastructure tower's import graph, on small repositories made for each test."""
+"""The infrastructure tower's import graph, on small repositories made for each test.
+
+Components
+----------
+- how: How are recovered links between modules checked?
+- how_parent: apps.infra_tower.build.file_imports
+"""
 import subprocess
 import sys
 from pathlib import Path
