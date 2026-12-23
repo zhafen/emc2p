@@ -3002,6 +3002,15 @@ cairn_playtest:
               Subagent making an anime impact frame: tight low-angle crop on foot meets
               shin, bold silhouettes, radial speed lines, big flash and shockwave, flat
               cel shading, no scenery; no mouths.
+              Done (story-simulator ad2e08a); the user gave up on generated images
+              ("not your strong suit").
+    - topic:
+          prompt: Have a subagent research LLMs used for acting, and image-generation models.
+          prompt_time: '2026-12-23T23:30:00Z'
+          response: >
+              Research subagent writing story-simulator
+              docs/research/llm_acting_and_image_models.md (role-play/persona LLMs and
+              benchmarks; text-to-image models, consistent characters, pixel art).
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
