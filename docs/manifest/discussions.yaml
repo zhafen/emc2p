@@ -2902,7 +2902,22 @@ cairn_playtest:
               Is stopping a limb after a hit charged automatically under the braking
               rule (56 J for Owzek's leg, 6 J for the player's foot)? And what does
               the player do at the 2.6 s check-in?
-          status: open
+          answer: >
+              No limb-stoppage charge for now, for simplicity. Before deciding, the
+              viewer should show both fighters' offense (store) and defense (binding)
+              energy as bars, player bottom left, Owzek bottom right, as a function
+              of time.
+          status: closed
+    - topic:
+          prompt: >
+              Show my offense/defense energy as bars bottom left and Owzek's bottom
+              right, as a function of time; then I'll decide.
+          prompt_time: '2026-12-23T22:27:00Z'
+          response: >
+              Subagent defining an energy component (store, binding, time) in
+              story-simulator builtins, writing rows for the whole bout, resolving
+              2.4 s (shin check, contact at 2.533 s, 18.75 J off each binding),
+              pausing at the 2.6 s check-ins, and adding slider-driven bars.
 
 how_graph_audits:
     - parent: domain_model
