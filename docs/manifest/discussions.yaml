@@ -1919,7 +1919,7 @@ cairn_playtest:
               exchanges (west edge); harm owed by Owzek is settled only after
               it is understood. Fight sprite subagent running.
     - question:
-          prompt: >
+          value: >
               Record the sparring ground and the council as an event in the
               registry and the Relere viewer?
           answer: Yes; both are in the registry, and the Relere viewer now shows the ground and everyone in place (the player drawn by its sprite). Closed by the user.
@@ -1946,7 +1946,7 @@ cairn_playtest:
               registry's history (nothing is deleted). Fight sprite drawn
               (6e45645).
     - question:
-          prompt: >
+          value: >
               Is there a topic auditor that checks each user prompt is
               recorded under a topic? None exists today; build one?
           answer: Yes, build it; a subagent is building it in emc2p.
@@ -2440,10 +2440,12 @@ cairn_playtest:
               unselected answer to forward braking. Fall damage -> binding
               energy H; weighted braking rejected.
     - question:
-          prompt: >
-              Select "same calculation, magnitude charged" for forward
-              braking at landing?
-          prompt_time: '2026-12-23T14:55:00Z'
-          response: >
+          value: >
+              Should forward braking at landing use the same energy
+              calculation as a push, charged at its magnitude
+              (m v0 dv - 1/2 m dv^2)?
+          suggestion: Yes; a full stop then costs 1/2 m v0^2.
+          answer: >
               Approved by the user (2026-12-23T15:00Z); selected in the how
               graph and recorded in docs/combat/jumping_movement.md.
+          status: answered
