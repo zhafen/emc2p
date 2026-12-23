@@ -2213,3 +2213,18 @@ cairn_playtest:
               affordable now, break-even vz = 2P/(mg)). At 600 W: 1 m/s 0.20
               m hops, 2 m/s 0.65 m, 3 m/s 0.55 m, 3.53 m/s 0.53 m (0.15 s,
               20 J each way), store near full.
+    - topic:
+          prompt: >
+              Defaults: both options max distance with absorb landing; A
+              cruise at a low speed (2 m/s), B all available. Remove the
+              every-h grid lines. Why does the page say 3.53 m/s and why is
+              so much energy used? Smallest sensible hop, scaling with speed:
+              fixed air time.
+          prompt_time: '2026-12-23T01:25:00Z'
+          response: >
+              Done. 3.53 m/s was B's idle leftover (now 2). Energy drain came
+              from the hop being sized off the opening 300 J jump, landing
+              near break-even. Cruise hops now use a fixed air time, default
+              0.15 s (a jogging step's flight phase): 0.3 m at 2 m/s, 20 J
+              kick + 20 J landing vs 90 J gathered, so the store refills to
+              the 300 J cap. The h grid lines are removed.
