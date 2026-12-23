@@ -2966,6 +2966,21 @@ cairn_playtest:
               check-ins paused; viewer updated (bars to 2.8 s; the push-back doesn't
               move Owzek's sprite yet, no position row).
 
+    - topic:
+          prompt: At 2.8 s I jump back with the full 280 J remaining.
+          prompt_time: '2026-12-23T23:14:00Z'
+          response: >
+              Proposed: one-leg launch at 2.8 s, minimum 0.15 s air (20 J up), 260 J
+              backward, so 2.63 m/s; lands 2.95 s 0.39 m back (20 J landing, store about
+              115 J), still moving back. By 3.0 s the gap is about 1.28 m, beyond kicking
+              reach (1.05 m): Owzek's kick misses by about 0.23 m (foot only about 0.45 m
+              out at 2.9 s, no earlier contact).
+    - question:
+          value: >
+              Jump back resolved as minimum air time (20 J up, 260 J back, 2.63 m/s),
+              Owzek's kick missing by about 0.23 m at 3.0 s; then both 3.0 s check-ins?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
