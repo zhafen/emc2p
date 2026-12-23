@@ -2299,3 +2299,18 @@ cairn_playtest:
               braking too, so a landing needs a leg-compression (braking)
               phase before the push. Next: set up that braking step
               together.
+    - topic:
+          prompt: >
+              Keep the simpler model (no forward braking at landing; the leg
+              aligns with the ground and pushes off again) and show distance
+              vs time for it in the Jump explorer.
+          prompt_time: '2026-12-23T04:19:00Z'
+          response: >
+              Added a kick-cost setting, default "ground push" for both
+              options: cost = change in ground-frame KE, 1/2 m (dvx^2 + vz^2)
+              + m v0 dvx; particle frame kept as an option. Spare energy
+              (0.15 s hops): speed now flattens, 6 m at 2.03 s, 4.3 m/s at
+              2 s (was 16 m/s). Careful jog to 2 m/s takes 0.45 s, store
+              stays full. Max distance with all available caps itself: once
+              v0 > vz the best kick is straight up, so speed settles near the
+              vertical kick speed (path near 45 degrees), 2.0 m/s at 600 W.
