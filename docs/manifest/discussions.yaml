@@ -2425,3 +2425,22 @@ cairn_playtest:
               explorer (A whole store, B cruise) and the how graph (1100 W
               kept unselected). Whole store at 900 W: 6.3 m/s at 2 s, 8.5 at
               4 s, 11.9 at 8 s. Updated summary shown for transcription.
+    - topic:
+          prompt: >
+              Can forward braking use the same energy calculation, and would
+              that make braking cheaper the faster we go? Fall damage goes to
+              binding energy. No braking discount for muscles.
+          prompt_time: '2026-12-23T14:55:00Z'
+          response: >
+              Raw formula with a backward push gives 1/2 m dv^2 - m v0 dv,
+              which goes negative and pays more the faster you go; charging
+              its magnitude (the selected negative-work rule) gives
+              m v0 dv - 1/2 m dv^2, so braking costs more the faster you go,
+              a full stop costing 1/2 m v0^2. Recorded as a proposed,
+              unselected answer to forward braking. Fall damage -> binding
+              energy H; weighted braking rejected.
+    - question:
+          prompt: >
+              Select "same calculation, magnitude charged" for forward
+              braking at landing?
+          prompt_time: '2026-12-23T14:55:00Z'
