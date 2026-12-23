@@ -3005,6 +3005,17 @@ cairn_playtest:
           value: >
               When a brake costs more than the store holds, spend it all at once and keep
               braking at 900 W as it refills (stop at about 3.11 s, gap about 1.41 m)?
+          answer: >
+              Approved, then corrected: braking only happens at a hop's ground contact;
+              if a contact can't stop you fully, hop again and brake again at the next
+              contact.
+          status: closed
+    - question:
+          value: >
+              Brake by hops: at the 2.95 s landing the player hopped on (20 J, store 95,
+              140 at 3.0, not 160 as recorded); 3.10 s contact: land 20 J, brake 190 J
+              (2.63 to 1.37 m/s), hop 20 J; 3.25 s contact: land 20 J, brake 70 J, stopped
+              about 1.75 m from Owzek, store about 45 J. Agree, and fix the 3.0 s rows?
           status: open
 
 how_graph_audits:
