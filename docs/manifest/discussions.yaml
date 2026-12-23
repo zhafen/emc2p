@@ -2667,3 +2667,11 @@ cairn_playtest:
               symlinked) and added it as the "Agents of Glass changes" tab;
               it also shows the working branch's emc2p/iacs changes. Backfill
               done: 10 rows, auditor 0 of 243 prompts uncovered.
+    - topic:
+          prompt: Any way to keep the view from resetting each time the artifact is refreshed?
+          prompt_time: '2026-12-23T15:22:00Z'
+          response: >
+              Yes: remember the last place (tab label + node) in
+              localStorage per page title, and reopen there when the page
+              loads without a hash. Patch prepared for how_tree.html; applied
+              once the date/note subagent finishes editing that file.
