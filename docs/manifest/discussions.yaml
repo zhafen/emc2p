@@ -2818,6 +2818,22 @@ cairn_playtest:
               brake and 100 J kick).
           status: closed
     - topic:
+          prompt: Resolve the kick start and ask Owzek at 2.4 s.
+          prompt_time: '2026-12-23T20:06:00Z'
+          response: >
+              Registry to world 3.4 (story-simulator 2eb5b17); the loop's
+              tie-break paused on player_check_in_5, so a pause record was added
+              by hand for owzek_check_in_5 (resume that one). Owzek at 2.4 s:
+              stops speaking, lifts and turns the front shin to check the kick,
+              won't give ground; once the foot is down, answers with one ~100 J
+              kick at the player's legs.
+    - question:
+          value: >
+              How long does Owzek's shin check (lift and turn the front leg) take,
+              and what does it cost; can it be in place before the kick lands at
+              about 2.53 s? Then how is foot-on-shin contact resolved?
+          status: open
+    - topic:
           prompt: Alternating works just fine.
           prompt_time: '2026-12-23T20:03:00Z'
           response: >
