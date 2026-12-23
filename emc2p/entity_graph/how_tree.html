@@ -555,6 +555,17 @@ if (VIEWS.length > 1 || PAGES.length) {
 }
 // Hash: "#node" for one view, "#view/node" for several.
 const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;
+// The last place shown (view label + node id), kept per page title so a reload or a
+// republished page (which may add tabs or nodes) reopens where the reader left off.
+const PLACE = `emc2p.place:${document.title}`;
+const savePlace = () => { try { localStorage.setItem(PLACE, JSON.stringify({ view: VIEWS[V].label ?? '', id: path[path.length - 1] })); } catch (e) { /* no storage */ } };
+const restorePlace = () => {
+  let p = null; try { p = JSON.parse(localStorage.getItem(PLACE) || 'null'); } catch (e) { return null; }
+  const v = p && VIEWS.findIndex(w => (w.label ?? '') === p.view);
+  if (!p || v < 0 || !VIEWS[v].tree.nodes[p.id]) return null;
+  if (v !== V) load(v);
+  return pathTo(p.id);
+};
 
 let path = [ROOT];
 const expanded = new Set();
@@ -609,6 +620,7 @@ function render() {
 function go(newPath, push = true) {
   path = newPath;
   if (push) history.pushState({ v: V, path }, '', hashFor(path[path.length - 1]));
+  savePlace();
   render();
   const cur = document.querySelector('.step.current');
   if (cur) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -633,7 +645,7 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('popstate', e => {
   if (e.state && e.state.v !== undefined && e.state.v !== V) load(e.state.v);
-  path = (e.state && e.state.path) || pathFromHash(); render();
+  path = (e.state && e.state.path) || pathFromHash(); savePlace(); render();
 });
 const pathFromHash = () => {
   let h = decodeURIComponent(location.hash.slice(1));
@@ -669,7 +681,8 @@ results.addEventListener('click', e => { const r = e.target.closest('[data-hit]'
 document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) { results.classList.remove('open'); search.setAttribute('aria-expanded', false); } });
 
 load(0);
-path = pathFromHash();
+path = location.hash.length > 1 ? pathFromHash() : (restorePlace() || [ROOT]);
+savePlace();
 history.replaceState({ v: V, path }, '', hashFor(path[path.length - 1]));
 render();
 </script>
