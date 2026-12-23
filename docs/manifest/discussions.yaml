@@ -2367,3 +2367,23 @@ cairn_playtest:
               slowly in small hops at about 2 m/s, keeping the store full,
               one short hop toward the player first. Intention only; the
               simulation is still paused at player_check_in_1.
+    - topic:
+          prompt: >
+              Review the user's summary of jump-movement takeaways (jumps,
+              projectile flight, two-phase contact with costs, minimum air
+              time, two bracketing approaches, fit to real data at 700 W run
+              and 1100 W sprint, 1100 W for characters, reuse of the three
+              phases) before it goes into the how graph.
+          prompt_time: '2026-12-23T14:20:00Z'
+          response: >
+              Mostly confirmed. Suggested changes: approach 1 spends only the
+              hop's spare energy (P t - m vz^2), not the rest of the store;
+              there is no top speed, so "once up to speed" holds only over
+              the 2 s window (700 W: 4.7 m/s at 2 s, 9.5 at 8 s; 1100 W: 9.5
+              at 4 s, 13.3 at 8 s); the run/sprint reference curves were
+              rough estimates, not data (notes: run 3.53 m/s, trained sprint
+              ~9 m/s); push cost must count negative work as a cost (braking,
+              stopping, turning) or a backward kick gains energy; landing
+              never brakes forward speed, so stopping and turning are open;
+              fall damage needs a rule for the shortfall; rules.md still says
+              600 W.
