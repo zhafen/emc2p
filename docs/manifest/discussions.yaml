@@ -2867,6 +2867,24 @@ cairn_playtest:
               reached them, alternating between the player and Owzek, rather than
               asking at every simultaneous poll.
 
+    - topic:
+          prompt: >
+              Keep the restitution-based collision rule with different e per body
+              part: vulnerable 0.2; shins, feet, hands, forearms higher. What
+              higher value, and which other parts?
+          prompt_time: '2026-12-23T22:16:00Z'
+          response: >
+              Recommended e = 0.5 for bony guard and striking surfaces (damage
+              factor 1 - e^2 = 0.75 vs 0.96 at 0.2), adding knees and elbows;
+              optionally a middle tier e = 0.35 for thick muscle (thighs, upper
+              arms, back of shoulders). Head, throat, ribs, groin, joints from the
+              side stay 0.2.
+    - question:
+          value: >
+              Per-part e: 0.5 for shins, feet, hands, forearms, knees, elbows; a
+              0.35 muscle tier (thighs, upper arms, shoulders); 0.2 elsewhere?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
