@@ -2990,6 +2990,9 @@ cairn_playtest:
               Subagent making a painterly vector (layered SVG) version with natural
               proportions, real 0.75 m spacing and Owzek's lifted shin clearly visible;
               no mouths, 3/4 view.
+              Done (story-simulator b789f92, docs/combat/art/first_clash_painted.png):
+              film-concept-art style, rim light, depth of field, Owzek's bare shin
+              visible at the impact. Sent to the user.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
