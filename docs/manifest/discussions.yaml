@@ -2714,7 +2714,11 @@ cairn_playtest:
               0.2 s check-in. Player brakes at the t = 1.4 s touchdown (gap
               1.98 m, ~74 J), Owzek keeps coming, gap 1.58 m at the t = 1.6 s
               check-in (Owzek mid-hop, landing at 1.7 s, 1.38 m). Owzek asked
-              (transcript, second check-in). Registry not yet updated.
+              (transcript, second check-in). Owzek's intention: on touching
+              down at 1.7 s, 1.38 m away, brake to a stop (about 150 J) just
+              outside kicking reach, wait one breath, and tell the newcomer
+              one more step from either crosses the line, the first blow is
+              theirs to open. Registry not yet updated.
 
 how_graph_audits:
     - parent: domain_model
