@@ -283,6 +283,46 @@ def test_audit_how_reads_field_validators_from_the_registry(tmp_path):
     assert sorted((v["name"], v["rule"]) for v in found) == [("bad_form", "how_form"), ("pronoun", "pronoun")]
 
 
+def test_audit_how_flags_a_how_on_an_option_unless_allowed(tmp_path):
+    from emc2p.entity_graph import audit_how
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "t.yaml").write_text(textwrap.dedent("""\
+        acme_mission:
+            - description: Root.
+        need:
+            - how: How does the ball get kicked?
+            - how_parent: acme_mission
+        option_asked:
+            - how: How is a kick aimed low?
+            - how_parent: need
+            - solution:
+                  value: need
+                  selected: false
+        option_allowed:
+            - how: How is a kick curved?
+            - how_parent: need
+            - solution:
+                  value: need
+                  selected: true
+            - option_how_allowed: true
+        option_silent:
+            - how_parent: need
+            - solution: need
+        needs_of_option:
+            - how: How is a curved kick measured?
+            - how_parent: option_allowed
+            - dependence: need
+        candidate_need:
+            - how: How is a kick timed?
+            - how_parent: need
+            - requirement: need
+        """))
+    _, found = audit_how(Registrar.from_manifest([str(tmp_path)]).registry, root="acme_mission")
+    assert sorted((v["name"], v["rule"], v["detail"]) for v in found) == [
+        ("candidate_need", "option_how", "requirement"), ("option_asked", "option_how", "solution")]
+
+
 @pytest.mark.slow
 def test_audit_how_honours_a_project_max_children_config_row(tmp_path):
     from emc2p.entity_graph import audit_how

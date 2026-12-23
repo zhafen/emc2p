@@ -112,6 +112,24 @@ solution:
               type: str
               nullable: true
 
+option_how_allowed:
+    - description: >
+          Allows a ((how)) question on an entity that is one option among
+          candidates, i.e. the source of a relation carrying a ``selected``
+          field (((solution)), ((requirement))). Only matters on an entity
+          with both a ((how)) and such a relation; anywhere else it does
+          nothing. By default an option asks no how of its own: candidates
+          are different answers to their target's one need, so the need is
+          asked once, on the target, and the how audit's ``option_how``
+          rule flags a how on an option. Set this when the option opens a
+          need of its own, with further how questions beneath it.
+    - parent: value
+    - field:
+          value:
+              description: True to allow the how question on this option.
+              type: bool
+              default: true
+
 dependence:
     - description: >
           Marks the ((dependence)).source -- typically a selected

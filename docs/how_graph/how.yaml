@@ -586,7 +586,10 @@ emc2p_change_code_views:
     - how: How does a reader get from a change to the code lines behind the change?
     - how_parent: emc2p_change_views
 emc2p_how_checks:
-    - description: The how rules and line coverage, checked in code and from the command line.
+    - description: >
+          The how rules (question form, no pronouns, no self- or child-reference,
+          no how on an option among candidates unless allowed, at most max_children
+          children) and line coverage, checked in code and from the command line.
     - how: How is a graph held to the rules, with every line placed?
     - how_parent: emc2p_how_graph
 emc2p_how_neighbour_rules:

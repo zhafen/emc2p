@@ -2687,3 +2687,15 @@ cairn_playtest:
               ground push points to it. Also done: solution date/note fields
               (emc2p cfc381b, story-simulator 12b2784) shown in the viewer,
               and the viewer reopens at the last tab and node after a reload.
+    - topic:
+          prompt: >
+              Which branch are the emc2p edits on? Other sessions work on
+              emc2p today too: create an integration branch and merge
+              claude/friendly-babbage-ntkgya into it; the other session will
+              do the same.
+          prompt_time: '2026-12-23T15:38:00Z'
+          response: >
+              Edits are on claude/friendly-babbage-ntkgya (100 commits past
+              main). Created integration-2026-12-23 from origin/main and
+              merged the branch at 38770b1 (merge 5d2749e, clean, pushed).
+              The audit-rule subagent's later commits need merging again.
