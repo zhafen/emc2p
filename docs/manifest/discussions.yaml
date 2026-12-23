@@ -2923,6 +2923,16 @@ cairn_playtest:
               runs to 2.6 s. Loop paused at the 2.6 s check-ins (resume
               player_check_in_6). Viewer updated.
 
+    - topic:
+          prompt: At 2.6 s, while my foot is still raised, I launch another kick.
+          prompt_time: '2026-12-23T22:46:00Z'
+          response: >
+              Need the energy (the actor states it) and the target. Owzek asked in
+              parallel for their simultaneous 2.6 s choice.
+    - question:
+          value: How many joules for the second kick, and aimed where?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
