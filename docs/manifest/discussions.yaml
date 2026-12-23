@@ -2326,3 +2326,21 @@ cairn_playtest:
               to zero, the deferred b = S case). Particle-frame kick cost has
               no physical basis for a foot on the ground; kept as a
               comparison option at the user's choice, ground push default.
+    - topic:
+          prompt: >
+              With the push cost included, speeds look low for the power:
+              find powers and caps that fit a real run and sprint. Grey out
+              the launch angle in fixed-air-time modes (max distance given a
+              fixed air time is the spare-energy rule). Keep the simple
+              model.
+          prompt_time: '2026-12-23T04:31:00Z'
+          response: >
+              Launch angle greyed out in fixed-air-time modes. Sweep (ground
+              push, 8 s): max distance + all available tops out at
+              v = sqrt(g h_cap) regardless of power (2.0 m/s at 300 J, 3.1
+              at 735 J; run needs ~920 J, sprint ~6 kJ). Spare energy has no
+              top speed; power sets acceleration, v^2 ~ (P - 270 W) t (8.4
+              m/s at 8 s for 600 W; ~1300 W for 9 m/s in 3 s). A realistic
+              top speed needs a speed-dependent loss (landing braking);
+              decision: keep the simple model, cruise speed as a chosen
+              limit, power sets acceleration.
