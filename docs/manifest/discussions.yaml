@@ -2782,6 +2782,18 @@ cairn_playtest:
               At the 2.2 s poll, does the player's halt rule count Owzek's raised
               guard as aggressive, or does the player go on to punch at 2.25 s?
           status: open
+    - topic:
+          prompt: >
+              If everyone polls every 0.2 s, polls are simultaneous; is the
+              2.0 s check-in skipped for me because my plan is unchanged since
+              Owzek hasn't changed anything?
+          prompt_time: '2026-12-23T19:55:00Z'
+          response: >
+              Yes. At 2.0 s the player sees only Owzek's 1.8 s choice (still
+              standing), which meets neither halt condition, so the standing
+              conditional plan is the answer; Owzek's 2.0 s choice is first
+              visible at 2.2 s. player_check_in_3 is still planned in the
+              registry, to be resolved as "continue".
 
 how_graph_audits:
     - parent: domain_model
