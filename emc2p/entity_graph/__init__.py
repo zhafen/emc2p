@@ -524,7 +524,10 @@ def _option_hows(registry, nodes: dict) -> list[dict]:
 
     An option is the source of a relation whose type carries a ``selected``
     field (``solution`` and ``requirement`` among the builtins), found from
-    the registry's own tables rather than a fixed list. Candidates are
+    the registry's own tables rather than a fixed list, and only when it is
+    one of several candidates: its row has ``selected`` set (true or false),
+    or another entity holds the same relation to the same target. A sole
+    implementation with no selection recorded is not an option. Candidates are
     different answers to their target's one need, so an option asks no how
     of its own unless it also has an ``option_how_allowed`` component set
     true, for an option that opens a need of its own. ``detail`` names the
@@ -549,6 +552,12 @@ def _option_hows(registry, nodes: dict) -> list[dict]:
         df = registry.get(t).to_pandas()
         if "selected" not in df.columns or "entity_id" not in df.columns:
             continue
+        if "value" in df.columns:
+            rivals = df.groupby("value")["entity_id"].nunique()
+            chosen = df["selected"].notna() | df["value"].map(rivals).gt(1)
+            df = df[chosen]
+        else:
+            df = df[df["selected"].notna()]
         for i in df["entity_id"].unique():
             if i in asked and i not in allowed and i not in seen:
                 seen.add(i)

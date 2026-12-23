@@ -2699,6 +2699,12 @@ cairn_playtest:
               main). Created integration-2026-12-23 from origin/main and
               merged the branch at 38770b1 (merge 5d2749e, clean, pushed).
               The audit-rule subagent's later commits need merging again.
+
+how_graph_audits:
+    - description: >
+          The how graph's audit rules (self_reference, child_reference,
+          max_children, option_how) and how candidate options and their
+          selection are recorded.
     - topic:
           prompt: >
               Candidate options should not carry a how (it breaks the
@@ -2724,4 +2730,18 @@ cairn_playtest:
               option_how to fire only when the target has other candidates
               or selected is set?
           suggestion: Narrow the rule to options with sibling candidates or a selected value, and drop the flag from these four.
-          status: open
+          answer: >
+              Suggestion accepted (2026-12-23T15:50Z): option_how now fires
+              only when the row has selected set or another entity holds the
+              same relation to the same target (emc2p, tested); the flag is
+              dropped from the four (story-simulator); audit 0 violations.
+          status: answered
+    - topic:
+          prompt: >
+              Suggestion accepted (narrow option_how). Also, the open
+              question shouldn't be under cairn_playtest.
+          prompt_time: '2026-12-23T15:50:00Z'
+          response: >
+              option_how narrowed and the four flags dropped. The option_how
+              row and its question moved from cairn_playtest to this new
+              how_graph_audits topic.
