@@ -2781,6 +2781,9 @@ cairn_playtest:
           value: >
               At the 2.2 s poll, does the player's halt rule count Owzek's raised
               guard as aggressive, or does the player go on to punch at 2.25 s?
+          answer: >
+              Answered for this scenario (the player saw the guard and switched to
+              a kick at Owzek's legs), but not in general.
           status: open
     - topic:
           prompt: >
@@ -2832,7 +2835,12 @@ cairn_playtest:
               How long does Owzek's shin check (lift and turn the front leg) take,
               and what does it cost; can it be in place before the kick lands at
               about 2.53 s? Then how is foot-on-shin contact resolved?
-          status: open
+          answer: >
+              Answered in general by making the limb rule general: any limb
+              movement uses the strike rule (constant force from rest) with an
+              estimated effective limb mass and travel. Contact resolution is
+              still the tentative collision rule.
+          status: closed
     - topic:
           prompt: >
               Extend the punch/kick rule to any limb movement by estimating limb
@@ -2846,7 +2854,10 @@ cairn_playtest:
               the shin arrives moving; stopping it isn't costed yet.
     - question:
           value: How much energy does Owzek put into the shin check; ask Owzek or set it?
-          answer: Ask Owzek to set it.
+          answer: >
+              Ask Owzek to set it. In general, the character acting must state
+              their energy usage. Owzek: 60 J plus 18 J to lift (78 J), shin in
+              place about 0.02 s before the foot; 222 J left for the answering kick.
           status: closed
     - topic:
           prompt: Alternating works just fine.
