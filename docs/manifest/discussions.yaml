@@ -2253,3 +2253,18 @@ cairn_playtest:
               full. Exposes the model's gap: a kick's cost is counted in the
               kick's own frame and the absorb landing keeps all forward
               speed, so adding forward speed costs the same at any speed.
+    - topic:
+          prompt: >
+              Kicks are modeled in the character's frame, as in particle
+              simulation; does the change in kinetic energy still apply that
+              way?
+          prompt_time: '2026-12-23T02:11:00Z'
+          response: >
+              The particle's own energy change in its frame is 1/2 m dv^2,
+              but the cost must include the reaction body. A rocket's exhaust
+              starts at rest with it (current model); a foot pushes ground
+              moving at -v in the character's frame, which gains m v dv, so
+              the store pays 1/2 m dv^2 + m v dv, frame-independent. Vertical
+              unaffected; the forward part then gives v^2 ~ t (sqrt growth),
+              still no hard cap without a loss. Not yet changed in the
+              explorer.
