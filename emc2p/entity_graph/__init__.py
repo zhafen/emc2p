@@ -478,7 +478,8 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     appearing, as the same word or one sharing its first five letters, e.g.
     ``save``/``saved``) -- the need comes from outside, so naming the answer
     would loop back on itself. The per-question rules (form, no pronouns)
-    are field validators on ``how`` instead; `audit_how` reports both.
+    are field validators on ``how`` instead, and ``option_how`` (no how on
+    an option among candidates) needs the registry; `audit_how` reports all.
 
     ``max_children``: no node has more than `max_children` children; a node
     with more should be broken up into further subtrees. Checked on every
@@ -518,6 +519,44 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     return out
 
 
+def _option_hows(registry, nodes: dict) -> list[dict]:
+    """``option_how`` violations: a how question on an option among candidates.
+
+    An option is the source of a relation whose type carries a ``selected``
+    field (``solution`` and ``requirement`` among the builtins), found from
+    the registry's own tables rather than a fixed list. Candidates are
+    different answers to their target's one need, so an option asks no how
+    of its own unless it also has an ``option_how_allowed`` component set
+    true, for an option that opens a need of its own. ``detail`` names the
+    relation type.
+
+    Components
+    ----------
+    - how_parent: __init__.audit_how
+    """
+    if "how" not in registry.component_types:
+        return []
+    asked = {r["entity_id"]: _clean(r.get("value")) for r in registry.get("how").to_pandas().to_dict("records")
+             if _clean(r.get("value"))}
+    allowed = set()
+    if "option_how_allowed" in registry.component_types:
+        flags = registry.get("option_how_allowed").to_pandas()
+        allowed = set(flags[flags["value"].fillna(True).astype(bool)]["entity_id"])
+    out, seen = [], set()
+    for t in sorted(registry.component_types):
+        if t in ("how", "option_how_allowed"):
+            continue
+        df = registry.get(t).to_pandas()
+        if "selected" not in df.columns or "entity_id" not in df.columns:
+            continue
+        for i in df["entity_id"].unique():
+            if i in asked and i not in allowed and i not in seen:
+                seen.add(i)
+                n = nodes.get(i, {})
+                out.append(dict(id=i, name=n.get("name", i), question=asked[i], rule="option_how", detail=t))
+    return out
+
+
 _HOW_FIELD_RULES = {"pattern": ("how_form", 'must start with "How" and end with its only "?"'),
                     "forbidden_pattern": ("pronoun", "must name things, not use pronouns")}
 
@@ -528,7 +567,10 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     The per-question rules are the ``how`` component's own field validators
     (``pattern``, ``forbidden_pattern``), already run when the registry was
     loaded and recorded as ``invalid_field`` rows; the rules relating a
-    question to its neighbours come from `audit_how_tree`. `root` is as for
+    question to its neighbours come from `audit_how_tree`. ``option_how``:
+    an option among candidates (the source of a relation whose type carries
+    a ``selected`` field, e.g. ``solution``) asks no how of its own, unless
+    it has an ``option_how_allowed`` component (see `_option_hows`). `root` is as for
     `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
     The sibling limit is the registry's ``max_children`` config row on the
     ``how`` component type: a project's own row when there is one, else the
@@ -549,6 +591,7 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
             n = nodes.get(row["entity_id"], {})
             out.append(dict(id=row["entity_id"], name=n.get("name", row["entity_id"]),
                             question=row.get("value"), rule=rule, detail=detail))
+    out += _option_hows(registry, nodes)
     cfg = registry.get("config").to_pandas()
     cfg = cfg[(cfg["entity_id"] == registry.get_entity_id("how")) & (cfg["key"] == "max_children")]
     max_children = int(cfg.sort_values("is_default", kind="stable")["value"].iloc[0])  # own row before default
