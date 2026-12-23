@@ -2314,3 +2314,15 @@ cairn_playtest:
               stays full. Max distance with all available caps itself: once
               v0 > vz the best kick is straight up, so speed settles near the
               vertical kick speed (path near 45 degrees), 2.0 m/s at 600 W.
+    - topic:
+          prompt: >
+              The landing options duplicate the kick cost; keep landing cost
+              and kick cost, landing only "absorb vertical". Why keep the
+              particle-frame kick cost? Keep it for comparison.
+          prompt_time: '2026-12-23T04:26:00Z'
+          response: >
+              Landing renamed "Landing cost", only absorb vertical (stop-all
+              free/paid/threshold removed; stop-paid was ground push braked
+              to zero, the deferred b = S case). Particle-frame kick cost has
+              no physical basis for a foot on the ground; kept as a
+              comparison option at the user's choice, ground push default.
