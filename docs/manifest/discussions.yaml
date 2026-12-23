@@ -2268,3 +2268,18 @@ cairn_playtest:
               unaffected; the forward part then gives v^2 ~ t (sqrt growth),
               still no hard cap without a loss. Not yet changed in the
               explorer.
+    - topic:
+          prompt: >
+              References for the ground-push energy bookkeeping (kick cost
+              m v dv in the character's frame): credible sources, tappable
+              links.
+          prompt_time: '2026-12-23T02:24:00Z'
+          response: >
+              Links given (none read from this session): scielo.br "Work has
+              nothing to do with energy expenditure" (503 for the user);
+              Guemez & Fiolhais arXiv:1402.2861 and arXiv:1402.1843 (car on
+              the ground seen from a moving frame); Sherwood "Pseudowork and
+              real work" AJP 51, 597 (1983), paywalled, which the user judged
+              off-direction; Physics Forums threads on the accelerating-car
+              frame puzzle (the Earth gains m v dv). Informal, check before
+              relying.
