@@ -2444,3 +2444,6 @@ cairn_playtest:
               Select "same calculation, magnitude charged" for forward
               braking at landing?
           prompt_time: '2026-12-23T14:55:00Z'
+          response: >
+              Approved by the user (2026-12-23T15:00Z); selected in the how
+              graph and recorded in docs/combat/jumping_movement.md.
