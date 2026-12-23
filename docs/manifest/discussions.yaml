@@ -2655,3 +2655,15 @@ cairn_playtest:
               been asked in chat; now recorded as question rows when asked.
               Sparring transcript node added; date/note fields and the
               backfill handed to subagents.
+    - topic:
+          prompt: >
+              Where does the agents-of-glass how graph live? Show it as a tab
+              in the artifact.
+          prompt_time: '2026-12-23T15:18:00Z'
+          response: >
+              story-simulator docs/how_graph/agents_of_glass.yaml on branch
+              claude/agents-of-glass-how-tree (0c1487a). Built its change
+              view from a scratch worktree of that branch (siblings
+              symlinked) and added it as the "Agents of Glass changes" tab;
+              it also shows the working branch's emc2p/iacs changes. Backfill
+              done: 10 rows, auditor 0 of 243 prompts uncovered.
