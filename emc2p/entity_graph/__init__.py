@@ -186,7 +186,8 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     are also listed in ``hand_tests``. `root` is an entity key (e.g.
     ``emc2p_mission``) or a list of them; by default, every entity
     with children but no parent. Several roots hang under one virtual
-    root node, ``__how_root__``.
+    root node, ``__how_root__``. Each node's ``path`` is its full entity path
+    (``entity_id.path``), which the viewer's copy button copies.
 
     Components
     ----------
@@ -197,7 +198,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     info = {}
     for r in ids.itertuples():
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
-        info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
+        info[r.value] = dict(key=key, file=_clean(r.filepath) or "", path=_clean(r.path))
     comps: dict = {}
     for t in ("description", "source_file", "how"):
         if t in registry.component_types:
@@ -283,7 +284,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         q = _clean(c.get("how", [{}])[-1].get("value"))
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1] if d["file"].endswith(".py") else d["key"],
                         kind=kind, description=_clean(desc), question=q, note=(parent_of.get(n) or [(None, None)])[0][1],
-                        location=loc, children=children.get(n, []), tests=tests_of.get(n, []),
+                        location=loc, path=d["path"], children=children.get(n, []), tests=tests_of.get(n, []),
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
         stack.extend(reversed(children.get(n, [])))
     _attach_components(registry, nodes, skip=_HOW_TREE_SHOWN)
@@ -348,7 +349,8 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     nested YAML keys produce, or ``how_parent``) links it under its target;
     an entity may have several parents. Every node carries its components
     (see `_attach_components`), so selecting it shows them all, and an
-    ``open_questions`` count that the viewer badges. `subtitle` names a
+    ``open_questions`` count that the viewer badges, and its full entity
+    ``path`` (which the viewer's copy button copies). `subtitle` names a
     component type whose latest row's first text field (``value``, else
     the first str) is shown under each node's name. `root` is an entity
     key, a list of them, or None for every parentless entity with
@@ -364,7 +366,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     info = {}
     for r in ids.itertuples():
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
-        info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
+        info[r.value] = dict(key=key, file=_clean(r.filepath) or "", path=_clean(r.path))
     parent_of = {c: [(p, note) for p, note in ps if p in info] for c, ps in _relation_parents(registry, relation).items()
                  if c in info}
     children: dict = {}
@@ -390,7 +392,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
             continue
         d = info[n]
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1], kind=None, description=None, question=None,
-                        note=(parent_of.get(n) or [(None, None)])[0][1], location=d["file"] or None,
+                        note=(parent_of.get(n) or [(None, None)])[0][1], location=d["file"] or None, path=d["path"],
                         children=children.get(n, []), tests=[], hand_tests=[], validated=False)
         stack.extend(reversed(children.get(n, [])))
     _attach_components(registry, nodes)
@@ -912,8 +914,8 @@ def diff_trees(old: dict, new: dict) -> dict:
     differ), or None. A changed node's ``was`` holds the old value of each
     field that differs (components as the list of changed types, parents
     as names). Nodes are matched by id, so a renamed or moved file shows
-    as a removal plus an addition. Every added, removed or changed node
-    also gets a ``change_sig`` (`change_signature`), which the viewer's
+    as a removal plus an addition; a different ``path`` alone is not a
+    change. Every added, removed or changed node also gets a ``change_sig`` (`change_signature`), which the viewer's
     "Viewed" checks are keyed to, and a ``diff_url`` (`_add_diff_urls`)
     when both trees carry GitHub source links. The viewer bolds the route
     down to every change.
