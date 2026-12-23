@@ -2283,3 +2283,19 @@ cairn_playtest:
               off-direction; Physics Forums threads on the accelerating-car
               frame puzzle (the Earth gains m v dv). Informal, check before
               relying.
+    - topic:
+          prompt: >
+              Walk through the ground push step by step (voice): three
+              bodies, foot m_f, body m_b, Earth M, in the body's frame with
+              the Earth at -S. Then: include leg braking at landing in the
+              model.
+          prompt_time: '2026-12-23T04:16:00Z'
+          response: >
+              Worked and checked by the user: touchdown (foot joins Earth)
+              dissipates 1/2 m_f S^2 / (1 + m_f/M), paid from the Earth's KE;
+              the push to body speed v_k costs the leg 1/2 m_b v_k^2 + m_b S
+              v_k (to first order in 1/M), the same as the ground-frame KE
+              change. Stopping (v_k = -S) is negative work; muscles pay for
+              braking too, so a landing needs a leg-compression (braking)
+              phase before the push. Next: set up that braking step
+              together.
