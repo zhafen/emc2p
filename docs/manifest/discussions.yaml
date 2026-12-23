@@ -2449,3 +2449,22 @@ cairn_playtest:
               Approved by the user (2026-12-23T15:00Z); selected in the how
               graph and recorded in docs/combat/jumping_movement.md.
           status: answered
+    - question:
+          value: >
+              How-graph descriptions still say "Selected"/"Not selected" in
+              words, now that the badge shows solution.selected. Remove that
+              wording, or keep it for the dates and reasons it gives?
+          suggestion: Keep the dates and reasons, drop the bare "Selected." / "Not selected." sentences.
+          status: open
+    - question:
+          value: >
+              playtests/sparring_council/transcript.md has no place in the
+              how graph (the audit flags it). Add a how node for it?
+          suggestion: Yes, a node under the sparring/combat playtests that points at the transcript.
+          status: open
+    - question:
+          value: >
+              35 earlier user prompts were found with no topic row by the
+              topic auditor. Backfill them?
+          suggestion: Backfill them as short topic rows under the nearest existing topics.
+          status: open
