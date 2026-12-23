@@ -368,6 +368,77 @@ god_space_design:
               and back. Scripts in story-simulator scripts/sprite_drafts/.
     - topic:
           prompt: >
+              Build a top-down pixel renderer: each entity
+              gets a sprite component drawn at its location;
+              show the result.
+          prompt_time: '2026-12-21T01:58:00Z'
+          response: >
+              New sprite component (rows of characters plus
+              a palette, '.' transparent), defined in
+              builtins first; each sprite is stretched over
+              its entity's dimensions footprint centred on
+              position (1 m square without dimensions).
+              scripts/render_top_down.py renders the save's
+              current state, larger footprints first. First
+              render: Owzek's counting-house as Owzek
+              planned it, Owzek at the ledger-desk
+              (story-simulator 6392b1c).
+    - topic:
+          prompt: >
+              Render changes: use the towers' Viridis-like
+              colour scheme, and raise the resolution so it
+              is clear what is going on.
+          prompt_time: '2026-12-21T03:41:00Z'
+          response: >
+              Re-rendered with the tower page's muted
+              purple/teal/green ramp, pale background and
+              orange-red accent (walls and strongbox purple,
+              shelves teal, desk and stool green, sign the
+              accent); sprites at 4 px per pace, image at 48
+              px per metre; sprite made a current-value
+              (time_dimension) component (story-simulator
+              d622692).
+    - topic:
+          prompt: >
+              Start fresh with Owzek: appearance first from
+              their seed personality, nonbinary and asexual,
+              then their living quarters later (rather than
+              telling the old Owzek their gender changed).
+          prompt_time: '2026-12-21T04:27:00Z'
+          response: >
+              Old Owzek subagent closed; a fresh Fable 5.2
+              Owzek holding only name, personality memory,
+              gender/orientation, form and an empty Relere
+              described their look: 1.8 m, lean, slate-grey
+              skin, bald, ink-blue sleeveless coat with
+              brass clasps (details in the appearance row
+              above).
+    - topic:
+          prompt: >
+              Drop the stick figure: treat bodies as
+              particles. Iterate base sprites: round
+              Kirby-like bodies with vertical slit eyes;
+              then arms, legs, a distinguishable body and
+              simple hair; oblong at 1.8 m; the user's own
+              sketches (rounded, no spiky hair, limbs
+              sticking out, no straight lines but the eyes);
+              back to an earlier set with anime spiky hair;
+              old Final Fantasy pixel art as reference; flat
+              neutral grey chibi; bigger face with taller
+              eyes, side locks of hair.
+          prompt_time: '2026-12-21T04:38:00Z'
+          response: >
+              Several rounds of 24-52 px drafts. Domain rule
+              recorded: dimensions hold real human
+              measurements while sprite and physics use the
+              rounded particle figure (story-simulator
+              03d2b1b). Settled direction: chibi proportions
+              after old Final Fantasy field sprites, flat
+              neutral greys, a face covering most of the
+              head with 4 px eye slits, side locks past the
+              eyes on the spiky, swept and ponytail styles.
+    - topic:
+          prompt: >
               Redraw Owzek's proposed lodging at that scale in Owzek's
               colours, and host it in a phone-friendly viewer where tapping
               an object shows what it is.
@@ -477,6 +548,16 @@ god_space_design:
               wide.
     - topic:
           prompt: >
+              Use Opus for Instes; after her turn compute
+              the Towers' size with each line of code an
+              arm's width.
+          prompt_time: '2026-12-21T15:29:00Z'
+          response: >
+              Instes answered on Opus, completing round one,
+              and the size was computed from the tower's
+              geometry (results in the row above).
+    - topic:
+          prompt: >
               Use the 1.8 m line. Make a minimal pixel editor, starting with
               the base character template's front view: tap a palette
               colour, then tap a pixel to set it.
@@ -506,6 +587,21 @@ god_space_design:
               Instes would widen the old base with a new ring of beams
               rather than eat it, entered as repayment, while growth on
               top is entered as new debt.
+    - topic:
+          prompt: >
+              Give the gods the 510 m figure for round two.
+              Separately: is there a Microsoft MCP server
+              for agents to move around in Minecraft?
+          prompt_time: '2026-12-21T19:04:00Z'
+          response: >
+              Round two run with Opus stand-ins for all four
+              gods (Fable credits out); outcome in the
+              round-two row above. Minecraft: no official
+              Microsoft/Mojang MCP server found in one quick
+              search; community ones exist, e.g. a
+              Mineflayer-based bot that joins the world as a
+              player (yuniko-software/minecraft-mcp-server)
+              and the MCP Fabric mod.
     - topic:
           prompt: >
               Write the agreed layout and render it. The Towers are stone
@@ -661,6 +757,47 @@ god_demographics:
               Result: Owzek nonbinary, asexual; Anhes man, straight;
               Dolris woman, straight; Instes woman, bisexual. Draws (seeds
               2026-2030) recorded in the gender component's description.
+
+    - topic:
+          prompt: >
+              Sidestep to the gods' designs (gives the
+              pixel-art scale); first sample the gods'
+              genders from a Gen Z distribution and show it,
+              then interview Owzek. Then make one woman
+              nonbinary, raise nonbinary to 15% for future
+              use, and add a sexual orientation distribution
+              to sample from.
+          prompt_time: '2026-12-21T04:05:00Z'
+          response: >
+              gender component added and sampled (seed 2026;
+              story-simulator 3c25d9a), then Dolris made
+              nonbinary at random and gender made a
+              current-value component (240a2b2); a first
+              orientation distribution was proposed. Both
+              superseded by the next row.
+    - topic:
+          prompt: >
+              Settle the distributions: gender 40% man, 40%
+              woman, 10% nonbinary, 10% transgender (trans
+              man/woman follows sex at birth); orientation
+              50% straight, 20% bisexual, 20% gay/lesbian,
+              10% asexual (pansexual and queer/other
+              dropped; pansexual explained). Redraw the
+              gods, no two in the same category; gods are
+              born as their gender (ideal state), a rule for
+              the gods only; then turn one of the others
+              (not Owzek) into a man.
+          prompt_time: '2026-12-21T04:20:00Z'
+          response: >
+              Reference data saved (story-simulator
+              6a6440c); sexual_orientation component;
+              redraws c0bd13e then 5f89fc7 (no repeated
+              pair); no-repeat rule scoped to the gods
+              (dbf15e6); domain rule gods born as their
+              gender (92e053b). Anhes chosen at random and
+              made a man (2f001e9): Owzek nonbinary asexual,
+              Anhes man straight, Dolris woman straight,
+              Instes woman bisexual.
 
 registry_viewer_tab:
     - parent: olympus_world_state
@@ -1953,6 +2090,18 @@ cairn_playtest:
           status: answered
     - topic:
           prompt: >
+              Usage limit reset; continue from where you
+              left off.
+          prompt_time: '2026-12-22T01:23:00Z'
+          response: >
+              Resumed: reverted the domain-model rule added
+              for the parent question (which stays closed),
+              closed the third question, and the Relere
+              viewer now shows the sparring ground with the
+              player and Owzek 6 m apart and the other gods
+              at the edges, drawing the player by sprite.
+    - topic:
+          prompt: >
               Questions reviewed one by one (communal areas, parent exports,
               sparring-ground recording closed; no new parent rule). Build
               the topic auditor. The simulation should be at t = 0 with a
@@ -2005,6 +2154,23 @@ cairn_playtest:
               sqrt2). 2c finished: a quartic in sin theta with no cubic term,
               solved by Ferrari; zero, one or two angles. Both verified
               against brute force over 3000 random cases (jump_angles.py).
+    - topic:
+          prompt: >
+              The user's own work on jumping movement,
+              scanned: record it, add its how questions and
+              their 2-4 candidate solutions to the how
+              graph, check the derivation for one solution
+              and finish solving another.
+          prompt_time: '2026-12-22T14:56:00Z'
+          response: >
+              Recorded (story-simulator
+              docs/combat/jumping_movement.md, scan under
+              docs/combat/scans/; how graph: landing, launch
+              angle and energy spent questions with their
+              candidates, none chosen); both derivations
+              checked against brute force in
+              docs/combat/jump_angles.py. Details in the
+              hop-chain row above.
     - topic:
           prompt: >
               Plot distance vs time for each launch-angle approach; then
