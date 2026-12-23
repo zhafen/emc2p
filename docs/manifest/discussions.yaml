@@ -2699,3 +2699,29 @@ cairn_playtest:
               main). Created integration-2026-12-23 from origin/main and
               merged the branch at 38770b1 (merge 5d2749e, clean, pushed).
               The audit-rule subagent's later commits need merging again.
+    - topic:
+          prompt: >
+              Candidate options should not carry a how (it breaks the
+              self-reference check): audit how on entities with a selected
+              relation unless a flag allows it; and did the how audit catch
+              self-referential hows?
+          prompt_time: '2026-12-23T15:35:00Z'
+          response: >
+              Rule option_how + flag component option_how_allowed (emc2p
+              a78da0e, tests pass, 649 passed). 30 violations, all
+              story-simulator: how removed from 23 jump options; flag kept on
+              landing_absorb_with_energy, landing_stop_all and core (each
+              opens needs with children below), audit 0 (story-simulator
+              3b33c1b). self_reference caught none: every jump name carries
+              "jump", which the questions never say ("kick", "landing").
+              Merged into integration-2026-12-23 again.
+    - question:
+          value: >
+              registry_url, _ensure_postgres_running, start_world and
+              advance_simulation keep their how with the flag: each is the
+              only implementation behind an iacs "solution of" link, not one
+              of several candidates. Keep that, remove their hows, or narrow
+              option_how to fire only when the target has other candidates
+              or selected is set?
+          suggestion: Narrow the rule to options with sibling candidates or a selected value, and drop the flag from these four.
+          status: open
