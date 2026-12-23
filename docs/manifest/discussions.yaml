@@ -2931,7 +2931,17 @@ cairn_playtest:
               parallel for their simultaneous 2.6 s choice.
     - question:
           value: How many joules for the second kick, and aimed where?
-          answer: 200 J (target not yet given).
+          answer: 200 J at Owzek's stomach.
+          status: closed
+    - question:
+          value: >
+              Proposed resolution of the 200 J stomach kick: fresh kick, 1.0 m travel
+              from rest (10 m/s, 0.2 s), contact at 2.8 s, the same instant as Owzek's
+              poll, so Owzek can't react; stomach open (guard high); Owzek on both feet
+              by about 2.72 s (10 J set-down), so the target is braced, whole body 75 kg;
+              e: belly 0.2, foot 0.5. Result: 182 J lost, 112 J to Owzek's binding, 70 J
+              to the player's foot, Owzek pushed back 0.61 m/s, foot rebounds 1.4 m/s.
+              Agree?
           status: open
     - topic:
           prompt: Have a subagent draw a fancy image of our first clash.
