@@ -2401,3 +2401,14 @@ cairn_playtest:
               of about 0.35 m/s (6 m at 1.49 s vs 1.72; 7.9 vs 7.6 m/s at
               4 s), at the cost of running with the store near empty instead
               of near full.
+    - topic:
+          prompt: >
+              Make option A the first approach and option B the second;
+              approve the other suggested changes; set characters to 1100 W.
+          prompt_time: '2026-12-23T14:28:00Z'
+          response: >
+              Explorer defaults: A = fixed air time, spare energy forward; B =
+              cruise at 2 m/s; both 1100 W (A: 6 m at 1.48 s, 6.8 m/s at 2 s).
+              docs/combat/rules.md P = 1100 W. A subagent is writing the agreed
+              jump model (with the suggested changes) into
+              docs/how_graph/jumping_movement.yaml and jumping_movement.md.
