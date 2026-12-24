@@ -3532,6 +3532,11 @@ sparring_council_agenda:
               Stopped the per-poll run (reached about world 11.4). A subagent restores the
               registry to d7c5cc7 and records 5.2 s to the end of the statement with
               check-ins only at the stop, each sentence's end and the first poll after.
+              Done (story-simulator f17963c): registry rolled back to d7c5cc7 exactly
+              (abandoned rows removed in one transaction; backup dumped). Player stopped at
+              6.4 s, 5.73 m apart (not about 7 m: the T's 10 J and the exact braking);
+              statement 6.4-22.4 s; check-ins at 5.2, 6.4, the five sentence ends, and 22.6
+              pending. Viewer updated. Asking Owzek for their answer at 22.6.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
