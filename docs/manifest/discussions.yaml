@@ -3554,6 +3554,8 @@ sparring_council_agenda:
               waits, Owzek's line) and scheduling the first event check-in at its end for
               all five. Anhes, Dolris, Instes and Owzek asked in parallel, separately; the
               player's choice at 27.6 asked of the user.
+              All four gods' 27.6 choices are in (scratchpad conv/*_27_6.md), held back
+              from the user until the player's 27.6 choice is given.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
