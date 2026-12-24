@@ -3693,6 +3693,17 @@ sparring_council_agenda:
               blocking, parrying, dodging -> story_sim_combat_rules_drafts (story-simulator);
               damage split -> story_sim_combat_rules_drafts (story-simulator);
               energy and power budgets -> story_sim_jump_power (story-simulator).
+    - topic:
+          prompt: >
+              (Player's line at 38.3 s, the whole of it, with the opening.) "Hello. I'm the
+              player... Who among the gods, who among you all, would like to design? That
+              system? And deciding its location first."
+          prompt_time: '2026-12-24T23:55:00Z'
+          response: >
+              Questions now sit on how-graph nodes (story-simulator 88894a2, emc2p e79c1bc).
+              Recording events 7-8: the 38.11 nods, then the player's line (about 185
+              syllables, 38.3 to about 79.4 s, heard by all); next check-in for all five at its
+              end. The four gods asked separately who designs the conversation space and where.
 how_graph_audits:
     - parent: domain_model
     - description: >
