@@ -3038,6 +3038,15 @@ cairn_playtest:
               component (time, other, energy, damage, contact point), recording the two
               contacts (2.533 s shin, 2.8 s belly), and adding the icon and flash to the
               viewer.
+    - topic:
+          prompt: >
+              Also add a circle showing the radius reachable with one hop at max energy
+              and the time it takes, using the fixed air approach.
+          prompt_time: '2026-12-24T00:40:00Z'
+          response: >
+              Added to the same subagent's viewer work: per fighter, radius from the
+              current store, t_air 0.15 s, 20.3 J up, rest forward from rest (full store:
+              2.73 m/s, 0.41 m in 0.15 s); hidden under 20.3 J.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
