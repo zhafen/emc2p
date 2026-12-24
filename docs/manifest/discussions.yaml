@@ -3151,6 +3151,9 @@ cairn_playtest:
           response: >
               Not yet: 3.6-3.8 s isn't in the registry. A subagent is recording both hops
               and pausing at 3.8 s; the viewer will be updated after.
+              Done (story-simulator d2ea7d4): both hops recorded, paused at 3.8 s
+              (player_check_in_12 / owzek_check_in_12); gap 1.008 m, stores 289.4 J.
+              Viewer updated.
 
 how_graph_audits:
     - parent: domain_model
