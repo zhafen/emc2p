@@ -3247,6 +3247,16 @@ cairn_playtest:
               m/s, 27.69 J damage (13.84 each; bindings player 1312.59, Owzek 1219.65),
               skid stop 4.21 J. At 4.2 s: both at rest, gap 0.440 m, stores player 218.6
               (full about 4.29), Owzek 300. Paused for the 4.2 s polls.
+    - topic:
+          prompt: >
+              Fix the display quirk (stores read partway through a drop at spend
+              instants). Yes, I release the punch at 4.2 s, aimed at their chest.
+          prompt_time: '2026-12-24T16:30:00Z'
+          response: >
+              Subagent fixing the viewer: stores refill at 900 W between rows and drop
+              as a step at each spend; bindings step at hits. Player's left punch
+              releases when the store is full (about 4.29 s), at the chest (e 0.2).
+              Owzek asked for their simultaneous 4.2 s choice.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
