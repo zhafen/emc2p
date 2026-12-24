@@ -3269,6 +3269,14 @@ cairn_playtest:
               Display fix done (story-simulator fe71938); viewer updated: stores refill at
               900 W and drop as steps, bindings step at hits. Remaining +20 J jumps at
               bout 2.95/2.999 are the known same-time tie-order export glitch.
+    - topic:
+          prompt: Go ahead and make the fix for duplicate rows. Steps approved for 4.2 to 4.4.
+          prompt_time: '2026-12-24T16:40:00Z'
+          response: >
+              Two subagents: one recording 4.2-4.4 s (Owzek's step back, the chest punch
+              at 4.373 s, the kick's start) and pausing at the 4.4 s polls; one fixing the
+              emc2p export so same-time rows keep write order (test first, pin bump in
+              story-simulator), re-exporting the save once the recording is in.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
