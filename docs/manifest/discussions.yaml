@@ -3359,6 +3359,9 @@ cairn_playtest:
               "Th-" (4.487), 4.487 "The second. Paid in full." only begun by 4.6 (1.33 s
               long). The registry records them as said in full. Told the recording agent
               to record the 4.487 line as only begun.
+              Parry recorded (story-simulator eca914f rule, 3eb147f data); viewer
+              updated. At 4.6: gap 0.525 m, both at rest; player store 165.9, binding
+              1237.97; Owzek store 264.0, binding 1112.02, mid-sentence ("The sec-").
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
