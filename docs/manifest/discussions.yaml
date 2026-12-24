@@ -3305,6 +3305,25 @@ cairn_playtest:
     - question:
           value: Effective mass for the parrying arm (decides whether the parry is in time)?
           suggestion: 1.25 kg, a third of the whole arm, like the kick's swing correction.
+          answer: Use the recommendation (1.25 kg).
+          status: closed
+    - topic:
+          prompt: Use your recommended mass for the parry.
+          prompt_time: '2026-12-24T17:15:00Z'
+          response: >
+              Owzek at 4.4 s: kick unchanged, 20 J bracing the standing leg, guards stay;
+              counts the chest punch as a fourth line. Parry hand in place in front of the
+              belly at 4.484 s, 0.003 s before the foot (4.4874 s, 6.87 m/s). Proposed as
+              a block on the forearm/hand, braced against the body (75 kg), e 0.5:
+              damage 67.2 J, 33.6 each (player forearm, Owzek foot) instead of 52.9 to the
+              belly unparried; player pushed back 0.52 m/s, stopping it 10.2 J (store
+              about 79 J at contact).
+    - question:
+          value: >
+              Treat the parry as a block (foot lands on the braced forearm, e 0.5) or as a
+              deflection (the hand's downward sweep pushes the foot off line, which
+              needs a new rule)?
+          suggestion: Block, under the existing rules.
           status: open
     - question:
           value: >
