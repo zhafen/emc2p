@@ -3388,6 +3388,11 @@ cairn_playtest:
               (pristine, openable with start_world) and loading only the archetypes,
               spells and magic reference values into the Illacc registry, leaving the
               paused bout untouched.
+              Done (story-simulator bcf692c, 2e9e87d): data/allsides is its own world
+              (scenario.yaml world entity + 10 tables, 75 entities; open with
+              start_world(session, "data/allsides"), or use it as scenario_dir to keep
+              it pristine). Illacc gained 44 magic entities (25 archetypes, 11 spells, 8
+              reference values), allsides_ keys kept; only additions, bout untouched.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
