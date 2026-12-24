@@ -3199,6 +3199,12 @@ cairn_playtest:
               landing follows the standing intent from the 3.6 s choice: keep moving
               (hop on, 20.3 J, no brake). Owzek likewise follows their 3.8 s plan
               (plant, brake, 100 J shin kick). Next choice for either side: the 4.0 s polls.
+              Punch recorded (story-simulator 02e78a4; viewer hit-time rounding fix
+              96be62a); viewer updated. Proposed 3.9-4.0: player lands (store 89.9 -
+              20.3), hops on (-20.3 -> 49.3) at 1.33 m/s, airborne to 4.05; Owzek lands
+              (300 - 20.3), brakes 66.2 J, kicks 100 J at 3.9 (store 113.5). At 4.0: gap
+              0.505 m, kick 0.1 s into its 0.283 s; if nothing changes it meets the shin
+              at about 4.07 s. Stores at 4.0: player 139 J, Owzek 204 J.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
