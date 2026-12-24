@@ -3188,12 +3188,16 @@ cairn_playtest:
               Damage 220.3 J: Owzek's face 135.6 (1369.05 -> 1233.5), player's fist 84.7
               (1411.15 -> 1326.4). Impulse 39.8 N s: head snaps back 6.6 m/s; whole bodies
               0.53 m/s each, still closing at 2.66 m/s. Not yet recorded.
+              Closing speed confirmed; subagent recording the punch (collision rows at
+              3.898 s, bindings, velocities). Next step: the 3.9 s landing; Owzek's
+              planned brake now costs about 66 J (1.33 m/s), not 130 J.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
               220 J damage) or only the limb's own speed (10.11 m/s, about 118 J)?
           suggestion: Include it; the earlier kicks hit near-stationary targets, so precedent doesn't decide it.
-          status: open
+          answer: Closing speed counts (220 J).
+          status: closed
 
 how_graph_audits:
     - parent: domain_model
