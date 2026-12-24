@@ -3865,6 +3865,23 @@ sparring_council_write_log:
               offers tablets with value tags in the commons, by the table, and asks who will build
               it with her. Anhes means to stop after his first sentence if anyone else starts.
               Next check-ins are 0.2 s after the onset. To be recorded after events 7-8.
+event_sim_audit:
+    - topic:
+          prompt: >
+              New topic. Is auditing the event-based simulation to ensure that it's being used
+              when we are progressing this world forward, and it's being used with appropriate
+              rigor and it's accurate.
+          prompt_time: '2026-12-24T23:59:00Z'
+          response: >
+              Started a read-only audit of the bout since the event sim was turned on (events
+              1-6, and 7-8 once committed). It checks that every step went through
+              core.advance_simulation, the event and check-in rules, speech timing at 4.5 syl/s,
+              the reaction offsets, verbatim quotes, and rows only at new times. It will also
+              list the rigor gaps the process doesn't enforce.
+    - question:
+          value: Should an event-sim audit run automatically after each recorded event, not only on request?
+          suggestion: Yes - fold the checks into each recording's verify script, so a failed check blocks the commit.
+          status: open
 how_graph_audits:
     - parent: domain_model
     - description: >
