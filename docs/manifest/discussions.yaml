@@ -3520,6 +3520,44 @@ sparring_council_agenda:
     - question:
           value: Let the per-poll fast-forward finish (about 45 min), or stop it and record 5.2-22.6 s coarsely?
           suggestion: Let it finish; the result is correct and keeps the every-poll precedent.
+          answer: Redo coarsely.
+          status: closed
+    - topic:
+          prompt: >
+              Fast forward: redo coarsely. This is why we should use the event-based sim.
+              New agenda questions: event-based sim; a better long-term viewer; probability
+              in combat.
+          prompt_time: '2026-12-24T20:30:00Z'
+          response: >
+              Stopped the per-poll run (reached about world 11.4). A subagent restores the
+              registry to d7c5cc7 and records 5.2 s to the end of the statement with
+              check-ins only at the stop, each sentence's end and the first poll after.
+    - question:
+          value: >
+              Turn on the event-based simulation? What would one of the previous turns
+              have looked like with it?
+          suggestion: >
+              Yes for stretches like this: schedule events (landings, line ends, a strike's
+              contact) and wake each fighter only when something they can perceive
+              changes, instead of a check-in every 0.2 s. The 4.6-5.2 s retreat would have
+              been about four events (launch, T at 5.12, Owzek seeing it at the next poll,
+              the stop) rather than six full polls each. Have a subagent replay one turn
+              that way for the council.
+          status: open
+    - question:
+          value: Is now the time to switch to a better long-term viewer, not just a temporary custom artifact?
+          suggestion: >
+              Soon, not mid-bout: first list what the bout viewer had to grow (slider over
+              long ranges, energy bars, rings, gap line, speech), then pick a viewer that
+              reads the registry export directly, so the council sees requirements first.
+          status: open
+    - question:
+          value: Should combat include probability, for inherent randomness?
+          suggestion: >
+              Yes, but small and explicit: a spread on execution (aim point, timing, energy
+              actually delivered, e.g. a few percent), rolled and recorded at resolution,
+              while intentions and the physics stay deterministic. Use the likelihood type
+              where it fits.
           status: open
     - question:
           value: Simplify punching and kicking to a single "attack"?
