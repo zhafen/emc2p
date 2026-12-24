@@ -3597,6 +3597,9 @@ sparring_council_agenda:
               viewer updated. Recording event 2 (nod; Owzek and Instes start together) with
               the next check-in for all five at 32.1336, one poll after the onset; the gods
               asked separately what they do on hearing the clash.
+              Event 2 recorded (story-simulator e9280b3): Owzek's line 12 syl, Instes's 31;
+              check-ins for all five at 32.1336. All four gods' 32.13 choices are in
+              (conv/*_32_1.md), held back until the player's choice. Viewer updated.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
