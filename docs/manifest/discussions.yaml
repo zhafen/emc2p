@@ -3624,6 +3624,18 @@ sparring_council_agenda:
               Python, as this session has no MCP link. Event 3 recorded (ae120ad). At 32.33
               all four gods spoke at once (Instes's greeting; the other three: "Instes
               first"). Recording event 4 with check-ins at 32.53; gods asked separately.
+    - topic:
+          prompt: >
+              Start building out the viewer as a server (check whether one exists). First view:
+              the data changes as a function of world time, the set of events and how each was
+              recorded; if that isn't recoverable, it must be recorded with each world time.
+          prompt_time: '2026-12-24T23:05:00Z'
+          response: >
+              Found so far: iacs/app.py is a minimal FastAPI app serving a manifest's
+              component tables; story-simulator's world viewer is a static page built per
+              recording. A subagent is surveying both, checking whether every registry write
+              can be tied to a world time and the event that wrote it, and proposing a v1.
+              The bout stays paused at 32.53 s (event 4 recording finishing).
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
