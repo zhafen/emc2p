@@ -3559,6 +3559,15 @@ sparring_council_agenda:
               Recorded (story-simulator 88afe40): Owzek's line is 23 syllables, ending at
               27.711 s; one check-in event there for all five (player_27, owzek_27,
               anhes/dolris/instes_check_in_1); no polls. Viewer updated.
+    - topic:
+          prompt: I wait 5 seconds to see if anyone says anything.
+          prompt_time: '2026-12-24T20:55:00Z'
+          response: >
+              Event 1 at 27.71: Dolris speaks at once ("Then I'll leave the tag on that debt
+              blank until you've talked. I can't weigh it yet.", 19 syl, to 31.93); Anhes
+              and Instes each planned to wait a breath and speak only into silence, so they
+              hold; Owzek waits. Next event at 31.93 for all five (the player's 5 s wait is
+              interrupted by it). Recording, and the gods asked separately, in parallel.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
