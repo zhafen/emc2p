@@ -3425,7 +3425,8 @@ cairn_playtest:
               "brake at 6 m" even though it overshoots to about 11 m, or start braking
               earlier to stop near 6 m?
           suggestion: 10 J for the T; switch to braking at the 5.5 s landing (3.3 m apart), stopping at 6.7 s about 7 m apart (or at 5.35 s, 2.7 m, stopping about 5.7 m).
-          status: open
+          answer: 10 J is good; start braking early to be about 7 m apart.
+          status: closed
     - topic:
           prompt: (Owzek's 4.6 s choice arrived.)
           prompt_time: '2026-12-24T18:20:00Z'
@@ -3436,6 +3437,14 @@ cairn_playtest:
               to cover the lower chest, 10 J; no strike. Physics: 40 J (20.3 up) gives
               0.72 m/s, only 0.11 m per low hop (gap about 0.63 m), plus landing and
               brake about 40 J more.
+    - topic:
+          prompt: 10 J is good. I'll start braking early to be about 7 m apart.
+          prompt_time: '2026-12-24T19:20:00Z'
+          response: >
+              Subagent recording 4.6-4.8 s (both retreating; Owzek's step 0.11 m,
+              "Still owed." under way) and pausing at 4.8 s, gap about 1.06 m; Owzek
+              asked for their 4.8 s choice in parallel. The player's plan stands
+              (T + "pause" at 2 m, brake from the 5.5 s landing).
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
