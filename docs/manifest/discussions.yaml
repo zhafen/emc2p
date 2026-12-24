@@ -3019,6 +3019,15 @@ cairn_playtest:
               characters from reference sheets; open route is a LoRA per god in ComfyUI;
               PixelLab / Retro Diffusion for pixel art; "no mouth" only via references,
               the no_mouth tag, or a LoRA, not negative prompts.
+    - topic:
+          prompt: >
+              Leave the open items for later. Add a lighter segment to each fighter's
+              offense bar showing how much refills within their next polling time.
+          prompt_time: '2026-12-24T00:25:00Z'
+          response: >
+              Done (story-simulator viewer): lighter brass segment after the store,
+              min(300 - store, 900 W x time to the next poll), polls every 0.2 s from
+              the bout start, amount in brackets. Viewer updated.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
