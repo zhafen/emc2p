@@ -3292,6 +3292,20 @@ cairn_playtest:
               positions in _seq_* write order; tests first), story-simulator f877ec5 pin,
               d2c35d5 viewer sorts energy by time only, 97ddd97 re-export (same rows,
               order only). +20 J jumps gone (store 158 J at world 4.02); viewer updated.
+    - topic:
+          prompt: At 4.4 s I try parrying with my right hand with all 88 J. Let's see if I get there in time.
+          prompt_time: '2026-12-24T17:10:00Z'
+          response: >
+              Owzek asked for their simultaneous 4.4 s choice. Parry = limb rule: hand from
+              face guard (z 1.6) down to belly height in front, travel about 0.5 m. Kick
+              meets the belly at 4.4874 s if unchanged. Arrival with 88 J depends on the
+              effective mass: 1.25 kg (1/3 whole arm, the kick's swing correction) 4.484 s,
+              in time by 0.003 s; 1.65 kg (hand+forearm) 4.497 s, 0.01 s late; 4 kg (as
+              punches) 4.551 s, 0.06 s late.
+    - question:
+          value: Effective mass for the parrying arm (decides whether the parry is in time)?
+          suggestion: 1.25 kg, a third of the whole arm, like the kick's swing correction.
+          status: open
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
