@@ -3374,7 +3374,20 @@ cairn_playtest:
               Zher is a creature row but also a character; keep or drop it? Add Arohk,
               Bauth, Kauar and Node Souls as creature rows from their notebooks? Load the
               Allsides tables into the Illacc registry?
-          status: open
+          answer: >
+              Convert Allsides into a new world instead of merging it with Illacc; pull
+              only the magic data into Illacc.
+          status: closed
+    - topic:
+          prompt: >
+              Convert Allsides into a new world instead of merging it with this one;
+              then pull the magic data, and only the magic data, into Illacc.
+          prompt_time: '2026-12-24T17:25:00Z'
+          response: >
+              Subagent moving data/illacc/allsides to a new world dir data/allsides
+              (pristine, openable with start_world) and loading only the archetypes,
+              spells and magic reference values into the Illacc registry, leaving the
+              paused bout untouched.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
