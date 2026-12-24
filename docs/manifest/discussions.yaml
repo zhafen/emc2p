@@ -3064,6 +3064,13 @@ cairn_playtest:
               current store and speed), in s and 0.2 s polls.
               Done (story-simulator 163d992); viewer updated. At bout 3.6: "1.75 m ·
               0.24 s (1.2 polls) to kick range" (hand-checked).
+    - topic:
+          prompt: When the line is obscured, as now, move it to the side.
+          prompt_time: '2026-12-24T02:32:00Z'
+          response: >
+              When the sprites cover most of the feet-to-feet line it's drawn offset to
+              screen-left with leaders to each fighter's feet; the label is split over
+              lines so it fits. Viewer updated.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
