@@ -3266,6 +3266,9 @@ cairn_playtest:
               fist 55.0 (1312.59 -> 1257.6); both pushed apart 0.54 m/s. Owzek's kick only
               0.023 s in; with both stopping at once it would reach the belly at about
               4.49 s, after the 4.4 s polls.
+              Display fix done (story-simulator fe71938); viewer updated: stores refill at
+              900 W and drop as steps, bindings step at hits. Remaining +20 J jumps at
+              bout 2.95/2.999 are the known same-time tie-order export glitch.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
