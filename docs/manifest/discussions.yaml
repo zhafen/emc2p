@@ -3362,6 +3362,19 @@ cairn_playtest:
               Parry recorded (story-simulator eca914f rule, 3eb147f data); viewer
               updated. At 4.6: gap 0.525 m, both at rest; player store 165.9, binding
               1237.97; Owzek store 264.0, binding 1112.02, mid-sentence ("The sec-").
+              Allsides extraction done (story-simulator 897c2ba): data/illacc/allsides/,
+              one yaml per table, keys allsides_*: 25 archetypes, 11 spells, 2 creatures
+              (Zher, Puppeh), 5 event types, 5 historical events, 4 artifacts, 2 secrets,
+              4 languages, Lightblood node + 7 zones, magic reference values. New types
+              likelihood and magic_archetype. Species notebooks (Arohk, Bauth, Kauar,
+              Node Souls) are prose only, not extracted. Not loaded: start_world reads
+              world_history/ only; registrar.update(input_dirs=[...]) would bring them in.
+    - question:
+          value: >
+              Zher is a creature row but also a character; keep or drop it? Add Arohk,
+              Bauth, Kauar and Node Souls as creature rows from their notebooks? Load the
+              Allsides tables into the Illacc registry?
+          status: open
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
