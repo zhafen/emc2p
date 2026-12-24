@@ -3600,6 +3600,20 @@ sparring_council_agenda:
               Event 2 recorded (story-simulator e9280b3): Owzek's line 12 syl, Instes's 31;
               check-ins for all five at 32.1336. All four gods' 32.13 choices are in
               (conv/*_32_1.md), held back until the player's choice. Viewer updated.
+    - topic:
+          prompt: >
+              If the gods are talking over each other, I'll pause and let them resolve: wait
+              another 5 seconds.
+          prompt_time: '2026-12-24T22:55:00Z'
+          response: >
+              At 32.13 Owzek and Instes both stopped ("Fai-", "Ni-") and each signalled the
+              other to go ahead; Anhes waits for quiet; Dolris waits. Treating a line stopping
+              like one starting: check-in for all five at 32.33. Recording (restarted after a
+              mistaken cancel) and the gods asked separately.
+    - question:
+          value: Event sim - is a line stopping an event too (check-in one poll later), like a line starting?
+          suggestion: Yes; any start or stop of speech is perceivable and gets a check-in 0.2 s later.
+          status: open
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
