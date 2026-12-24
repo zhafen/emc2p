@@ -3133,6 +3133,15 @@ cairn_playtest:
               stated 60 J / 0.7 m hop doesn't fit the physics (60 J gives about 0.15 m);
               asked Owzek to restate.
           status: closed
+    - topic:
+          prompt: Show Owzek the physics.
+          prompt_time: '2026-12-24T04:48:00Z'
+          response: >
+              Owzek restated: three low hops, 150 J to set out at about 1.9 m/s, forearm
+              on belly, 100 J kick at the standing shin once inside reach. Both moving
+              from 3.6 s at 1.86 m/s, closing 3.7 m/s: at the 3.8 s polls both mid-hop,
+              1.01 m apart (inside kick range, outside punch), stores about 289 J; the
+              player's "assuming they don't move" no longer holds. Owzek asked at 3.8 s.
 
 how_graph_audits:
     - parent: domain_model
