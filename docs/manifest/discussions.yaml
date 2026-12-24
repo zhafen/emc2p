@@ -3348,6 +3348,25 @@ cairn_playtest:
               at 0.9; parry arm 1.25 kg. Parry block: e 0.75, damage 39.2 J (19.6 each:
               player forearm, Owzek foot), player pushed back 0.61 m/s, stopped for
               13.9 J. Subagent recording 4.4-4.6 s and adding the rule to rules.md.
+    - topic:
+          prompt: Owzek probably doesn't complete their sentence, as usual. Check.
+          prompt_time: '2026-12-24T17:30:00Z'
+          response: >
+              Checked at the 2.0 s precedent (about 4.5 syllables/s). None of Owzek's
+              lines since 2.0 s could finish before the next began: 2.0 "You've stepped
+              in. I'm r-" (cut at 3.0), 3.0 "That one mi-" (30 syl, cut at 3.6), 3.6 "The
+              fi-" (3.9), 3.9 "Thi-" (4.076), 4.076 "That's th-" (18 syl, 4.35), 4.35
+              "Th-" (4.487), 4.487 "The second. Paid in full." only begun by 4.6 (1.33 s
+              long). The registry records them as said in full. Told the recording agent
+              to record the 4.487 line as only begun.
+    - question:
+          value: >
+              Does each new line cut off the unfinished one (fragments above), or do lines
+              queue (Owzek would still be partway through the 3.0 s line, the rest
+              unsaid)? Then correct the recorded outcome texts and tell Owzek at the next
+              check-in what was actually heard.
+          suggestion: Each new line cuts off the last; correct the records and tell Owzek.
+          status: open
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
