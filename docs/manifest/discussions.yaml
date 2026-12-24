@@ -3162,6 +3162,21 @@ cairn_playtest:
               is always 0.7x a kick. 50 J 0.28/0.40 s, 100 J 0.20/0.28 s, 150 J
               0.16/0.23 s, 200 J 0.14/0.20 s. Closing at 3.7 m/s in the air, the gap
               reaches punch range (0.85 m) at about 3.84 s.
+    - topic:
+          prompt: At 3.8 s I punch at Owzek's face with all 300 J. When do I next touch the ground?
+          prompt_time: '2026-12-24T15:30:00Z'
+          response: >
+              Ground at 3.9 s (end of the hop). Store is 289.4 J, not 300: full-store punch
+              v = 12.0 m/s, full extension in 0.116 s. With the gap closing at 3.72 m/s the
+              fist meets the face at about 3.898 s, before full extension, at about 10.1 m/s
+              (about 204 J in the fist), just before both land and before Owzek's planted
+              kick starts; Owzek can't see it until their 4.0 s poll.
+    - question:
+          value: >
+              Use 289 J (all the store has) for the punch, and does a strike that connects
+              before full extension deliver only the fist's energy at contact?
+          suggestion: Yes to both; the unspent push is lost (no cost to stop the limb).
+          status: open
 
 how_graph_audits:
     - parent: domain_model
