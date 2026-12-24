@@ -3570,6 +3570,24 @@ sparring_council_agenda:
               interrupted by it). Recording, and the gods asked separately, in parallel.
               All four gods' 31.93 choices are in (conv/*_31_9.md), held back until the
               player's 31.93 choice is given.
+    - topic:
+          prompt: I nod and wait another 5 seconds to see if anyone else talks.
+          prompt_time: '2026-12-24T21:25:00Z'
+          response: >
+              At 31.93 Owzek ("Fair, Dolris. Newcomer, go on. We're listening.", about 12 syl,
+              2.7 s) and Instes ("Nice to meet you too. I'm Instes, the west side's mine.
+              Talking is good; nothing here is finished anyway. Say what you came to say.",
+              about 8 s) both start at once; Anhes waits one more breath for the newcomer;
+              Dolris waits. Proposed: a speech onset is itself a perceivable event, so
+              everyone gets a check-in at reaction time (about 0.25 s, 32.18) to stop or
+              carry on; Anhes holds since speech filled his breath.
+    - question:
+          value: >
+              Event sim: when two people start speaking at once (Owzek and Instes at 31.93),
+              is there a check-in at reaction time so each can stop, or do both lines just
+              run, overlapping, to the next line end?
+          suggestion: A check-in for everyone about 0.25 s after any speech onset they didn't expect.
+          status: open
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
