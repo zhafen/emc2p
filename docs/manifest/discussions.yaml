@@ -3679,7 +3679,7 @@ sparring_council_agenda:
           status: open
     - question:
           value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
-          suggestion: emc2p, generic, with a story-simulator context hook.
+          suggestion: In emc2p, generic, with a story-simulator context hook.
           status: open
     - question:
           value: For existing illacc data, accept best-effort grouping by world time with an unplaced bucket?
@@ -3687,7 +3687,7 @@ sparring_council_agenda:
           status: open
     - question:
           value: Should the write log store each write's raw yaml or only summaries?
-          suggestion: Raw yaml: exact and simple.
+          suggestion: Raw yaml - exact and simple.
           status: open
     - question:
           value: >
