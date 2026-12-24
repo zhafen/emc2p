@@ -166,3 +166,38 @@ class TestExportManifestCollapsesTimeDimensionedComponents:
             text = f.read()
         assert "first" in text
         assert "second" in text
+
+
+class TestExportKeepsWriteOrderForTimeTies:
+    """A correction written later at the same time value as an earlier row
+    must export after it, so a cold reload of the full-history export (whose
+    write order is re-derived from file order) still agrees with the live
+    registry about which row is current.
+    """
+
+    def test_later_correction_at_same_time_exports_last_and_survives_reload(self, tmp_path):
+        input_dir = tmp_path / "input"
+        input_dir.mkdir()
+        (input_dir / "thing.yaml").write_text("thing:\n- todo: placeholder\n")
+        output_dir = tmp_path / "output"
+
+        a = Registrar.from_manifest(str(input_dir))
+        a.update(yaml_strings={"turn1": (
+            "thing:\n- same_as: thing\n"
+            "- description: {value: early, time: 1}\n"
+            "- description: {value: stale, time: 2}\n"
+        )})
+        # Same time value, written later, with a lower component_index.
+        a.update(yaml_strings={"turn2": (
+            "thing:\n- same_as: thing\n- description: {value: fixed, time: 2}\n"
+        )})
+        live = a.registry.view_current("description", "thing").to_pandas()
+        assert live["description.value"].tolist() == ["fixed"]
+
+        a.execute("etl.export_manifest", output_dir=str(output_dir), collapse_time_dimension=False)
+        text = (output_dir / "thing.yaml").read_text()
+        assert text.index("stale") < text.index("fixed")
+
+        b = Registrar.from_manifest(str(output_dir))
+        reloaded = b.registry.view_current("description", "thing").to_pandas()
+        assert reloaded["description.value"].tolist() == ["fixed"]

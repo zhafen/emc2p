@@ -379,6 +379,45 @@ def components_for_export(
     return result
 
 
+def _in_write_order(df: pd.DataFrame) -> pd.DataFrame:
+    """Reorder each entity's rows of a ``_seq_*``-tracked table into write order.
+
+    ``component_index`` restarts at 0 on every ``Registry.merge`` call, so
+    rows accumulated across several writes (a time_dimension'd type's
+    history) can't be ordered by it: a later correction at the same time
+    value as an earlier row may well carry a *lower* index and export
+    first, so a cold reload (which re-derives ``_seq_*`` from file order,
+    see ``Registry._with_initial_sequence``) or any reader taking the last
+    tied row would pick the stale one, disagreeing with the live
+    registry's own ``_current_table`` tie-break.
+
+    Keeps the set of ``component_index`` slots each entity's rows occupy
+    (so their position among the entity's other component types is
+    unchanged) but hands those slots out in ``_seq_*`` order, oldest
+    first. Rows lacking a ``_seq_*`` value sort after the rest, in their
+    original index order. Tables with no ``_seq_*`` column are returned
+    unchanged.
+
+    Components
+    ----------
+    - how: How does a later correction at an already-recorded time export after the stale row?
+    - how_parent: emc2p_export_shaping
+    """
+    seq_cols = [c for c in df.columns if c.startswith("_seq_")]
+    if not seq_cols or df.empty:
+        return df
+    seq_col = seq_cols[0]
+    parts = []
+    for _, group in df.groupby("entity_id", sort=False):
+        slots = sorted(group["component_index"].astype("int64"))
+        ordered = group.sort_values(
+            [seq_col, "component_index"], na_position="last", kind="stable"
+        ).copy()
+        ordered["component_index"] = slots
+        parts.append(ordered)
+    return pd.concat(parts)
+
+
 def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
     """Reconstruct the entity-centered nested dict from component tables.
 
@@ -424,6 +463,7 @@ def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
         df = table.execute()
         if "entity_id" not in df.columns or "component_index" not in df.columns:
             continue
+        df = _in_write_order(df)
 
         for _, row in df.iterrows():
             eid = row["entity_id"]
