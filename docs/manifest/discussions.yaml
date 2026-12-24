@@ -3426,6 +3426,16 @@ cairn_playtest:
               earlier to stop near 6 m?
           suggestion: 10 J for the T; switch to braking at the 5.5 s landing (3.3 m apart), stopping at 6.7 s about 7 m apart (or at 5.35 s, 2.7 m, stopping about 5.7 m).
           status: open
+    - topic:
+          prompt: (Owzek's 4.6 s choice arrived.)
+          prompt_time: '2026-12-24T18:20:00Z'
+          response: >
+              Owzek at 4.6 s: drops "The second. Paid in full." (heard "Th-"); says
+              "Still owed." (3 syl, 0.67 s); counts the second as unpaid (it hit a guard);
+              quick step straight back, 40 J, meaning to reach about 1 m; forearm raised
+              to cover the lower chest, 10 J; no strike. Physics: 40 J (20.3 up) gives
+              0.72 m/s, only 0.11 m per low hop (gap about 0.63 m), plus landing and
+              brake about 40 J more.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
