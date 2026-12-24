@@ -3113,7 +3113,8 @@ cairn_playtest:
           value: >
               Fix same-time corrections: make emc2p's export keep write order for rows
               with the same time (or keep component_index increasing across updates)?
-          status: open
+          answer: Go ahead and make the fix. Done by keeping write order (_seq_*) in the export (emc2p b170d94).
+          status: closed
 
     - topic:
           prompt: At 3.6 s I take a hop (step) forward with half my energy cap on the movement.
@@ -3287,6 +3288,10 @@ cairn_playtest:
           response: >
               Yes, at 4.373 s: Owzek's chest 88.0 J, player's hand 55.0 J; pushed apart and
               both stopped. Owzek saw it only at their 4.4 s poll.
+              Tie-order fix done: emc2p b170d94 (history export hands out component_index
+              positions in _seq_* write order; tests first), story-simulator f877ec5 pin,
+              d2c35d5 viewer sorts energy by time only, 97ddd97 re-export (same rows,
+              order only). +20 J jumps gone (store 158 J at world 4.02); viewer updated.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
