@@ -3243,6 +3243,10 @@ cairn_playtest:
               choices, the player's skid stop at 4.05, the shin hit at about 4.076) and
               pausing at the 4.2 s polls; viewer to be updated after. With the 10 J guard
               the player's store after the stop is about 88 J, full at about 4.29 s.
+              Done (story-simulator b259bb3); viewer updated. Kick hit 4.0764 s at 4.41
+              m/s, 27.69 J damage (13.84 each; bindings player 1312.59, Owzek 1219.65),
+              skid stop 4.21 J. At 4.2 s: both at rest, gap 0.440 m, stores player 218.6
+              (full about 4.29), Owzek 300. Paused for the 4.2 s polls.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
