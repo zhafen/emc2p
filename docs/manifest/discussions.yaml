@@ -3556,6 +3556,9 @@ sparring_council_agenda:
               player's choice at 27.6 asked of the user.
               All four gods' 27.6 choices are in (scratchpad conv/*_27_6.md), held back
               from the user until the player's 27.6 choice is given.
+              Recorded (story-simulator 88afe40): Owzek's line is 23 syllables, ending at
+              27.711 s; one check-in event there for all five (player_27, owzek_27,
+              anhes/dolris/instes_check_in_1); no polls. Viewer updated.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
