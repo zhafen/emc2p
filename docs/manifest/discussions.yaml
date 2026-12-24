@@ -3656,6 +3656,39 @@ sparring_council_agenda:
               recorded, so simultaneous starts become rare and the quickest speaker wins the
               floor.
           status: open
+    - topic:
+          prompt: (Viewer survey came back.)
+          prompt_time: '2026-12-24T23:12:00Z'
+          response: >
+              No server viewer for worlds exists: iacs/app.py is a 38-line FastAPI with one
+              table endpoint over iacs's own manifest; the world viewer is a static bout
+              replay. Of about 2,006 history rows, 1,319 carry a world time; 687 (outcome,
+              involved_entity, object, memory ...) have none, and nothing records which write
+              or event produced a row, nor a write order across tables. Fix: an append-only
+              write log in emc2p's _merge_and_sync (write number, wall time, world time,
+              context label, raw yaml), with story-simulator setting the context (event alias,
+              resolve/plan). Proposed v1: story_simulator/viewer FastAPI with a timeline view
+              from world_history, plus a static mode for an artifact.
+    - question:
+          value: Where should the viewer server live?
+          suggestion: story-simulator (story_simulator/viewer/), later generalised if needed.
+          status: open
+    - question:
+          value: How do you see it, given this container's localhost isn't reachable?
+          suggestion: A static snapshot of the same page, as its own artifact rebuilt after each turn.
+          status: open
+    - question:
+          value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
+          suggestion: emc2p, generic, with a story-simulator context hook.
+          status: open
+    - question:
+          value: For existing illacc data, accept best-effort grouping by world time with an unplaced bucket?
+          suggestion: Yes; exact attribution starts once the log exists.
+          status: open
+    - question:
+          value: Should the write log store each write's raw yaml or only summaries?
+          suggestion: Raw yaml: exact and simple.
+          status: open
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
