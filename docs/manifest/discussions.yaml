@@ -3281,6 +3281,12 @@ cairn_playtest:
               player at rest, store 87.8, binding 1257.56, right guard up; Owzek planted,
               store 104.1, binding 1131.61, guards up; kick 0.06 m along, due at about
               4.487 s at 6.87 m/s if nothing changes. Paused for the 4.4 s polls.
+    - topic:
+          prompt: Did my chest punch hit already?
+          prompt_time: '2026-12-24T16:45:00Z'
+          response: >
+              Yes, at 4.373 s: Owzek's chest 88.0 J, player's hand 55.0 J; pushed apart and
+              both stopped. Owzek saw it only at their 4.4 s poll.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
