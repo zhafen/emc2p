@@ -3127,7 +3127,12 @@ cairn_playtest:
           value: >
               Does the step stop on landing (brake 130 J from the store, not from the 150 J),
               or carry on, or should the 150 J cover launch and brake together?
-          status: open
+          answer: >
+              No brake: keep moving (low hops at 1.86 m/s, 20.3 J landing + 20.3 J per hop),
+              and punch as soon as in range (0.85 m), assuming Owzek doesn't move. Owzek's
+              stated 60 J / 0.7 m hop doesn't fit the physics (60 J gives about 0.15 m);
+              asked Owzek to restate.
+          status: closed
 
 how_graph_audits:
     - parent: domain_model
