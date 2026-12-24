@@ -3497,6 +3497,16 @@ cairn_playtest:
           answer: Closing speed counts (220 J).
           status: closed
 
+    - topic:
+          prompt: >
+              For each of the open questions, arrange it onto the how tree. We keep track of
+              the agenda by attaching them to the right place in the how graph, flagged as open
+              questions; we don't have a link for that in the topics yet.
+          prompt_time: '2026-12-24T23:44:00Z'
+          response: >
+              A subagent is moving the 15 open question rows onto their how-graph nodes (badged
+              by open_questions) and leaving a row here naming each node. Offered to build a
+              topics-to-how-graph link next. Bout paused at 38.11 s, the player's turn to speak.
 sparring_council_agenda:
     - parent: cairn_playtest
     - topic:
