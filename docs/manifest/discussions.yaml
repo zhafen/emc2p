@@ -3257,6 +3257,15 @@ cairn_playtest:
               as a step at each spend; bindings step at hits. Player's left punch
               releases when the store is full (about 4.29 s), at the chest (e 0.2).
               Owzek asked for their simultaneous 4.2 s choice.
+              Owzek at 4.2 s: first line settled; short step back (30 J) then a 200 J kick
+              at the belly ("This is the second, at full weight."), guards unchanged.
+              Proposed: step = low hop, 9.7 J back, 0.51 m/s, 0.076 m; lands 4.35 (20.3 J
+              + 9.7 J brake), kick launched 4.35 (store 70). Player's punch releases at
+              4.2904 (300 J), meets the chest at 4.373 s, gap 0.516, fist 8.86 m/s (157 J);
+              Owzek braced (75 kg), e 0.2: damage 143.1 J, chest 88.0 (1219.65 -> 1131.6),
+              fist 55.0 (1312.59 -> 1257.6); both pushed apart 0.54 m/s. Owzek's kick only
+              0.023 s in; with both stopping at once it would reach the belly at about
+              4.49 s, after the 4.4 s polls.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
