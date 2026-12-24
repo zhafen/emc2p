@@ -3587,7 +3587,8 @@ sparring_council_agenda:
               is there a check-in at reaction time so each can stop, or do both lines just
               run, overlapping, to the next line end?
           suggestion: A check-in for everyone about 0.25 s after any speech onset they didn't expect.
-          status: open
+          answer: Use the poll time (0.2 s); someone starting to speak counts as an event.
+          status: closed
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
