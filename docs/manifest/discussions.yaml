@@ -3277,6 +3277,10 @@ cairn_playtest:
               at 4.373 s, the kick's start) and pausing at the 4.4 s polls; one fixing the
               emc2p export so same-time rows keep write order (test first, pin bump in
               story-simulator), re-exporting the save once the recording is in.
+              Recorded (story-simulator 2ba12a1); viewer updated. At 4.4 s: gap 0.522 m;
+              player at rest, store 87.8, binding 1257.56, right guard up; Owzek planted,
+              store 104.1, binding 1131.61, guards up; kick 0.06 m along, due at about
+              4.487 s at 6.87 m/s if nothing changes. Paused for the 4.4 s polls.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
