@@ -3401,6 +3401,12 @@ cairn_playtest:
               provisional speech rule in rules.md). Fight at the 4.6 s polls: both at rest
               0.52 m apart; player store 166, binding 1238; Owzek store 264, binding 1112,
               kick spent, mid "The sec-". Asked the player for their 4.6 s move.
+              Speech corrected (story-simulator 424b4aa): 10 superseding outcome rows. From
+              the records: 2.0 line cut at 2.4 ("You've step-"); 2.8 "That's two from
+              you..." -> "That-"; 3.0 "That one mi-"; 3.6 "The fi-"; 3.9 "Thi-"; 4.076
+              "Tha-" (cut at 4.2); 4.2 "The first is paid." -> "Th-"; 4.35 "Th-"; 4.487
+              line only half a syllable by 4.6 ("Th-", rows 15/16 say "The sec-", fix at
+              the next recording). The 1.6 s line was never spoken.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
