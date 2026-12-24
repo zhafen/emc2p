@@ -3497,6 +3497,47 @@ cairn_playtest:
           answer: Closing speed counts (220 J).
           status: closed
 
+sparring_council_agenda:
+    - parent: cairn_playtest
+    - topic:
+          prompt: >
+              I'll propose a council with those watching to decide next steps;
+              help assemble an agenda. Discussion takes no in-world time.
+          prompt_time: '2026-12-24T20:05:00Z'
+          response: >
+              New topic; the four starting questions recorded below with draft
+              suggestions. More to come when the user returns. The bout stays paused
+              (fast-forward to the end of the statement resumed after the usage limit).
+    - question:
+          value: Simplify punching and kicking to a single "attack"?
+          suggestion: >
+              Yes: one attack with the limb as a parameter (limb mass, stroke length,
+              base reach, striking surface). Punch and kick become presets, so the same
+              timing/reach/contact maths covers elbows, knees and headbutts.
+          status: open
+    - question:
+          value: How should blocking, parrying and dodging work? Is there a simple framework?
+          suggestion: >
+              One rule: before the strike's contact time the defender spends energy to
+              move something into or out of its path. Block: a braced part takes the hit
+              (whole-body mass, that part's e). Parry: a moving part meets the limb
+              (boosted e, limb mass only, deflects it). Dodge: the target leaves the
+              reach path. Whether it works is just whether it arrives in time.
+          status: open
+    - question:
+          value: Damage is split too evenly between attacker and defender; how to fix it?
+          suggestion: >
+              Stop splitting by (1-e) alone. Give the striking surface a small fixed
+              share (e.g. 20%, less for a conditioned fist or shin) and the target the
+              rest, reduced when the target is braced or the contact is a parry.
+          status: open
+    - question:
+          value: How are we feeling about the energy and power budgets (900 W, 300 J store, 1500 J binding)?
+          suggestion: >
+              The store refills in a third of a second, so nearly every poll starts full
+              and choices across polls matter little. Consider lower power (about 450 W)
+              or a larger store with slower refill; keep binding as the long-run limit.
+          status: open
 how_graph_audits:
     - parent: domain_model
     - description: >
