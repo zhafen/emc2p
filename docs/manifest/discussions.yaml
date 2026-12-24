@@ -3028,6 +3028,16 @@ cairn_playtest:
               Done (story-simulator viewer): lighter brass segment after the store,
               min(300 - store, 900 W x time to the next poll), polls every 0.2 s from
               the bout start, amount in brackets. Viewer updated.
+    - topic:
+          prompt: >
+              Whenever a blow hits, show an icon at the point of contact proportional
+              to the energy, and flash the affected characters proportional to damage.
+          prompt_time: '2026-12-24T00:36:00Z'
+          response: >
+              Hits were only in outcome text, so a subagent is defining a collision
+              component (time, other, energy, damage, contact point), recording the two
+              contacts (2.533 s shin, 2.8 s belly), and adding the icon and flash to the
+              viewer.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
