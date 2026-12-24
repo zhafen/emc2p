@@ -3636,6 +3636,26 @@ sparring_council_agenda:
               recording. A subagent is surveying both, checking whether every registry write
               can be tied to a world time and the event that wrote it, and proposing a v1.
               The bout stays paused at 32.53 s (event 4 recording finishing).
+    - topic:
+          prompt: >
+              Keep waiting until the gods finish clearing up their misunderstandings. Anything
+              to prevent this mess? Yes, offset reaction times: for the next polling event,
+              offset all their times a little.
+          prompt_time: '2026-12-24T23:08:00Z'
+          response: >
+              At 32.53 Instes carried on; Owzek, Anhes and Dolris stopped and signalled her to
+              go on. For the next check-ins (after the 32.53 stops) each reaction time is
+              0.2 s plus a seeded uniform draw within +-0.04 s (seed 20261224): player 0.169,
+              Owzek 0.191, Dolris 0.199, Instes 0.201, Anhes 0.239. All four gods then wait
+              (Instes carries on), so the offsets change nothing this time; next real event
+              is Instes's line end (about 38.3 s, "Go on.").
+    - question:
+          value: Make per-person reaction-time spread a standing rule (with the combat probability item)?
+          suggestion: >
+              Yes: each reaction time is 0.2 s plus a small random draw, rolled per event and
+              recorded, so simultaneous starts become rare and the quickest speaker wins the
+              floor.
+          status: open
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
