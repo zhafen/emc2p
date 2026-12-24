@@ -3542,6 +3542,18 @@ sparring_council_agenda:
               someone with their hands down. What's owed stays written; we'll settle it
               after." (about 23 syllables, 5 s). Debts 2-4 stay owed. Awaiting the
               player's 22.6 choice.
+    - topic:
+          prompt: >
+              Wait until hearing. Try the event sim for the upcoming conversation with me
+              and all four gods, starting when Owzek finishes their statement.
+          prompt_time: '2026-12-24T20:50:00Z'
+          response: >
+              Event sim for talk: each line or action is one event (start, duration from
+              4.5 syl/s); when one ends, everyone present gets one check-in at that
+              instant, unseen by the others; no 0.2 s polls. Recording 22.6-27.6 (player
+              waits, Owzek's line) and scheduling the first event check-in at its end for
+              all five. Anhes, Dolris, Instes and Owzek asked in parallel, separately; the
+              player's choice at 27.6 asked of the user.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
