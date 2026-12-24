@@ -3205,6 +3205,16 @@ cairn_playtest:
               (300 - 20.3), brakes 66.2 J, kicks 100 J at 3.9 (store 113.5). At 4.0: gap
               0.505 m, kick 0.1 s into its 0.283 s; if nothing changes it meets the shin
               at about 4.07 s. Stores at 4.0: player 139 J, Owzek 204 J.
+    - topic:
+          prompt: >
+              Looks right. At 4.0 s I tank the shin hit, keep moving forward, guard with my
+              right hand, and prepare a left punch, released when my store is capped.
+          prompt_time: '2026-12-24T15:55:00Z'
+          response: >
+              Owzek asked for their simultaneous 4.0 s choice. Player store: 139 J at 4.0,
+              landing 4.05 (-20.3) and hop on (-20.3) means the cap is reached at about
+              4.22 s (later if the guard costs energy). Asked the player for the guard's
+              energy.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
