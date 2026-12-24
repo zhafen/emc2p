@@ -3050,6 +3050,18 @@ cairn_playtest:
               Done (story-simulator 09444b2 collision component + 4 rows, 7c62f38 bursts,
               flashes and slider hit marks, fd7579c reach ring); viewer updated. Burst
               area scales with energy, flash 0.15 + 0.75 min(1, damage/112), 0.22 s window.
+    - topic:
+          prompt: >
+              The rings weren't useful. Instead: kick and punch distance rings for the
+              player only, and a line between the fighters with the distance and the
+              time to close (seconds and polling periods) moving forward as fast as
+              possible.
+          prompt_time: '2026-12-24T00:50:00Z'
+          response: >
+              Subagent replacing the hop rings: player rings at 1.05 m (kick) and 0.85 m
+              (punch); centre line labelled with distance and time to reach kick range
+              under the whole-store-forward hop model (900 W, 0.15 s hops, from the
+              current store and speed), in s and 0.2 s polls.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
