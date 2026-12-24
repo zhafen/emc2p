@@ -3219,6 +3219,21 @@ cairn_playtest:
               belly, free hand up to the face (15 J), store about 189 J; counts the face
               punch as a third line owed. Waiting on the player's guard energy and whether
               they still wait for the cap (bodies meet about 4.16 s if both keep course).
+    - topic:
+          prompt: >
+              Why would a right-hand guard cost energy, just to move it into place? I'll
+              skid to a stop, then keep charging.
+          prompt_time: '2026-12-24T16:00:00Z'
+          response: >
+              Yes, only moving it costs (limb rule); if the hand is already up it's free.
+              Proposed: land 4.05 (store 184.3 - 20.3), brake 66.2 J -> 97.8, stopped at
+              gap 0.439 m, braced. Owzek's kick meets the planted shin at 4.076 s at 4.41
+              m/s: braced so whole body 75 kg, e 0.5, damage 27.7 J (13.9 each), player
+              pushed back 0.33 m/s (stopping it 4.2 J). Store full at about 4.28 s, after
+              the 4.2 s polls; punch releases then from about 0.44 m.
+    - question:
+          value: Which hand threw the 3.8 s punch? If the right, bringing it back up costs about 10 J; otherwise the guard is free.
+          status: open
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
