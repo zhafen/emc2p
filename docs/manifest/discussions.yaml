@@ -3461,6 +3461,10 @@ cairn_playtest:
               Added to the player's standing plan: starts on stopping (about 6.7 s, about
               7 m apart). About 72 syllables, about 16 s at 4.5 syl/s, so it runs to about
               22.7 s; Owzek's polls hear it a few words at a time.
+              4.6-4.8 recorded (story-simulator 68b9912); viewer updated. "Still owed." is
+              2 syllables, done at 5.04. At 4.8: gap 1.055 m, player mid-hop 2.53 m/s,
+              store 44.9; Owzek at rest, 300. Recording 4.8-5.2 (T sign at about 5.12 s,
+              2 m apart, "pause" begun) and asking Owzek at 5.2 in parallel.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
