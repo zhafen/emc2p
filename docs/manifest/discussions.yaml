@@ -3477,6 +3477,9 @@ cairn_playtest:
               from the 5.5 landing to a stop about 7 m apart at about 6.7, the statement
               about 6.7-22.7 s, Owzek standing and listening (their standing plan: answer
               once the player has finished); then ask Owzek for their answer.
+              4.8-5.2 recorded (story-simulator d7c5cc7); viewer updated: T at 5.122 s
+              (gap 2.0 m), at 5.2 gap 2.263 m, player 3.38 m/s, store 124.9. Subagent
+              fast-forwarding through the stop and the statement.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
