@@ -3142,6 +3142,15 @@ cairn_playtest:
               from 3.6 s at 1.86 m/s, closing 3.7 m/s: at the 3.8 s polls both mid-hop,
               1.01 m apart (inside kick range, outside punch), stores about 289 J; the
               player's "assuming they don't move" no longer holds. Owzek asked at 3.8 s.
+              Owzek at 3.8 s: plant and brake on landing at 3.9 s (they said 110 J; the
+              real cost is about 130 J), forearm on belly, then a 100 J kick at the
+              standing shin, "This is the first one." Waiting on the player's 3.8 s move.
+    - topic:
+          prompt: Is the viewer updated?
+          prompt_time: '2026-12-24T15:00:00Z'
+          response: >
+              Not yet: 3.6-3.8 s isn't in the registry. A subagent is recording both hops
+              and pausing at 3.8 s; the viewer will be updated after.
 
 how_graph_audits:
     - parent: domain_model
