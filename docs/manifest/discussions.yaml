@@ -3176,6 +3176,23 @@ cairn_playtest:
               Use 289 J (all the store has) for the punch, and does a strike that connects
               before full extension deliver only the fist's energy at contact?
           suggestion: Yes to both; the unspent push is lost (no cost to stop the limb).
+          answer: Yes to both; resolve the punch.
+          status: closed
+    - topic:
+          prompt: Resolve the punch.
+          prompt_time: '2026-12-24T15:35:00Z'
+          response: >
+              Contact 3.898 s, gap 0.644 m, fist 10.11 m/s off the shoulder (204 J). Both
+              in the air, so the head isn't braced: target 6 kg, fist 4 kg, mu 2.4, e 0.2
+              (face). Relative speed 13.83 m/s (fist 10.11 + both bodies' 3.72 closing).
+              Damage 220.3 J: Owzek's face 135.6 (1369.05 -> 1233.5), player's fist 84.7
+              (1411.15 -> 1326.4). Impulse 39.8 N s: head snaps back 6.6 m/s; whole bodies
+              0.53 m/s each, still closing at 2.66 m/s. Not yet recorded.
+    - question:
+          value: >
+              Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
+              220 J damage) or only the limb's own speed (10.11 m/s, about 118 J)?
+          suggestion: Include it; the earlier kicks hit near-stationary targets, so precedent doesn't decide it.
           status: open
 
 how_graph_audits:
