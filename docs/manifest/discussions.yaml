@@ -3407,6 +3407,25 @@ cairn_playtest:
               "Tha-" (cut at 4.2); 4.2 "The first is paid." -> "Th-"; 4.35 "Th-"; 4.487
               line only half a syllable by 4.6 ("Th-", rows 15/16 say "The sec-", fix at
               the next recording). The 1.6 s line was never spoken.
+    - topic:
+          prompt: >
+              At 4.6 s: move back as fast as possible until at least 2 m apart, then make
+              a time-out T with my hands (right on left) and say "pause"; keep moving back
+              fast until 6 m, then put everything into braking.
+          prompt_time: '2026-12-24T18:15:00Z'
+          response: >
+              Owzek asked for their 4.6 s choice. Whole store backward each hop (if Owzek
+              stays put): 1.97 m/s at 4.6, speeding up each landing; 2 m reached at 5.154
+              s (mid-hop, speed 3.7 m/s), 6 m at 6.065 s at 5.15 m/s. Braking only at
+              landings, keeping enough to hop: stops at 7.6 s, 11.2 m apart. "Pause" is 2
+              syllables, about 0.44 s.
+    - question:
+          value: >
+              How many joules for the time-out T (two arms up into a T)? And keep
+              "brake at 6 m" even though it overshoots to about 11 m, or start braking
+              earlier to stop near 6 m?
+          suggestion: 10 J for the T; start braking at about 3.4 m apart to stop near 6 m.
+          status: open
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
