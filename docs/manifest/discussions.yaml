@@ -3614,6 +3614,16 @@ sparring_council_agenda:
           value: Event sim - is a line stopping an event too (check-in one poll later), like a line starting?
           suggestion: Yes; any start or stop of speech is perceivable and gets a check-in 0.2 s later.
           status: open
+    - topic:
+          prompt: >
+              That's funny. I'll keep waiting. Is this using the advance-simulation tool that
+              comes with story-simulator's event loop?
+          prompt_time: '2026-12-24T23:00:00Z'
+          response: >
+              Yes: the scripts call core.advance_simulation (the MCP tool's function) from
+              Python, as this session has no MCP link. Event 3 recorded (ae120ad). At 32.33
+              all four gods spoke at once (Instes's greeting; the other three: "Instes
+              first"). Recording event 4 with check-ins at 32.53; gods asked separately.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
