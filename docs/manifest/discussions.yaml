@@ -3449,6 +3449,18 @@ cairn_playtest:
               nothing new, 5 J keeping their feet, guards stay, store about 295 J. Next new
               thing to reach Owzek: the T sign (about 5.13 s), seen at their 5.2 s poll;
               5.0 s brings nothing new, so their 4.8 s plan stands until then.
+    - topic:
+          prompt: >
+              Once stopped, pending no changes, I say: "Hi Owzek, all, nice to meet you.
+              Thanks for your patience with this rapidly changing world and with the first
+              time you meet me being right into combat. I'd like to stop and talk for a
+              second. Is that okay? Owzek, if you'd like hit me a couple times to even
+              things out before talking, you can."
+          prompt_time: '2026-12-24T19:25:00Z'
+          response: >
+              Added to the player's standing plan: starts on stopping (about 6.7 s, about
+              7 m apart). About 72 syllables, about 16 s at 4.5 syl/s, so it runs to about
+              22.7 s; Owzek's polls hear it a few words at a time.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
