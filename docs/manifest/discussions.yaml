@@ -3424,7 +3424,7 @@ cairn_playtest:
               How many joules for the time-out T (two arms up into a T)? And keep
               "brake at 6 m" even though it overshoots to about 11 m, or start braking
               earlier to stop near 6 m?
-          suggestion: 10 J for the T; start braking at about 3.4 m apart to stop near 6 m.
+          suggestion: 10 J for the T; switch to braking at the 5.5 s landing (3.3 m apart), stopping at 6.7 s about 7 m apart (or at 5.35 s, 2.7 m, stopping about 5.7 m).
           status: open
     - question:
           value: >
