@@ -3689,6 +3689,15 @@ sparring_council_agenda:
           value: Should the write log store each write's raw yaml or only summaries?
           suggestion: Raw yaml - exact and simple.
           status: open
+    - topic:
+          prompt: >
+              (After Instes finishes) I'll nod and look around to see if anybody else has
+              anything to say.
+          prompt_time: '2026-12-24T23:10:00Z'
+          response: >
+              Event 4 recorded (story-simulator 530bafa). Recording events 5-6 (Instes carries
+              on; offset reactions) to her line end at about 38.11 s. Player's 38.11 choice: nod
+              and look around. Gods asked separately for 38.11. Viewer decisions still open.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
