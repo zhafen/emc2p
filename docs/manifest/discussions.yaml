@@ -3233,7 +3233,16 @@ cairn_playtest:
               the 4.2 s polls; punch releases then from about 0.44 m.
     - question:
           value: Which hand threw the 3.8 s punch? If the right, bringing it back up costs about 10 J; otherwise the guard is free.
-          status: open
+          answer: The right; move it back (10 J). Steps 1-3 approved.
+          status: closed
+    - topic:
+          prompt: The right threw it, so move it back. Approved. And update the viewer.
+          prompt_time: '2026-12-24T16:15:00Z'
+          response: >
+              Subagent recording 3.9-4.2 s (landings, Owzek's brake and kick, the 4.0
+              choices, the player's skid stop at 4.05, the shin hit at about 4.076) and
+              pausing at the 4.2 s polls; viewer to be updated after. With the 10 J guard
+              the player's store after the stop is about 88 J, full at about 4.29 s.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
