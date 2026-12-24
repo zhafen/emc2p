@@ -3704,6 +3704,167 @@ sparring_council_agenda:
               Recording events 7-8: the 38.11 nods, then the player's line (about 185
               syllables, 38.3 to about 79.4 s, heard by all); next check-in for all five at its
               end. The four gods asked separately who designs the conversation space and where.
+    - topic:
+          prompt: >
+              Yes, definitely back on the topics page. And critically, um, try and organize
+              them a little bit. According to related topics. So, multiple questions per
+              related topic.
+          prompt_time: '2026-12-24T23:58:00Z'
+          response: >
+              The 15 open questions came back off the how graph (their how-graph rows
+              removed again) and now sit here in five subtopics of this agenda, two to
+              four questions each: strikes and defence; randomness, timing and power
+              budgets; event-based simulation; the viewer; the write log. Each subtopic
+              names the how-graph node(s) its questions will move to after the council.
+
+sparring_council_strikes_and_defence:
+    - parent: sparring_council_agenda
+    - description: >
+          Strikes and defence: one attack type, how a defender blocks, parries or
+          dodges, how a hit's damage is shared, and when a fighter's halt rule stops a
+          planned strike (raised in the cairn bout, where at the 2.2 s poll Owzek
+          raised his guard just before the player's punch). Questions go later to
+          how-graph node story_sim_combat_rules_drafts.
+    - question:
+          value: Simplify punching and kicking to a single "attack"?
+          suggestion: >
+              Yes: one attack with the limb as a parameter (limb mass, stroke length,
+              base reach, striking surface). Punch and kick become presets, so the same
+              timing/reach/contact maths covers elbows, knees and headbutts.
+          status: open
+    - question:
+          value: How should blocking, parrying and dodging work? Is there a simple framework?
+          suggestion: >
+              One rule: before the strike's contact time the defender spends energy to
+              move something into or out of its path. Block: a braced part takes the hit
+              (whole-body mass, that part's e). Parry: a moving part meets the limb
+              (boosted e, limb mass only, deflects it). Dodge: the target leaves the
+              reach path. Whether it works is just whether it arrives in time.
+          status: open
+    - question:
+          value: Damage is split too evenly between attacker and defender; how to fix it?
+          suggestion: >
+              Stop splitting by (1-e) alone. Give the striking surface a small fixed
+              share (e.g. 20%, less for a conditioned fist or shin) and the target the
+              rest, reduced when the target is braced or the contact is a parry.
+          status: open
+    - question:
+          value: >
+              At the 2.2 s poll, does the player's halt rule count Owzek's raised
+              guard as aggressive, or does the player go on to punch at 2.25 s?
+          answer: >
+              Answered for this scenario (the player saw the guard and switched to
+              a kick at Owzek's legs), but not in general.
+          status: open
+
+sparring_council_randomness_and_power:
+    - parent: sparring_council_agenda
+    - description: >
+          Randomness, timing and power budgets: whether outcomes and reaction times
+          carry a small random spread, and how much energy a fighter can spend per
+          poll. Questions go later to how-graph nodes story_sim_combat_rules_drafts
+          (probability, reaction spread) and story_sim_jump_power (energy budgets).
+    - question:
+          value: Should combat include probability, for inherent randomness?
+          suggestion: >
+              Yes, but small and explicit: a spread on execution (aim point, timing, energy
+              actually delivered, e.g. a few percent), rolled and recorded at resolution,
+              while intentions and the physics stay deterministic. Use the likelihood type
+              where it fits.
+          status: open
+    - question:
+          value: Make per-person reaction-time spread a standing rule (with the combat probability item)?
+          suggestion: >
+              Yes: each reaction time is 0.2 s plus a small random draw, rolled per event and
+              recorded, so simultaneous starts become rare and the quickest speaker wins the
+              floor.
+          status: open
+    - question:
+          value: How are we feeling about the energy and power budgets (900 W, 300 J store, 1500 J binding)?
+          suggestion: >
+              The store refills in a third of a second, so nearly every poll starts full
+              and choices across polls matter little. Consider lower power (about 450 W)
+              or a larger store with slower refill; keep binding as the long-run limit.
+          status: open
+
+sparring_council_event_simulation:
+    - parent: sparring_council_agenda
+    - description: >
+          Event-based simulation: scheduling happenings (landings, line starts and
+          ends, a strike's contact) and waking each participant only when something
+          they perceive changes, instead of polling everyone every 0.2 s. Questions go
+          later to how-graph nodes story_sim_event_driven_simulation and
+          story_sim_core_event_handling.
+    - question:
+          value: >
+              Turn on the event-based simulation? What would one of the previous turns
+              have looked like with it?
+          suggestion: >
+              Yes for stretches like this: schedule events (landings, line ends, a strike's
+              contact) and wake each fighter only when something they can perceive
+              changes, instead of a check-in every 0.2 s. The 4.6-5.2 s retreat would have
+              been about four events (launch, T at 5.12, Owzek seeing it at the next poll,
+              the stop) rather than six full polls each. Have a subagent replay one turn
+              that way for the council.
+          status: open
+    - question:
+          value: Event sim - is a line stopping an event too (check-in one poll later), like a line starting?
+          suggestion: Yes; any start or stop of speech is perceivable and gets a check-in 0.2 s later.
+          status: open
+
+sparring_council_viewer:
+    - parent: sparring_council_agenda
+    - description: >
+          The world viewer: what replaces the bout's custom artifact viewer, where its
+          server lives, and how the user sees it from this container. Questions go
+          later to how-graph node story_sim_world_viewer.
+    - question:
+          value: Is now the time to switch to a better long-term viewer, not just a temporary custom artifact?
+          suggestion: >
+              Soon, not mid-bout: first list what the bout viewer had to grow (slider over
+              long ranges, energy bars, rings, gap line, speech), then pick a viewer that
+              reads the registry export directly, so the council sees requirements first.
+          status: open
+    - question:
+          value: Where should the viewer server live?
+          suggestion: story-simulator (story_simulator/viewer/), later generalised if needed.
+          status: open
+    - question:
+          value: How does the user see the viewer server, given this container's localhost isn't reachable?
+          suggestion: A static snapshot of the same page, as its own artifact rebuilt after each turn.
+          status: open
+
+sparring_council_write_log:
+    - parent: sparring_council_agenda
+    - description: >
+          The write log: a record of each registry write with its context (event,
+          resolve/plan step), so the viewer can show what changed when. Questions go
+          later to how-graph nodes emc2p_session_write_support (where it lives, what it
+          stores) and story_sim_illacc_history (existing illacc data).
+    - question:
+          value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
+          suggestion: In emc2p, generic, with a story-simulator context hook.
+          status: open
+    - question:
+          value: Should the write log store each write's raw yaml or only summaries?
+          suggestion: Raw yaml - exact and simple.
+          status: open
+    - question:
+          value: For existing illacc data, accept best-effort grouping by world time with an unplaced bucket?
+          suggestion: Yes; exact attribution starts once the log exists.
+          status: open
+    - topic:
+          prompt: >
+              (At the end of the player's line, about 79.4 s) I will wait and see what they respond with.
+          prompt_time: '2026-12-24T23:58:30Z'
+          response: >
+              Revealed the gods' 79.4 s choices. All four speak at once to volunteer. Owzek offers
+              slates on the commons-facing wall of their hall, moved to its shelves when answered.
+              Instes offers a frame of pale beams on the reading ground by her salvage yard. Anhes
+              offers floating tablets over the commons table, tied by threads of light. Dolris
+              offers tablets with value tags in the commons, by the table, and asks who will build
+              it with her. Anhes means to stop after his first sentence if anyone else starts.
+              Next check-ins are 0.2 s after the onset. To be recorded after events 7-8.
 how_graph_audits:
     - parent: domain_model
     - description: >
