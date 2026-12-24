@@ -3115,6 +3115,20 @@ cairn_playtest:
               with the same time (or keep component_index increasing across updates)?
           status: open
 
+    - topic:
+          prompt: At 3.6 s I take a hop (step) forward with half my energy cap on the movement.
+          prompt_time: '2026-12-24T04:40:00Z'
+          response: >
+              Proposed: 150 J at launch (20.3 J up, 129.7 J forward, 1.86 m/s), lands 3.75 s
+              0.28 m on (gap 1.47 m, outside kick range); as a step, it brakes on landing
+              (20.3 J landing + 129.7 J brake), store 135 J at 3.75 s. Owzek asked in
+              parallel for their simultaneous 3.6 s choice.
+    - question:
+          value: >
+              Does the step stop on landing (brake 130 J from the store, not from the 150 J),
+              or carry on, or should the 150 J cover launch and brake together?
+          status: open
+
 how_graph_audits:
     - parent: domain_model
     - description: >
