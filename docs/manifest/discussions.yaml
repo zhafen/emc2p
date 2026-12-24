@@ -3191,6 +3191,14 @@ cairn_playtest:
               Closing speed confirmed; subagent recording the punch (collision rows at
               3.898 s, bindings, velocities). Next step: the 3.9 s landing; Owzek's
               planned brake now costs about 66 J (1.33 m/s), not 130 J.
+    - topic:
+          prompt: Can I choose at 3.9 s? Isn't it between poll times?
+          prompt_time: '2026-12-24T15:50:00Z'
+          response: >
+              Right: 3.9 s is between polls (3.8, 4.0), so I shouldn't have asked. The
+              landing follows the standing intent from the 3.6 s choice: keep moving
+              (hop on, 20.3 J, no brake). Owzek likewise follows their 3.8 s plan
+              (plant, brake, 100 J shin kick). Next choice for either side: the 4.0 s polls.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
