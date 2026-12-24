@@ -3047,6 +3047,9 @@ cairn_playtest:
               Added to the same subagent's viewer work: per fighter, radius from the
               current store, t_air 0.15 s, 20.3 J up, rest forward from rest (full store:
               2.73 m/s, 0.41 m in 0.15 s); hidden under 20.3 J.
+              Done (story-simulator 09444b2 collision component + 4 rows, 7c62f38 bursts,
+              flashes and slider hit marks, fd7579c reach ring); viewer updated. Burst
+              area scales with energy, flash 0.15 + 0.75 min(1, damage/112), 0.22 s window.
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
