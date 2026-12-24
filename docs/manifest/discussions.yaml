@@ -3154,6 +3154,14 @@ cairn_playtest:
               Done (story-simulator d2ea7d4): both hops recorded, paused at 3.8 s
               (player_check_in_12 / owzek_check_in_12); gap 1.008 m, stores 289.4 J.
               Viewer updated.
+    - topic:
+          prompt: How long does a punch take vs a kick?
+          prompt_time: '2026-12-24T15:10:00Z'
+          response: >
+              Strike rule (4 kg limb, T = 2D/sqrt(E/2); punch 0.7 m, kick 1.0 m): punch
+              is always 0.7x a kick. 50 J 0.28/0.40 s, 100 J 0.20/0.28 s, 150 J
+              0.16/0.23 s, 200 J 0.14/0.20 s. Closing at 3.7 m/s in the air, the gap
+              reaches punch range (0.85 m) at about 3.84 s.
 
 how_graph_audits:
     - parent: domain_model
