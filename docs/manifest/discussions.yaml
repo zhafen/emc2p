@@ -3324,7 +3324,10 @@ cairn_playtest:
               deflection (the hand's downward sweep pushes the foot off line, which
               needs a new rule)?
           suggestion: Block, under the existing rules.
-          status: open
+          answer: >
+              For parries boost the coefficient of restitution by some factor (my
+              discretion): e_parry = min(0.9, 1.5 e), forearm 0.5 -> 0.75.
+          status: closed
     - topic:
           prompt: Clone the repository zhafen/stories into this session.
           prompt_time: '2026-12-24T17:20:00Z'
@@ -3333,6 +3336,18 @@ cairn_playtest:
               (notebooks and spreadsheets on creatures, magic archetypes and spells,
               events, stories; a small magic/physics Python module) and our_world;
               89 files. Asked what to do with it.
+    - topic:
+          prompt: >
+              Have a subagent extract the Allsides data into the illacc world dir as EC
+              yaml, source tables only, nothing character specific. For parries boost the
+              coefficient of restitution by some factor.
+          prompt_time: '2026-12-24T17:25:00Z'
+          response: >
+              Subagent extracting the Allsides tables (creatures, archetypes, spells,
+              events) into data/illacc/allsides/ as EC yaml. Parry rule: e x1.5, capped
+              at 0.9; parry arm 1.25 kg. Parry block: e 0.75, damage 39.2 J (19.6 each:
+              player forearm, Owzek foot), player pushed back 0.61 m/s, stopped for
+              13.9 J. Subagent recording 4.4-4.6 s and adding the rule to rules.md.
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
