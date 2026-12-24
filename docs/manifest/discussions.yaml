@@ -3589,6 +3589,14 @@ sparring_council_agenda:
           suggestion: A check-in for everyone about 0.25 s after any speech onset they didn't expect.
           answer: Use the poll time (0.2 s); someone starting to speak counts as an event.
           status: closed
+    - topic:
+          prompt: Use the poll time; someone starting to speak counts as an event.
+          prompt_time: '2026-12-24T21:30:00Z'
+          response: >
+              Event 1 recorded (story-simulator 94f080f; Dolris's line ends 31.9335);
+              viewer updated. Recording event 2 (nod; Owzek and Instes start together) with
+              the next check-in for all five at 32.1336, one poll after the onset; the gods
+              asked separately what they do on hearing the clash.
     - question:
           value: >
               Turn on the event-based simulation? What would one of the previous turns
