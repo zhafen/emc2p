@@ -546,6 +546,14 @@ emc2p_session_write_support:
     - description: Preview before a write and export after it.
     - how: How is a write shown before landing and copied to disk after?
     - how_parent: mcp_server.RegistrarSessions
+    - question:
+          value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
+          suggestion: In emc2p, generic, with a story-simulator context hook.
+          status: open
+    - question:
+          value: Should the write log store each write's raw yaml or only summaries?
+          suggestion: Raw yaml - exact and simple.
+          status: open
 
 emc2p_similarity_math:
     - description: Cosine similarity between embeddings, singly and pairwise.
