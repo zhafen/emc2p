@@ -3508,6 +3508,19 @@ sparring_council_agenda:
               New topic; the four starting questions recorded below with draft
               suggestions. More to come when the user returns. The bout stays paused
               (fast-forward to the end of the statement resumed after the usage limit).
+    - topic:
+          prompt: The subagent is making a bunch of sleep calls. What's going on?
+          prompt_time: '2026-12-24T20:25:00Z'
+          response: >
+              It is waiting on its background recording script: every 0.2 s poll from
+              5.2 to 22.6 s is a full engine round (about 87 check-ins each), about 45 s
+              apiece; at check-in 43 of 105 after 11 min, about 45 min left. Its braking
+              stops the player at 6.4 s. Offered to stop and redo it coarsely (one
+              check-in per sentence).
+    - question:
+          value: Let the per-poll fast-forward finish (about 45 min), or stop it and record 5.2-22.6 s coarsely?
+          suggestion: Let it finish; the result is correct and keeps the every-poll precedent.
+          status: open
     - question:
           value: Simplify punching and kicking to a single "attack"?
           suggestion: >
