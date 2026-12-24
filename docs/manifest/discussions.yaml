@@ -3866,6 +3866,7 @@ sparring_council_write_log:
               it with her. Anhes means to stop after his first sentence if anyone else starts.
               Next check-ins are 0.2 s after the onset. To be recorded after events 7-8.
 event_sim_audit:
+    - parent: cairn_playtest
     - topic:
           prompt: >
               New topic. Is auditing the event-based simulation to ensure that it's being used
