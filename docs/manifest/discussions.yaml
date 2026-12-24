@@ -3469,6 +3469,14 @@ cairn_playtest:
               nothing, stays put (5 J feet), lowers the face hand to chin height (5 J) so
               the player sees they've heard; forearm stays; debts 2-4 still owed but
               willing to talk. Store about 290.
+    - topic:
+          prompt: If they'll hear what I'm saying, advance quickly until the end of my statement.
+          prompt_time: '2026-12-24T19:25:00Z'
+          response: >
+              Will fast-forward once 4.8-5.2 is recorded: "pause" ends about 5.57, braking
+              from the 5.5 landing to a stop about 7 m apart at about 6.7, the statement
+              about 6.7-22.7 s, Owzek standing and listening (their standing plan: answer
+              once the player has finished); then ask Owzek for their answer.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
