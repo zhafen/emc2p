@@ -3393,6 +3393,14 @@ cairn_playtest:
               start_world(session, "data/allsides"), or use it as scenario_dir to keep
               it pristine). Illacc gained 44 magic entities (25 archetypes, 11 spells, 8
               reference values), allsides_ keys kept; only additions, bout untouched.
+    - topic:
+          prompt: Cut-off is post-hoc, but for now yes. Where were we with the fight?
+          prompt_time: '2026-12-24T17:30:00Z'
+          response: >
+              Subagent correcting Owzek's recorded lines to the fragments heard (and a
+              provisional speech rule in rules.md). Fight at the 4.6 s polls: both at rest
+              0.52 m apart; player store 166, binding 1238; Owzek store 264, binding 1112,
+              kick spent, mid "The sec-". Asked the player for their 4.6 s move.
     - question:
           value: >
               Does each new line cut off the unfinished one (fragments above), or do lines
@@ -3400,7 +3408,8 @@ cairn_playtest:
               unsaid)? Then correct the recorded outcome texts and tell Owzek at the next
               check-in what was actually heard.
           suggestion: Each new line cuts off the last; correct the records and tell Owzek.
-          status: open
+          answer: Whether to cut off is post-hoc, but for now yes.
+          status: closed
     - question:
           value: >
               Does the strike's contact speed include the bodies' closing speed (13.83 m/s,
