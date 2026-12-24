@@ -3062,6 +3062,8 @@ cairn_playtest:
               (punch); centre line labelled with distance and time to reach kick range
               under the whole-store-forward hop model (900 W, 0.15 s hops, from the
               current store and speed), in s and 0.2 s polls.
+              Done (story-simulator 163d992); viewer updated. At bout 3.6: "1.75 m ·
+              0.24 s (1.2 polls) to kick range" (hand-checked).
 
     - topic:
           prompt: At 3.0 s I brake to a stop and let my store refill.
