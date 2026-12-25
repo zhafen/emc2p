@@ -4814,7 +4814,8 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "2.2 s guard: Owzek said the guard was defence, so the player punches at 2.25 s; the recorded bout has the player switch to a kick. Leave the record as is?"
-          status: open
+          answer: Leave the record as is (the player switched to a kick).
+          status: answered
     - topic:
           prompt: >
               "Did I hear right that we were doing a general guard against what seemed like a
@@ -4943,6 +4944,13 @@ sparring_council_agenda:
           response: >
               Recorded. Last discrepancy: Owzek said the 2.2 s guard was defence, so the player
               punches at 2.25 s; the record has a kick.
+    - topic:
+          prompt: '(Discrepancy 9, via a comment on Commons) "Leave as is."'
+          prompt_time: '2026-12-25T17:02:17Z'
+          response: >
+              Recorded. All nine pantheon discrepancies are resolved; the one change from them is
+              that each attack's description names its kind (punch, kick, etc.). The one old
+              turn replay was also agreed.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
