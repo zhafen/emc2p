@@ -4853,14 +4853,14 @@ advance_sim_speed:
         value: Speed up recording with an advance_until(condition) helper plus one long-lived recorder agent per scene, consulting agents only at real decision points?
         suggestion: Yes; build advance_until in story_simulator core (deterministic walks/builds/folded waits) and keep one recorder agent alive per scene via follow-up messages.
         answer: >
-              One dedicated recorder subagent that lives for the whole scene and gets follow-up
-              messages, never a fresh helper per turn. It records only through
-              advance_simulation. The advance_until helper is split off as its own question.
-          status: answered
-    - question:
-          value: Add an advance_until(condition) helper on top of advance_simulation?
-          suggestion: >
-              Yes, once code-side check-in scheduling lands: it loops advance_simulation until
-              a named condition (an arrival, a reply, a time) and asks agents only at real
-              decision points.
-          status: open
+            One dedicated recorder subagent that lives for the whole scene and gets follow-up
+            messages, never a fresh helper per turn. It records only through
+            advance_simulation. The advance_until helper is split off as its own question.
+        status: answered
+-   question:
+        value: Add an advance_until(condition) helper on top of advance_simulation?
+        suggestion: >
+            Yes, once code-side check-in scheduling lands: it loops advance_simulation until
+            a named condition (an arrival, a reply, a time) and asks agents only at real
+            decision points.
+        status: open
