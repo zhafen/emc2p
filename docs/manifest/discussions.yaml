@@ -3399,6 +3399,27 @@ event_simulation:
               advance_until, answering each pause with what originally happened. It compares
               event order, drawn check-in times and rows, then writes
               playtests/replay_d4/record.md. The live save is untouched.
+    - topic:
+          prompt: (Old turn replay finished.)
+          prompt_time: '2026-12-25T21:25:00Z'
+          response: >
+              Replayed bout 2.2-2.4 s on a scratch copy (Owzek holds, the player switches to the
+              kick, then the shin-raise defence); record in story-simulator
+              playtests/replay_d4/record.md (6fd7bbf). Event order, physics and outcomes
+              matched. All 8 pauses still needed hand answers. The sampled check-in times split
+              the old shared 3.4 s poll into 3.3862 (Owzek) and 3.4004 (player), so the order
+              flips and the original "simultaneous" texts no longer fit. Two bugs: emc2p builtins
+              type description.time as int, so every description time is truncated (in the live
+              save too); and until_time=3.4 misses an event ending at 3.4000000000000004
+              (float error). Friction: the exchange took a second call; continue: can't keep two
+              characters polling in step and drops the bout link and rich description; plan
+              answers aren't stored; the rewind was guessed from text.
+    - question:
+          value: Fix the two replay bugs now (description.time typed as a float, and a float tolerance in until_time)?
+          suggestion: >
+              Yes. The description.time fix is in emc2p builtins and needs a pin bump. Existing
+              truncated times can't be recovered, except from event rows.
+          status: open
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
