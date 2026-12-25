@@ -4409,6 +4409,19 @@ commons_page:
               viewer, write_log, workflow, commons_page, how_graph, llm_research. All 383 rows
               moved unchanged (303 topics, 80 questions); 25 old containers removed. The tree
               builder now treats a parentless entity with topic rows as a root.
+    - topic:
+          prompt: >
+              "Add to the conversation topics in the Commons a state component that changes the
+              color of the topic depending on its state, to keep track of topics ready to be
+              closed out. Mark those as done, using the same consistent state components we've
+              used before. Then I'll review them and close them out."
+          prompt_time: '2026-12-25T21:51:00Z'
+          response: >
+              A subagent is adding topic_state to emc2p builtins, using iacs execution_state's
+              vocabulary (as story-simulator's event_state does) plus one extension, closed.
+              complete means ready to close and awaiting your review; closed means you closed
+              it. Each subject gets a state, and the viewer colours ready-to-close topics green
+              with a pill, closed ones grey and interrupted ones amber.
 how_graph:
     - description: 'The how graph: its audits, the agents-of-glass tree and placing open questions on it.'
     - question:
