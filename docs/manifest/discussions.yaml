@@ -4887,7 +4887,8 @@ sparring_council_agenda:
               Yes for the cheap ones: report resolve/plan and the drawn times in the result,
               auto-create the next check-in on "continue", and drop the empty event row.
               Perception and round trips come later.
-          answer: Yes: fix resolve/plan in the result, auto-create the next check-in on continue, report drawn times, and drop the empty event row now.
+          answer: >
+              Yes. Fix resolve/plan in the result, auto-create the next check-in on continue, report drawn times, and drop the empty event row now.
           status: answered
     - question:
           value: What random_seed should the live illacc save use?
