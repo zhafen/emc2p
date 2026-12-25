@@ -4191,6 +4191,18 @@ workflow:
               bookmarks stay on the how-tree page. story-simulator's pin is bumped (261b7ff). Full
               suite: 667 passed, 1 failed (the known audit failure on test_export_tie_order.py).
 
+    - topic:
+          prompt: >
+              "We need to focus, probably as a priority, on getting alternate models hooked up to
+              the Pantheon, because I'm burning through my Claude credits like this."
+          prompt_time: '2026-12-25T21:32:00Z'
+          response: >
+              Top priority now. story-simulator already has a LiteLLM keyed_subagent responder
+              that defaults to deepseek/deepseek-chat, and DEEPSEEK_API_KEY is set. A subagent is
+              adding (or checking for) a character mode, so each god's plan step is answered by
+              DeepSeek from the god's registry persona and perception, with read-only access. It
+              tests this with mocks and one live smoke call on a scratch save. The scene
+              recorder will use it for the gods instead of Claude subagents.
 commons_page:
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
