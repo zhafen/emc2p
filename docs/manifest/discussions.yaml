@@ -1384,6 +1384,16 @@ relere_playthrough:
               questions below). The damage split, the unplaced bucket and the long-term viewer
               all agree.
 
+    - topic:
+          prompt: '"I think then we''re good to go back to the world. And I would like to say the following: Thanks for your patience."'
+          prompt_time: '2026-12-25T21:28:00Z'
+          response: >
+              Back in the commons. A dedicated recorder subagent for this scene will record the
+              line as a speech row at player_check_in_54 (world 264.1747), using
+              advance_simulation only. It then advances to the first point where a god must
+              choose, and stops there for the gods' own answers. It first waits for the three
+              agents now writing the live save (the description.time fix, the speech component,
+              the materials).
 sparring_bout:
     - description: The player's sparring bout with Owzek, move by move.
     - topic:
