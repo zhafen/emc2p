@@ -4888,7 +4888,7 @@ sparring_council_agenda:
               auto-create the next check-in on "continue", and drop the empty event row.
               Perception and round trips come later.
           answer: >
-              Yes. Fix resolve/plan in the result, auto-create the next check-in on continue, and report drawn times now. Leave the extra empty event row for now (dropped from scope).
+              Yes. Fix resolve/plan in the result, auto-create the next check-in on continue, and report drawn times now. Leave the extra empty event row unless there's a super simple fix.
           status: answered
     - question:
           value: What random_seed should the live illacc save use?
@@ -4906,6 +4906,10 @@ sparring_council_agenda:
           prompt: '"Extra empty rows is probably fine for now. Leave it."'
           prompt_time: '2026-12-25T17:00:00Z'
           response: Fix 4 was dropped from the subagent's scope; fixes 1-3 and the seed continue.
+    - topic:
+          prompt: '"Unless there''s a super simple fix for the event row."'
+          prompt_time: '2026-12-25T17:01:00Z'
+          response: The subagent fixes the empty event row only if it's trivially simple; otherwise it reports why not.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
