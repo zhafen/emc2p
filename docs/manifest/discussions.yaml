@@ -4585,6 +4585,19 @@ llm_research:
               PixelLab / Retro Diffusion for pixel art; "no mouth" only via references,
               the no_mouth tag, or a LoRA, not negative prompts.
 
+    - topic:
+          prompt: '"Remind me the findings of what other LLMs look promising for behaving in different ways, following characters."'
+          prompt_time: '2026-12-25T21:33:00Z'
+          response: >
+              From story-simulator docs/research/llm_acting_and_image_models.md (2026-12-23,
+              aggregator numbers only). Non-Claude options: GPT-6 Astra and Kimi K3.1 Pro top
+              EQ-Bench creative writing; DeepSeek V4.1 Flash (very cheap, about $0.30/$1.20 per M)
+              and GLM-5.2 lead role-play usage on OpenRouter; Gemma 4 31B and its fine-tunes for
+              local use. Techniques: re-send each god's persona card every turn (personas drift
+              to the default assistant), one call per god (one model voicing all collapses into
+              one voice), spell out temperament and speech, and retrieve registry memory per
+              turn. Mixing vendors per god keeps voices distinct. Only api.deepseek.com is
+              reachable from here today; others would need a host allowed and a key.
 # Component types for rated candidates (name_candidates below).
 pro:
     - description: A point in a candidate's favor, under one rating guideline.
