@@ -3538,7 +3538,11 @@ sparring_council_strikes_and_defence:
               Stop splitting by (1-e) alone. Give the striking surface a small fixed
               share (e.g. 20%, less for a conditioned fist or shin) and the target the
               rest, reduced when the target is braced or the contact is a parry.
-          status: open
+          answer: >
+              Largely deferred: weapons and magic abilities will partly fix it. For now, when
+              there's a chance, apply a pantheon suggestion: Owzek and Dolris both said to weigh
+              the damage toward the one struck, so the attacker pays less than the defender.
+          status: answered
     - question:
           value: >
               At the 2.2 s poll, does the player's halt rule count Owzek's raised
@@ -4449,6 +4453,15 @@ sparring_council_agenda:
           response: >
               Added to the defence answer. The randomness question stays open, since this covers
               defence success only. Next: damage split between attacker and defender.
+    - topic:
+          prompt: >
+              (Open questions) Damage split: "partially fixed when we start using weapons and
+              magic abilities ... take one of the suggestions from [the] pantheon when we get a
+              chance and apply that."
+          prompt_time: '2026-12-25T15:17:00Z'
+          response: >
+              Owzek and Dolris both said to weigh damage toward the defender, so that is the
+              suggestion to apply. Next: the 2.2 s halt-rule question.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
