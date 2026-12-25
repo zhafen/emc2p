@@ -4026,6 +4026,15 @@ sparring_council_agenda:
               place in the south, as a clock face: Anhes at 12 (north), Dolris at 3 (east), Instes
               at 9 (west), and Owzek nearest the player, near 6. So next clockwise is Instes.
               Proposed line: "Instes, you're next." The gods were asked separately for 124.16 s.
+    - topic:
+          prompt: >
+              (Recording) 80.22 s through the end of Owzek's offer.
+          prompt_time: '2026-12-25T03:25:00Z'
+          response: >
+              Recorded events 13-16 (story-simulator 5f06bfb). Owzek's offer is 91 syllables,
+              103.494 to 123.7162 s, paused there with all five pending. No secret numbers in the
+              registry. The gods were asked for 123.72 s under the new instant text chat. The
+              player's message is "Instes, you're next." (clockwise from the player's view).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
