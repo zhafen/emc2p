@@ -4265,6 +4265,19 @@ sparring_council_agenda:
               unchanged exports, and writes a freshness stamp. A failed rebuild only logs a
               warning. The orchestrator updates the Relere viewer from it each turn. Caveat: it
               hooks emc2p's private _export_registry, so an emc2p change could break it.
+    - topic:
+          prompt: >
+              (Recorded) Planting, slate wall and both returns, story-simulator e256b03.
+          prompt_time: '2026-12-25T05:55:00Z'
+          response: >
+              how_tree finished at t 163.83 at (0, -1), south of the table, crown over the table
+              and the weighing stone. council_slate_wall finished at 166.67 on the hall's east
+              face. Dolris was back at 193.93 and Owzek at 202.11, under the 280.5 s cap. Their
+              return messages reached only the player and each other at 20 m, so Instes never got
+              "the pruning is yours now". Dolris's straight route crossed Anhes's room, ducking
+              his thread. The viewer now draws entities inside places (the tree and the wall).
+              Paused at 202.1095; the player's naming message goes out there, and Owzek and Dolris
+              were asked for names.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
