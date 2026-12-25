@@ -3879,6 +3879,18 @@ sparring_council_agenda:
               all four still begin. The player said let's see what happens: record
               staggered starts, each god then checks in on hearing each other god's start
               (onset plus own reaction time). The player waits about 1 s.
+    - topic:
+          prompt: >
+              The audit should be a topic for discussion, not done now. On the staggering: let's
+              wait and see how they respond with their second chance, and if they're still messed
+              up, go from there.
+          prompt_time: '2026-12-25T00:02:00Z'
+          response: >
+              Audit run stopped; kept as a discussion topic. Events 7-8 recorded (story-simulator
+              200a7b8); the player's line is 184 syllables, ending 79.2005 s. Staggered starts:
+              Owzek 79.3915, Dolris 79.3995, Instes 79.4015, Anhes 79.4395. Second chances, each
+              on first hearing another start: Owzek and Dolris at 79.5905, Instes at 79.5925,
+              Anhes at 79.6305. The gods have been asked separately.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
