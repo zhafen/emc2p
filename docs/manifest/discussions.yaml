@@ -4245,6 +4245,16 @@ sparring_council_agenda:
               each registry export in the event loop rebuilds the viewer HTML (all tabs) and marks
               it fresh, and the orchestrator updates the artifact from it every turn. The sim
               can't update the artifact itself.
+    - topic:
+          prompt: >
+              Once they're back: "with the topics and how tree set up, owzek and dolris please
+              each designate a name for what you built. Then we'll all walk over to owzek's topics
+              location so we can discuss the topics at hand."
+          prompt_time: '2026-12-25T05:45:00Z'
+          response: >
+              Queued as the player's next text-chat message, sent at the moment both are back
+              (or at the wait cap), to everyone within 20 m. Then Owzek and Dolris will be asked
+              for names.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -4306,3 +4316,26 @@ how_graph_audits:
               option_how narrowed and the four flags dropped. The option_how
               row and its question moved from cairn_playtest to this new
               how_graph_audits topic.
+
+advance_sim_speed:
+-   description: Speeding up advance_simulation for deterministic or predictable events.
+-   parent: cairn_playtest
+-   topic:
+        prompt: >
+            New topic: speeding up advance simulation for deterministic/predictable events.
+            Probably by allowing an agent to run multiple steps at once? Or are we still breaking
+            into too many steps?
+        prompt_time: '2026-12-25T05:45:00Z'
+        response: >
+            The world steps aren't the bottleneck; the overhead per recorder run is. Each fresh
+            subagent re-reads the previous scripts, records, verifies and rebuilds the viewer,
+            taking 5-10 min, even for two text messages. Deterministic stretches such as walks,
+            builds and folded waits already batch into one run (the current run covers about
+            150 s of world time). Proposed: a core helper, advance_until(condition), that plays
+            planned deterministic events, including walks and folded waits, in one call without
+            consulting anyone; one long-lived recorder per scene instead of a fresh agent each
+            turn; and only consult agents at real decision points.
+-   question:
+        value: Speed up recording with an advance_until(condition) helper plus one long-lived recorder agent per scene, consulting agents only at real decision points?
+        suggestion: Yes; build advance_until in story_simulator core (deterministic walks/builds/folded waits) and keep one recorder agent alive per scene via follow-up messages.
+        status: open
