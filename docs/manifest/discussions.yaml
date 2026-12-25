@@ -4396,7 +4396,8 @@ sparring_council_agenda:
               Generic to emc2p, not story-sim: emc2p Atlas (a set of maps of one project: how
               graph, changes, registry, topics, tower). Others: emc2p Compass, emc2p Workbench,
               emc2p Overview.
-          status: open
+          answer: Commons.
+          status: answered
     - topic:
           prompt: >
               (Viewer comments and requests) Restart button and prev/next by event; the gap line
@@ -4695,6 +4696,16 @@ sparring_council_agenda:
           response: >
               Suggested emc2p Atlas (recommended), emc2p Compass, emc2p Workbench, emc2p
               Overview. Council Board was dropped as story-sim specific.
+    - topic:
+          prompt: >
+              (Page name) Not Atlas, Compass, Workbench or Overview. "The objects that we have
+              are a tree, effectively a whiteboard, and then some other random things that change
+              around." Of Clearing, Commons, Studio and Grove: "Commons I like."
+          prompt_time: '2026-12-25T15:36:00Z'
+          response: >
+              The page is renamed Commons: the artifact title, the merge_views title in CLAUDE.md
+              and the orchestrate skill. Next: should an event-sim audit run automatically after
+              each event?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:

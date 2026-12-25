@@ -27,7 +27,7 @@ scratchpad directory.
 
 ## 2. The living artifact
 
-The page is "How Graph & Conversation Topics" (last known URL
+The page is "Commons", formerly "How Graph & Conversation Topics" (last known URL
 https://claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk). If that URL fails, find it
 with the Artifact tool's `list` action by that title. Never create a second one.
 
@@ -73,7 +73,7 @@ once the page is 10 minutes stale, and the user says when typing resumes):
    uv run python apps/entity_graph/build_registry_tree.py $SP/registry.json ../story-simulator/data/illacc
    uv run python apps/infra_tower/build.py $SP/tower.html . ../iacs ../story-simulator --back "Topics=index.html"
    uv run python apps/entity_graph/merge_views.py $SP/topics_page.html \
-     "How Graph & Conversation Topics" "Conversation topics=$SP/topics.json" \
+     "Commons" "Conversation topics=$SP/topics.json" \
      "How graph=$SP/how.json" "Changes=$SP/changes.json" \
      "World registry=$SP/registry.json" "Infrastructure tower=tower.html"
    ```
