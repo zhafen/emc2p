@@ -3647,7 +3647,10 @@ sparring_council_viewer:
               Soon, not mid-bout: first list what the bout viewer had to grow (slider over
               long ranges, energy bars, rings, gap line, speech), then pick a viewer that
               reads the registry export directly, so the council sees requirements first.
-          status: open
+          answer: >
+              Deprecated, so closed: the long-term viewer (the Relere world viewer, with Scene,
+              Chat, Events and Data tabs, rebuilt each turn) is what we've been working on.
+          status: answered
     - question:
           value: Where should the viewer server live?
           suggestion: story-simulator (story_simulator/viewer/), later generalised if needed.
@@ -4601,6 +4604,13 @@ sparring_council_agenda:
               Yes, as the first step of turning event sim on. It also delivers the sampled poll
               times. Wake-on-perception and modelled events come next.
           status: open
+    - topic:
+          prompt: >
+              (Open questions) Long-term viewer: "Now is the time that we've been working on.
+              Question is deprecated, it closes out."
+          prompt_time: '2026-12-25T15:27:00Z'
+          response: >
+              Closed. Next: where should the viewer server live?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
