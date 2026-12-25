@@ -4623,6 +4623,18 @@ sparring_council_agenda:
           response: >
               Recorded as the answer to the code-side scheduling question: everything goes
               through the registry and core, not recorder scripts.
+    - topic:
+          prompt: >
+              "Try using just that advance simulation tool. If we're finding issues with it, now
+              is the time to correct it ... we do need some level of flexibility because there
+              will be issues. But let's try using exclusively it and see what issues we run into."
+          prompt_time: '2026-12-25T15:29:00Z'
+          response: >
+              From now on, scenes run only through advance_simulation (no recorder scripts),
+              and issues are fixed as they come up. A subagent is building code-side check-in
+              scheduling: a seeded U[0.15, 0.25] s duration with the seed in the registry,
+              explicit plan timing still allowed as the flexibility, and a stable tie order. A
+              dry run will list the friction points.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
