@@ -4320,6 +4320,21 @@ sparring_council_agenda:
               start_time/duration and no time field, so the old Log put those rows in Unplaced;
               now they sit in their own event card. How Tree rename recorded (0364e0c). The
               energy-to-character_energy rename (schema, save, DB, code) is running.
+    - topic:
+          prompt: >
+              The old Log is really a data viewer. Build a solid registry data viewer from the
+              same code (not style) as the topics page's World registry tab, put it in a "Data"
+              tab, and keep generating it for the how graph page. Also suggest a name for the How
+              Graph & Conversation Topics page.
+          prompt_time: '2026-12-25T14:12:00Z'
+          response: >
+              A subagent is extracting one shared, unstyled registry viewer (likely in emc2p) used
+              by both the topics page's World registry tab and a new Data tab in the Relere viewer
+              that follows the slider. Name suggestions are in the open question below.
+    - question:
+          value: What should the How Graph & Conversation Topics page be called?
+          suggestion: "Compass (it points at what's open, what changed and how it all hangs together). Others: Overview, Workbench, Council Board, Atlas."
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
