@@ -3590,6 +3590,12 @@ sparring_council_randomness_and_power:
               The store refills in a third of a second, so nearly every poll starts full
               and choices across polls matter little. Consider lower power (about 450 W)
               or a larger store with slower refill; keep binding as the long-run limit.
+          answer: >
+              Damage came too slowly in the combat so far: the bout only got through about a
+              third of the binding energy (health).
+          status: answered
+    - question:
+          value: What should change so combat damage gets through the binding energy faster?
           status: open
 
 sparring_council_event_simulation:
@@ -4501,6 +4507,13 @@ sparring_council_agenda:
               A research subagent is checking where poll times are decided, the agent-call cost
               (likely none if the mean is unchanged), reproducibility and the touch points. Next:
               how are we feeling about the energy and power budgets?
+    - topic:
+          prompt: >
+              (Open questions) Energy budgets: "too slow as far as the amount of damage ... we
+              only got through a third of the health. Binding energy."
+          prompt_time: '2026-12-25T15:21:00Z'
+          response: >
+              Recorded. A follow-up question is open: what should change to speed it up.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
