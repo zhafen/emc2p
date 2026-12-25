@@ -4735,6 +4735,18 @@ sparring_council_agenda:
           response: >
               Recorded. Next: speed up recording with an advance_until helper and one recorder
               per scene?
+    - topic:
+          prompt: >
+              (Report) The How Tree and the Open Slate placed within the Commons.
+          prompt_time: '2026-12-25T15:41:00Z'
+          response: >
+              The parent: relere_commons rows are in the registry, and relere_commons's
+              description was restated at 265.0 (story-simulator dd222eb). But an emc2p export
+              bug drops a lone parent row that isn't the entity's nesting parent, so the save
+              files lack them and a reload would lose them. A subagent is fixing emc2p, bumping
+              the pin and re-exporting. Also: the scheduling agent's new tie-break would change
+              the live resume token (anhes_check_in_28 to player_check_in_54); it has been told
+              to keep the paused scene resuming correctly.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
