@@ -3579,7 +3579,11 @@ sparring_council_randomness_and_power:
               Yes: each reaction time is 0.2 s plus a small random draw, rolled per event and
               recorded, so simultaneous starts become rare and the quickest speaker wins the
               floor.
-          status: open
+          answer: >
+              No standing rule. Instead, look into sampling each character's next poll time
+              from a distribution (a get_next_poll_time function), following the event-based
+              simulation, if it adds no significant agent calculation, complexity or expense.
+          status: answered
     - question:
           value: How are we feeling about the energy and power budgets (900 W, 300 J store, 1500 J binding)?
           suggestion: >
@@ -4486,6 +4490,17 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:19:00Z'
           response: >
               Recorded. Next: should per-person reaction-time spread be a standing rule?
+    - topic:
+          prompt: >
+              (Open questions) Reaction-time spread: "No. Definitely not." Instead: "can we
+              probabilistically sample the poll times each time from a distribution without
+              significantly increasing complexity and expense?" It should follow the event-based
+              simulation. "Have a subagent look into that and we'll keep talking."
+          prompt_time: '2026-12-25T15:20:00Z'
+          response: >
+              A research subagent is checking where poll times are decided, the agent-call cost
+              (likely none if the mean is unchanged), reproducibility and the touch points. Next:
+              how are we feeling about the energy and power budgets?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
