@@ -3753,6 +3753,29 @@ viewer:
               subagents before renaming energy to character_energy and before removing Pisloop.
               Both changes held, so the two backups are now dropped. 538 other save_* schemas
               remain: scratch and test saves from earlier runs.
+    - topic:
+          prompt: >
+              "Go ahead and please fix those bugs. Also, I'm looking at the replay... at about
+              40 seconds, after Instes finishes speaking, a really pretty long gap where just
+              nothing is happening. Can you take a look into that too?"
+          prompt_time: '2026-12-25T21:22:00Z'
+          response: >
+              A subagent is fixing both bugs. The gap, world 39.3 to 80.2 s, isn't silence: it's
+              the player's 184-syllable opening line ("Hello. I'm the player..." up to "deciding
+              its location first"). Every god's check-in spans it, but the viewer's Chat never
+              shows it. The viewer builds Chat by scraping quoted lines out of check-in outcome
+              prose. This line is quoted only in description rows, and only after it ended, so
+              the scraper misses it (the description's time is also truncated to 39.0 by the int
+              bug). Underneath: speech isn't its own registry data. Each line lives only as
+              quotes inside prose.
+    - question:
+          value: Should spoken lines become their own registry component, instead of quotes scraped from prose?
+          suggestion: >
+              Yes. Add a speech component (speaker, start time, text, thread, heard-by), written
+              when the line starts. Backfill it once from the existing quotes, this missing
+              opening line included, and have the viewer read it directly. A stop-gap would be to
+              teach the scraper to read descriptions too.
+          status: open
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
