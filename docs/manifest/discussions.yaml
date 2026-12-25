@@ -4810,7 +4810,8 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Energy budgets: Dolris wanted one ordinary bout's spend measured against the budgets before any number changes; we doubled the store from the bout's outcome. Measure the spend first?"
-          status: open
+          answer: No, don't measure the spend. Keep the 600 J store and see how it plays.
+          status: answered
     - question:
           value: "2.2 s guard: Owzek said the guard was defence, so the player punches at 2.25 s; the recorded bout has the player switch to a kick. Leave the record as is?"
           status: open
@@ -4935,6 +4936,13 @@ sparring_council_agenda:
           response: >
               Recorded. Next: Dolris wanted one bout's spend measured before the budgets
               change.
+    - topic:
+          prompt: >
+              (Discrepancy 8, via a comment on Commons) "No, don't measure the spend."
+          prompt_time: '2026-12-25T17:02:10Z'
+          response: >
+              Recorded. Last discrepancy: Owzek said the 2.2 s guard was defence, so the player
+              punches at 2.25 s; the record has a kick.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
