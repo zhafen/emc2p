@@ -4380,6 +4380,19 @@ sparring_council_agenda:
               Owzek leans against, or wants a fixed written spread. Energy budgets: Dolris wants
               a real bout's spend measured first. Viewer: Anhes and Instes say long-term now. 2.2
               s poll: Owzek says the guard was defence, so the player punches at 2.25 s.
+    - topic:
+          prompt: >
+              (Report) Shared registry data viewer and the world viewer's Data tab.
+          prompt_time: '2026-12-25T14:40:00Z'
+          response: >
+              Shared code is emc2p/entity_graph/data_viewer.js plus registry_view.py (emc2p
+              4b796d3); story-simulator pins it (cd8cd86). The topics World registry tab is
+              unchanged (587 DOM snapshots identical). The viewer gains a Data tab (follows the
+              slider, with a show-all-history toggle), restart, prev/next by event, the gap line
+              to the selection, follow during play, show-all Chat/Events with the slider
+              scrolling, speech bubbles (30 s), and play at 1x/4x/16x world time. The squeezed
+              slider made walks look about 25x too fast. Unrelated: emc2p's how-graph audit
+              flags tests/test_dataflows/test_export_tie_order.py (from b170d94) as unplaced.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
