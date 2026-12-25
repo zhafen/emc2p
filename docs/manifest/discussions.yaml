@@ -3307,6 +3307,17 @@ event_simulation:
           response: >
               Queued: a subagent builds advance_until once the friction-fix agent's commits land.
 
+    - topic:
+          prompt: (advance_simulation friction fixes and seed finished.)
+          prompt_time: '2026-12-25T19:30:00Z'
+          response: >
+              Done (story-simulator c65685a and others). Each paused result now names its step
+              (resolve or plan) and event, and lists any check-ins code drew, with their times.
+              A plan answer can carry "continue: <who>" lines, and the next check-in for each is
+              created automatically. The empty event row was left: the registry only appends
+              rows, so removing it would mean rewriting the event table. random_seed 20261224 is
+              on the live save; the clock is still 264.1747 and the next event is still
+              player_check_in_54. A subagent is now building advance_until.
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
