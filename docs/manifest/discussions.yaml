@@ -4234,6 +4234,17 @@ sparring_council_agenda:
               sparring ground, or until twice the estimate (Owzek: about 23 s walk + 20 s build +
               about 35 s back, so about 78 s; the cap is about 157 s), whichever comes first.
               Owzek and Dolris were asked what they do once they're done; Instes and Anhes wait.
+    - topic:
+          prompt: >
+              (Viewer comments) What's different between Events and Log? Add a method to the sim
+              to update the artifact automatically as part of the event loop, for all tabs.
+          prompt_time: '2026-12-25T05:40:00Z'
+          response: >
+              Events is the story: one card per event, with its status and outcome. Log is the
+              record: the raw registry rows each event wrote. A subagent is adding an opt-in hook:
+              each registry export in the event loop rebuilds the viewer HTML (all tabs) and marks
+              it fresh, and the orchestrator updates the artifact from it every turn. The sim
+              can't update the artifact itself.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
