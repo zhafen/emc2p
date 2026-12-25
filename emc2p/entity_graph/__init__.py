@@ -517,6 +517,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     _attach_components(registry, nodes)
     for n in nodes.values():
         comps = n["components"]
+        _mark_current_state(n)
         desc = comps.get("description")
         if desc:
             n["description"] = desc[-1].get("value")
@@ -526,6 +527,32 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
             last = rows[-1]
             n["question"] = last.get("value") or next((v for v in last.values() if isinstance(v, str)), None)
     return dict(root=root_id, nodes=nodes, child_noun=child_noun)
+
+
+STATE_TYPES = ("topic_state",)
+
+
+def _mark_current_state(node: dict) -> None:
+    """Set `node`'s ``state`` to its latest `STATE_TYPES` row's ``value``, marking older rows ``_past``.
+
+    These types are time_dimension'd on ``time``: the row with the highest
+    ``time`` (rows without one count as earliest, in written order) is the
+    current state, and the rest are history, which the page still lists
+    but doesn't colour the entity by. Rows are sorted oldest first.
+
+    Components
+    ----------
+    - how: How does a topic's card show whether the topic is ready to close?
+    - how_parent: registry_to_tree
+    """
+    for t in STATE_TYPES:
+        rows = node["components"].get(t)
+        if not rows:
+            continue
+        rows.sort(key=lambda r: (r.get("time") is not None, str(r.get("time") or "")))
+        for r in rows[:-1]:
+            r["_past"] = True
+        node["state"] = rows[-1].get("value")
 
 
 _HOW_STOPWORDS = {"a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "by", "is", "it", "py"}

@@ -52,6 +52,16 @@ DEFAULT_STYLES = [
     {"type": "topic", "when": {"response": None}, "tone": "pending", "label": "No response yet"},
     {"type": "solution", "when": {"selected": [False, None]}, "tone": "quiet", "label": "Not selected", "badge": "not selected"},
     {"type": "solution", "when": {"selected": True}, "tone": "good", "label": "✓ Selected", "badge": "✓ selected"},
+    # A topic's state (time_dimension'd, so only its latest row is current; older ones are marked _past).
+    {"type": "topic_state", "order": -60, "labels": {"value": "state"}},
+    {"type": "topic_state", "when": {"value": "complete"}, "tone": "good", "label": "✓ Ready to close",
+     "badge": "ready to close", "hint": "Awaiting review: add a closed row to close it out."},
+    {"type": "topic_state", "when": {"value": "closed"}, "tone": "quiet", "label": "Closed", "badge": "closed"},
+    {"type": "topic_state", "when": {"value": "interrupted"}, "tone": "pending", "label": "Interrupted",
+     "badge": "interrupted"},
+    {"type": "topic_state", "when": {"value": "in progress"}, "label": "In progress"},
+    {"type": "topic_state", "when": {"_past": True}, "tone": None, "badge": None, "hint": None,
+     "label": "Earlier state", "order": -55},
     {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
 ]
 

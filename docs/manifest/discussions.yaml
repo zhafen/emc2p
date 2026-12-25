@@ -17,6 +17,9 @@ file_info:
 # emc2p commit c158cb2 for them.
 
 god_design:
+    - topic_state:
+          value: complete
+          time: '2026-12-25T21:50:00Z'
     - description: 'The four gods themselves: personas, personalities, demographics, appearance, sprites and their rooms.'
     - topic:
           prompt: >
@@ -479,6 +482,9 @@ god_design:
               Relere viewer's card shows all four views (790161e).
 
 naming:
+    - topic_state:
+          value: complete
+          time: '2026-12-25T21:50:00Z'
     - description: Drawing, rating and settling names for the gods, the world (Illacc) and the gods' home (Relere).
     - topic:
           prompt: >
@@ -680,6 +686,9 @@ naming:
               4. Topctifs -1 (toplant "meeting" + objectifs "objectives").
 
 world_model:
+    - topic_state:
+          value: complete
+          time: '2026-12-25T21:50:00Z'
     - description: 'How world state is modeled and recorded: the domain model, world rules, agentic workflows and imported data.'
     - topic:
           prompt: >
@@ -837,6 +846,9 @@ world_model:
               reworded to point at the record.
 
 relere_playthrough:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'In-world scenes in Relere: the gods'' first turn, the communal layout and Towers, and the sparring-ground council.'
     - topic:
           prompt: >
@@ -1395,6 +1407,9 @@ relere_playthrough:
               agents now writing the live save (the description.time fix, the speech component,
               the materials).
 sparring_bout:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: The player's sparring bout with Owzek, move by move.
     - topic:
           prompt: >
@@ -1942,6 +1957,9 @@ sparring_bout:
           status: closed
 
 combat_rules:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'Combat rules: one attack, defence, damage, restitution per body part, randomness and energy budgets.'
     - question:
           value: Simplify punching and kicking to a single "attack"?
@@ -2405,6 +2423,9 @@ combat_rules:
               rules.md has the spring model, the uniform body e and the table; the parry rule now
               applies to 0.3. design_notes has the future magic reinforcement note.
 movement_physics:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
           prompt: >
@@ -2893,6 +2914,9 @@ movement_physics:
           status: answered
 
 cairn_adventure:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The Cairn playtest: a party of agents playing a published adventure with an open ruleset.'
     - topic:
           prompt: >
@@ -3034,6 +3058,9 @@ cairn_adventure:
               last result; no repeats.
 
 event_simulation:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The event-based simulation: polls and check-ins, proximity chat, advance_simulation/advance_until and its audit.'
     - question:
           value: >
@@ -3522,6 +3549,9 @@ event_simulation:
               (story-simulator 4460da1); the old integer rows stay in history. 14 were skipped:
               10 already exact, and 4 slate-reading ones whose time was never a clock value.
 viewer:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
           value: Is now the time to switch to a better long-term viewer, not just a temporary custom artifact?
@@ -3905,6 +3935,9 @@ viewer:
               offense (store) bottom left, the selected target's bottom right (only the values
               it has; hidden if none). Both follow the timeline.
 write_log:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
           value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
@@ -4011,6 +4044,9 @@ write_log:
               change.
 
 workflow:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'Session workflow: recording turns, subagents, hooks, usage limits and git branches.'
     - topic:
           prompt: Merge the branches directly into main, no PRs.
@@ -4281,6 +4317,9 @@ workflow:
               subagent; the subagents are the bulk, and moving the gods to DeepSeek removes the
               per-god ones.
 commons_page:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
           prompt: >
@@ -4450,6 +4489,9 @@ commons_page:
               topics, with no hook. Its catches: an agent that dies leaves a stale mark, and the
               page only updates on rebuild. A hook can't tell which topic an agent is on.
 how_graph:
+    - topic_state:
+          value: in progress
+          time: '2026-12-25T21:50:00Z'
     - description: 'The how graph: its audits, the agents-of-glass tree and placing open questions on it.'
     - question:
           value: >
@@ -4567,6 +4609,9 @@ how_graph:
               energy and power budgets -> story_sim_jump_power (story-simulator).
 
 llm_research:
+    - topic_state:
+          value: complete
+          time: '2026-12-25T21:50:00Z'
     - description: LLM reasoning, acting models and image generation.
     - topic:
           prompt: >

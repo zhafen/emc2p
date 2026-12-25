@@ -242,3 +242,41 @@ topic:
               description: The response to the prompt, once given. Null until then.
               type: str
               nullable: true
+
+topic_state:
+    - description: >
+          Where a discussion topic stands, so topics ready to be closed out
+          can be told apart from those still being worked on. A
+          time_dimension'd "current value", not an accumulating log: a
+          change of state is a new row with a later ``time``, the one with
+          the highest ``time`` is current, and the earlier rows stay as its
+          history. Uses the same vocabulary as iacs's
+          ``task.execution_state`` and story-simulator's ``event_state``
+          (not started, planned, in progress, interrupted, complete), plus
+          ``closed``: ``complete`` means the topic is ready to close and
+          awaits the user's review, and ``closed`` that the user has
+          reviewed it and closed it out. The topics page colours each
+          topic by its current state and counts those ready to close.
+    - component_type
+    - field:
+          value:
+              description: The topic's state.
+              type: str
+              default: in progress
+              range:
+                  - not started
+                  - planned
+                  - in progress
+                  - interrupted
+                  - complete
+                  - closed
+          time:
+              description: >
+                  When this state was recorded, as an ISO 8601 timestamp
+                  (so later rows sort after earlier ones). Flagged
+                  time_dimension so the row with the highest time is the
+                  topic's current state. Nullable for hand-authored rows
+                  that leave it out.
+              type: str
+              nullable: true
+              time_dimension: true

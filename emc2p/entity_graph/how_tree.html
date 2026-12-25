@@ -324,6 +324,24 @@ button.bmgo:hover { background: var(--accent-soft); }
 #qnav:hover { filter: brightness(1.06); }
 #qnav .qtxt { flex: 1; min-width: 0; }
 #qnav .qgo { font: 600 12px var(--font-mono); white-space: nowrap; }
+/* A topic's state (topic_state, its latest row): ready to close stands out in green, interrupted in amber, closed is muted.
+   The state's badge beside the name says it in words too, so colour is never the only cue. */
+[data-state="complete"] { --s: var(--ok); --s-soft: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+[data-state="interrupted"] { --s: var(--hv); --s-soft: var(--hv-soft); }
+[data-state="closed"] { --s: var(--muted); --s-soft: color-mix(in srgb, var(--line) 35%, var(--surface)); }
+:is(.kid, .step):is([data-state="complete"], [data-state="interrupted"], [data-state="closed"]):not(.added, .removed, .changed) {
+  border-left: 6px solid var(--s); background: linear-gradient(90deg, var(--s-soft), var(--surface) 70%); }
+.step:is([data-state="complete"], [data-state="interrupted"], [data-state="closed"]) .depth { background: var(--s); }
+.kid[data-state="closed"] .name, .step[data-state="closed"] .name { color: var(--muted); }
+.kid[data-state="closed"] .q, .step[data-state="closed"] .q { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.badge[data-state-badge="complete"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+/* Page-level: how many topics are ready to close, and a switch to show only those. */
+#readynav { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 0 10px; padding: 6px 12px; border: 1px solid var(--ok);
+  border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 13px var(--font-body); cursor: pointer; max-width: 100%; }
+#readynav[hidden] { display: none; }
+#readynav b { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--ok); color: var(--surface); font: 600 12px/20px var(--font-mono); text-align: center; }
+#readynav .sub { font-weight: 500; color: var(--muted); }
+#readynav[aria-pressed="true"] { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); box-shadow: inset 0 0 0 1px var(--ok); }
 .tab .tabq { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--q-fill); color: var(--q-on);
   font: 600 11px/18px var(--font-mono); text-align: center; }
 </style>
@@ -333,6 +351,7 @@ button.bmgo:hover { background: var(--accent-soft); }
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <button id="qnav" hidden></button>
+  <button id="readynav" type="button" aria-pressed="false" hidden></button>
   <button id="back" hidden></button>
   <div class="chgbar" id="chgbar" hidden>
     <button id="onlychg" class="pillbtn" aria-pressed="false">Changes only</button>
@@ -365,7 +384,7 @@ const DATA = JSON.parse(document.getElementById('data').textContent);
 // One tree, or several ({views: [{label, tree}]}) behind a view switch.
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
 const PAGES = DATA.pages || [];  // sibling pages (e.g. the infrastructure tower) shown as tabs that open them
-let FILT = new Set(), SHOWN = null, MATCH = null;  // component filter: selected types, nodes kept (matches + their ancestors), matches
+let FILT = new Set(), SHOWN = null, MATCH = null, READY = false;  // READY: show only topics ready to close  // component filter: selected types, nodes kept (matches + their ancestors), matches
 let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, ALL, DIFF = false, onlyChanges = false, hideViewed = false, VKEY, VIEWED = {};
 // The registry data viewer's shared logic and markup (data_viewer.js): component boxes, the filter, the
 // path and cards, search, copying a path. This page adds questions' badges, tests, diffs and bookmarks to it.
@@ -426,12 +445,12 @@ const sum = c => Object.values(c).reduce((t, k) => t + k, 0);
 const say = c => Object.entries(c).map(([w, k]) => plural(k, w)).join(', ');
 const badgesHtml = id => {
   const n = N[id], below = callsBelow(id), more = sum(below), own = (n.badges || []);
-  return own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}">${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
+  return own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}"${b.text === 'ready to close' ? ' data-state-badge="complete"' : ''}>${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
       `${more && !i && b.tone === 'attention' ? `<span class="sub" title="${esc(say(below))} below"> · ${more} below</span>` : ''}</span>`).join('') +
     (more && !sum(calls(n)) ? `<span class="badge" data-below="attention">${esc(say(below))} below</span>` : '');
 };
 // An entity's own tone, and whether something only further down needs someone.
-const toneAttr = id => (N[id].tone ? ` data-tone="${N[id].tone}"` : '') + (N[id].tone !== 'attention' && sum(callsBelow(id)) ? ' data-below="attention"' : '');
+const toneAttr = id => (N[id].tone ? ` data-tone="${N[id].tone}"` : '') + (N[id].state ? ` data-state="${esc(N[id].state)}"` : '') + (N[id].tone !== 'attention' && sum(callsBelow(id)) ? ' data-below="attention"' : '');
 // An entity's components: one section per type, one box per component (DataViewer.compsHtml), styled by the view's rules.
 const compsHtml = id => DataViewer.compsHtml({ id, path: N[id].path, name: label(N[id]) }, N[id].components, VIEWS[V].tree.component_styles, expanded);
 // Whether one of a node's components already says `text` (a file may be named with its package in front).
@@ -543,26 +562,40 @@ function load(v) {
   DIFF = !!VIEWS[v].tree.diff; chgbar.hidden = !DIFF;
   VKEY = `emc2p.viewed:${document.title}:${VIEWS[v].label ?? ''}:${ROOT}`; loadViewed();
   const tot = CHG.map(k => Object.values(N).filter(n => n.change === k).length);
+  const ready = readyIds().length;
   document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
-    (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
+    (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '') + (ready ? ` · ${ready} ready to close` : '');
   ALL = Object.entries(N).map(([id, n]) => [id, DataViewer.searchText(n, label(n))]);
   document.querySelectorAll('.tab[data-view]').forEach((t, i) => t.setAttribute('aria-selected', i === v));
   // Nodes holding something in the attention tone (e.g. an open question), in tree (depth-first) order, for the jump banner.
   ORDER = {}; const seen = new Set(), walk = id => { if (seen.has(id)) return; seen.add(id); ORDER[id] = seen.size; KIDS[id].forEach(walk); };
   walk(ROOT); Object.keys(N).forEach(walk);
   QNODES = Object.keys(N).filter(id => N[id].tone === 'attention').sort((a, b) => ORDER[a] - ORDER[b]);
-  FILT = new Set(); applyFilter();
+  FILT = new Set(); READY = false; applyFilter();
 }
 // Component filter, for views whose tree has filters: ["component"] (DataViewer.filterState).
 const filterBar = document.getElementById('filterbar');
 const hasFilter = () => (VIEWS[V].tree.filters || []).includes('component');
+// Topics whose current state (topic_state) is complete: ready for the user to review and close out.
+const readyIds = () => Object.keys(N).filter(id => N[id].state === 'complete');
+const readyNav = document.getElementById('readynav');
 function applyFilter() {
   filterBar.hidden = !hasFilter();
-  if (!hasFilter()) { SHOWN = MATCH = null; filterBar.innerHTML = ''; return; }
-  const st = DataViewer.filterState(N, ROOT, FILT, pathTo);
-  ({ MATCH, SHOWN } = st);
-  filterBar.innerHTML = DataViewer.filterBarHtml(st, FILT, ROOT);
+  SHOWN = MATCH = null; filterBar.innerHTML = '';
+  if (hasFilter()) {
+    const st = DataViewer.filterState(N, ROOT, FILT, pathTo);
+    ({ MATCH, SHOWN } = st);
+    filterBar.innerHTML = DataViewer.filterBarHtml(st, FILT, ROOT);
+  }
+  // The ready-to-close switch narrows whatever else is selected the same way: matches, plus the nodes above them.
+  const ready = readyIds();
+  if (READY) { MATCH = new Set(ready.filter(id => !MATCH || MATCH.has(id))); SHOWN = new Set([...MATCH].flatMap(pathTo)); }
+  readyNav.hidden = !ready.length && !READY;
+  readyNav.setAttribute('aria-pressed', READY);
+  readyNav.innerHTML = `<b>${ready.length}</b> ready to close <span class="sub">· ${READY ? 'showing only these · show all' : 'show only these'}</span>`;
+  readyNav.title = READY ? 'Show every topic again' : 'Show only topics marked complete, awaiting your review';
 }
+readyNav.addEventListener('click', () => { READY = !READY; applyFilter(); render(); });
 const shown = id => !SHOWN || SHOWN.has(id);
 filterBar.addEventListener('click', e => { if (DataViewer.filterClick(e, FILT)) { applyFilter(); render(); } });
 // What needs someone in a whole tree (for each view's tab).
@@ -706,7 +739,7 @@ function openMarks(on) {
 function goMark(m) {
   const v = viewOf(m);
   openMarks(false);
-  if (v !== V) { backStack = []; load(v); } else if (!shown(m.id)) { FILT.clear(); applyFilter(); }
+  if (v !== V) { backStack = []; load(v); } else if (!shown(m.id)) { FILT.clear(); READY = false; applyFilter(); }
   go(pathTo(m.id));
   document.querySelector('.step.current .mark').focus({ preventScroll: true });
 }
@@ -754,7 +787,7 @@ function render() {
         `${t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}`,
       meta: kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : '', children: k.children.length, below: sizeOf(id) - 1, after: acts(id, viewBox(id)) });
   }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
-    : SHOWN && !KIDS[cur].some(shown) ? 'Nothing below this node has every selected component.'
+    : SHOWN && !KIDS[cur].some(shown) ? (READY ? 'Nothing below this node is ready to close.' : 'Nothing below this node has every selected component.')
     : DIFF && hideViewed && KIDS[cur].some(touched) ? 'Every change below this node is viewed.' : 'No changes below this node.'}</div>`;
   // Children that live elsewhere: a link card that jumps to their home (with a way back).
   const links = LINKS[cur].filter(id => shown(id) && !(DIFF && onlyChanges) || touched(id));
