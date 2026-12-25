@@ -4223,6 +4223,17 @@ sparring_council_agenda:
               Proposed: walk from her real spot on the sparring ground, and one how_tree entity
               that mirrors the how graph. Awaiting approval. Event 24 recorded (5995512), and
               the request and her message are being recorded now.
+    - topic:
+          prompt: >
+              Yep (planting approved). I'll wait until Dolris and Owzek have planted and are back
+              here, or until twice the estimated time for them to complete, whichever comes first.
+          prompt_time: '2026-12-25T05:35:00Z'
+          response: >
+              Recording Dolris's walk, the 10 s planting and one how_tree entity that mirrors the
+              how graph. The player waits until both Owzek and Dolris are done and back on the
+              sparring ground, or until twice the estimate (Owzek: about 23 s walk + 20 s build +
+              about 35 s back, so about 78 s; the cap is about 157 s), whichever comes first.
+              Owzek and Dolris were asked what they do once they're done; Instes and Anhes wait.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
