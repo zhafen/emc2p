@@ -3905,6 +3905,16 @@ sparring_council_agenda:
               "Isaac" as Owzek. The gods' third chances, on seeing the others stop (79.78 to
               79.83 s), come before the player's wait ends at 80.2 s. They were asked separately,
               then the player's line goes at 80.2 s if it is still silent.
+    - topic:
+          prompt: >
+              (After hearing three gods start again around 80.02-80.07 s) Just send my line now.
+          prompt_time: '2026-12-25T00:08:00Z'
+          response: >
+              Third chances (79.78-79.83 s): all four waited, gesturing the floor to each other;
+              Instes palm-up to the newcomer. At 80.02-80.07 s Owzek ("Dolris, you started first.
+              Go on"), Dolris and Anhes each spoke into the silence; Instes kept waiting. The
+              player's line starts at 80.1919, on hearing Owzek. Recording events 9-12, pausing at
+              the gods' next check-ins (about 80.22-80.26 s).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
