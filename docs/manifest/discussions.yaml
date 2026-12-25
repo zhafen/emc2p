@@ -4403,6 +4403,16 @@ sparring_council_agenda:
               the backup schema kept as ..._pre_pisloop_removal. The clock and check-ins are
               intact, and 109 tests pass. The domain rule mortals_live_beyond_relere was kept and
               reworded to point at the record.
+    - topic:
+          prompt: >
+              (Report) The Open Slate reading round is recorded.
+          prompt_time: '2026-12-25T14:58:00Z'
+          response: >
+              story-simulator dbcde4c. The world_soul entity was created (no position). Each god
+              has a reads_open_slate event holding their private DM, at 256.21, 259.03, 260.07
+              and 263.17 s. The others see only that each god "looks up from the slate and sends
+              something privately". Paused at 263.1747 s (world 264.17); resume token
+              anhes_check_in_28. Next, the world soul reads off the open questions.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
