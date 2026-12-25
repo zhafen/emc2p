@@ -4133,6 +4133,15 @@ sparring_council_agenda:
               Chat earshot is now 20 m. The recorded messages are unchanged, since the furthest
               pair on the sparring ground is 15 m apart. From here on, outcomes state 20 m, applied strictly with no leeway (user: leeway would just mean a 21 m radius). Owzek
               leaves earshot about 14 s into the walk, so they get no new messages from then on.
+    - topic:
+          prompt: >
+              Update the viewer with what they said about the tree.
+          prompt_time: '2026-12-25T04:45:00Z'
+          response: >
+              Recording the three how-tree replies as text-chat messages at 123.7169 s, thread
+              "planting the how tree", with earshot a strict 20 m. Owzek, a few metres into the
+              walk, is still in range. Pauses with the player's choice pending, then the Relere
+              viewer is rebuilt.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
