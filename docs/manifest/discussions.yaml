@@ -4045,6 +4045,15 @@ sparring_council_agenda:
               open frame whose settled questions go to her yard. Anhes volunteers, with gold
               threads from each slate back to its origin. All four are volunteering, so per the
               player's rule the numbers come next. Not yet recorded.
+    - topic:
+          prompt: >
+              (Text chat) "Alright, please submit your numbers."
+          prompt_time: '2026-12-25T03:32:00Z'
+          response: >
+              Used each god's committed secret number without asking again, to consult the gods
+              less. Owzek 9, Instes 8, Dolris 7, Anhes 7, all sent at once. Owzek wants it most and
+              designs the tracking space: slates on the commons-facing wall of their hall. Not yet
+              recorded.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
