@@ -3683,7 +3683,12 @@ sparring_council_write_log:
     - question:
           value: Should the write log store each write's raw yaml or only summaries?
           suggestion: Raw yaml - exact and simple.
-          status: open
+          answer: >
+              Neither, for the data itself: no raw yaml copy. If the registry records data
+              properly, as type 2 slowly changing dimension rows (time_dimension), the full
+              history is already in the database, with no separate log. At most the log
+              carries each write's context (event, step), pointing at those rows.
+          status: answered
     - question:
           value: For existing illacc data, accept best-effort grouping by world time with an unplaced bucket?
           suggestion: Yes; exact attribution starts once the log exists.
@@ -4663,6 +4668,16 @@ sparring_council_agenda:
               Right. The only nuance is that writes go through emc2p's session code, but
               story-simulator already overrides that path, so it can log there itself. Next:
               raw yaml or only summaries?
+    - topic:
+          prompt: >
+              (Open questions) Write log contents: "you don't need to keep each [write's] raw
+              YAML. If the data is being recorded properly in registry ... as slowly changing
+              dimension data, then the history is fully there inside the database, without us
+              having to actually have a separate log."
+          prompt_time: '2026-12-25T15:32:00Z'
+          response: >
+              Recorded. Next: for existing illacc data, accept best-effort grouping by world
+              time with an unplaced bucket?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
