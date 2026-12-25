@@ -4159,6 +4159,15 @@ sparring_council_agenda:
               7.5-7.8 m from each sender, within the strict 20 m, so they receive them too. Paused
               with the player's choice pending; resume token anhes_check_in_18. Relere viewer
               updated.
+    - topic:
+          prompt: >
+              (Text chat) "Please submit your numbers saying how much you want to plant the how
+              tree"
+          prompt_time: '2026-12-25T04:58:00Z'
+          response: >
+              The player's message is sent at 123.7170 s. Instes, Anhes and Dolris were each asked
+              separately for a new 1-10 number; the numbers are revealed and recorded together.
+              Owzek is out of this round because they're walking.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
