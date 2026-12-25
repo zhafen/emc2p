@@ -4777,7 +4777,10 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Defence: Owzek said the defender must spend time or energy and it must never be free. Does a block, parry or dodge cost energy, beyond being limb movement?"
-          status: open
+          answer: >
+              No extra cost. The limb movement itself (its time and energy) is sufficient, so a
+              defence is not free.
+          status: answered
     - question:
           value: "Randomness sources: Anhes wanted one rule, not two, and Owzek wanted any spread fixed and written down, not drawn fresh. We now have defence-success probability plus freshly sampled (seeded) poll times. Accept both?"
           status: open
@@ -4817,6 +4820,12 @@ sparring_council_agenda:
           response: >
               Recorded. Next: Owzek said a defence must cost the defender time or energy and
               never be free.
+    - topic:
+          prompt: (Discrepancy 2) Defence cost: "No, the limb movement is sufficient."
+          prompt_time: '2026-12-25T15:46:00Z'
+          response: >
+              Recorded. Next: two randomness sources (defence success, sampled poll times)
+              against Anhes's "one rule" and Owzek's "fixed, not drawn fresh".
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
