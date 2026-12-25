@@ -4784,7 +4784,10 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Randomness sources: Anhes wanted one rule, not two, and Owzek wanted any spread fixed and written down, not drawn fresh. We now have defence-success probability plus freshly sampled (seeded) poll times. Accept both?"
-          status: open
+          answer: >
+              Keep both: defence-success probability and seeded, freshly sampled poll times.
+              Neither Anhes's single source nor Owzek's fixed spread is adopted.
+          status: answered
     - question:
           value: "Event sim: Instes wanted one old turn redone in it and set beside the original before turning it on. Do that replay?"
           status: open
@@ -4836,6 +4839,14 @@ sparring_council_agenda:
           response: >
               Renamed in the answers: attacks and defences are body actions, a subset of a more
               general "action" class. Back to discrepancy 3, the randomness sources.
+    - topic:
+          prompt: >
+              (Discrepancy 3) Randomness: "Both [of their arguments] are not going to cut it. So
+              no, we're going to continue with what we suggested."
+          prompt_time: '2026-12-25T15:48:00Z'
+          response: >
+              Both sources kept. Next: Instes wanted one old turn replayed in event sim beside
+              the original first.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
