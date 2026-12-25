@@ -320,6 +320,34 @@ class TestLoadManifestWithTime:
         df = a.registry.get("status_reading").execute()
         assert df.iloc[0]["as_of"] == "2024-01-01"
 
+    def test_fractional_description_time_is_not_truncated(self, tmp_path):
+        """The builtin ``description.time`` keeps fractional times (it was
+        typed ``int``, so 3.3862 was stored as 3.0)."""
+        (tmp_path / "e.yaml").write_text(
+            "e1:\n- description:\n    value: hello\n    time: 3.3862\n"
+        )
+        a = Registrar()
+        a.load_manifest(tmp_path)
+
+        df = a.registry.get("description").execute()
+        row = df[df["value"] == "hello"].iloc[0]
+        assert row["time"] == pytest.approx(3.3862)
+
+    def test_description_time_schema_is_nullable_float_time_dimension(self):
+        import yaml
+        from importlib.resources import files
+
+        spec = yaml.safe_load(
+            files("emc2p.builtins").joinpath("components.yaml").read_text()
+        )
+        field = next(
+            d["field"] for d in spec["emc2p_component"]["description"]
+            if isinstance(d, dict) and "field" in d
+        )["time"]
+        assert field["type"] == "float"
+        assert field["nullable"] is True
+        assert field["time_dimension"] is True
+
 
 class TestLoadManifest:
     """Registrar.load_manifest: the path forms it accepts."""

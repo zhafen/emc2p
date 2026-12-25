@@ -283,7 +283,7 @@ emc2p_component:
                       (multiple null rows for the same entity are ambiguous — nulls sort last,
                       so if more than one exists, whichever the backend orders last wins,
                       which is not necessarily the most recently written one).
-                  type: int
+                  type: float
                   nullable: true
                   time_dimension: true
     entity_id:
