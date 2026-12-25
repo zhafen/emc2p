@@ -4770,7 +4770,11 @@ sparring_council_agenda:
               all agree.
     - question:
           value: "Single attack with a fixed reach: Anhes wanted the limb kept as a detail of the strike, and Dolris agreed only if punch and kick weigh the same. Keep any limb difference (cost, reach)?"
-          status: open
+          answer: >
+              Keep what we had: no limb difference in the mechanics (one attack, fixed reach
+              per character). But each attack records a description saying exactly what it was:
+              punch, kick, etc.
+          status: answered
     - question:
           value: "Defence: Owzek said the defender must spend time or energy and it must never be free. Does a block, parry or dodge cost energy, beyond being limb movement?"
           status: open
@@ -4804,6 +4808,15 @@ sparring_council_agenda:
               Yes, it had been offered as an option. The scheduling agent was told: no guard. Keep
               the new tie-break, and only confirm the paused scene resumes correctly in the new
               order (player_check_in_54 first is fine).
+    - topic:
+          prompt: >
+              (Discrepancy 1) "Tell me why they argued otherwise." Then: "I still want to stick
+              with what we had. So no limb difference. But do record ... a description field
+              that says exactly what it was: punch, kick, etc."
+          prompt_time: '2026-12-25T15:45:00Z'
+          response: >
+              Recorded. Next: Owzek said a defence must cost the defender time or energy and
+              never be free.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
