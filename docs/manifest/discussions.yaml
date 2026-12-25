@@ -3854,6 +3854,20 @@ viewer:
               squashes at the contact (flesh, or a blade flexing). Stiffness decides how much
               energy each one stores; restitution is how leaky that spring is (it gives back
               e squared and keeps 1 - e squared as damage).
+    - topic:
+          prompt: >
+              (The player's line grew: "...We have decided on the rules for the next step. Who
+              would like to be the next combatant? Owzek, I think it's time for you probably to
+              have a break.") Then: "Please add back into the scene viewer the bottom left-hand
+              bar showing my energy, both binding energy and offense, and in the bottom right
+              the binding energy and offense of any given target, or just binding energy for a
+              non-character."
+          prompt_time: '2026-12-25T21:30:00Z'
+          response: >
+              The recorder will log the full line as one message at player_check_in_54. A
+              subagent is adding the bars to the World Viewer's scene: the player's binding and
+              offense (store) bottom left, the selected target's bottom right (only the values
+              it has; hidden if none). Both follow the timeline.
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
