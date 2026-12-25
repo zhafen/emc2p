@@ -4335,6 +4335,20 @@ sparring_council_agenda:
           value: What should the How Graph & Conversation Topics page be called?
           suggestion: "Compass (it points at what's open, what changed and how it all hangs together). Others: Overview, Workbench, Council Board, Atlas."
           status: open
+    - topic:
+          prompt: >
+              (Viewer comments and requests) Restart button and prev/next by event; the gap line
+              should go to the selection; keep following during play; Chat/Events show
+              everything, with the slider only scrolling; the Pisloop morning test wasn't part of
+              Illacc, so record it in markdown only.
+          prompt_time: '2026-12-25T14:22:00Z'
+          response: >
+              energy renamed to character_energy (48436b1): schema, 280 save rows, DB (rebuilt
+              from world_history, old schema kept as a backup), viewer; 109 tests pass. The Data
+              tab agent is also doing restart, prev/next by event, the selection gap line,
+              follow during play, and show-all with scroll. A subagent is moving the Pisloop test
+              out of data/illacc into playtests/pisloop_ordinary_morning/record.md, with a DB
+              backup and rebuild.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
