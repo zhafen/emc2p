@@ -201,3 +201,31 @@ class TestExportKeepsWriteOrderForTimeTies:
         b = Registrar.from_manifest(str(output_dir))
         reloaded = b.registry.view_current("description", "thing").to_pandas()
         assert reloaded["description.value"].tolist() == ["fixed"]
+
+
+class TestExplicitParentOfTopLevelEntitySurvivesExport:
+    """A top-level entity's only ``parent`` row isn't its nesting parent.
+
+    Export nests by stored path, so a declared parent of a top-level entity
+    must be written out explicitly, not mistaken for the nesting parent.
+    """
+
+    def test_single_parent_of_top_level_entity_round_trips(self, tmp_path):
+        input_dir = tmp_path / "input"
+        input_dir.mkdir()
+        (input_dir / "world.yaml").write_text(
+            "commons:\n- description: The commons\n"
+            "tree:\n- description: A tree\n- parent: commons\n"
+            "house:\n  data:\n  - description: A house\n"
+            "  door:\n  - description: A door\n"
+        )
+        out1 = tmp_path / "out1"
+        Registrar.from_manifest(str(input_dir)).export_manifest(out1)
+        data = yaml.safe_load((out1 / "world.yaml").read_text())
+        assert {"parent": "commons"} in data["tree"]
+        # A nested entity's path parent stays implied by nesting.
+        assert data["house"]["door"] == [{"description": "A door"}]
+
+        out2 = tmp_path / "out2"
+        Registrar.from_manifest(str(out1)).export_manifest(out2)
+        assert yaml.safe_load((out2 / "world.yaml").read_text()) == data

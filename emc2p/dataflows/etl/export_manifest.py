@@ -157,7 +157,9 @@ def entity_hierarchy(parent: ir.Table, entity_id: ir.Table) -> dict[str, str | N
 
     Rule: if the entity has exactly one parent with is_primary=True, use that.
     Otherwise use the first parent (lowest component_index). Root entities
-    (no parents) map to None.
+    (no parents) map to None. An entity stored at the top level of its file
+    has no nesting parent, since export nests by stored path, so none of its
+    parent rows is chosen and all of them are written out explicitly.
 
     Parameters
     ----------
@@ -179,12 +181,16 @@ def entity_hierarchy(parent: ir.Table, entity_id: ir.Table) -> dict[str, str | N
     """
     spine_df = entity_id.to_pandas()
     user_rows = spine_df[_exportable_mask(spine_df["filepath"])]
-    user_entity_ids = set(user_rows["value"].unique())
+    nested_entity_ids = {
+        eid
+        for eid, path, filepath in zip(user_rows["value"], user_rows["path"], user_rows["filepath"])
+        if "." in str(path)[len(str(filepath)) + 1:]
+    }
 
     parent_df = parent.execute()
 
-    # Filter to user entities only
-    parent_df = parent_df[parent_df["entity_id"].isin(user_entity_ids)].copy()
+    # Filter to nested user entities only: a top-level one has no nesting parent
+    parent_df = parent_df[parent_df["entity_id"].isin(nested_entity_ids)].copy()
     if parent_df.empty:
         return {}
 
