@@ -4035,6 +4035,16 @@ sparring_council_agenda:
               103.494 to 123.7162 s, paused there with all five pending. No secret numbers in the
               registry. The gods were asked for 123.72 s under the new instant text chat. The
               player's message is "Instes, you're next." (clockwise from the player's view).
+    - topic:
+          prompt: >
+              (First text-chat turn, 123.72 s) Player: "Instes, you're next."
+          prompt_time: '2026-12-25T03:30:00Z'
+          response: >
+              Same instant, in the thread. Owzek asks whether the others volunteer too, number
+              ready. Dolris volunteers, adding worth tags to each slate. Instes volunteers with an
+              open frame whose settled questions go to her yard. Anhes volunteers, with gold
+              threads from each slate back to its origin. All four are volunteering, so per the
+              player's rule the numbers come next. Not yet recorded.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
