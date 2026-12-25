@@ -1430,6 +1430,19 @@ relere_playthrough:
           prompt: '"Yep, wait." (player_check_in_55)'
           prompt_time: '2026-12-25T22:20:00Z'
           response: The player waits; the recorder advances with the gods on DeepSeek until the player's next turn.
+    - topic:
+          prompt: (The gods answered the player's line, through DeepSeek.)
+          prompt_time: '2026-12-25T22:30:00Z'
+          response: >
+              Anhes (264.385) proposed a first thread joining the How Tree and the Open Slate: what
+              does a Tower owe the ground it stands on, and what does the ground owe back? Dolris
+              (264.404) took it: she will hang one tag on the How Tree's lowest branch, its worth
+              blank until someone can say how much and how they know. Instes (264.416): a Tower owes
+              the ground every beam the ground will take back; her proposal of a ring of beams around
+              the oldest base stands. Owzek: "A break is owed me, then, and I will not pretend
+              otherwise." The world soul resolved Owzek's move to a missing desk as closing the ledger
+              they hold and taking one step back toward the door. No one has volunteered as the next
+              combatant yet. (story-simulator c7affaa.)
 sparring_bout:
     - topic_state:
           value: in progress
@@ -4788,6 +4801,15 @@ llm_research:
               one voice), spell out temperament and speech, and retrieve registry memory per
               turn. Mixing vendors per god keeps voices distinct. Only api.deepseek.com is
               reachable from here today; others would need a host allowed and a key.
+    - topic:
+          prompt: '"Point me to the research on what models are performing really well at drawing things."'
+          prompt_time: '2026-12-25T22:24:00Z'
+          response: >
+              Section 2 of story-simulator docs/research/llm_acting_and_image_models.md. GPT-Image
+              2.5/2.6 tops Arena; Nano Banana is best for keeping a character consistent across
+              reference images; FLUX and Qwen-Image are the open picks; Retro Diffusion and PixelLab
+              do pixel art. Avoid writing "no mouth" in a prompt; use reference images or tags.
+              Recommendation: Nano Banana with a mouthless reference sheet per character.
 # Component types for rated candidates (name_candidates below).
 pro:
     - description: A point in a candidate's favor, under one rating guideline.
