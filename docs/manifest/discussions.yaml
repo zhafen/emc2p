@@ -3526,7 +3526,8 @@ sparring_council_strikes_and_defence:
               (boosted e, limb mass only, deflects it). Dodge: the target leaves the
               reach path. Whether it works is just whether it arrives in time.
           answer: >
-              Attack, block, parry and dodge are all subsets of limb movement, and they share
+              Attack, block, parry and dodge are all subsets of body action (formerly "limb
+              movement"), and they share
               the same speed profile for how fast things get done. A defence's probability of
               success depends on (a) the type of movement (blocking is much more likely to
               succeed) and (b) the timing margin: whether it arrived in time, or how close it
@@ -4778,7 +4779,7 @@ sparring_council_agenda:
     - question:
           value: "Defence: Owzek said the defender must spend time or energy and it must never be free. Does a block, parry or dodge cost energy, beyond being limb movement?"
           answer: >
-              No extra cost. The limb movement itself (its time and energy) is sufficient, so a
+              No extra cost. The body action itself (its time and energy) is sufficient, so a
               defence is not free.
           status: answered
     - question:
@@ -4827,6 +4828,14 @@ sparring_council_agenda:
           response: >
               Recorded. Next: two randomness sources (defence success, sampled poll times)
               against Anhes's "one rule" and Owzek's "fixed, not drawn fresh".
+    - topic:
+          prompt: >
+              Rename "limb movement": "body action. We'll do body action because action in
+              general is going to be a more general class that's used for this as well."
+          prompt_time: '2026-12-25T15:47:00Z'
+          response: >
+              Renamed in the answers: attacks and defences are body actions, a subset of a more
+              general "action" class. Back to discrepancy 3, the randomness sources.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
