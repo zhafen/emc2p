@@ -4278,6 +4278,16 @@ sparring_council_agenda:
               his thread. The viewer now draws entities inside places (the tree and the wall).
               Paused at 202.1095; the player's naming message goes out there, and Owzek and Dolris
               were asked for names.
+    - topic:
+          prompt: >
+              (Recorded) Names and the walk to the Open Slate, story-simulator d63026b.
+          prompt_time: '2026-12-25T06:00:00Z'
+          response: >
+              Names at 202.1097 s: Owzek's wall is the Open Slate, Dolris's tree is the Why Tree.
+              No naming component exists, so each name leads the entity's description. Everyone
+              walked, each with one bend, to a row 3 m east of the Open Slate; the last (Dolris)
+              arrived at 237.35. Paused there; resume token owzek_check_in_55. The council is
+              ready to discuss the topics. Relere viewer updated.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
