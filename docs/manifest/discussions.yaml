@@ -4064,6 +4064,18 @@ sparring_council_agenda:
               Instes's yard), their means, the build time, and where they stand. Once Owzek
               answers, the text-chat turns, the numbers and the build go into the registry as
               entities with minimal components.
+    - topic:
+          prompt: >
+              (Owzek's build plan, awaiting approval) Slate wall on the hall's commons-facing wall.
+          prompt_time: '2026-12-25T03:38:00Z'
+          response: >
+              Owzek's plan: six topic columns of 40x30 cm grey slates, chalked with the agenda
+              questions. Each slate gets a Dolris brass tag, blank until settled, and an Anhes
+              gold thread back to its origin. Settled slates go to Instes's yard, with copies on
+              Owzek's shelf. Owzek draws the stone out of the wall and hangs it by will, about
+              20 s; their power was invented by the subagent, so it awaits approval, as does the
+              walk of about 30 m. Phone-first viewer done (story-simulator 9a98bc8) and the Relere
+              viewer artifact updated: a time bar on top, then Chat, Events, Log and 3/4 view tabs.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
