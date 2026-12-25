@@ -3525,7 +3525,10 @@ sparring_council_strikes_and_defence:
               (whole-body mass, that part's e). Parry: a moving part meets the limb
               (boosted e, limb mass only, deflects it). Dodge: the target leaves the
               reach path. Whether it works is just whether it arrives in time.
-          status: open
+          answer: >
+              Attack, block, parry and dodge are all subsets of limb movement, and they share
+              the same speed profile for how fast things get done.
+          status: answered
     - question:
           value: Damage is split too evenly between attacker and defender; how to fix it?
           suggestion: >
@@ -4425,6 +4428,15 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:13:00Z'
           response: >
               Recorded as the answer. Next: how blocking, parrying and dodging should work.
+    - topic:
+          prompt: >
+              (Open questions) Blocking, parrying and dodging: "attack will be a subset of limb
+              movement ... [these] will also be a subset of limb movement ... they will all share
+              the same profile for how fast things get done."
+          prompt_time: '2026-12-25T15:15:00Z'
+          response: >
+              Recorded as the answer. Next: damage being split too evenly between attacker and
+              defender.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
