@@ -4706,6 +4706,18 @@ sparring_council_agenda:
               The page is renamed Commons: the artifact title, the merge_views title in CLAUDE.md
               and the orchestrate skill. Next: should an event-sim audit run automatically after
               each event?
+    - topic:
+          prompt: >
+              (Open questions) Auto audit: "No. But [it] should run after every [N] events;
+              that's a parameter. Can you suggest what you think might be useful?" Also:
+              Commons "fits very well with the world ... make sure the objects, the how tree, the
+              slates, are within the commons."
+          prompt_time: '2026-12-25T15:37:00Z'
+          response: >
+              Suggested N = 25 check-ins, plus always at a pause. The topics artifact is renamed
+              Commons. relere_commons (20×20 m at the origin) already contains the How Tree and
+              the Open Slate spatially, but neither has a parent row; a subagent is adding parent
+              rows to relere_commons and restating its description.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -4720,6 +4732,15 @@ event_sim_audit:
     - question:
           value: Should an event-sim audit run automatically after each recorded event, not only on request?
           suggestion: Yes - fold the checks into each recording's verify script, so a failed check blocks the commit.
+          answer: >
+              No, not after each event. Run it after every N events, with N as a parameter.
+          status: answered
+    - question:
+          value: What should N (events between automatic event-sim audits) default to?
+          suggestion: >
+              25 check-ins: about one second of a five-fighter bout at the ~0.2 s poll, or
+              about five rounds of a five-person conversation. Also always audit at a pause
+              (before handing back to the player), so nothing unaudited reaches the viewer.
           status: open
 how_graph_audits:
     - parent: domain_model
