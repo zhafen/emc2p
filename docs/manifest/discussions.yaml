@@ -4218,6 +4218,23 @@ workflow:
               and report what exists. Also done: energy bars in the World Viewer scene
               (story-simulator d8177ae): the player's bottom left, the selected target's bottom
               right.
+    - topic:
+          prompt: (DeepSeek hookup subagent stopped and reported.)
+          prompt_time: '2026-12-25T21:36:00Z'
+          response: >
+              Nothing was built or committed. Today keyed_subagent answers only the world soul's
+              two judgment calls (resolve_event, plan_events) through DeepSeek, with full
+              registry read/write. It has no persona or perception, and it is off by default
+              (STORY_SIM_RESPONDER=host). Proposed design: on a god's check-in, a tool-less
+              DeepSeek call gets that god's persona and perception from the registry, and the
+              world soul writes the result. Gap: with keyed_subagent on, the player's check-ins
+              would also be auto-answered rather than paused.
+    - question:
+          value: Build the DeepSeek character responder for the gods as designed?
+          suggestion: >
+              Yes. Gods only, tool-less, persona card re-sent every turn, the world soul writes
+              the rows, and the player's check-ins always pause.
+          status: open
 commons_page:
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
