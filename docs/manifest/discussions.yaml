@@ -2291,13 +2291,15 @@ combat_rules:
           suggestion: >
               0.3, between the old 0.2 (soft parts) and 0.5 (bony limbs). Against a 0.85 steel
               weapon the body then takes about 82% of the damage.
-          status: open
+          answer: '0.3, as suggested.'
+          status: answered
     - question:
           value: What coefficient of restitution should each weapon material have?
           suggestion: >
               Steel 0.85, bronze 0.8, stone 0.75, hardwood 0.65, bone 0.6, rawhide or leather
               0.4. Store it as a field on a material component, not per weapon.
-          status: open
+          answer: 'As suggested: steel 0.85, bronze 0.8, stone 0.75, hardwood 0.65, bone 0.6, leather 0.4, stored on the material.'
+          status: answered
     - topic:
           prompt: >
               "Can you please do a quick calculation for two arbitrary coefficients of
@@ -2349,6 +2351,38 @@ combat_rules:
           suggestion: >
               Body 5e4 N/m. Steel 5e6, bronze 4e6, stone 3e6, hardwood 1e6, bone 1e6, leather
               2e5 N/m. Stiffness goes on the material, beside e.
+          answer: 'As suggested: body 5e4 N/m; steel 5e6, bronze 4e6, stone 3e6, hardwood 1e6, bone 1e6, leather 2e5.'
+          status: answered
+    - topic:
+          prompt: >
+              "Good. I like this. We'll use your suggested parameters, and record that as data.
+              Later, when we have magic involved, someone who specializes in hand-to-hand combat
+              will have some way of reinforcing the stiffness and the coefficient of
+              restitution. But for now, we'll give each of the combatants weapons."
+          prompt_time: '2026-12-25T21:26:00Z'
+          response: >
+              A subagent is recording it as data: a material component (restitution, stiffness)
+              in builtins, material entities in Illacc (flesh plus the six weapon materials), and
+              the new rule in combat/rules.md, replacing the 1 - e split and the per-part table.
+              The future magic reinforcement goes in design_notes as a note only. It waits for
+              the two agents currently writing the live save. Weapons are next.
+    - topic:
+          prompt: >
+              "For these combat rules, we haven't formalized any of these yet as functions,
+              right?" Then: "Don't formalize them as functions, by the way. I just want to make
+              sure we're not."
+          prompt_time: '2026-12-25T21:27:00Z'
+          response: >
+              Right: story_simulator/physics.py only checks collisions and containment. None of
+              the combat rules (strikes, damage split, parry, energy) are code; they live in
+              docs/combat/rules.md and are applied by hand at resolve time. The materials agent
+              was told to record docs and data only, with no functions.
+    - question:
+          value: How should each combatant get their weapon?
+          suggestion: >
+              Each god chooses their own in character (they know their domains), within the
+              six materials. You choose yours. The world soul makes them as built objects (one
+              entity each) with a material, mass, reach and description.
           status: open
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
