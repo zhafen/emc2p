@@ -3527,7 +3527,10 @@ sparring_council_strikes_and_defence:
               reach path. Whether it works is just whether it arrives in time.
           answer: >
               Attack, block, parry and dodge are all subsets of limb movement, and they share
-              the same speed profile for how fast things get done.
+              the same speed profile for how fast things get done. A defence's probability of
+              success depends on (a) the type of movement (blocking is much more likely to
+              succeed) and (b) the timing margin: whether it arrived in time, or how close it
+              came to arriving in time.
           status: answered
     - question:
           value: Damage is split too evenly between attacker and defender; how to fix it?
@@ -4437,6 +4440,15 @@ sparring_council_agenda:
           response: >
               Recorded as the answer. Next: damage being split too evenly between attacker and
               defender.
+    - topic:
+          prompt: >
+              (Open questions) "Probability of success [should] be related to A, what type of
+              movement, so blocking much more likely to succeed, and B, how close the timescale
+              was ... whether or not they got there in time or if they're close."
+          prompt_time: '2026-12-25T15:16:00Z'
+          response: >
+              Added to the defence answer. The randomness question stays open, since this covers
+              defence success only. Next: damage split between attacker and defender.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
