@@ -4193,6 +4193,15 @@ sparring_council_agenda:
           response: >
               Sent at 123.7172 s. Only Instes was asked; Dolris and Anhes wait. Her reply and the
               player's message will be recorded at their own times once she answers.
+    - topic:
+          prompt: >
+              (Instes replies) Number down from 8 to 5.
+          prompt_time: '2026-12-25T05:20:00Z'
+          response: >
+              At 123.7173 s Instes sends: "Then I was wrong about what it grows from, and that was
+              most of my reason. I'd still gladly prune and regraft it as the Towers change, but
+              Dolris came here for the why, so I'll step back to 5." Dolris's 8 is now the
+              highest. Being recorded.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
