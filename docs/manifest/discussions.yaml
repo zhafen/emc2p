@@ -4234,7 +4234,8 @@ workflow:
           suggestion: >
               Yes. Gods only, tool-less, persona card re-sent every turn, the world soul writes
               the rows, and the player's check-ins always pause.
-          status: open
+          answer: "Yes: 'You can go ahead and keep doing DeepSeek wiring.'"
+          status: answered
 commons_page:
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
