@@ -3318,6 +3318,14 @@ event_simulation:
               rows, so removing it would mean rewriting the event table. random_seed 20261224 is
               on the live save; the clock is still 264.1747 and the next event is still
               player_check_in_54. A subagent is now building advance_until.
+    - topic:
+          prompt: (advance_until finished.)
+          prompt_time: '2026-12-25T19:40:00Z'
+          response: >
+              Built (story-simulator e735571), also as an MCP tool. Give exactly one of
+              until_time, until_event or until_character. It pauses at every resolve/plan step
+              like advance_simulation, checks the condition only between events, and returns
+              "reached" with the next event without starting it. Full suite: 130 passed.
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
