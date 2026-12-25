@@ -4758,6 +4758,43 @@ sparring_council_agenda:
               Recorded. The next scene starts one recorder subagent for its whole length, driven
               through advance_simulation only. advance_until is split off as its own open
               question.
+    - topic:
+          prompt: >
+              "Review points where the Pantheon might have conflicted with what we're saying. Go
+              through their work, identify potential discrepancies with our answers, and then
+              let's discuss each discrepancy one by one."
+          prompt_time: '2026-12-25T15:43:00Z'
+          response: >
+              Compared the four slate DMs with the answers and found nine discrepancies (the
+              questions below). The damage split, the unplaced bucket and the long-term viewer
+              all agree.
+    - question:
+          value: "Single attack with a fixed reach: Anhes wanted the limb kept as a detail of the strike, and Dolris agreed only if punch and kick weigh the same. Keep any limb difference (cost, reach)?"
+          status: open
+    - question:
+          value: "Defence: Owzek said the defender must spend time or energy and it must never be free. Does a block, parry or dodge cost energy, beyond being limb movement?"
+          status: open
+    - question:
+          value: "Randomness sources: Anhes wanted one rule, not two, and Owzek wanted any spread fixed and written down, not drawn fresh. We now have defence-success probability plus freshly sampled (seeded) poll times. Accept both?"
+          status: open
+    - question:
+          value: "Event sim: Instes wanted one old turn redone in it and set beside the original before turning it on. Do that replay?"
+          status: open
+    - question:
+          value: "Line stopping as an event: all three who answered said yes; we closed it as moot under proximity text chat. Any case where it still matters (e.g. a long message being typed)?"
+          status: open
+    - question:
+          value: "Write log location: Owzek, Anhes and Instes said emc2p; we chose story-simulator. Keep story-simulator?"
+          status: open
+    - question:
+          value: "Raw yaml: all four said keep it; we said the registry's SCD-2 history already holds it. Their reason (never lose the original) is met, but nothing records the exact text each write sent. OK?"
+          status: open
+    - question:
+          value: "Energy budgets: Dolris wanted one ordinary bout's spend measured against the budgets before any number changes; we doubled the store from the bout's outcome. Measure the spend first?"
+          status: open
+    - question:
+          value: "2.2 s guard: Owzek said the guard was defence, so the player punches at 2.25 s; the recorded bout has the player switch to a kick. Leave the record as is?"
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
