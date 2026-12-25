@@ -3654,11 +3654,15 @@ sparring_council_viewer:
     - question:
           value: Where should the viewer server live?
           suggestion: story-simulator (story_simulator/viewer/), later generalised if needed.
-          status: open
+          answer: >
+              No server for now: the viewer stays an artifact (rebuilt each turn), because
+              getting a server running and reachable outside this environment would be a pain.
+          status: answered
     - question:
           value: How does the user see the viewer server, given this container's localhost isn't reachable?
           suggestion: A static snapshot of the same page, as its own artifact rebuilt after each turn.
-          status: open
+          answer: Moot; the viewer is an artifact, so there's no server to reach.
+          status: answered
 
 sparring_council_write_log:
     - parent: sparring_council_agenda
@@ -4635,6 +4639,15 @@ sparring_council_agenda:
               scheduling: a seeded U[0.15, 0.25] s duration with the seed in the registry,
               explicit plan timing still allowed as the flexibility, and a stable tie order. A
               dry run will list the friction points.
+    - topic:
+          prompt: >
+              (Open questions) Viewer server: "We're going to do an artifact, because ... it's
+              just going to be a real pain to try and get that running up on something outside
+              ... we'll just be doing artifact."
+          prompt_time: '2026-12-25T15:30:00Z'
+          response: >
+              Both viewer-server questions closed. Next: add the write log in emc2p (generic,
+              with a pin bump) or only in story-simulator?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
