@@ -3672,6 +3672,29 @@ sparring_council_smoother_conversation:
     - question:
           value: Apply proximity text chat from the next turn (asking Instes to go next at 124.16 s), and how do proximity and threads work?
           suggestion: Yes, from the next turn. Proximity means everyone within earshot of the speaker gets the message at once, with no speech duration and no reaction delay. A thread is a reply chain opened on a message, so the gods answer in parallel threads instead of colliding.
+          answer: >
+              Proximity approved. Threads are per topic (e.g. the gods' discussion), not per
+              message.
+          status: answered
+    - topic:
+          prompt: >
+              For the viewer, it needs to be mobile friendly; evaluate possible solutions,
+              including keeping it as a Claude artifact. Approved for proximity. Threads I was
+              thinking of being per topic, i.e. at god discussion. What do you mean by collide?
+          prompt_time: '2026-12-25T02:50:00Z'
+          response: >
+              Collide meant spoken onsets overlapping, as in the three yield rounds. Text chat
+              has no such collision: every message lands, ordered by time. Viewer check at iPhone
+              13 size: no sideways overflow and no page errors. The map, zoom buttons and energy
+              cards fit. But labels overlap at the top, the art is small, and the timeline sits
+              below a long scroll. Options: (1) keep the artifact and make it phone-first, which
+              is cheapest and opens in the Claude app; (2) a FastAPI server, which can't be
+              reached from here and needs hosting; (3) a static site on GitHub Pages, which
+              needs public or paid Pages; (4) the artifact plus its own data store, for live
+              updates without republishing.
+    - question:
+          value: Which route for a mobile-friendly viewer?
+          suggestion: Keep the Claude artifact and make it phone-first - the timeline and event list as the main view, the map collapsible, no overlapping labels. Revisit a server or the artifact's data store once the write log exists.
           status: open
 sparring_council_agenda:
     - parent: cairn_playtest
