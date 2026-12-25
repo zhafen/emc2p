@@ -3486,6 +3486,23 @@ event_simulation:
               truncated times can't be recovered, except from event rows.
           answer: Approved (the fix was already started on the user's spoken go-ahead).
           status: answered
+    - topic:
+          prompt: (Replay bug fixes finished.)
+          prompt_time: '2026-12-25T21:50:00Z'
+          response: >
+              description.time is now a nullable float (emc2p 0868d23, story-simulator pin
+              56be0f2), and the live save's column is migrated with all 664 rows intact. Of 477
+              nonzero past times, 315 are clearly truncated and 50 could be restored from their
+              event's exact times; none were rewritten. until_time has a 1e-9 tolerance. Tests:
+              emc2p 672 passed, 1 failed (the how-graph audit); story-simulator 138 passed, 1
+              failed (parking_collision, which the speech agent's prompt change broke; it was
+              asked to fix it).
+    - question:
+          value: Restore the 50 truncated description times that can be recovered from their events' exact times?
+          suggestion: >
+              Yes, as new rows (SCD-2), not by rewriting history. Leave the other 265 truncated
+              times as they are.
+          status: open
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
