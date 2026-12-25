@@ -4603,7 +4603,11 @@ sparring_council_agenda:
           suggestion: >
               Yes, as the first step of turning event sim on. It also delivers the sampled poll
               times. Wake-on-perception and modelled events come next.
-          status: open
+          answer: >
+              Yes, and use the registry for everything. Scheduling, the seed, poll parameters
+              and scheduled events all live in the registry and go through the core path, not
+              hand-written recorder scripts.
+          status: answered
     - topic:
           prompt: >
               (Open questions) Long-term viewer: "Now is the time that we've been working on.
@@ -4611,6 +4615,14 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:27:00Z'
           response: >
               Closed. Next: where should the viewer server live?
+    - topic:
+          prompt: >
+              (Open questions) Event-based simulation: "we need to be using registry for
+              everything."
+          prompt_time: '2026-12-25T15:28:00Z'
+          response: >
+              Recorded as the answer to the code-side scheduling question: everything goes
+              through the registry and core, not recorder scripts.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
