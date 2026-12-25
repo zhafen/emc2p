@@ -4203,6 +4203,20 @@ workflow:
               DeepSeek from the god's registry persona and perception, with read-only access. It
               tests this with mocks and one live smoke call on a scratch save. The scene
               recorder will use it for the gods instead of Claude subagents.
+    - topic:
+          prompt: >
+              "Wait, so are you telling me that right now the Pantheon are responding via
+              DeepSeek?" Then: "Don't actually finish hooking up the Pantheon to DeepSeek. Just
+              show me what's going on first."
+          prompt_time: '2026-12-25T21:34:00Z'
+          response: >
+              No. Every god line so far came from a Claude subagent the world soul spawned, one
+              per god. story-simulator's event responder defaults to "host" (the connected agent
+              decides). DeepSeek is only the default model of the optional keyed_subagent
+              responder, which the scene has never used. The hookup subagent was told to stop
+              and report what exists. Also done: energy bars in the World Viewer scene
+              (story-simulator d8177ae): the player's bottom left, the selected target's bottom
+              right.
 commons_page:
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
