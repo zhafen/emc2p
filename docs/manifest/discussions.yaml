@@ -4236,6 +4236,15 @@ workflow:
               the rows, and the player's check-ins always pause.
           answer: "Yes: 'You can go ahead and keep doing DeepSeek wiring.'"
           status: answered
+    - topic:
+          prompt: '"Quick question: how is usage calculated for the voice agent?" (Earlier, by voice: "That''s fine. We''ll wait.")'
+          prompt_time: '2026-12-25T21:45:00Z'
+          response: >
+              The world soul can't see the voice agent's billing or how it is metered. It is
+              separate from this session. Check claude.ai's usage page, or ask the voice
+              assistant. This session's own usage is the orchestrator plus every Claude
+              subagent; the subagents are the bulk, and moving the gods to DeepSeek removes the
+              per-god ones.
 commons_page:
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
     - topic:
