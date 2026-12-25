@@ -3513,7 +3513,10 @@ sparring_council_strikes_and_defence:
               Yes: one attack with the limb as a parameter (limb mass, stroke length,
               base reach, striking surface). Punch and kick become presets, so the same
               timing/reach/contact maths covers elbows, knees and headbutts.
-          status: open
+          answer: >
+              Yes. Any attack is one straightforward attack, and each character has a single
+              fixed reach, so there is no punch-versus-kick difference in distance.
+          status: answered
     - question:
           value: How should blocking, parrying and dodging work? Is there a simple framework?
           suggestion: >
@@ -4413,6 +4416,15 @@ sparring_council_agenda:
               and 263.17 s. The others see only that each god "looks up from the slate and sends
               something privately". Paused at 263.1747 s (world 264.17); resume token
               anhes_check_in_28. Next, the world soul reads off the open questions.
+    - topic:
+          prompt: >
+              (Open-questions pass with the world soul, by voice: pose each question bare, no
+              suggestions or gods' views, keep it brief.) Single attack: "Yes ... any sort of
+              attack will be just kind of a straightforward one ... a fixed reach for a given
+              character."
+          prompt_time: '2026-12-25T15:13:00Z'
+          response: >
+              Recorded as the answer. Next: how blocking, parrying and dodging should work.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
