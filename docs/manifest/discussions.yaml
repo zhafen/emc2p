@@ -3929,6 +3929,15 @@ sparring_council_agenda:
               the player is still speaking. Fast-forward simplification: a god who has already
               yielded and only hears another god start or stop carries on waiting without being
               asked. The gods were asked once, on first hearing the newcomer (80.38-80.43 s).
+    - topic:
+          prompt: >
+              (Fast-forward) The gods on first hearing the newcomer's line.
+          prompt_time: '2026-12-25T00:13:00Z'
+          response: >
+              At 80.38-80.43 s all four keep listening, so the player's line (about 103
+              syllables) runs to about 103.1 s. The gods were asked separately for 103.1 s,
+              each with a secret 1-10 number. Their answers are held until the player gives
+              their own 103.1 s choice.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
