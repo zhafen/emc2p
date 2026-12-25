@@ -4800,7 +4800,8 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Write log location: Owzek, Anhes and Instes said emc2p; we chose story-simulator. Keep story-simulator?"
-          status: open
+          answer: Keep story-simulator.
+          status: answered
     - question:
           value: "Raw yaml: all four said keep it; we said the registry's SCD-2 history already holds it. Their reason (never lose the original) is met, but nothing records the exact text each write sent. OK?"
           status: open
@@ -4917,6 +4918,12 @@ sparring_council_agenda:
           response: >
               Closed. Next: Owzek, Anhes and Instes wanted the write log in emc2p; we chose
               story-simulator.
+    - topic:
+          prompt: '(Discrepancy 6, via a comment on Commons) "Keep story-sim."'
+          prompt_time: '2026-12-25T17:00:25Z'
+          response: >
+              Recorded. Next: raw yaml (all four said keep it; we rely on the registry's SCD-2
+              history).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
