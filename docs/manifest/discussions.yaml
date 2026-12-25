@@ -4316,6 +4316,17 @@ workflow:
               assistant. This session's own usage is the orchestrator plus every Claude
               subagent; the subagents are the bulk, and moving the gods to DeepSeek removes the
               per-god ones.
+    - topic:
+          prompt: (DeepSeek wiring for the Pantheon finished.)
+          prompt_time: '2026-12-25T22:10:00Z'
+          response: >
+              Done (story-simulator 6157211). On each god check-in there is one tool-less
+              DeepSeek call, with the persona, perception and speech heard (20 m, strictly before
+              now) rebuilt from the registry. The world soul writes the rows. Private notes reach
+              only that god's prompt, never the registry. The player's turns always pause. The
+              live smoke test passed first try: Anhes, "You have read what lies before us... what
+              thread did you follow, and where did it lead you?", 1365 tokens, $0.0005, 1 s. The
+              scene recorder now uses it for the gods.
 commons_page:
     - topic_state:
           value: in progress
