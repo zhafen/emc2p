@@ -4729,6 +4729,12 @@ sparring_council_agenda:
               Revised the N suggestion for the larger-scale audit: every 100 check-ins plus the
               end of each scene. The instant checks are out of scope; whether they cover
               advance_simulation fully goes on the friction list from the scheduling dry run.
+    - topic:
+          prompt: (Auto audit) Every 100 check-ins plus each scene's end? "Yes, it does."
+          prompt_time: '2026-12-25T15:39:00Z'
+          response: >
+              Recorded. Next: speed up recording with an advance_until helper and one recorder
+              per scene?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -4753,7 +4759,8 @@ event_sim_audit:
               who knew what), not the instant data-model checks: every 100 check-ins, about 4 s
               of a five-fighter bout or about 20 conversation rounds, plus at the end of each
               scene. It costs an agent pass, so not per pause.
-          status: open
+          answer: Every 100 check-ins, plus at the end of each scene.
+          status: answered
 how_graph_audits:
     - parent: domain_model
     - description: >
