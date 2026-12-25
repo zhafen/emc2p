@@ -4061,6 +4061,15 @@ commons_page:
               counts. The usage limit paused all three subagents (friction fixes, integration
               merge, flattening); they resumed after it reset.
 
+    - topic:
+          prompt: (Topic flattening finished.)
+          prompt_time: '2026-12-25T19:25:00Z'
+          response: >
+              15 flat subjects: god_design, naming, world_model, relere_playthrough,
+              sparring_bout, combat_rules, movement_physics, cairn_adventure, event_simulation,
+              viewer, write_log, workflow, commons_page, how_graph, llm_research. All 383 rows
+              moved unchanged (303 topics, 80 questions); 25 old containers removed. The tree
+              builder now treats a parentless entity with topic rows as a root.
 how_graph:
     - description: 'The how graph: its audits, the agents-of-glass tree and placing open questions on it.'
     - question:
