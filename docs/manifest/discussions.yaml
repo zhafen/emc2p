@@ -4969,6 +4969,15 @@ sparring_council_agenda:
               of features and moving the data-viewer parts into data_viewer.js. It runs the full
               suite, then pushes our branch and fast-forwards integration to it. iacs and
               story-simulator have no integration branch.
+    - topic:
+          prompt: '"Are our topics also nice and flat now? There shouldn''t be much hierarchy for the topics themselves." Then: "Yes, flatten."'
+          prompt_time: '2026-12-25T17:12:00Z'
+          response: >
+              No. There were 53 topic entities up to 4 levels deep, and recent rows had piled into
+              cairn_playtest (111) and sparring_council_agenda (108). A subagent is flattening
+              them into about 10-15 subject topics, moving every row intact and checking the
+              counts. The usage limit paused all three subagents (friction fixes, integration
+              merge, flattening); they resumed after it reset.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
