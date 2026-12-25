@@ -4422,6 +4422,16 @@ commons_page:
               complete means ready to close and awaiting your review; closed means you closed
               it. Each subject gets a state, and the viewer colours ready-to-close topics green
               with a pill, closed ones grey and interrupted ones amber.
+    - topic:
+          prompt: >
+              "Do we have something showing which agents are working on which topics?" Then:
+              "Is this really actually going to be straightforward?" Then: "No, let's just leave
+              it as is for now."
+          prompt_time: '2026-12-25T21:54:00Z'
+          response: >
+              Left as is. The simple version would be world-soul-kept "agent working" marks on
+              topics, with no hook. Its catches: an agent that dies leaves a stale mark, and the
+              page only updates on rebuild. A hook can't tell which topic an agent is on.
 how_graph:
     - description: 'The how graph: its audits, the agents-of-glass tree and placing open questions on it.'
     - question:
