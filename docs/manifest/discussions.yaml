@@ -4150,6 +4150,15 @@ sparring_council_agenda:
               Standing rule: record each message or action as soon as it's said, rather than
               holding it until the player's next decision. The how-tree replies are being recorded
               now at their own time, 123.7169 s; the player's choice is still pending.
+    - topic:
+          prompt: >
+              (Recorded) How-tree replies, story-simulator 79b0c65.
+          prompt_time: '2026-12-25T04:55:00Z'
+          response: >
+              The replies from Instes, Anhes and Dolris are recorded at 123.7169 s. Owzek is about
+              7.5-7.8 m from each sender, within the strict 20 m, so they receive them too. Paused
+              with the player's choice pending; resume token anhes_check_in_18. Relere viewer
+              updated.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
