@@ -1443,6 +1443,26 @@ relere_playthrough:
               otherwise." The world soul resolved Owzek's move to a missing desk as closing the ledger
               they hold and taking one step back toward the door. No one has volunteered as the next
               combatant yet. (story-simulator c7affaa.)
+    - topic:
+          prompt: >
+              "I have no clue what any of the Pantheon are talking about. None of what they're saying
+              makes sense in the context of what my direct question was." (The thread, the tag, the
+              Tower owing the ground.)
+          prompt_time: '2026-12-25T22:29:00Z'
+          response: >
+              Likely causes, from how the prompt is built (story_simulator/character.py build_prompt):
+              the persona block carries every memory row, heavy with the slates, How Tree and threads
+              talk; "This moment" is their check-in's stale description; the player's question sits
+              in an undifferentiated "speech heard" list; and nothing states the scene's situation
+              (choosing the next combatant). Prompts aren't logged, so the exact text sent can't be
+              checked. Next session: log and inspect the three prompts, then fix.
+    - question:
+          value: >
+              Should the god prompt log its full text, put the latest line addressed to the god
+              first ("X just said to you: ..."), state the current scene, and trim memories to the
+              relevant ones, before the next god turn?
+          suggestion: Yes; inspect the logged prompts for Anhes, Dolris and Instes first.
+          status: open
 sparring_bout:
     - topic_state:
           value: in progress
