@@ -4087,6 +4087,16 @@ sparring_council_agenda:
               at 1.4 m/s) and the 20 s build. This adds one entity, council_slate_wall. Its
               slates mirror this page's council agenda topics and aren't tracked one by one.
               Owzek's power to shape stone by will is approved.
+    - topic:
+          prompt: >
+              While Owzek is heading to do that, I ask the other three gods: "who would like to
+              plant the how tree? This object is intrinsically linked to the tower(s) and carries
+              the meaning behind the towers."
+          prompt_time: '2026-12-25T03:42:00Z'
+          response: >
+              The message is sent at 123.7168 s, in a new thread "planting the how tree", just as
+              Owzek sets off. The recording pauses there, before the walk and the build. Dolris,
+              Instes and Anhes were asked separately.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
