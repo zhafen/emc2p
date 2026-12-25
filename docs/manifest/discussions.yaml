@@ -4821,7 +4821,8 @@ sparring_council_agenda:
               Recorded. Next: Owzek said a defence must cost the defender time or energy and
               never be free.
     - topic:
-          prompt: (Discrepancy 2) Defence cost: "No, the limb movement is sufficient."
+          prompt: >
+              (Discrepancy 2) Defence cost: "No, the limb movement is sufficient."
           prompt_time: '2026-12-25T15:46:00Z'
           response: >
               Recorded. Next: two randomness sources (defence success, sampled poll times)
