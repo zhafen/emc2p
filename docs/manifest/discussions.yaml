@@ -4393,6 +4393,16 @@ sparring_council_agenda:
               scrolling, speech bubbles (30 s), and play at 1x/4x/16x world time. The squeezed
               slider made walks look about 25x too fast. Unrelated: emc2p's how-graph audit
               flags tests/test_dataflows/test_export_tie_order.py (from b170d94) as unplaced.
+    - topic:
+          prompt: >
+              (Report) The Pisloop morning test was moved out of Illacc.
+          prompt_time: '2026-12-25T14:45:00Z'
+          response: >
+              story-simulator 0cc91f4 removes 14 entities (89 rows, all from 225ff6e). The
+              record is at playtests/pisloop_ordinary_morning/record.md. The DB was rebuilt and
+              the backup schema kept as ..._pre_pisloop_removal. The clock and check-ins are
+              intact, and 109 tests pass. The domain rule mortals_live_beyond_relere was kept and
+              reworded to point at the record.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
