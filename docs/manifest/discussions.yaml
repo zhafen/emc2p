@@ -3775,7 +3775,20 @@ viewer:
               when the line starts. Backfill it once from the existing quotes, this missing
               opening line included, and have the viewer read it directly. A stop-gap would be to
               teach the scraper to read descriptions too.
-          status: open
+          answer: Yes, definitely.
+          status: answered
+    - topic:
+          prompt: '"Speech should definitely become its own component in the registry." (Earlier, on the derivation: what stiffness is, what the springs model, and where restitution fits.)'
+          prompt_time: '2026-12-25T21:23:00Z'
+          response: >
+              A subagent is adding a speech component (speaker, start time, text, thread, who
+              heard it), written when each line starts. It backfills illacc from the existing
+              quotes, this missing opening line included, and the World Viewer's Chat will read
+              it directly. It waits for the description.time fix to land before touching the
+              live save. On the derivation: each spring is the small bit of each body that
+              squashes at the contact (flesh, or a blade flexing). Stiffness decides how much
+              energy each one stores; restitution is how leaky that spring is (it gives back
+              e squared and keeps 1 - e squared as damage).
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
