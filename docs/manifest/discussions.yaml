@@ -4288,6 +4288,25 @@ sparring_council_agenda:
               walked, each with one bend, to a row 3 m east of the Open Slate; the last (Dolris)
               arrived at 237.35. Paused there; resume token owzek_check_in_55. The council is
               ready to discuss the topics. Relere viewer updated.
+    - topic:
+          prompt: >
+              "Sorry Dolris, but the name the 'Why Tree' will not work. An explicit and audited
+              rule for the tree's construction is that questions can never start with 'Why'.
+              That's my fault for phrasing it that way. Try another name."
+          prompt_time: '2026-12-25T06:05:00Z'
+          response: >
+              Dolris renames it the How Tree: "Then I name it the How Tree: every branch is a how
+              a Tower stands, and each blank tag waits until I can say how much that how is
+              worth." The how_tree description is restated without any why framing. Being
+              recorded at 237.3524-237.3525 s.
+    - topic:
+          prompt: >
+              (Viewer comment) Can we just do events expand when clicked on and see the data that
+              way?
+          prompt_time: '2026-12-25T13:58:00Z'
+          response: >
+              Yes. A subagent is merging Log into Events: tap an event card to expand the
+              registry rows it wrote; rows with no event go in an Unplaced group.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
