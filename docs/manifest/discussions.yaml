@@ -4796,7 +4796,8 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Line stopping as an event: all three who answered said yes; we closed it as moot under proximity text chat. Any case where it still matters (e.g. a long message being typed)?"
-          status: open
+          answer: No, line stopping no longer matters.
+          status: answered
     - question:
           value: "Write log location: Owzek, Anhes and Instes said emc2p; we chose story-simulator. Keep story-simulator?"
           status: open
@@ -4910,6 +4911,12 @@ sparring_council_agenda:
           prompt: '"Unless there''s a super simple fix for the event row."'
           prompt_time: '2026-12-25T17:01:00Z'
           response: The subagent fixes the empty event row only if it's trivially simple; otherwise it reports why not.
+    - topic:
+          prompt: '(Discrepancy 5) "No, line stopping no longer matters."'
+          prompt_time: '2026-12-25T17:02:00Z'
+          response: >
+              Closed. Next: Owzek, Anhes and Instes wanted the write log in emc2p; we chose
+              story-simulator.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
