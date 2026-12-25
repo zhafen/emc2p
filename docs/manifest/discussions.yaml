@@ -4076,6 +4076,17 @@ sparring_council_agenda:
               20 s; their power was invented by the subagent, so it awaits approval, as does the
               walk of about 30 m. Phone-first viewer done (story-simulator 9a98bc8) and the Relere
               viewer artifact updated: a time bar on top, then Chat, Events, Log and 3/4 view tabs.
+    - topic:
+          prompt: >
+              All approved. One entity only for the overall manifestation of the topics convo,
+              and the state of individual slates is a reflection of the state of topics in the
+              artifact we use. No need to track separately.
+          prompt_time: '2026-12-25T03:40:00Z'
+          response: >
+              Recording the text-chat turns, the numbers, Owzek's walk to the hall (about 32 m
+              at 1.4 m/s) and the 20 s build. This adds one entity, council_slate_wall. Its
+              slates mirror this page's council agenda topics and aren't tracked one by one.
+              Owzek's power to shape stone by will is approved.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
