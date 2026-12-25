@@ -2264,6 +2264,18 @@ combat_rules:
               that each attack's description names its kind (punch, kick, etc.). The one old
               turn replay was also agreed.
 
+    - topic:
+          prompt: >
+              (Weapons, to even out damage.) "Damage is not really per part. The coefficient of
+              restitution for that part determines the level of energy, and then overall it gets
+              damaged. I want to continue that trend, but we're going to make two changes. One is
+              that we're going to have a uniform coefficient of restitution for the human body."
+          prompt_time: '2026-12-25T21:16:00Z'
+          response: >
+              Noted change one. It replaces the per-part rule in story-simulator
+              docs/combat/rules.md (0.5 for shins, feet, hands, forearms, knees and elbows; 0.35
+              for thighs, upper arms and shoulders; 0.2 elsewhere) with one e for the whole body.
+              Waiting for change two and the value.
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
