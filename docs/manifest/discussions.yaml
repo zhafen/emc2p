@@ -3962,6 +3962,15 @@ sparring_council_agenda:
               (the hall's commons-facing wall, one slate per question, answered ones to the
               shelves; ready with a number). Dolris, Instes and Anhes wait and listen, each holding
               a secret number. Instes nods to the newcomer.
+    - topic:
+          prompt: >
+              (When Owzek finishes) Ask whoever's next clockwise of them from my perspective to go.
+          prompt_time: '2026-12-25T00:17:00Z'
+          response: >
+              Owzek's offer is 94 syllables, from 103.27 to 124.16 s. Seen from the player's
+              place in the south, as a clock face: Anhes at 12 (north), Dolris at 3 (east), Instes
+              at 9 (west), and Owzek nearest the player, near 6. So next clockwise is Instes.
+              Proposed line: "Instes, you're next." The gods were asked separately for 124.16 s.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
