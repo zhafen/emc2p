@@ -3569,7 +3569,10 @@ sparring_council_randomness_and_power:
               actually delivered, e.g. a few percent), rolled and recorded at resolution,
               while intentions and the physics stay deterministic. Use the likelihood type
               where it fits.
-          status: open
+          answer: >
+              Yes. Start with what was just decided for defence (success probability by
+              movement type and timing margin), try that for now, and see how it goes.
+          status: answered
     - question:
           value: Make per-person reaction-time spread a standing rule (with the combat probability item)?
           suggestion: >
@@ -4475,6 +4478,14 @@ sparring_council_agenda:
           response: >
               Closed as an example. Next: should combat include probability, for inherent
               randomness?
+    - topic:
+          prompt: >
+              (Open questions) Probability in combat: "Yes, it should. We already had a little
+              bit just now with ... blocking, dodging ... let's just try that for now and then
+              see how things go."
+          prompt_time: '2026-12-25T15:19:00Z'
+          response: >
+              Recorded. Next: should per-person reaction-time spread be a standing rule?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
