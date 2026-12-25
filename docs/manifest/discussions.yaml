@@ -3650,6 +3650,28 @@ sparring_council_smoother_conversation:
     - question:
           value: Should the council use a turn-taking object (a talking stone or stick) so only its holder speaks?
           suggestion: Yes - an in-world object whose holder is the one speaker. Whoever finishes hands it on or sets it down, and an onset while someone holds it counts as an interruption.
+          answer: >
+              Three solutions, each used at different times, instead of a talking stone. (1) By
+              default, speaking is instantaneous proximity text chat with threads. (2) For complex
+              matters, review rounds of all the content at once. (3) Keep conversations small when
+              possible, which may mean consulting the gods less.
+          status: answered
+    - topic:
+          prompt: >
+              Three solutions to the conversation, and we will employ all of them at different
+              times. First, default speaking will be instantaneous proximity text chat with
+              threads. Second, for complex matters we will have review rounds of all the content
+              at once. Third, keep conversations small when possible. That might mean consulting
+              the gods less.
+          prompt_time: '2026-12-25T02:43:00Z'
+          response: >
+              Recorded as the answer to the talking-stone question. Usage ran out at 00:17 UTC,
+              cutting off the events 9-12 recording (resumed now) and the gods' 124.16 s answers.
+              Open: does text chat apply from the next turn (Instes's), and what exactly do
+              "proximity" and "threads" mean.
+    - question:
+          value: Apply proximity text chat from the next turn (asking Instes to go next at 124.16 s), and how do proximity and threads work?
+          suggestion: Yes, from the next turn. Proximity means everyone within earshot of the speaker gets the message at once, with no speech duration and no reaction delay. A thread is a reply chain opened on a message, so the gods answer in parallel threads instead of colliding.
           status: open
 sparring_council_agenda:
     - parent: cairn_playtest
