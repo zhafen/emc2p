@@ -4790,7 +4790,10 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Event sim: Instes wanted one old turn redone in it and set beside the original before turning it on. Do that replay?"
-          status: open
+          answer: >
+              Yes. Replay one old turn through advance_simulation with the code-side scheduling,
+              once it lands, and set it beside the original.
+          status: answered
     - question:
           value: "Line stopping as an event: all three who answered said yes; we closed it as moot under proximity text chat. Any case where it still matters (e.g. a long message being typed)?"
           status: open
@@ -4847,6 +4850,11 @@ sparring_council_agenda:
           response: >
               Both sources kept. Next: Instes wanted one old turn replayed in event sim beside
               the original first.
+    - topic:
+          prompt: (Discrepancy 4) Replay one old turn in event sim beside the original? "Yes."
+          prompt_time: '2026-12-25T15:49:00Z'
+          response: >
+              It runs once the scheduling build lands. Next: line stopping as an event.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
