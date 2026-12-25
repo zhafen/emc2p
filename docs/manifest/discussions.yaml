@@ -4951,6 +4951,11 @@ sparring_council_agenda:
               Recorded. All nine pantheon discrepancies are resolved; the one change from them is
               that each attack's description names its kind (punch, kick, etc.). The one old
               turn replay was also agreed.
+    - topic:
+          prompt: '(advance_until, via a comment on Commons) "Yes, approved."'
+          prompt_time: '2026-12-25T17:03:03Z'
+          response: >
+              Queued: a subagent builds advance_until once the friction-fix agent's commits land.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -5056,4 +5061,7 @@ advance_sim_speed:
             Yes, once code-side check-in scheduling lands: it loops advance_simulation until
             a named condition (an arrival, a reply, a time) and asks agents only at real
             decision points.
-        status: open
+        answer: >
+            Yes, approved. Build it after the current advance_simulation friction fixes land,
+            since they touch the same core.py.
+        status: answered
