@@ -4349,6 +4349,37 @@ sparring_council_agenda:
               follow during play, and show-all with scroll. A subagent is moving the Pisloop test
               out of data/illacc into playtests/pisloop_ordinary_morning/record.md, with a DB
               backup and rebuild.
+    - topic:
+          prompt: >
+              (At the slates) "The way we're going to do this is we're each going to view the
+              questions independently. After viewing, DM the world soul with your key comments.
+              They will work with me to synthesize and decide." Time the responses and use that
+              for the event times. Record that the orchestrator is known in-world as the world
+              soul.
+          prompt_time: '2026-12-25T14:34:00Z'
+          response: >
+              Sent at 237.3526 s. The four gods read in separate subagents started together, and
+              each subagent's real run time is that god's reading time: Instes 18.9 s, Dolris
+              21.7 s, Anhes 22.7 s, Owzek 25.8 s. DMs reach only the world soul and land at
+              256.21, 259.03, 260.07 and 263.17 s. Recorded as domain-model rule
+              story_sim_rule_orchestrator_is_the_world_soul (story-simulator cb105d2). Being
+              recorded now.
+    - topic:
+          prompt: >
+              (DMs to the world soul) The four gods' key comments on the Open Slate.
+          prompt_time: '2026-12-25T14:36:00Z'
+          response: >
+              All four agree on the write log: store the raw yaml, accept best-effort grouping
+              with an unplaced bucket, and three of four put it in emc2p (Dolris has no view).
+              Event sim: Owzek, Anhes and Instes say turn it on (Instes wants one old turn redone
+              side by side first) and count a line stopping as an event. Single attack: yes from
+              Owzek, Anhes, and Dolris (if punch and kick weigh the same). Damage should weigh
+              toward the defender (Owzek, Dolris). One block/parry/dodge framework (Owzek:
+              defender spends time or energy; Anhes: meet, turn, step off the line).
+              Probability: Dolris and Anhes say a little, tied to reaction spread as one rule;
+              Owzek leans against, or wants a fixed written spread. Energy budgets: Dolris wants
+              a real bout's spend measured first. Viewer: Anhes and Instes say long-term now. 2.2
+              s poll: Owzek says the guard was defence, so the player punches at 2.25 s.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
