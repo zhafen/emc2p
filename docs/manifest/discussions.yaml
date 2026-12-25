@@ -3502,7 +3502,8 @@ event_simulation:
           suggestion: >
               Yes, as new rows (SCD-2), not by rewriting history. Leave the other 265 truncated
               times as they are.
-          status: open
+          answer: "Yes: 'Go ahead and restore the times.' Restored as new rows, with history kept."
+          status: answered
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
