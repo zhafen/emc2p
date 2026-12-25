@@ -3484,7 +3484,8 @@ event_simulation:
           suggestion: >
               Yes. The description.time fix is in emc2p builtins and needs a pin bump. Existing
               truncated times can't be recovered, except from event rows.
-          status: open
+          answer: Approved (the fix was already started on the user's spoken go-ahead).
+          status: answered
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
