@@ -1406,6 +1406,17 @@ relere_playthrough:
               choose, and stops there for the gods' own answers. It first waits for the three
               agents now writing the live save (the description.time fix, the speech component,
               the materials).
+    - topic:
+          prompt: >
+              "Please do fix the problems of the gods; never mention mouths." / "Nothing should
+              mention how the characters are drawn." / "It should include what they actually look
+              like still, just not what the sprite looks like."
+          prompt_time: '2026-12-25T22:20:00Z'
+          response: >
+              Fixed (story-simulator d460e43). The god prompt no longer names a mouth. Clauses about
+              drawing (sprites, pixels, "drawn", mouths) are cut from persona and perception, while
+              actual appearance (skin, hair, eyes, clothes, what they carry) is kept. An answer that
+              still mentions a mouth is re-asked once. The recorder is re-asking Dolris.
 sparring_bout:
     - topic_state:
           value: in progress
