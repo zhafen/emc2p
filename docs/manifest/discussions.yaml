@@ -3639,6 +3639,16 @@ viewer:
               slowly scrolls through its text (about 3-4 words a second, pausing at each end,
               restarting on each new line). Short ones stay still. With reduced motion, the
               bubble is scrolled by hand instead.
+    - topic:
+          prompt: '"Can we call this something other than the Relere viewer? Because that is just this particular area."'
+          prompt_time: '2026-12-25T21:13:00Z'
+          response: Offered names. The viewer shows any story-simulator save, not just Relere.
+    - question:
+          value: What should the Relere viewer be renamed to?
+          suggestion: >
+              "World viewer" (generic, matches build_world_viewer.py), or "Illacc viewer" (this
+              world), or an in-world name like "the Scrying Pane".
+          status: open
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
