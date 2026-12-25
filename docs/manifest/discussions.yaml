@@ -4978,6 +4978,15 @@ sparring_council_agenda:
               them into about 10-15 subject topics, moving every row intact and checking the
               counts. The usage limit paused all three subagents (friction fixes, integration
               merge, flattening); they resumed after it reset.
+    - topic:
+          prompt: (Integration merge finished.)
+          prompt_time: '2026-12-25T19:20:00Z'
+          response: >
+              emc2p claude/friendly-babbage-ntkgya and integration-2026-12-23 are now the same
+              (merge 626aa38, then c9f4d0b). Component boxes, the copy action and show-more moved
+              into the shared data_viewer.js, so the Relere viewer's Data tab has them too;
+              bookmarks stay on the how-tree page. story-simulator's pin is bumped (261b7ff). Full
+              suite: 667 passed, 1 failed (the known audit failure on test_export_tie_order.py).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
