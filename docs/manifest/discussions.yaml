@@ -4123,7 +4123,7 @@ sparring_council_agenda:
     - question:
           value: Is the ~10 m chat earshot strict? Anhes is 13.5 m from the player and Dolris 15 m from Instes on the sparring ground.
           suggestion: Treat it loosely for one open, quiet gathering (all five hear everything), and apply it strictly only when people are spread across places.
-          answer: Bump chat earshot to 20 m, strictish (beyond ~20 m you don't get the message; only a metre or so of leeway at the edge, not a whole gathering waved through). Everyone on the sparring ground is within 15 m, so every recorded message still reached all five; later recordings use 20 m.
+          answer: Bump chat earshot to 20 m, strict (no leeway; leeway would just make it a 21 m radius). Everyone on the sparring ground is within 15 m, so every recorded message still reached all five; later recordings use 20 m.
           status: answered
     - topic:
           prompt: >
@@ -4131,7 +4131,7 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T03:52:00Z'
           response: >
               Chat earshot is now 20 m. The recorded messages are unchanged, since the furthest
-              pair on the sparring ground is 15 m apart. From here on, outcomes state 20 m, applied strictish: about a metre of leeway at the edge. Owzek
+              pair on the sparring ground is 15 m apart. From here on, outcomes state 20 m, applied strictly with no leeway (user: leeway would just mean a 21 m radius). Owzek
               leaves earshot about 14 s into the walk, so they get no new messages from then on.
 event_sim_audit:
     - parent: cairn_playtest
