@@ -4514,6 +4514,23 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:21:00Z'
           response: >
               Recorded. A follow-up question is open: what should change to speed it up.
+    - topic:
+          prompt: >
+              (Report) Can poll times be sampled from a distribution without extra agent cost?
+          prompt_time: '2026-12-25T15:22:00Z'
+          response: >
+              Yes. No code picks poll times today; the orchestrator writes each check-in's time
+              (a fixed 0.2 s). With the same mean, each check-in is still one agent resolve plus
+              one plan, so there is no extra agent cost. Minimal design: next_poll_time draws
+              uniformly from [0.15, 0.25] s via hash(world seed, character, index); the seed is
+              in an rng_seed component on the world; optional per-character poll_interval. Risk:
+              polls that used to line up at shared instants (one call heard by everyone) would
+              interleave. Use a stable sort for ties.
+    - question:
+          value: Build sampled poll times (next_poll_time, uniform 0.15-0.25 s, seeded)?
+          suggestion: >
+              Yes, after the event-based simulation lands. No extra agent cost at the same mean.
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
