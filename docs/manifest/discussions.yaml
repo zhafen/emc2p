@@ -3550,7 +3550,12 @@ sparring_council_strikes_and_defence:
           answer: >
               Answered for this scenario (the player saw the guard and switched to
               a kick at Owzek's legs), but not in general.
-          status: open
+          answer: >
+              Closed as an example of what counts as an interruption, to keep in mind. In
+              general this is left to the orchestrator's (world soul's) discretion: alert the
+              characters who might be involved in an event that something might change, then
+              describe it.
+          status: answered
 
 sparring_council_randomness_and_power:
     - parent: sparring_council_agenda
@@ -4462,6 +4467,16 @@ sparring_council_agenda:
           response: >
               Owzek and Dolris both said to weigh damage toward the defender, so that is the
               suggestion to apply. Next: the 2.2 s halt-rule question.
+    - topic:
+          prompt: >
+              (Open questions) 2.2 s halt rule: "indicative in general of what counts as
+              interruption ... use discretion of the orchestrator to alert characters that might
+              be involved in an event that something might change, and then describe ... close
+              this out ... keep in mind as an example."
+          prompt_time: '2026-12-25T15:18:00Z'
+          response: >
+              Closed as an example. Next: should combat include probability, for inherent
+              randomness?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
