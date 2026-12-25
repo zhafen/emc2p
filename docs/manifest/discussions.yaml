@@ -4956,6 +4956,19 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T17:03:03Z'
           response: >
               Queued: a subagent builds advance_until once the friction-fix agent's commits land.
+    - topic:
+          prompt: >
+              "There's a how graph integration branch. Merge your work into that branch and vice
+              versa."
+          prompt_time: '2026-12-25T17:05:00Z'
+          response: >
+              That's emc2p's integration-2026-12-23. Merging it into our branch conflicts in
+              build_registry_tree.py (our registry_view split vs their source links) and in
+              how_tree.html (our shared data_viewer.js vs their component boxes, bookmarks and
+              copy path). A subagent is resolving both in a separate worktree, keeping both sets
+              of features and moving the data-viewer parts into data_viewer.js. It runs the full
+              suite, then pushes our branch and fast-forwards integration to it. iacs and
+              story-simulator have no integration branch.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
