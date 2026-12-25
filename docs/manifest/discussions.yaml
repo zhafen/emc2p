@@ -4177,6 +4177,14 @@ sparring_council_agenda:
               "7. I want it, but the roots will reach every Tower whoever plants it." Dolris: "8.
               The why is what I came here to weigh." Instes and Dolris tie, and the player decides
               how to break it. Being recorded now.
+    - topic:
+          prompt: >
+              (Recorded) How-tree numbers, story-simulator 662c952.
+          prompt_time: '2026-12-25T05:15:00Z'
+          response: >
+              Recorded the player's request at 123.7170 s and the numbers at 123.7171 s. Everyone
+              is within 20 m, Owzek (7.5-7.8 m) included. Paused with the tie pending; resume
+              token instes_check_in_20. Relere viewer updated.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
