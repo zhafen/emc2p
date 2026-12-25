@@ -4855,6 +4855,17 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:49:00Z'
           response: >
               It runs once the scheduling build lands. Next: line stopping as an event.
+    - topic:
+          prompt: >
+              (Report) The emc2p export bug that dropped lone parent rows.
+          prompt_time: '2026-12-25T15:50:00Z'
+          response: >
+              Fixed in emc2p ce7c135: only entities nested in their file's path get a nesting
+              parent, so a top-level entity's parent rows are all exported. Pinned in
+              story-simulator 79061c8, with the save re-exported in 363a4b5, so how_tree and
+              council_slate_wall now keep parent: relere_commons through a reload. emc2p's full
+              suite passes apart from the known audit failure. Four story-simulator failures in
+              tests/test_check_ins.py belong to the scheduling agent's work in progress.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
