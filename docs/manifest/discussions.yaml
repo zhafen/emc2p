@@ -3596,7 +3596,11 @@ sparring_council_randomness_and_power:
           status: answered
     - question:
           value: What should change so combat damage gets through the binding energy faster?
-          status: open
+          answer: >
+              Try doubling the energy cap, the offense store that fills very quickly and is the
+              main threshold, from 300 J to 600 J (said as "600 watts"), then see how it affects
+              things. Power (900 W) and binding (1500 J) are unchanged.
+          status: answered
 
 sparring_council_event_simulation:
     - parent: sparring_council_agenda
@@ -4531,6 +4535,15 @@ sparring_council_agenda:
           suggestion: >
               Yes, after the event-based simulation lands. No extra agent cost at the same mean.
           status: open
+    - topic:
+          prompt: >
+              (Open questions) Faster damage: "increasing the energy cap, because it fills up
+              very quickly right now ... let's double it, all the way up to 600 ... then we'll
+              see how that affects things."
+          prompt_time: '2026-12-25T15:23:00Z'
+          response: >
+              Recorded as the 300 J store doubled to 600 J, applied at the next bout. Next: turn
+              on the event-based simulation?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
