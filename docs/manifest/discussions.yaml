@@ -4392,7 +4392,10 @@ sparring_council_agenda:
               that follows the slider. Name suggestions are in the open question below.
     - question:
           value: What should the How Graph & Conversation Topics page be called?
-          suggestion: "Compass (it points at what's open, what changed and how it all hangs together). Others: Overview, Workbench, Council Board, Atlas."
+          suggestion: >
+              Generic to emc2p, not story-sim: emc2p Atlas (a set of maps of one project: how
+              graph, changes, registry, topics, tower). Others: emc2p Compass, emc2p Workbench,
+              emc2p Overview.
           status: open
     - topic:
           prompt: >
@@ -4684,6 +4687,14 @@ sparring_council_agenda:
               (Open questions) Best-effort grouping for existing illacc data: "Yes, we should."
           prompt_time: '2026-12-25T15:33:00Z'
           response: Recorded. That closes the Open Slate's questions.
+    - topic:
+          prompt: >
+              (Open questions) Page name: "This needs to be specific to emc2p in general, not
+              just StorySim. Provide your suggestions accordingly."
+          prompt_time: '2026-12-25T15:34:00Z'
+          response: >
+              Suggested emc2p Atlas (recommended), emc2p Compass, emc2p Workbench, emc2p
+              Overview. Council Board was dropped as story-sim specific.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
