@@ -3630,7 +3630,10 @@ sparring_council_event_simulation:
     - question:
           value: Event sim - is a line stopping an event too (check-in one poll later), like a line starting?
           suggestion: Yes; any start or stop of speech is perceivable and gets a check-in 0.2 s later.
-          status: open
+          answer: >
+              No longer relevant: speech is now instant proximity-based text chat (strict 20 m
+              earshot), so there are no spoken lines whose stopping needs an event.
+          status: answered
 
 sparring_council_viewer:
     - parent: sparring_council_agenda
@@ -4573,6 +4576,13 @@ sparring_council_agenda:
               is not done. Answered "yes, turn it on". domain_model.yaml no longer says event
               sim is deferred (story-simulator 931d31a). Uniform distribution confirmed in the
               poll answer. Next: is a line stopping an event too?
+    - topic:
+          prompt: >
+              (Open questions) Line stopping as an event: "no longer relevant now that we have
+              the proximity-based check."
+          prompt_time: '2026-12-25T15:26:00Z'
+          response: >
+              Closed. Next: is now the time to switch to a better long-term viewer?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
