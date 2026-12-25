@@ -4168,6 +4168,15 @@ sparring_council_agenda:
               The player's message is sent at 123.7170 s. Instes, Anhes and Dolris were each asked
               separately for a new 1-10 number; the numbers are revealed and recorded together.
               Owzek is out of this round because they're walking.
+    - topic:
+          prompt: >
+              (How-tree numbers revealed) Instes 8, Dolris 8, Anhes 7.
+          prompt_time: '2026-12-25T05:10:00Z'
+          response: >
+              Sent at once at 123.7171 s. Instes: "8. It grows from what the Towers shed." Anhes:
+              "7. I want it, but the roots will reach every Tower whoever plants it." Dolris: "8.
+              The why is what I came here to weigh." Instes and Dolris tie, and the player decides
+              how to break it. Being recorded now.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
