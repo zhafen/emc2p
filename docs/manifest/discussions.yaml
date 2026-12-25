@@ -4488,6 +4488,16 @@ commons_page:
               Left as is. The simple version would be world-soul-kept "agent working" marks on
               topics, with no hook. Its catches: an agent that dies leaves a stale mark, and the
               page only updates on rebuild. A hook can't tell which topic an agent is on.
+    - topic:
+          prompt: '(Topic states finished.) Also: "Curious what''s going on with the DeepSeek wiring. I thought we had that basically set up."'
+          prompt_time: '2026-12-25T22:06:00Z'
+          response: >
+              topic_state is in emc2p (9d28a72, 2c191a5). Ready to close is shown green with a
+              pill, interrupted amber, closed muted and struck through, and a header switch shows
+              only the 4 ready ones: naming, god_design, world_model and llm_research. The other 11
+              are in progress. On DeepSeek: the existing path only answers the world soul's
+              judgments and knows nothing of a god's persona or perception; the agent is adding
+              that character layer (uncommitted work in progress).
 how_graph:
     - topic_state:
           value: in progress
