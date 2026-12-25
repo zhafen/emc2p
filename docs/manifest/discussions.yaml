@@ -4804,7 +4804,10 @@ sparring_council_agenda:
           status: answered
     - question:
           value: "Raw yaml: all four said keep it; we said the registry's SCD-2 history already holds it. Their reason (never lose the original) is met, but nothing records the exact text each write sent. OK?"
-          status: open
+          answer: >
+              Only the parsed rows. The raw text (comments, formatting, key order, shorthand)
+              carries no world data and isn't kept.
+          status: answered
     - question:
           value: "Energy budgets: Dolris wanted one ordinary bout's spend measured against the budgets before any number changes; we doubled the store from the bout's outcome. Measure the spend first?"
           status: open
@@ -4924,6 +4927,14 @@ sparring_council_agenda:
           response: >
               Recorded. Next: raw yaml (all four said keep it; we rely on the registry's SCD-2
               history).
+    - topic:
+          prompt: >
+              (Discrepancy 7) "What exact text?" (the YAML each update_registry call sends).
+              Then: "Only parsed is fine."
+          prompt_time: '2026-12-25T17:04:00Z'
+          response: >
+              Recorded. Next: Dolris wanted one bout's spend measured before the budgets
+              change.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
