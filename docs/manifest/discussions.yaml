@@ -3674,7 +3674,12 @@ sparring_council_write_log:
     - question:
           value: Add the write log in emc2p (generic, pin bump) or only in story-simulator?
           suggestion: In emc2p, generic, with a story-simulator context hook.
-          status: open
+          answer: >
+              story-simulator: its context is events, and emc2p has no event simulation. The
+              writes themselves happen in emc2p's session code, but story-simulator already
+              hooks that path (ViewerRefreshingSessions overrides _export_registry), so it can
+              log there with no emc2p change or pin bump.
+          status: answered
     - question:
           value: Should the write log store each write's raw yaml or only summaries?
           suggestion: Raw yaml - exact and simple.
@@ -4648,6 +4653,16 @@ sparring_council_agenda:
           response: >
               Both viewer-server questions closed. Next: add the write log in emc2p (generic,
               with a pin bump) or only in story-simulator?
+    - topic:
+          prompt: >
+              (Open questions) Write log location: "that's story simulator because it doesn't
+              make sense in [emc2p] because there's no event simulation, right? Unless I'm
+              missing something."
+          prompt_time: '2026-12-25T15:31:00Z'
+          response: >
+              Right. The only nuance is that writes go through emc2p's session code, but
+              story-simulator already overrides that path, so it can log there itself. Next:
+              raw yaml or only summaries?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
