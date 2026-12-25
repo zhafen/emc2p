@@ -3891,6 +3891,20 @@ sparring_council_agenda:
               Owzek 79.3915, Dolris 79.3995, Instes 79.4015, Anhes 79.4395. Second chances, each
               on first hearing another start: Owzek and Dolris at 79.5905, Instes at 79.5925,
               Anhes at 79.6305. The gods have been asked separately.
+    - topic:
+          prompt: >
+              (Player, after the deadlock) Isaac [Owzek], say what you wanted to say first. Now,
+              in the event that all of you are volunteering, then I want you to also come up with
+              a number in your head, from 1 to 10, that rates how much you want to offer to do
+              this. Okay? And then, if it turns out that yes, all of you are volunteering, you
+              will say your numbers simultaneously out loud a little later on, and whoever wants
+              it most will do it.
+          prompt_time: '2026-12-25T00:05:00Z'
+          response: >
+              Second chances: all four yielded after one syllable, so silence by 79.63 s. Read
+              "Isaac" as Owzek. The gods' third chances, on seeing the others stop (79.78 to
+              79.83 s), come before the player's wait ends at 80.2 s. They were asked separately,
+              then the player's line goes at 80.2 s if it is still silent.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
