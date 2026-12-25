@@ -1417,6 +1417,15 @@ relere_playthrough:
               drawing (sprites, pixels, "drawn", mouths) are cut from persona and perception, while
               actual appearance (skin, hair, eyes, clothes, what they carry) is kept. An answer that
               still mentions a mouth is re-asked once. The recorder is re-asking Dolris.
+    - topic:
+          prompt: (Dolris re-asked; the scene reached the player's turn.)
+          prompt_time: '2026-12-25T22:24:00Z'
+          response: >
+              Dolris, through the fixed prompt: "I stand where I am, balance held steady in my right
+              hand, and wait; the world soul's talk with the newcomer is next, and there is nothing
+              yet for me to weigh." (story-simulator 673df5a.) It is paused at player_check_in_55
+              (264.358 s). All four gods heard the line but chose before it reached them; their next
+              check-ins come at about 264.39 to 264.42 s.
 sparring_bout:
     - topic_state:
           value: in progress
