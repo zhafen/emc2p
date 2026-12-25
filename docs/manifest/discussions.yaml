@@ -4956,6 +4956,28 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T17:03:03Z'
           response: >
               Queued: a subagent builds advance_until once the friction-fix agent's commits land.
+    - topic:
+          prompt: >
+              "There's a how graph integration branch. Merge your work into that branch and vice
+              versa."
+          prompt_time: '2026-12-25T17:05:00Z'
+          response: >
+              That's emc2p's integration-2026-12-23. Merging it into our branch conflicts in
+              build_registry_tree.py (our registry_view split vs their source links) and in
+              how_tree.html (our shared data_viewer.js vs their component boxes, bookmarks and
+              copy path). A subagent is resolving both in a separate worktree, keeping both sets
+              of features and moving the data-viewer parts into data_viewer.js. It runs the full
+              suite, then pushes our branch and fast-forwards integration to it. iacs and
+              story-simulator have no integration branch.
+    - topic:
+          prompt: '"Are our topics also nice and flat now? There shouldn''t be much hierarchy for the topics themselves." Then: "Yes, flatten."'
+          prompt_time: '2026-12-25T17:12:00Z'
+          response: >
+              No. There were 53 topic entities up to 4 levels deep, and recent rows had piled into
+              cairn_playtest (111) and sparring_council_agenda (108). A subagent is flattening
+              them into about 10-15 subject topics, moving every row intact and checking the
+              counts. The usage limit paused all three subagents (friction fixes, integration
+              merge, flattening); they resumed after it reset.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
