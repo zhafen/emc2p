@@ -4583,6 +4583,24 @@ sparring_council_agenda:
           prompt_time: '2026-12-25T15:26:00Z'
           response: >
               Closed. Next: is now the time to switch to a better long-term viewer?
+    - topic:
+          prompt: >
+              (Report) How far is the event-based simulation actually in use?
+          prompt_time: '2026-12-25T15:27:00Z'
+          response: >
+              The core loop (pop_event, the clock, resolve/plan pauses) is what runs, but every
+              resolution and every next check-in time is written by hand in recorder scripts;
+              no code schedules anything. Wake-on-perception is not implemented: combat polls
+              every 0.2 s, and conversation wakes all five at line starts and ends. Contacts and
+              landings live only inside check-in text. Smallest next step: a code-side
+              schedule_next_check_in that process_event calls after resolve, with a seeded
+              U[0.15, 0.25] s duration. Cutting it short at a modelled event comes later.
+    - question:
+          value: Build code-side check-in scheduling (schedule_next_check_in with seeded U[0.15, 0.25] s)?
+          suggestion: >
+              Yes, as the first step of turning event sim on. It also delivers the sampled poll
+              times. Wake-on-perception and modelled events come next.
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
