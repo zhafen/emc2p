@@ -4142,6 +4142,14 @@ sparring_council_agenda:
               "planting the how tree", with earshot a strict 20 m. Owzek, a few metres into the
               walk, is still in range. Pauses with the player's choice pending, then the Relere
               viewer is rebuilt.
+    - topic:
+          prompt: >
+              Record when said, not when I make decisions.
+          prompt_time: '2026-12-25T04:47:00Z'
+          response: >
+              Standing rule: record each message or action as soon as it's said, rather than
+              holding it until the player's next decision. The how-tree replies are being recorded
+              now at their own time, 123.7169 s; the player's choice is still pending.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
