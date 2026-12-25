@@ -4097,6 +4097,19 @@ sparring_council_agenda:
               The message is sent at 123.7168 s, in a new thread "planting the how tree", just as
               Owzek sets off. The recording pauses there, before the walk and the build. Dolris,
               Instes and Anhes were asked separately.
+    - topic:
+          prompt: >
+              Proximity for chat will be approximate audio proximity for a regular conversation,
+              btw.
+          prompt_time: '2026-12-25T03:44:00Z'
+          response: >
+              Earshot for text chat is about 10 m, the range of an ordinary conversation. How-tree
+              answers, all at once: Instes would plant it in her yard at the foot of the Towers,
+              grown from worn-out Tower beams and always regrafted. Anhes would plant it on the
+              path between his Loom and the oldest Tower, with gold-thread roots to each Tower
+              base and every branch a how back to its meaning. Dolris would plant it by her
+              weighing stone between the Towers and the table, one tagged branch per reason a
+              Tower stands. All three volunteer.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
