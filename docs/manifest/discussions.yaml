@@ -2394,6 +2394,16 @@ combat_rules:
               six materials. You choose yours. The world soul makes them as built objects (one
               entity each) with a material, mass, reach and description.
           status: open
+    - topic:
+          prompt: (Material data finished.)
+          prompt_time: '2026-12-25T21:56:00Z'
+          response: >
+              Recorded as docs and data only, with no rule code (story-simulator 40c2994,
+              4350fa3). Schema: a material component (restitution, stiffness in N/m) on the
+              material's own entity, plus a made_of relation. Seven materials are in the live
+              save: human_body 0.3 / 5e4, plus steel, bronze, stone, hardwood, bone and leather.
+              rules.md has the spring model, the uniform body e and the table; the parry rule now
+              applies to 0.3. design_notes has the future magic reinforcement note.
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
