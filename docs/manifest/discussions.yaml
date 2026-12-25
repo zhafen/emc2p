@@ -4307,6 +4307,19 @@ sparring_council_agenda:
           response: >
               Yes. A subagent is merging Log into Events: tap an event card to expand the
               registry rows it wrote; rows with no event go in an Unplaced group.
+    - topic:
+          prompt: >
+              (Viewer comments) Scene as the first tab; centre on the player with a "recenter"
+              button; event-only ticks without tapping; rename energy to character_energy. Are
+              event components unplaced because they have start and end times?
+          prompt_time: '2026-12-25T14:05:00Z'
+          response: >
+              Viewer ea245bd: tabs are Scene, Chat, Events; Scene follows the player, with a
+              Recenter button; tapping an event shows its rows (Log merged in, 78% of rows
+              placed, the rest in Unplaced); ticks mark events only. The event component has
+              start_time/duration and no time field, so the old Log put those rows in Unplaced;
+              now they sit in their own event card. How Tree rename recorded (0364e0c). The
+              energy-to-character_energy rename (schema, save, DB, code) is running.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
