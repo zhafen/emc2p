@@ -562,9 +562,9 @@ function load(v) {
   DIFF = !!VIEWS[v].tree.diff; chgbar.hidden = !DIFF;
   VKEY = `emc2p.viewed:${document.title}:${VIEWS[v].label ?? ''}:${ROOT}`; loadViewed();
   const tot = CHG.map(k => Object.values(N).filter(n => n.change === k).length);
-  const ready = readyIds().length;
+  // (How many topics are ready to close is counted on the #readynav switch below the title, which fits a phone.)
   document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
-    (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '') + (ready ? ` · ${ready} ready to close` : '');
+    (DIFF ? ` · +${tot[0]} −${tot[1]} ~${tot[2]}` : '');
   ALL = Object.entries(N).map(([id, n]) => [id, DataViewer.searchText(n, label(n))]);
   document.querySelectorAll('.tab[data-view]').forEach((t, i) => t.setAttribute('aria-selected', i === v));
   // Nodes holding something in the attention tone (e.g. an open question), in tree (depth-first) order, for the jump banner.

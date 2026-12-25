@@ -1263,4 +1263,4 @@ def test_topic_state_styles_colour_by_current_state_only():
     # Cards and path rows carry their state, which has its own colours, a filled pill, and a count and filter.
     assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="complete"] { --s: var(--ok)' in html
     assert 'data-state-badge="complete"' in html and '<button id="readynav"' in html
-    assert re.search(r"N\[id\]\.state === 'complete'", html) and "ready to close` : ''" in html
+    assert re.search(r"N\[id\]\.state === 'complete'", html) and "</b> ready to close" in html
