@@ -4210,6 +4210,19 @@ sparring_council_agenda:
               Sent at 123.7174 s. Only Dolris was asked: where she plants it, what it's like,
               which of the others' ideas she uses, her means, how long it takes, and whether she
               walks there first.
+    - topic:
+          prompt: >
+              (Dolris's planting plan, awaiting approval) How tree beside her weighing stone.
+          prompt_time: '2026-12-25T05:30:00Z'
+          response: >
+              Dolris: "Planting it now, beside my weighing stone. Anhes, I'm taking your gold
+              roots. Instes, the pruning is yours whenever the Towers change." Planted 2 m north
+              of her weighing stone, on the line from the table to the Towers: a 4 m pale grey
+              trunk, one main branch per reason a Tower stands, hows as twigs, blank worth tags,
+              Anhes's gold roots to each Tower base, Instes pruning. Planted by will in about 10 s.
+              Proposed: walk from her real spot on the sparring ground, and one how_tree entity
+              that mirrors the how graph. Awaiting approval. Event 24 recorded (5995512), and
+              the request and her message are being recorded now.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
