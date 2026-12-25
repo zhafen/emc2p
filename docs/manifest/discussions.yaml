@@ -4534,7 +4534,10 @@ sparring_council_agenda:
           value: Build sampled poll times (next_poll_time, uniform 0.15-0.25 s, seeded)?
           suggestion: >
               Yes, after the event-based simulation lands. No extra agent cost at the same mean.
-          status: open
+          answer: >
+              Yes, with a uniform distribution for now to keep it simple. Build it once the
+              event-based simulation is in.
+          status: answered
     - topic:
           prompt: >
               (Open questions) Faster damage: "increasing the energy cap, because it fills up
@@ -4544,6 +4547,14 @@ sparring_council_agenda:
           response: >
               Recorded as the 300 J store doubled to 600 J, applied at the next bout. Next: turn
               on the event-based simulation?
+    - topic:
+          prompt: >
+              (Open questions) Sampled poll times: "Good. Let's do that ... a uniform
+              distribution for now. Just keep it simple."
+          prompt_time: '2026-12-25T15:24:00Z'
+          response: >
+              Recorded; it's built after the event-based simulation lands. Next: turn on the
+              event-based simulation?
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
