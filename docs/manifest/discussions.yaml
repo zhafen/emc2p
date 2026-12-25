@@ -4054,6 +4054,16 @@ sparring_council_agenda:
               less. Owzek 9, Instes 8, Dolris 7, Anhes 7, all sent at once. Owzek wants it most and
               designs the tracking space: slates on the commons-facing wall of their hall. Not yet
               recorded.
+    - topic:
+          prompt: >
+              (Text chat) "Owzek, go ahead and build it, include the others' ideas as appropriate."
+          prompt_time: '2026-12-25T03:35:00Z'
+          response: >
+              Only Owzek was asked, to keep it small. Owzek gives the design (wall spot,
+              materials, grouping by topic, how they use Dolris's tags, Anhes's threads and
+              Instes's yard), their means, the build time, and where they stand. Once Owzek
+              answers, the text-chat turns, the numbers and the build go into the registry as
+              entities with minimal components.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
