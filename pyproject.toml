@@ -53,7 +53,7 @@ where = ["."]
 include = ["emc2p*"]
 
 [tool.setuptools.package-data]
-emc2p = ["builtins/*.yaml", "entity_graph/*.html", "entity_graph/*.js"]
+emc2p = ["builtins/*.yaml", "entity_graph/*.html", "entity_graph/*.js", "entity_graph/math/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

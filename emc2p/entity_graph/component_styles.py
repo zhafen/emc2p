@@ -24,6 +24,7 @@ None clears a key. A rule may set:
 - ``order``: a number (default 0); lower comes first.
 - ``open``: whether the type's section starts open. Short sections do by default.
 - ``anchor``: the start of the box's element id, instead of the type name.
+- ``rich``: fields shown as light Markdown with math (``DataViewer.richText``) instead of plain text.
 
 Components
 ----------
@@ -36,16 +37,18 @@ from __future__ import annotations
 import json
 
 TONES = ("attention", "pending", "good", "quiet")  # strongest first
-_SETTINGS = {"tone", "label", "badge", "hint", "labels", "order", "open", "anchor"}
+_SETTINGS = {"tone", "label", "badge", "hint", "labels", "order", "open", "anchor", "rich"}
 
 DEFAULT_STYLES = [
     {"type": "how", "order": -50},
     {"type": "description", "order": -40},
-    {"type": "question", "order": -20, "anchor": "q", "labels": {"suggestion": "suggested"}},
+    {"type": "question", "order": -20, "anchor": "q", "labels": {"suggestion": "suggested"},
+     "rich": ["value", "suggestion", "answer"]},
     {"type": "question", "when": {"status": ["open", None]}, "tone": "attention", "label": "Open question",
      "badge": "open question", "hint": "Comment on this block to answer it.", "order": -30},
     {"type": "question", "when": {"status": "answered"}, "tone": "quiet", "label": "Answered"},
-    {"type": "topic", "order": -10, "open": True, "labels": {"prompt": "", "prompt_time": "time"}},
+    {"type": "topic", "order": -10, "open": True, "labels": {"prompt": "", "prompt_time": "time"},
+     "rich": ["prompt", "response"]},
     {"type": "topic", "when": {"response": None}, "tone": "pending", "label": "No response yet"},
     {"type": "solution", "when": {"selected": [False, None]}, "tone": "quiet", "label": "Not selected", "badge": "not selected"},
     {"type": "solution", "when": {"selected": True}, "tone": "good", "label": "✓ Selected", "badge": "✓ selected"},

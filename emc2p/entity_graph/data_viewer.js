@@ -81,10 +81,56 @@ const DataViewer = (() => {
 
   // Join lines that were wrapped by hand, keeping paragraphs, lists and short lines.
   const unwrap = s => String(s).trim().replace(/(\S[^\n]{55,})\n(?=[^\s*\u2022-])(?!\d+[.)] )/g, '$1 ');
+  // TeX as MathML, through Temml when the page holds it (inlined only when its data has math), else the TeX as code.
+  const texHtml = (tex, display) => {
+    const T = typeof temml !== 'undefined' ? temml : null;
+    if (T) try { return `<span class="${display ? 'mathd' : 'mathi'}">${T.renderToString(tex, { displayMode: display, throwOnError: true })}</span>`; }
+    catch (e) { /* shown as its TeX below */ }
+    return `<code class="tex">${esc(display ? `$$${tex}$$` : `$${tex}$`)}</code>`;
+  };
+  // Light Markdown with math, as safe HTML: paragraphs (blank lines), "- " lists, **bold**, *italic*, `code`,
+  // $$display$$ and $inline$ math. Only text this function escaped (and Temml's MathML) reaches the page.
+  // A `$` is math only when paired in one paragraph, the opening one followed and the closing one preceded by
+  // a non-space and not followed by a digit, so "$5 or $10" and "$HOME" stay text; `\$` is a plain dollar.
+  // `inline` gives one run of text (line breaks as <br>), without paragraphs or lists.
+  const MATH_D = /\$\$((?:(?!\n[ \t]*\n)[^$])+?)\$\$/g;
+  const MATH_I = /(?<![\\$])\$(?![\s${]|[A-Z_][A-Z0-9_]+\b)((?:[^$\n]|\n(?![ \t]*\n))*?[^\s$\\])\$(?![\d$])/g;
+  const richText = (str, inline = false) => {
+    const keep = [], hold = (h, block) => { keep.push(h); return block ? `\u0001${keep.length - 1}\u0001` : `\u0000${keep.length - 1}\u0000`; };
+    let t = String(str ?? '').replace(/[\u0000\u0001]/g, '')
+      .replace(/`([^`\n]+)`/g, (_, c) => hold(`<code>${esc(c)}</code>`))
+      .replace(MATH_D, (_, m) => hold(texHtml(m.trim(), true), true))
+      .replace(MATH_I, (_, m) => hold(texHtml(m, false)))
+      .replace(/\\\$/g, () => hold('$'));
+    const span = s => s.replace(/\*\*(?=\S)([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(])\*(?=[^\s*])([^*]*?[^\s*])\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+    // Lines of one paragraph: a break between text lines, none beside display math (already its own line).
+    const lines = ls => ls.map(span).reduce((a, l, i) => i && !/^\u0001\d+\u0001$/.test(l) && !/^\u0001\d+\u0001$/.test(ls[i - 1]) ? `${a}<br>${l}` : a + l, '');
+    const item = /^\s*(?:[-*\u2022]|\d+[.)])\s+/;
+    const block = p => {
+      const out = []; let run = [], list = null;
+      const flush = () => { if (run.length) out.push(`<p>${lines(run)}</p>`); run = []; };
+      const end = () => { if (list) out.push(`<${list.tag}>${list.items.map(x => `<li>${lines(x)}</li>`).join('')}</${list.tag}>`); list = null; };
+      for (const l of p.split('\n')) {
+        const m = l.match(item);
+        if (m) { flush(); const tag = /\d/.test(m[0]) ? 'ol' : 'ul'; if (!list || list.tag !== tag) { end(); list = { tag, items: [] }; } list.items.push([l.slice(m[0].length)]); }
+        else if (list && /^\s+\S/.test(l)) list.items[list.items.length - 1].push(l.trim());
+        else { end(); run.push(l); }
+      }
+      flush(); end(); return out.join('');
+    };
+    t = esc(t.trim());
+    const html = inline ? lines(t.split('\n')) : t.split(/\n[ \t]*\n/).map(block).join('');
+    return html.replace(/[\u0000\u0001](\d+)[\u0000\u0001]/g, (_, i) => keep[+i]);
+  };
+  // Whether `str` holds math richText would typeset.
+  const hasMath = str => { const s = String(str ?? ''); MATH_D.lastIndex = MATH_I.lastIndex = 0;
+    const r = MATH_D.test(s) || MATH_I.test(s.replace(MATH_D, '')); MATH_D.lastIndex = MATH_I.lastIndex = 0; return r; };
   // A long text is cut to its first lines until "Show more"; `key` (in the set `expanded`) remembers the ones opened.
-  const longText = (cls, key, text, expanded) => {
+  // A `rich` one is shown as richText (Markdown and math) instead of plain lines.
+  const longText = (cls, key, text, expanded, rich = false) => {
     const t = unwrap(text), cut = t.length > 900, on = expanded.has(key);
-    return `<div class="${cls}${cut && !on ? ' clamp' : ''}">${esc(t)}</div>` + (cut ? `<button type="button" class="more" data-more="${esc(key)}" aria-expanded="${on}">Show ${on ? 'less' : 'more'}</button>` : '');
+    return `<div class="${cls}${rich ? ' rich' : ''}${cut && !on ? ' clamp' : ''}">${rich ? richText(t) : esc(t)}</div>` + (cut ? `<button type="button" class="more" data-more="${esc(key)}" aria-expanded="${on}">Show ${on ? 'less' : 'more'}</button>` : '');
   };
   // "Show more"/"Show less" pressed: toggled in place, so opened sections stay open.
   function toggleMore(m, expanded) {
@@ -136,11 +182,13 @@ const DataViewer = (() => {
     const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k));
     const main = fields.find(([k]) => k === 'value') || fields.find(([, v]) => typeof v === 'string');
     const name = k => names[k] ?? (k === 'value' ? '' : k);
+    const rich = k => (style.rich || []).includes(k) && typeof row[k] === 'string';  // Markdown and math (richText)
     const field = ([k, v]) => { const long = val(v).length > 70;
-      return `<div class="f${long ? ' long' : ''}">${name(k) ? `<span class="fk">${esc(name(k))}</span>` : ''}${long ? longText('fv', `${key}-${k}`, val(v), expanded) : `<span class="fv">${esc(val(v).trim())}</span>`}</div>`; };
+      return `<div class="f${long ? ' long' : ''}">${name(k) ? `<span class="fk">${esc(name(k))}</span>` : ''}${long ? longText('fv', `${key}-${k}`, val(v), expanded, rich(k))
+        : `<span class="fv">${rich(k) ? richText(val(v).trim(), true) : esc(val(v).trim())}</span>`}</div>`; };
     return `<div class="cbox crow" id="${esc(key)}"${style.tone ? ` data-tone="${style.tone}"` : ''}>${copyBtn(node.path, node.name, row._index, type)}` +
       (style.label || style.hint ? `<div class="clabel">${style.label ? `<b>${esc(style.label)}</b>` : ''}${style.hint ? `<span class="hint">${esc(style.hint)}</span>` : ''}</div>` : '') +
-      (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded) : '') +
+      (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded, rich(main[0])) : '') +
       fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label ? '<div class="none">no fields</div>' : '') + '</div>';
   };
   // An entity's components: one section per type, one box per component, both in their styles' order.
@@ -312,7 +360,7 @@ const DataViewer = (() => {
     return api;
   }
 
-  return { esc, color, plural, reflow, firstPara, val, fieldsOf, index, typesOf, filterState, filterBarHtml, filterClick,
+  return { esc, color, plural, reflow, firstPara, val, richText, hasMath, fieldsOf, index, typesOf, filterState, filterBarHtml, filterClick,
     unwrap, longText, toggleMore, descHtml, copyBtn, copyPath, boxHtml, compsHtml, stepHtml, kidHtml, searchText, searchHits, resultHtml,
     asOf, treeFromRows, nodesAt, mount };
 })();

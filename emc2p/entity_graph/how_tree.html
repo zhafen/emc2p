@@ -277,6 +277,19 @@ button.bmgo:hover { background: var(--accent-soft); }
 .cbox .f.long .fk { display: block; }
 .cbox .none { color: var(--muted); font-style: italic; }
 .cbox .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 10; overflow: hidden; }
+/* Rich text (DataViewer.richText): Markdown paragraphs and lists, inline math at the text's size, display math
+   centred in its own box that scrolls sideways when too wide, so the page itself never does. */
+.cbox .rich { white-space: normal; line-height: 1.5; }
+.cbox .rich.clamp { display: block; max-height: 15em; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+.rich > p, .rich > ul, .rich > ol { margin: 0; }
+.rich > * + * { margin-top: 6px; }
+.rich ul, .rich ol { padding-left: 1.3em; }
+.rich li + li { margin-top: 2px; }
+.rich code { font: 0.92em var(--font-mono); padding: 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--line) 45%, transparent); }
+.mathi math { font-size: 1.12em; }
+.mathd { display: block; max-width: 100%; margin: 6px 0; padding: 4px 2px; overflow-x: auto; overflow-y: hidden; overflow-wrap: normal; text-align: center; }
+.mathd math { font-size: 1.15em; }
+.mathi, .mathd math { overflow-wrap: normal; }
 .cbox .copy { float: right; width: 32px; height: 32px; margin: -7px -7px -7px 6px; }
 .cbox .copy .bmi { width: 15px; height: 15px; }
 @media (pointer: coarse), (max-width: 480px) { .cbox { margin-top: 6px; } .cbox .copy { width: 44px; height: 40px; margin: -11px -10px -11px 4px; } }
@@ -314,6 +327,7 @@ button.bmgo:hover { background: var(--accent-soft); }
 .tab .tabq { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--q-fill); color: var(--q-on);
   font: 600 11px/18px var(--font-mono); text-align: center; }
 </style>
+<!--__MATH__-->
 
 <header><div class="wrap">
   <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>

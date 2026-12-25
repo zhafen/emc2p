@@ -1024,7 +1024,7 @@ def _run_data_viewer(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    out = subprocess.run([node, "-e", DATA_VIEWER_PATH.read_text() + "\n" + script], capture_output=True, text=True, check=True)
+    out = subprocess.run([node], input=DATA_VIEWER_PATH.read_text() + "\n" + script, capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 
@@ -1148,3 +1148,49 @@ def test_component_filter_appears_only_for_trees_that_ask_for_it():
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert "filters" not in data["views"][0]["tree"] and data["views"][1]["tree"]["filters"] == ["component"]
     assert 'id="filterbar"' in html and "includes('component')" in html and " AND " in html
+
+
+def test_rich_text_escapes_first_and_keeps_prices_and_shell_text_plain():
+    got = _run_data_viewer(r"""
+      const R = DataViewer.richText, H = DataViewer.hasMath;
+      console.log(JSON.stringify({
+        html: R('<script>alert(1)</script> **bold** and <b onclick="x">no</b>'),
+        tex: R('$<img src=x onerror=alert(1)>$'),
+        price: R('It costs $5 or $10, and $5-$10.'), shell: R('Run `echo $HOME` or echo $HOME/$PATH.'),
+        esc: R('A plain \\$ sign'), split: R('$a\n\nb$'),
+        md: R('**Setup.** one\ntwo\n\n- *x* item\n- second\n\n1. first'),
+        has: [H('$1$ and $2$'), H('$$W = \\tfrac12 mv^2$$'), H('$5 or $10'), H('$HOME'), H('a\\$b$'), H('plain')],
+      }));""")
+    # Raw HTML never gets through, in text or inside math: it shows as text.
+    assert "<script>" not in got["html"] and "&lt;script&gt;" in got["html"] and "<strong>bold</strong>" in got["html"]
+    assert "<b " not in got["html"] and "&lt;b onclick" in got["html"]
+    assert "<img" not in got["tex"]
+    # Without Temml on the page, math is its TeX as code; prices, shell variables and \$ stay text.
+    assert got["price"] == "<p>It costs $5 or $10, and $5-$10.</p>"
+    assert got["shell"] == "<p>Run <code>echo $HOME</code> or echo $HOME/$PATH.</p>"
+    assert got["esc"] == "<p>A plain $ sign</p>"
+    assert "tex" not in got["split"]  # a pair across a blank line is not math
+    assert got["md"] == ("<p><strong>Setup.</strong> one<br>two</p><ul><li><em>x</em> item</li><li>second</li></ul>"
+                         "<ol><li>first</li></ol>")
+    assert got["has"] == [True, True, False, False, False, False]
+
+
+def test_rich_text_typesets_math_with_temml_and_the_page_inlines_it_only_when_needed():
+    from emc2p.entity_graph import MATH_DIR, has_math, render_tree_html
+
+    temml = (MATH_DIR / "temml.min.js").read_text()
+    got = _run_data_viewer(temml + r"""
+      ;globalThis.temml = temml;
+      const R = DataViewer.richText;
+      console.log(JSON.stringify([R('Mass $m_1$ here:\n$$e = \\sqrt{\\varphi_1 e_1^2}$$'), R('$\\notacommand$')]));""")
+    assert '<span class="mathi"><math' in got[0] and '<span class="mathd"><math' in got[0] and 'display="block"' in got[0]
+    assert got[1] == '<p><code class="tex">$\\notacommand$</code></p>'  # TeX Temml can't read stays readable
+    assert has_math({"a": ["x", {"b": "so $e_1$ is"}]}) and not has_math(["$5 or $10", "$HOME/$PATH", 3])
+
+    def page(text):
+        return render_tree_html({"root": "r", "nodes": {"r": dict(name="r", question=None, children=[],
+                                                                  components={"topic": [{"prompt": "p", "response": text}]})}})
+    plain, rich = page("costs $5 or $10"), page("so $e_1^2$")
+    assert "var temml" not in plain and "<!--__MATH__-->" not in plain and "font/woff2;base64" not in plain
+    assert "var temml" in rich and "data:font/woff2;base64," in rich and rich.count("</script") == plain.count("</script") + 1
+    assert '"rich": ["prompt", "response"]' in rich
