@@ -4866,6 +4866,32 @@ sparring_council_agenda:
               council_slate_wall now keep parent: relere_commons through a reload. emc2p's full
               suite passes apart from the known audit failure. Four story-simulator failures in
               tests/test_check_ins.py belong to the scheduling agent's work in progress.
+    - topic:
+          prompt: >
+              (Report) Code-side check-in scheduling is built.
+          prompt_time: '2026-12-25T15:55:00Z'
+          response: >
+              story-simulator 5037f95, plus b57ac38, which restores files that the pin-bump
+              commit 79061c8 briefly reverted. check_in_duration draws U[0.15, 0.25] s from
+              sha256(seed, who, n). schedule_untimed_check_ins fills in timing after the plan
+              step; times the plan gives win. The pop_event tie order is stable. New components:
+              random_seed (on simulation_clock) and check_in_interval. 121 tests pass. The live
+              scene resumes fine with no guard (player_check_in_54 comes next). Friction from the
+              dry run: the result doesn't say resolve or plan; continuing still means
+              hand-writing the next check-in; two round trips per check-in; drawn times aren't
+              reported; a leftover empty event row on partial times; perception is still written
+              by hand. The live save lacks a random_seed row (defaults to 0).
+    - question:
+          value: Fix the advance_simulation friction points now, before the next scene?
+          suggestion: >
+              Yes for the cheap ones: report resolve/plan and the drawn times in the result,
+              auto-create the next check-in on "continue", and drop the empty event row.
+              Perception and round trips come later.
+          status: open
+    - question:
+          value: What random_seed should the live illacc save use?
+          suggestion: 20261224, the seed the earlier reaction times were drawn from.
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
