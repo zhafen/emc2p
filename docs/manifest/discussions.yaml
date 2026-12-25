@@ -2329,6 +2329,27 @@ combat_rules:
               - Equal stiffness: $1 - e_b^2 = 0.91$ and $1 - e_w^2 = 0.2775$, so the body takes $s_b = 0.91 / 1.1875 \approx 77\%$, with $e \approx 0.64$.
               - Rigid steel: the body takes $100\%$, with $e = 0.3$.
               - The current rule, $s_i \propto 1 - e_i$, gives $0.7 / 0.85 \approx 82\%$. It is close to equal stiffness, but not derived from anything.
+    - topic:
+          prompt: >
+              "I approve the spring model with the coefficient of restitution plus the
+              stiffness. What are the stiffness values you propose for steel and for a body?"
+          prompt_time: '2026-12-25T21:24:00Z'
+          response: |
+              The spring model (contact stiffness plus restitution) is approved as the damage-split rule. It replaces $s_i \propto 1 - e_i$.
+
+              Proposed contact stiffnesses, in the range of measured impact values:
+              - **Body:** $k_b = 5 \times 10^4\ \mathrm{N/m}$ (soft tissue over bone).
+              - **Steel:** $k_w = 5 \times 10^6\ \mathrm{N/m}$, a hundred times stiffer.
+
+              Steel ($e_w = 0.85$) against a body ($e_b = 0.3$):
+              $$\varphi_b = \frac{k_w}{k_b + k_w} \approx 0.990, \qquad s_b \approx 99.7\%, \qquad e \approx 0.31.$$
+              So steel takes almost no damage. Body against body (same $k$ and $e$) splits evenly.
+    - question:
+          value: What contact stiffness should the body and each weapon material have?
+          suggestion: >
+              Body 5e4 N/m. Steel 5e6, bronze 4e6, stone 3e6, hardwood 1e6, bone 1e6, leather
+              2e5 N/m. Stiffness goes on the material, beside e.
+          status: open
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
