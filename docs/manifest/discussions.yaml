@@ -3628,6 +3628,17 @@ viewer:
               Both viewer-server questions closed. Next: add the write log in emc2p (generic,
               with a pin bump) or only in story-simulator?
 
+    - topic:
+          prompt: >
+              "Please add functionality now that we have some actually relatively long messages.
+              Where the speech bubbles that are held in the chat slowly pan through their
+              contents."
+          prompt_time: '2026-12-25T21:11:00Z'
+          response: >
+              A subagent is changing the viewer's scene bubbles. A long message stays small and
+              slowly scrolls through its text (about 3-4 words a second, pausing at each end,
+              restarting on each new line). Short ones stay still. With reduced motion, the
+              bubble is scrolled by hand instead.
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
