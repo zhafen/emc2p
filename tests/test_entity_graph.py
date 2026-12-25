@@ -445,6 +445,29 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     assert "<title>Topics</title>" in html and "Should status say who responds?" in html
 
 
+def test_registry_to_tree_roots_include_childless_entities_with_subtitle_rows(tmp_path):
+    """Flat topics (no parent, no children) are roots when they carry a subtitle row."""
+    from emc2p.entity_graph import registry_to_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "topics.yaml").write_text(textwrap.dedent("""\
+        combat:
+            - topic:
+                  prompt: One attack?
+                  prompt_time: "2026-12-13T01:00:00Z"
+        viewer:
+            - topic:
+                  prompt: Mobile friendly?
+                  prompt_time: "2026-12-13T01:05:00Z"
+        pro:
+            - description: Not a topic.
+        """))
+    reg = Registrar.from_manifest([str(tmp_path)]).registry
+    tree = registry_to_tree(reg, subtitle="topic", child_noun="subtopic")
+    root = tree["nodes"][tree["root"]]
+    assert sorted(tree["nodes"][c]["name"] for c in root["children"]) == ["combat", "viewer"]
+
+
 def test_render_tree_html_makes_open_questions_stand_out():
     import re
     from emc2p.entity_graph import render_tree_html

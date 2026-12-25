@@ -421,8 +421,9 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     ``path`` (which the viewer's copy button copies). `subtitle` names a
     component type whose latest row's first text field (``value``, else
     the first str) is shown under each node's name. `root` is an entity
-    key, a list of them, or None for every parentless entity with
-    children outside the builtins. `child_noun` labels the list of
+    key, a list of them, or None for every parentless entity outside the
+    builtins that has children or a `subtitle` row (so flat topics are
+    roots too). `child_noun` labels the list of
     children (``"3 subtopics"``).
 
     Components
@@ -443,7 +444,12 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
             if c not in children.setdefault(p, []):
                 children[p].append(c)
     if root is None:
-        roots = [p for p in children if not parent_of.get(p) and not info[p]["file"].startswith("builtins.")]
+        with_rows = set()
+        if subtitle and subtitle in registry.component_types:
+            df = registry.get(subtitle).to_pandas()
+            with_rows = set(df["entity_id"]) if "entity_id" in df else set()
+        roots = [p for p in info if (p in children or p in with_rows) and not parent_of.get(p)
+                 and not info[p]["file"].startswith("builtins.")]
     else:
         roots = _root_ids(info, root)
     nodes: dict = {}

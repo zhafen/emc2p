@@ -36,10 +36,14 @@ when the user says they are talking rather than typing, skip the per-turn
 update instead: the Stop hook `.claude/hooks/topics-interval.sh` prompts one
 once the page is 10 minutes stale, and the user says when typing resumes):
 
-1. Edit `emc2p/docs/manifest/discussions.yaml`, under the right parent entity
-   (nest subtopics under their topic):
+1. Edit `emc2p/docs/manifest/discussions.yaml`. Topics are flat: a short
+   list of top-level subject entities (`combat_rules`, `event_simulation`,
+   `viewer`, `commons_page`, ...), each with a one-line `description`. Append
+   the new row to the end of the matching subject entity's list (before the
+   next top-level key), keeping prompt_time order; add a new top-level
+   subject only when none fits, and don't nest topics under one another:
    ```yaml
-   some_topic:
+   some_subject:
        - topic:
              prompt: What the user asked, as a question.
              prompt_time: '2026-12-15T14:03:00Z'   # UTC ISO, when asked
