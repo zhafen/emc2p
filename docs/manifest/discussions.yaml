@@ -3695,7 +3695,17 @@ sparring_council_smoother_conversation:
     - question:
           value: Which route for a mobile-friendly viewer?
           suggestion: Keep the Claude artifact and make it phone-first - the timeline and event list as the main view, the map collapsible, no overlapping labels. Revisit a server or the artifact's data store once the write log exists.
-          status: open
+          answer: Option 1, including a text chat view, a registry log view, and a 3/4 view.
+          status: answered
+    - topic:
+          prompt: >
+              Yep, option 1, including text chat view, registry log view, and 3/4 view.
+          prompt_time: '2026-12-25T02:56:00Z'
+          response: >
+              Two subagents started. One builds the phone-first viewer: time control at the top;
+              chat, registry log and 3/4 map views. The other records 80.22 s through the end of
+              Owzek's offer (about 124.38 s). Secret numbers are kept out of the registry. The
+              player's next turn (asking Instes to go next) will use proximity text chat.
 sparring_council_agenda:
     - parent: cairn_playtest
     - topic:
