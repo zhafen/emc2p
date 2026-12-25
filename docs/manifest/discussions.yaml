@@ -2298,6 +2298,37 @@ combat_rules:
               Steel 0.85, bronze 0.8, stone 0.75, hardwood 0.65, bone 0.6, rawhide or leather
               0.4. Store it as a field on a material component, not per weapon.
           status: open
+    - topic:
+          prompt: >
+              "Can you please do a quick calculation for two arbitrary coefficients of
+              restitution, the collision between them, how energy would be distributed. I think
+              we can do that calculation uniquely. Write it up as a topic that I can follow your
+              derivation, complete with full nice math font."
+          prompt_time: '2026-12-25T21:18:00Z'
+          response: |
+              **Setup.** Bodies $1$ and $2$ have masses $m_1, m_2$ and close at speed $v$. Only the relative-motion energy can be lost:
+              $$W_c = \tfrac12 \mu v^2, \qquad \mu = \frac{m_1 m_2}{m_1 + m_2}.$$
+              Treat each body's contact as its own spring of stiffness $k_i$ with its own energetic restitution $e_i$: of the energy $U_i$ stored in body $i$, the fraction $e_i^2$ comes back and $1 - e_i^2$ is lost in that body as damage.
+
+              **1. Compression.** Compression ends when the relative speed is zero, so all of $W_c$ is stored in the two springs. In series they carry the same force $F$, so $x_i = F/k_i$ and $U_i = F^2/2k_i$. Each body's share of the stored energy is its share of the compliance:
+              $$U_i = \varphi_i W_c, \qquad \varphi_1 = \frac{1/k_1}{1/k_1 + 1/k_2} = \frac{k_2}{k_1 + k_2}, \qquad \varphi_2 = 1 - \varphi_1.$$
+
+              **2. Restitution.** Each body returns $e_i^2 U_i$. Defining the collision's overall $e$ by "returned $= e^2 W_c$":
+              $$e^2 W_c = e_1^2 \varphi_1 W_c + e_2^2 \varphi_2 W_c \;\Longrightarrow\; e = \sqrt{\varphi_1 e_1^2 + \varphi_2 e_2^2}.$$
+
+              **3. Where the loss goes.** Body $i$ dissipates
+              $$D_i = \varphi_i \left(1 - e_i^2\right) W_c, \qquad D_1 + D_2 = \left(1 - e^2\right) W_c,$$
+              so body $1$'s share of the damage is
+              $$s_1 = \frac{\varphi_1 \left(1 - e_1^2\right)}{\varphi_1 \left(1 - e_1^2\right) + \varphi_2 \left(1 - e_2^2\right)}.$$
+
+              **Is it unique?** Not from $e_1, e_2$ alone: the split also needs the stiffness ratio, through $\varphi_i$. Two natural closures:
+              - **Equal stiffness** ($\varphi_1 = \varphi_2 = \tfrac12$): $e = \sqrt{(e_1^2 + e_2^2)/2}$ and $s_i \propto 1 - e_i^2$.
+              - **Rigid weapon** ($k_w \gg k_b$, so $\varphi_w \to 0$): the body stores, and so takes, all the damage, and $e \to e_b$.
+
+              **Example**, body $e_b = 0.3$ against steel $e_w = 0.85$:
+              - Equal stiffness: $1 - e_b^2 = 0.91$ and $1 - e_w^2 = 0.2775$, so the body takes $s_b = 0.91 / 1.1875 \approx 77\%$, with $e \approx 0.64$.
+              - Rigid steel: the body takes $100\%$, with $e = 0.3$.
+              - The current rule, $s_i \propto 1 - e_i$, gives $0.7 / 0.85 \approx 82\%$. It is close to equal stiffness, but not derived from anything.
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
