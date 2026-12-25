@@ -4110,6 +4110,20 @@ sparring_council_agenda:
               base and every branch a how back to its meaning. Dolris would plant it by her
               weighing stone between the Towers and the table, one tagged branch per reason a
               Tower stands. All three volunteer.
+    - topic:
+          prompt: >
+              (Recorded) Text-chat turns through the how-tree message, story-simulator bb14d4f.
+          prompt_time: '2026-12-25T03:48:00Z'
+          response: >
+              Recorded at bout 123.7163-123.7168: the volunteers, the numbers (Owzek 9, Instes 8,
+              Dolris 7, Anhes 7), the build request, Owzek's "Building now" and the start of their
+              32 m walk, and the how-tree message. Paused at 123.7168; resume token
+              anhes_check_in_17. The viewer's chat parser now reads text-chat messages, and the
+              Relere viewer was updated.
+    - question:
+          value: Is the ~10 m chat earshot strict? Anhes is 13.5 m from the player and Dolris 15 m from Instes on the sparring ground.
+          suggestion: Treat it loosely for one open, quiet gathering (all five hear everything), and apply it strictly only when people are spread across places.
+          status: open
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
