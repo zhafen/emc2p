@@ -3915,6 +3915,20 @@ sparring_council_agenda:
               Go on"), Dolris and Anhes each spoke into the silence; Instes kept waiting. The
               player's line starts at 80.1919, on hearing Owzek. Recording events 9-12, pausing at
               the gods' next check-ins (about 80.22-80.26 s).
+    - topic:
+          prompt: >
+              Let's wait a second longer, for them to hear what I have to say, if they haven't
+              already started saying something clear by then. So I will still say my sentence at
+              the designated time, if they don't make any further progress; if they do, I will
+              wait. And just try to fast forward to that as much as possible.
+          prompt_time: '2026-12-25T00:10:00Z'
+          response: >
+              Read as: the player's line still starts at 80.19 s, and the player stops and waits
+              if a god clearly takes the floor. At 80.22-80.26 s all four gods yield again:
+              Owzek after "We", Dolris after "Then", Anhes after "Then", Instes silent. So only
+              the player is still speaking. Fast-forward simplification: a god who has already
+              yielded and only hears another god start or stop carries on waiting without being
+              asked. The gods were asked once, on first hearing the newcomer (80.38-80.43 s).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
