@@ -3326,6 +3326,14 @@ event_simulation:
               until_time, until_event or until_character. It pauses at every resolve/plan step
               like advance_simulation, checks the condition only between events, and returns
               "reached" with the next event without starting it. Full suite: 130 passed.
+    - topic:
+          prompt: '"Yes, please go ahead and try and do the old turn replay."'
+          prompt_time: '2026-12-25T21:06:00Z'
+          response: >
+              A subagent replays one short sparring-bout exchange on a scratch copy of illacc with
+              advance_until, answering each pause with what originally happened. It compares
+              event order, drawn check-in times and rows, then writes
+              playtests/replay_d4/record.md. The live save is untouched.
 viewer:
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
     - question:
