@@ -2276,6 +2276,28 @@ combat_rules:
               docs/combat/rules.md (0.5 for shins, feet, hands, forearms, knees and elbows; 0.35
               for thighs, upper arms and shoulders; 0.2 elsewhere) with one e for the whole body.
               Waiting for change two and the value.
+    - topic:
+          prompt: >
+              "And two is we're going to have a coefficient of restitution for the weapons that
+              depends upon their material. But in general, it's going to be much more elastic
+              than the human."
+          prompt_time: '2026-12-25T21:17:00Z'
+          response: >
+              With the existing split (each side takes damage in proportion to its 1 - e), an
+              elastic weapon takes little and the body takes most. That gives the "weigh damage
+              toward the one struck" idea for free whenever a weapon is involved.
+    - question:
+          value: What uniform coefficient of restitution should the human body have?
+          suggestion: >
+              0.3, between the old 0.2 (soft parts) and 0.5 (bony limbs). Against a 0.85 steel
+              weapon the body then takes about 82% of the damage.
+          status: open
+    - question:
+          value: What coefficient of restitution should each weapon material have?
+          suggestion: >
+              Steel 0.85, bronze 0.8, stone 0.75, hardwood 0.65, bone 0.6, rawhide or leather
+              0.4. Store it as a field on a material component, not per weapon.
+          status: open
 movement_physics:
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
     - topic:
