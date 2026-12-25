@@ -17,8 +17,11 @@ import json
 import math
 import os
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
+
+from .component_styles import styled_tree
 
 TEMPLATE_PATH = Path(__file__).parent / "template.html"
 DATA_PLACEHOLDER = "/*__DATA__*/null"
@@ -202,7 +205,8 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     are also listed in ``hand_tests``. `root` is an entity key (e.g.
     ``emc2p_mission``) or a list of them; by default, every entity
     with children but no parent. Several roots hang under one virtual
-    root node, ``__how_root__``.
+    root node, ``__how_root__``. Each node's ``path`` is its full entity path
+    (``entity_id.path``), which the viewer's copy button copies.
 
     Components
     ----------
@@ -213,7 +217,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     info = {}
     for r in ids.itertuples():
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
-        info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
+        info[r.value] = dict(key=key, file=_clean(r.filepath) or "", path=_clean(r.path))
     comps: dict = {}
     for t in ("description", "source_file", "how"):
         if t in registry.component_types:
@@ -299,43 +303,92 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
         q = _clean(c.get("how", [{}])[-1].get("value"))
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1] if d["file"].endswith(".py") else d["key"],
                         kind=kind, description=_clean(desc), question=q, note=(parent_of.get(n) or [(None, None)])[0][1],
-                        location=loc, children=children.get(n, []), tests=tests_of.get(n, []),
+                        location=loc, path=d["path"], children=children.get(n, []), tests=tests_of.get(n, []),
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
         stack.extend(reversed(children.get(n, [])))
-    _attach_components(registry, nodes, skip=_HOW_TREE_SHOWN)
+    _attach_components(registry, nodes, in_fields=_HOW_TREE_FIELDS)
     return dict(root=root_id, nodes=nodes, child_noun="how")
 
 
-_HOW_TREE_SHOWN = {"description", "how", "how_parent", "source_file", "test", "tests"}
+# Component types a how tree node also holds as fields of its own (question, location, tests...).
+_HOW_TREE_FIELDS = {"description", "how", "how_parent", "source_file", "test", "tests"}
 _TREE_HIDDEN_TYPES = {"entity_id", "invalid_field", "parent"}
 _TREE_HIDDEN_FIELDS = {"entity_id", "component_index", "modifier", "is_primary", "is_inherited"}
 
 
-def _attach_components(registry, nodes: dict, skip=()) -> None:
+def _attach_components(registry, nodes: dict, in_fields=()) -> None:
     """Give each node of a tree its ``components`` and its ``open_questions`` count.
 
     ``components`` maps a component type to its rows, each a dict of its
     non-null fields; internal columns, resolved ``*_eid`` ids and the
-    types in `skip` (shown elsewhere on the card) are left out.
+    ``parent`` rows (the tree shows them) are left out. A row may also hold
+    two values about itself, which no page lists as fields: ``_index``, its
+    ``component_index`` when that identifies it (`_own_indexes`), and
+    ``_in_fields`` when it is one of the `in_fields` types, whose content
+    the node also holds elsewhere, so a diff doesn't count it twice.
     ``open_questions`` counts ``question`` rows whose ``status`` is ``open``.
+
+    Components
+    ----------
+    - how_parent: registry_to_tree
     """
     for n in nodes.values():
         n.setdefault("components", {})
         n.setdefault("open_questions", 0)
+    tables = {}
     for t in registry.component_types:
-        if t in _TREE_HIDDEN_TYPES or t in skip:
-            continue
         df = registry.get(t).to_pandas()
-        if df.empty or "entity_id" not in df:
+        if t not in ("entity_id", "invalid_field") and not df.empty and "entity_id" in df:
+            tables[t] = df[df["entity_id"].isin(nodes.keys())].to_dict("records")
+    own_index = _own_indexes(registry, tables)
+    for t, rows in tables.items():
+        if t in _TREE_HIDDEN_TYPES:
             continue
-        df = df[df["entity_id"].isin(nodes.keys())]
-        for row in df.to_dict("records"):
+        for row in rows:
             fields = {k: _clean(v) for k, v in row.items()
-                      if k not in _TREE_HIDDEN_FIELDS and not k.endswith("_eid") and _clean(v) is not None}
+                      if k not in _TREE_HIDDEN_FIELDS and not k.startswith("_") and not k.endswith("_eid")
+                      and _clean(v) is not None}
             node = nodes[row["entity_id"]]
-            node["components"].setdefault(t, []).append(fields)
             if t == "question" and fields.get("status", "open") == "open":
                 node["open_questions"] += 1
+            index = own_index(row)
+            if index is not None:
+                fields["_index"] = index
+            if t in in_fields:
+                fields["_in_fields"] = True
+            node["components"].setdefault(t, []).append(fields)
+
+
+def _own_indexes(registry, tables: dict):
+    """A function giving a component row's ``component_index``, or None when that doesn't identify it.
+
+    ``component_index`` is the component's 0-based position in its entity's
+    own list, counting every type (tags and ``parent`` rows too). It says
+    nothing certain about a row that was inherited, that came from a
+    docstring (there is no list to count in), or whose entity took in
+    another's rows through ``same_as``; nor when two rows share it. One
+    entry that declares several rows (a list, or a ``field`` of several
+    names) numbers them on from its own position, so where it ends the list
+    its later rows are numbered past the end. `tables` maps each component
+    type to its rows.
+
+    Components
+    ----------
+    - how: How is a component numbered so that a reader can find the entry in a file?
+    - how_parent: _attach_components
+    """
+    ids = registry.get("entity_id").to_pandas()
+    unlisted = {r.value for r in ids.itertuples() if str(_clean(r.filepath) or "").endswith(".py")}
+    unlisted |= {r["entity_id"] for r in tables.get("same_as", [])}
+
+    def index(row):
+        i = _clean(row.get("component_index"))
+        if i is None or i < 0 or _clean(row.get("is_inherited")) or row["entity_id"] in unlisted:
+            return None
+        return int(i)
+
+    seen = Counter((r["entity_id"], index(r)) for rows in tables.values() for r in rows)
+    return lambda row: index(row) if seen[row["entity_id"], index(row)] == 1 else None
 
 
 def _relation_parents(registry, relation: str) -> dict:
@@ -364,7 +417,8 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     nested YAML keys produce, or ``how_parent``) links it under its target;
     an entity may have several parents. Every node carries its components
     (see `_attach_components`), so selecting it shows them all, and an
-    ``open_questions`` count that the viewer badges. `subtitle` names a
+    ``open_questions`` count that the viewer badges, and its full entity
+    ``path`` (which the viewer's copy button copies). `subtitle` names a
     component type whose latest row's first text field (``value``, else
     the first str) is shown under each node's name. `root` is an entity
     key, a list of them, or None for every parentless entity with
@@ -380,7 +434,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     info = {}
     for r in ids.itertuples():
         key = str(r.path).split(":", 1)[1] if ":" in str(r.path) else str(r.path)
-        info[r.value] = dict(key=key, file=_clean(r.filepath) or "")
+        info[r.value] = dict(key=key, file=_clean(r.filepath) or "", path=_clean(r.path))
     parent_of = {c: [(p, note) for p, note in ps if p in info] for c, ps in _relation_parents(registry, relation).items()
                  if c in info}
     children: dict = {}
@@ -406,15 +460,16 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
             continue
         d = info[n]
         nodes[n] = dict(name=d["key"].rsplit(".", 1)[-1], kind=None, description=None, question=None,
-                        note=(parent_of.get(n) or [(None, None)])[0][1], location=d["file"] or None,
+                        note=(parent_of.get(n) or [(None, None)])[0][1], location=d["file"] or None, path=d["path"],
                         children=children.get(n, []), tests=[], hand_tests=[], validated=False)
         stack.extend(reversed(children.get(n, [])))
     _attach_components(registry, nodes)
     for n in nodes.values():
         comps = n["components"]
-        desc = comps.pop("description", None)
+        desc = comps.get("description")
         if desc:
             n["description"] = desc[-1].get("value")
+            desc[-1]["_in_fields"] = True
         rows = comps.get(subtitle) if subtitle else None
         if rows:
             last = rows[-1]
@@ -693,18 +748,38 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
 
     `tree` may instead be ``{"views": [{"label", "tree"}, ...]}``, as
     `render_trees_html` builds, for several trees behind a view switch.
+    A tree's ``styles`` list adds rules for how its components look (see
+    `component_styles`).
 
     Components
     ----------
     - how: How is any entity hierarchy viewed in a browser?
     - how_parent: emc2p_drilldown_trees
     """
+    tree = {**tree, "views": [{**v, "tree": styled_tree(v["tree"])} for v in tree["views"]]} if "views" in tree \
+        else styled_tree(tree)
     data = json.dumps(tree, default=str).replace("</", "<\\/")
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_VIEWER_PLACEHOLDER, data_viewer_js(), 1).replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
 
 
 _DIFF_FIELDS = ("question", "description", "note", "location", "components")
+
+
+def _diff_value(node: dict, field: str):
+    """A node's `field` as a diff compares it: components without their ``_`` keys, or the rows its other fields hold.
+
+    So a component that only moved in its entity's list is no change.
+
+    Components
+    ----------
+    - how_parent: diff_trees
+    """
+    if field != "components":
+        return node.get(field) or None
+    comps = {t: [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows if not r.get("_in_fields")]
+             for t, rows in (node.get("components") or {}).items()}
+    return {t: rows for t, rows in comps.items() if rows} or None
 
 
 def _tree_parents(tree: dict) -> dict:
@@ -739,7 +814,7 @@ def change_signature(change: str, old_node: dict | None, new_node: dict | None,
     def side(n, parents):
         if n is None:
             return None
-        return {f: n.get(f) or None for f in _DIFF_FIELDS} | {"parents": sorted(parents)}
+        return {f: _diff_value(n, f) for f in _DIFF_FIELDS} | {"parents": sorted(parents)}
 
     blob = json.dumps([change, side(old_node, old_parents), side(new_node, new_parents)],
                       sort_keys=True, default=str)
@@ -928,8 +1003,8 @@ def diff_trees(old: dict, new: dict) -> dict:
     differ), or None. A changed node's ``was`` holds the old value of each
     field that differs (components as the list of changed types, parents
     as names). Nodes are matched by id, so a renamed or moved file shows
-    as a removal plus an addition. Every added, removed or changed node
-    also gets a ``change_sig`` (`change_signature`), which the viewer's
+    as a removal plus an addition; a different ``path`` alone is not a
+    change. Every added, removed or changed node also gets a ``change_sig`` (`change_signature`), which the viewer's
     "Viewed" checks are keyed to, and a ``diff_url`` (`_add_diff_urls`)
     when both trees carry GitHub source links. The viewer bolds the route
     down to every change.
@@ -949,13 +1024,13 @@ def diff_trees(old: dict, new: dict) -> dict:
         else:
             was = {}
             for f in _DIFF_FIELDS:
-                a, b = on[i].get(f), n.get(f)
+                a, b = _diff_value(on[i], f), _diff_value(n, f)
                 if f == "components":
                     a, b = a or {}, b or {}
                     types = sorted(t for t in set(a) | set(b) if a.get(t) != b.get(t))
                     if types:
                         was[f] = types
-                elif (a or None) != (b or None):
+                elif a != b:
                     was[f] = a
             if sorted(op.get(i, [])) != sorted(np_.get(i, [])):
                 was["parents"] = [on[p]["name"] for p in op.get(i, []) if p in on]

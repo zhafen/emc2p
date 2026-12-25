@@ -79,7 +79,8 @@ def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict
     nodes, root = tree["nodes"], tree["root"]
     if root != "__tree_root__":  # one top-level entity: still give the save its own root
         nodes["__tree_root__"] = dict(nodes[root], name="", children=[root], components={}, open_questions=0,
-                                      description=None, question=None, note=None, location=None, source_url=None)
+                                      description=None, question=None, note=None, location=None, path=None,
+                                      source_url=None)
         tree["root"] = root = "__tree_root__"
     # A top-level YAML key can still name a parent (``- parent: olympus``): keep it under that parent only.
     nested = {c for i, n in nodes.items() if i != root for c in n["children"]}

@@ -7,9 +7,16 @@
 // these pieces (the World registry tab of the topics page is one), and
 // mount() puts the same viewer into any element of another page, such as
 // story-simulator's world viewer, whose own CSS styles the class names used
-// here: step, depth, body, name, q, meta, loc, desc, more, kwrap, kid,
-// count, fnote, filterbar, flabel, chip, fclear, fstat, comp, crow, f, fk,
-// fv, label, empty, searchbox, search, results, res, crumb, hist, stat.
+// here: step, depth, body, name, q, meta, loc, desc, more, clamp, kwrap,
+// kid, count, fnote, filterbar, flabel, chip, fclear, fstat, label, empty,
+// searchbox, search, results, res, crumb, hist, stat, copy, copied, byhand;
+// and for components csec (also comp: one section per type), cbox (also
+// crow: one box per component), clabel, hint, main, f, long, fk, fv, none.
+//
+// An entity is a container of uniform component boxes: every component has
+// the same parts (a label, its main text, its other fields, a copy button),
+// and what sets one apart is its style (tree.component_styles, resolved per
+// row as `_style` by component_styles.py), never code here.
 //
 // A tree is {root, nodes: {id: {name, children, components: {type: [row]},
 // description, location, ...}}, child_noun, filters}. A timed tree
@@ -33,6 +40,8 @@ const DataViewer = (() => {
   // Summary: the first sentence (or first paragraph, if shorter).
   const firstPara = s => { const p = reflow(s).split('\n\n')[0], m = p.match(/^[\s\S]*?[.!?](?=\s|$)/); return (m ? m[0] : p).trim(); };
   const val = v => typeof v === 'object' ? JSON.stringify(v) : String(v);
+  // A row's fields, without the values about the row itself (``_index``, ``_style``, ...).
+  const fieldsOf = r => Object.entries(r).filter(([k]) => !k.startsWith('_'));
 
   // Each node lives in one place: under the parent on its shortest route from the root (first in
   // breadth-first order). Its other parents list it as a link (LINKS) that jumps to that home instead.
@@ -47,9 +56,8 @@ const DataViewer = (() => {
     return { parent, KIDS, LINKS, pathTo, sizeOf };
   }
 
-  // Component filter. A node's types are its component types, plus "description" when it has one
-  // (shown above the components rather than among them).
-  const typesOf = n => [...Object.keys(n.components || {}), ...(n.description ? ['description'] : [])];
+  // Component filter: a node's types are its component types (a description is one of them).
+  const typesOf = n => Object.keys(n.components || {});
   // Per type, how many nodes hold it; the nodes holding every selected type (MATCH); those and their ancestors (SHOWN).
   function filterState(N, ROOT, FILT, pathTo) {
     const ids = Object.keys(N).filter(id => id !== ROOT), counts = {};
@@ -71,29 +79,99 @@ const DataViewer = (() => {
     return true;
   }
 
-  // Component rows: one block of fields per row, one collapsible group per type.
-  const fieldsHtml = r => Object.entries(r).map(([k, v]) => `<div class="f"><span class="fk">${esc(k)}</span><span class="fv">${esc(val(v))}</span></div>`).join('');
-  const rowsHtml = rows => rows.map(r => `<div class="crow">${fieldsHtml(r)}</div>`).join('');
-  const compHtml = (t, rows, open = false, body = rowsHtml(rows), attrs = '') =>
-    `<details class="comp"${open ? ' open' : ''}${attrs}><summary>${esc(t)}${rows.length > 1 ? ` · ${rows.length}` : ''}</summary>${body}</details>`;
-  // A node's description: its first sentence, or all of it once "Show more" is pressed.
-  const descHtml = (id, n, expanded) => n.description
-    ? `<p class="desc">${esc(expanded ? reflow(n.description) : firstPara(n.description))}</p>` +
-      (firstPara(n.description) !== reflow(n.description) ? `<button class="more" data-more="${id}">${expanded ? 'Show less' : 'Show more'}</button>` : '')
-    : '';
+  // Join lines that were wrapped by hand, keeping paragraphs, lists and short lines.
+  const unwrap = s => String(s).trim().replace(/(\S[^\n]{55,})\n(?=[^\s*\u2022-])(?!\d+[.)] )/g, '$1 ');
+  // A long text is cut to its first lines until "Show more"; `key` (in the set `expanded`) remembers the ones opened.
+  const longText = (cls, key, text, expanded) => {
+    const t = unwrap(text), cut = t.length > 900, on = expanded.has(key);
+    return `<div class="${cls}${cut && !on ? ' clamp' : ''}">${esc(t)}</div>` + (cut ? `<button type="button" class="more" data-more="${esc(key)}" aria-expanded="${on}">Show ${on ? 'less' : 'more'}</button>` : '');
+  };
+  // "Show more"/"Show less" pressed: toggled in place, so opened sections stay open.
+  function toggleMore(m, expanded) {
+    const key = m.dataset.more, on = !expanded.delete(key); if (on) expanded.add(key);
+    m.previousElementSibling.classList.toggle('clamp', !on); m.textContent = `Show ${on ? 'less' : 'more'}`; m.setAttribute('aria-expanded', on);
+  }
+  // A node's description when no component holds it (e.g. a made-up root).
+  const descHtml = (id, n, expanded) => n.description && !(n.components || {}).description ? longText('desc', `${id}-desc`, n.description, expanded) : '';
 
-  // One row of the selected path; `detail` (the current node's facts) shows only on the current row.
-  const stepHtml = ({ depth: d, current: isCur, cls = '', name, q, detail = '', after = '' }) =>
-    `<li><div class="step${isCur ? ' current' : ''}${cls}" style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
+  // "Copy": an entity's path (`path`; none in older tree data or on made-up roots), or with `index` one
+  // component's: the path, "#" and its component_index. A component without an index has no button.
+  const copyBtn = (path, name, index, type) => !path || (type && index === undefined) ? '' : `<button type="button" class="copy" data-copy="${esc(path + (type ? '#' + index : ''))}" ` +
+    `aria-label="Copy ${type ? `component path of ${esc(type)} ${index} on` : 'entity path of'} ${esc(name)}" title="${esc(path + (type ? '#' + index : ''))}">` +
+    '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></svg><svg class="bmi tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></button>';
+  // The older way to copy, for pages (e.g. in a sandboxed frame) refused the clipboard API.
+  function copyBySelection(text) {
+    const t = document.createElement('textarea'), was = document.activeElement;
+    t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(t); t.focus({ preventScroll: true }); t.select();
+    let ok = false; try { ok = document.activeElement === t && document.execCommand('copy'); } catch (e) { /* refused too */ }
+    t.remove(); if (was) was.focus({ preventScroll: true });
+    return ok;
+  }
+  // Copy button `b`'s path; `said` (an aria-live element) announces it. When the browser refuses
+  // both ways, the path is shown, selected, under what it is for.
+  async function copyPath(b, said) {
+    const text = b.dataset.copy;
+    document.querySelectorAll('.byhand').forEach(x => x.remove()); said.textContent = '';
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = copyBySelection(text); }
+    if (!b.isConnected) return ok && (said.textContent = 'Copied');  // the reader has moved on
+    if (ok) {
+      said.textContent = 'Copied'; b.classList.add('copied');
+      clearTimeout(b.timer); b.timer = setTimeout(() => b.classList.remove('copied'), 1600);
+      return;
+    }
+    const box = document.createElement('label'), t = document.createElement('textarea');
+    box.className = 'byhand'; box.textContent = 'This browser refused to copy. Copy the path from here:';
+    t.readOnly = true; t.rows = 1; t.value = text; box.append(t);
+    b.closest('.cbox, .kwrap, .step').after(box);
+    t.style.height = `${t.scrollHeight + 2}px`; t.focus(); t.select();
+    t.addEventListener('keydown', e => { if (e.key === 'Escape') { box.remove(); b.focus(); } });
+  }
+
+  // One component box: its label, its main text (`value`, else its first text field), its other fields, a copy button.
+  // `node` is {id, path, name} of its entity; `style` the row's resolved style (none: a plain box).
+  const boxHtml = (node, type, row, i, style, expanded) => {
+    const key = `${style.anchor || type}-${node.id}-${i}`, said = style.said || [], names = style.labels || {};
+    const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k));
+    const main = fields.find(([k]) => k === 'value') || fields.find(([, v]) => typeof v === 'string');
+    const name = k => names[k] ?? (k === 'value' ? '' : k);
+    const field = ([k, v]) => { const long = val(v).length > 70;
+      return `<div class="f${long ? ' long' : ''}">${name(k) ? `<span class="fk">${esc(name(k))}</span>` : ''}${long ? longText('fv', `${key}-${k}`, val(v), expanded) : `<span class="fv">${esc(val(v).trim())}</span>`}</div>`; };
+    return `<div class="cbox crow" id="${esc(key)}"${style.tone ? ` data-tone="${style.tone}"` : ''}>${copyBtn(node.path, node.name, row._index, type)}` +
+      (style.label || style.hint ? `<div class="clabel">${style.label ? `<b>${esc(style.label)}</b>` : ''}${style.hint ? `<span class="hint">${esc(style.hint)}</span>` : ''}</div>` : '') +
+      (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded) : '') +
+      fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label ? '<div class="none">no fields</div>' : '') + '</div>';
+  };
+  // An entity's components: one section per type, one box per component, both in their styles' order.
+  // A section starts open when it holds something in the attention tone, else as its style says, else
+  // when short; `isOpen(type, thatDefault)` may override it.
+  const compsHtml = (node, components, styles, expanded, isOpen = (t, d) => d) => {
+    const styleOf = row => (styles || {})[row._style] || {}, at = s => s.order || 0;
+    return Object.entries(components || {}).filter(([, rows]) => rows.length)
+      .map(([type, rows]) => [type, rows.map((row, i) => [row, i, styleOf(row)]).sort((a, b) => at(a[2]) - at(b[2]))])
+      .sort((a, b) => at(a[1][0][2]) - at(b[1][0][2]))
+      .map(([type, rows]) => {
+        const set = rows.map(r => r[2].open).find(o => o !== undefined);
+        const open = isOpen(type, rows.some(r => r[2].tone === 'attention') || (set ?? rows.length <= 8));
+        return `<details class="csec comp" data-comp="${esc(type)}"${open ? ' open' : ''}><summary>${esc(type)}${rows.length > 1 ? ` · ${rows.length}` : ''}</summary>` +
+          rows.map(r => boxHtml(node, type, ...r, expanded)).join('') + '</details>';
+      }).join('');
+  };
+
+  // One row of the selected path. Only on the current row: `pre` (e.g. its buttons) before the name,
+  // `detail` (its facts) below it, and `inside` (its components) across the whole row.
+  const stepHtml = ({ depth: d, current: isCur, cls = '', attrs = '', name, q, pre = '', detail = '', after = '', inside = '' }) =>
+    `<li><div class="step${isCur ? ' current' : ''}${cls}"${attrs} style="--c:${color(d)}" ${isCur ? 'aria-current="true"' : `role="button" tabindex="0" data-go="${d}"`}>
       <span class="depth">${d}</span>
-      <span class="body">
+      <span class="body">${isCur ? pre : ''}
         <span class="name">${name}</span>
         ${q ? `<span class="q">${esc(q)}</span>` : ''}
         ${isCur ? detail : ''}
-      </span>${after}</div></li>`;
+      </span>${after}${isCur && inside ? `<div class="inside">${inside}</div>` : ''}</div></li>`;
   // One child card; `miss` marks a node kept only because matches of the filter lie below it.
-  const kidHtml = ({ id, depth: d, wrapCls = '', cls = '', name, q, meta = '', miss = false, children = 0, below = 0, after = '' }) =>
-    `<div class="kwrap${wrapCls}"><button class="kid${cls}${miss ? ' fmiss' : ''}" style="--c:${color(d)}" data-id="${id}">
+  const kidHtml = ({ id, depth: d, wrapCls = '', cls = '', attrs = '', name, q, meta = '', miss = false, children = 0, below = 0, after = '' }) =>
+    `<div class="kwrap${wrapCls}"><button class="kid${cls}${miss ? ' fmiss' : ''}"${attrs} style="--c:${color(d)}" data-id="${id}">
       <span><span class="name">${name}</span>
         ${q ? `<span class="q">${esc(q)}</span>` : ''}
         ${meta}${miss ? '<span class="fnote">doesn’t match · holds matches below</span>' : ''}</span>
@@ -101,7 +179,8 @@ const DataViewer = (() => {
     </button>${after}</div>`;
 
   // Search: every word must appear in a node's text; at most 30 hits.
-  const searchText = (n, label) => (label + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.description || '') + ' ' + JSON.stringify(n.components || {})).toLowerCase();
+  const searchText = (n, label) => (label + ' ' + n.name + ' ' + (n.question || '') + ' ' + (n.location || '') + ' ' + (n.components && n.components.description ? '' : (n.description || '')) + ' ' +
+    Object.entries(n.components || {}).flatMap(([t, rows]) => [t, ...rows.flatMap(fieldsOf).map(([k, v]) => (k === 'value' ? '' : k + ' ') + val(v))]).join(' ')).toLowerCase();
   const searchHits = (ALL, q, shown) => q ? ALL.filter(([id, t]) => shown(id) && q.split(/\s+/).every(w => t.includes(w))).slice(0, 30).map(([id]) => id) : [];
   const resultHtml = (id, name, crumb, hl) => `<button class="res${hl ? ' hl' : ''}" role="option" data-hit="${id}"><span>${esc(name)}</span>
     <span class="crumb">${esc(crumb)}</span></button>`;
@@ -129,13 +208,12 @@ const DataViewer = (() => {
     }
     return { root: ROOT, nodes, child_noun, filters: ['component'], collapse, timed: true };
   }
-  // The nodes of a timed tree as of t: entities born by then, with their rows then, each description pulled out of its rows.
+  // The nodes of a timed tree as of t: entities born by then, with their rows then (a description among them, and also its text).
   function nodesAt(tree, t, all) {
     const collapse = new Set(tree.collapse || []), N = {};
     for (const [id, n] of Object.entries(tree.nodes)) {
       if (n.born !== null && n.born > t + EPS) continue;
       const components = asOf(n.rows, t, collapse, all), desc = components.description;
-      delete components.description;
       const d = desc && desc[desc.length - 1];
       N[id] = { ...n, components, description: n.description ?? (d ? val(d.value ?? d) : null) };
     }
@@ -150,11 +228,12 @@ const DataViewer = (() => {
     const label = opts.label || ((id, n) => n.name), timeLabel = opts.timeLabel || (t => 'time ' + t);
     const TIMES = timed ? [...new Set(Object.values(tree.nodes).flatMap(n => [n.born, ...Object.values(n.rows).flat().map(r => r[0])]).filter(x => x !== null))].sort((a, b) => a - b) : [];
     let T = Infinity, all = false, key = null, N = tree.nodes, ix, ALL, st, path = [ROOT], hits = [], hl = 0;
-    const FILT = new Set(), expanded = new Set(), opened = new Set();
+    const FILT = new Set(), expanded = new Set(), opened = {};
     el.innerHTML = `<div class="filterbar" role="group" aria-label="Filter by component"></div>
       <div class="searchbox"><input class="search" type="search" placeholder="Find any entity by name or field…" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Find an entity"><div class="results" role="listbox"></div></div>
       ${timed ? '<button class="hist" type="button" aria-pressed="false">Show all history</button>' : ''}<p class="stat" aria-live="polite"></p>
-      <ol class="path" aria-label="Selected path"></ol><div class="label kidslabel"></div><div class="kids"></div>`;
+      <ol class="path" aria-label="Selected path"></ol><div class="label kidslabel"></div><div class="kids"></div>
+      <div role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>`;
     const $ = s => el.querySelector(s), search = $('.search'), results = $('.results');
     const shown = id => !st.SHOWN || st.SHOWN.has(id);
     function rebuild() {
@@ -165,10 +244,11 @@ const DataViewer = (() => {
       // Keep the selected path while it still exists; else the deepest of it that does.
       if (!path.every((id, i) => id in N && (!i || ix.parent[id] === path[i - 1]))) path = ix.pathTo(path.filter(id => id in N).pop() ?? ROOT);
     }
+    // The current entity's facts and its component boxes (kept in the row's body, so a page's two-column row styles hold).
     const detail = id => {
       const n = N[id];
-      return `${n.location ? `<span class="meta"><span class="loc">${esc(n.location)}</span></span>` : ''}${descHtml(id, n, expanded.has(id))}` +
-        Object.entries(n.components || {}).map(([t, rows]) => compHtml(t, rows, opened.has(id + '\n' + t), rowsHtml(rows), ` data-comp="${esc(t)}"`)).join('');
+      return `${n.location || n.path ? `<span class="meta">${n.location ? `<span class="loc">${esc(n.location)}</span>` : ''}${copyBtn(n.path, label(id, n))}</span>` : ''}${descHtml(id, n, expanded)}` +
+        compsHtml({ id, path: n.path, name: label(id, n) }, n.components, tree.component_styles, expanded, (t, d) => opened[id + '\n' + t] ?? d);
     };
     function render() {
       const cur = path[path.length - 1];
@@ -207,15 +287,16 @@ const DataViewer = (() => {
       if (e.target.closest('.hist')) return api.setAll(!all);
       const k = e.target.closest('[data-id]'); if (k) return go([...path, k.dataset.id]);
       const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
-      const m = e.target.closest('[data-more]'); if (m) { const id = m.dataset.more; expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); }
+      const c = e.target.closest('[data-copy]'); if (c) return copyPath(c, el.querySelector('[role="status"]'));
+      const m = e.target.closest('[data-more]'); if (m) toggleMore(m, expanded);
     });
     el.addEventListener('keydown', e => {
       const s = e.target.closest && e.target.closest('[data-go]');
       if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(path.slice(0, +s.dataset.go + 1)); }
     });
     // An opened component group stays open as the time moves.
-    el.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.comp')) return;
-      const k = path[path.length - 1] + '\n' + d.dataset.comp; d.open ? opened.add(k) : opened.delete(k); }, true);
+    el.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.csec')) return;
+      opened[path[path.length - 1] + '\n' + d.dataset.comp] = d.open; }, true);
     const api = {
       // Show the data as of world time t; redrawn only when that changes which rows are shown. True if redrawn.
       setTime(t) {
@@ -231,6 +312,7 @@ const DataViewer = (() => {
     return api;
   }
 
-  return { esc, color, plural, reflow, firstPara, val, index, typesOf, filterState, filterBarHtml, filterClick, fieldsHtml, rowsHtml, compHtml,
-    descHtml, stepHtml, kidHtml, searchText, searchHits, resultHtml, asOf, treeFromRows, nodesAt, mount };
+  return { esc, color, plural, reflow, firstPara, val, fieldsOf, index, typesOf, filterState, filterBarHtml, filterClick,
+    unwrap, longText, toggleMore, descHtml, copyBtn, copyPath, boxHtml, compsHtml, stepHtml, kidHtml, searchText, searchHits, resultHtml,
+    asOf, treeFromRows, nodesAt, mount };
 })();

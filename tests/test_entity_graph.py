@@ -169,6 +169,9 @@ def test_registry_to_how_tree(tmp_path):
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
     assert root["name"] == "mission"
+    # Every node carries its full entity path, however its name is shortened.
+    assert root["path"].endswith("t.yaml:mission")
+    assert {n["name"]: n["path"] for n in nodes.values()}["f"].endswith("m.f")
     assert [nodes[c]["question"] for c in root["children"]] == ["How A?", "How B?"]
     a, b = (nodes[c] for c in root["children"])
     assert [nodes[c]["name"] for c in a["children"]] == ["part_c"]
@@ -434,6 +437,7 @@ def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_pa
     (kid,) = root["children"]
     k = nodes[kid]
     assert k["name"] == "status_field" and k["open_questions"] == 1
+    assert root["path"].endswith("topics.yaml:viewer") and k["path"] == root["path"] + ".status_field"
     (topic,) = k["components"]["topic"]
     assert topic["prompt_time"] == "2026-12-13T01:05:00Z" and "response" not in topic
     assert [q["status"] for q in k["components"]["question"]] == ["open", "answered"]
@@ -450,15 +454,172 @@ def test_render_tree_html_makes_open_questions_stand_out():
     # Page-level banner that jumps (cycling) to the next node with an open question.
     assert '<button id="qnav" hidden></button>' in html
     assert "function nextQuestion()" in html and "qnav.addEventListener('click', nextQuestion)" in html
-    # Labelled pills and card treatments: own open questions vs. only below.
-    assert "qpill own" in html and "qpill below" in html and "open below" in html
-    assert ".kid.hasq" in html and ".kid.qbelow" in html
-    # Open question blocks lead with a strong heading; tabs carry a per-view count.
-    assert "Open question — needs your answer" in html and ".qcard.open .qhead" in html
+    # Badges and card treatments: what needs someone here vs. only below.
+    assert 'data-tone="attention"' in html and 'data-below="attention"' in html
+    assert '.kid[data-tone="attention"]' in html and ".kid[data-below]" in html
+    # Tabs carry a per-view count.
     assert 'class="tabq"' in html
+    # An older payload's count alone, with no question listed, still marks the node.
+    node = _page_data(html)["nodes"]["r"]
+    assert node["tone"] == "attention" and node["badges"] == [dict(text="open question", tone="attention", count=1)]
     # The filled warning colour is defined for both themes.
     assert len(re.findall(r"--q-fill: #", html)) == 3 and len(re.findall(r"--q-on: #", html)) == 3
     assert "qcount" not in html
+
+
+def _page_data(html):
+    import re
+
+    return json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+
+
+def test_resolve_style_lets_later_rules_override_and_covers_matched_fields():
+    from emc2p.entity_graph.component_styles import DEFAULT_STYLES, resolve_style
+
+    def tone(t, extra=(), **row):
+        return resolve_style(DEFAULT_STYLES + list(extra), t, row).get("tone")
+
+    assert tone("question", value="A?") == tone("question", value="A?", status="open") == "attention"
+    assert tone("question", value="A?", status="answered") == "quiet"
+    assert tone("question", value="A?", status="parked") is None
+    assert tone("topic", prompt="P") == tone("topic", prompt="P", response="") == "pending"
+    assert tone("topic", prompt="P", response="R") is None
+    assert tone("solution", value="need", selected=True) == "good"
+    assert tone("solution", value="need", selected=False) == tone("solution", value="need") == "quiet"
+    assert resolve_style(DEFAULT_STYLES, "colour", {"value": "red"}) == {}
+    # The label says what the matched field says, so that field isn't listed again; an absent one is nothing to hide.
+    assert resolve_style(DEFAULT_STYLES, "question", {"value": "A?", "status": "open"})["said"] == ["status"]
+    assert "said" not in resolve_style(DEFAULT_STYLES, "question", {"value": "A?"})
+    # A caller's rule comes later: it can set a new type's look, or clear a default.
+    plain = {"type": "solution", "when": {"selected": None, "date": None}, "tone": None, "label": None, "badge": None}
+    assert resolve_style(DEFAULT_STYLES + [plain], "solution", {"value": "need"}) == {}
+    assert tone("solution", [plain], value="need", date="2026-01-01") == "quiet"
+    # Labels for fields add up; an attention style always has a badge to count by.
+    both = [{"type": "t", "labels": {"a": "A"}}, {"labels": {"b": ""}}, {"type": ["s", "t"], "tone": "attention"}]
+    assert resolve_style(both, "t", {}) == {"labels": {"a": "A", "b": ""}, "tone": "attention", "badge": "t"}
+
+
+def test_style_rules_with_unknown_keys_or_tones_are_refused():
+    from emc2p.entity_graph import render_tree_html
+
+    for bad in ({"type": "t", "colour": "red"}, {"type": "t", "tone": "loud"}):
+        with pytest.raises(ValueError, match="style rule"):
+            render_tree_html({"root": "r", "nodes": {"r": dict(name="r", children=[])}, "styles": [bad]})
+
+
+def test_entity_look_follows_from_its_components():
+    from emc2p.entity_graph import render_trees_html
+
+    def node(**comps):
+        return dict(name="n", question=None, children=[], components=comps)
+
+    nodes = {
+        "open": node(solution=[{"value": "x", "selected": True}], topic=[{"prompt": "P"}],
+                     question=[{"value": "A?", "status": "open"}, {"value": "B?"}, {"value": "C?", "status": "answered"}]),
+        "answered": node(question=[{"value": "C?", "status": "answered"}]),
+        "waiting": node(topic=[{"prompt": "P"}], question=[{"value": "C?", "status": "answered"}]),
+        "chosen": node(solution=[{"value": "x"}, {"value": "y", "selected": True}]),
+        "plain": node(note=[{"value": "N"}]),
+        "blocked": node(ticket=[{"state": "blocked"}]),
+    }
+    tree = {"root": "open", "nodes": nodes, "styles": [
+        {"type": "ticket", "when": {"state": "blocked"}, "tone": "attention", "badge": "blocked ticket"}]}
+    before = json.dumps(tree)
+    view, other = (v["tree"] for v in _page_data(render_trees_html([("A", tree), ("B", {**tree, "styles": []})]))["views"])
+    assert json.dumps(tree) == before  # the caller's tree is left as it was
+    look = {i: (n["tone"], [(b["text"], b["count"]) for b in n["badges"]]) for i, n in view["nodes"].items()}
+    assert look == {
+        "open": ("attention", [("open question", 2), ("✓ selected", 1)]),
+        "answered": ("quiet", []),
+        "waiting": ("pending", []),
+        "chosen": ("good", [("✓ selected", 1)]),
+        "plain": (None, []),
+        "blocked": ("attention", [("blocked ticket", 1)]),
+    }
+    assert other["nodes"]["blocked"]["tone"] is None  # a tree's rules are its own
+    row = view["nodes"]["blocked"]["components"]["ticket"][0]
+    assert view["component_styles"][row["_style"]]["badge"] == "blocked ticket"
+
+
+def test_older_payload_fields_become_components_once():
+    from emc2p.entity_graph import render_tree_html
+
+    old = dict(name="n", question=None, children=[], description="D.", note="N.", open_questions=1,
+               components={"question": [{"value": "A?", "status": "open"}]})
+    new = dict(old, open_questions=0, components={"description": [{"value": "D.", "_index": 0}], "link": [{"value": "x", "note": "N."}]})
+    nodes = _page_data(render_tree_html({"root": "o", "nodes": {"o": old, "n": new, "bare": dict(name="b", children=[])}}))["nodes"]
+    texts = {i: {t: [r["value"] for r in rows] for t, rows in n["components"].items()} for i, n in nodes.items()}
+    assert texts == {"o": {"question": ["A?"], "description": ["D."], "note": ["N."]},
+                     "n": {"description": ["D."], "link": ["x"]}, "bare": {}}
+    assert nodes["o"]["badges"][0]["count"] == 1  # the listed question, not that and the count
+    assert "_index" not in nodes["o"]["components"]["description"][0]
+
+
+def test_component_index_is_left_out_where_it_does_not_identify_a_row():
+    from emc2p.entity_graph import registry_to_tree
+
+    def row(eid, i, **f):
+        return dict(entity_id=eid, component_index=i, **f)
+
+    ids = [_entity(i, i) for i in ("a", "b", "c", "d")]
+    ids[2]["filepath"] = "c.py"
+    tree = registry_to_tree(FakeRegistry({
+        "entity_id": ids,
+        "parent": [row("a", 0, parent_eid="x")],
+        "field": [row("a", 1, value="own", is_inherited=False), row("a", 2, value="taken", is_inherited=True)],
+        "note": [row("a", 2, value="kept"), row("a", 4, value="one"), row("b", 0, value="mine"), row("c", 0, value="doc")],
+        "todo": [row("a", 4, value="two"), row("b", 1, value="theirs")],
+        "same_as": [row("b", 0, value="b")],
+        "loose": [dict(entity_id="d", value="no index at all")],
+        "invalid_field": [row("a", 1, value="reported")],
+    }), root=["f.a", "f.b", "f.c", "f.d"])
+    got = {(i, r["value"]): r.get("_index") for i, n in tree["nodes"].items() for rows in n["components"].values() for r in rows}
+    assert got == {("a", "own"): 1, ("a", "taken"): None, ("a", "kept"): 2, ("a", "one"): None, ("a", "two"): None,
+                   ("b", "mine"): None, ("b", "theirs"): None, ("b", "b"): None, ("c", "doc"): None,
+                   ("d", "no index at all"): None}
+
+
+@pytest.mark.slow
+def test_component_index_finds_the_item_in_the_yaml_list(tmp_path):
+    import yaml
+
+    from emc2p.entity_graph import registry_to_how_tree, registry_to_tree
+    from emc2p.registrar import Registrar
+
+    text = textwrap.dedent("""\
+        kitchen:
+            data:
+                - description: A kitchen.
+                - seasonal
+                - topic:
+                      prompt: Plan it.
+                - how: How is bread made?
+            oven:
+                - parent: tool
+                - topic:
+                      prompt: Which one?
+                - question: A deck oven?
+                - how_parent: kitchen
+                - topic:
+                      prompt: Where?
+        tool:
+            - description: Something used.
+        """)
+    (tmp_path / "k.yaml").write_text(text)
+    data = yaml.safe_load(text)
+    lists = {"kitchen": data["kitchen"]["data"], "oven": data["kitchen"]["oven"], "tool": data["tool"]}
+    registry = Registrar.from_manifest([str(tmp_path)]).registry
+    found = {}
+    for tree in (registry_to_tree(registry, root=["kitchen", "tool"]), registry_to_how_tree(registry, root="kitchen")):
+        for n in tree["nodes"].values():
+            for t, rows in n["components"].items():
+                for r in rows:
+                    item = lists[n["name"].rsplit(".", 1)[-1]][r["_index"]]
+                    assert t == (item if isinstance(item, str) else next(iter(item)))
+                    if t == "topic":
+                        assert r["prompt"] == item["topic"]["prompt"]
+                    found.setdefault(n["name"].rsplit(".", 1)[-1], set()).add(r["_index"])
+    assert found == {"kitchen": {0, 1, 2, 3}, "oven": {1, 2, 3, 4}, "tool": {0}}  # oven's 0 is its parent row
 
 
 def test_render_trees_html_embeds_every_view_behind_a_switch():
@@ -607,12 +768,75 @@ def test_diff_trees_signs_each_change_by_its_content():
     assert "change_sig" not in first["m"]  # unchanged nodes carry no signature
 
 
+def test_diff_trees_ignores_a_different_or_missing_path():
+    from emc2p.entity_graph import diff_trees
+
+    def with_paths(tree, prefix):
+        return dict(tree, nodes={i: dict(n, path=f"{prefix}:{i}") for i, n in tree["nodes"].items()})
+
+    def changes(old, new):
+        return {i: (n["change"], n.get("change_sig"), n.get("was")) for i, n in diff_trees(old, new)["nodes"].items()}
+
+    a, b = _sig_tree("How A?"), _sig_tree("How B?")
+    assert {c for c, _, _ in changes(a, with_paths(a, "f")).values()} == {None}  # an older tree has no paths
+    assert {c for c, _, _ in changes(with_paths(a, "e"), with_paths(a, "f")).values()} == {None}
+    # A real change keeps the signature it had before nodes carried paths, so "Viewed" checks hold.
+    assert changes(with_paths(a, "e"), with_paths(b, "f")) == changes(a, b)
+    gone = _sig_tree(kids=())
+    del gone["nodes"]["a"]
+    assert changes(with_paths(a, "e"), with_paths(gone, "f")) == changes(a, gone)
+
+
+def test_diff_trees_ignores_moved_components_and_rows_a_node_also_holds_as_fields():
+    from emc2p.entity_graph import diff_trees
+
+    def tree(**comps):
+        t = _sig_tree("How A?")
+        t["nodes"]["a"]["components"] = comps
+        return t
+
+    older = tree(topic=[{"prompt": "P"}])  # built before components carried an index, or listed the question
+    newer = tree(topic=[{"prompt": "P", "_index": 3}], how=[{"value": "How A?", "_index": 0, "_in_fields": True}])
+    edited = tree(topic=[{"prompt": "Q", "_index": 3}])
+    assert diff_trees(older, newer)["nodes"]["a"]["change"] is None
+    a, b = (diff_trees(t, edited)["nodes"]["a"] for t in (older, newer))
+    assert a["was"] == b["was"] == {"components": ["topic"]} and a["change_sig"] == b["change_sig"]
+
+
+def test_render_tree_html_has_a_button_that_copies_the_entity_path():
+    from emc2p.entity_graph import render_tree_html
+
+    html = render_tree_html(_sig_tree(), "D")
+    assert "!path || (type && index === undefined) ? ''" in html  # no path (older data) or no index: no button (data_viewer.js)
+    for hook in ("data-copy=", "entity path of", "component path of", "navigator.clipboard.writeText", "document.execCommand('copy')",
+                 "Copy the path from here", 'id="said" class="vh" role="status" aria-live="polite"'):
+        assert hook in html
+
+
 def test_render_diff_tree_has_viewed_checks_and_progress():
     from emc2p.entity_graph import diff_trees, render_tree_html
 
     html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
     for hook in ('id="hideviewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
         assert hook in html
+
+
+def test_render_tree_html_has_bookmarks():
+    from emc2p.entity_graph import render_tree_html, render_trees_html
+
+    html = render_tree_html(_sig_tree(), "D")
+    # A toggle per node, a panel listing them, and storage per page title.
+    for hook in ('id="bmbtn"', 'id="bmpanel"', "data-mark=", "aria-pressed=", "emc2p.bookmarks:${document.title}",
+                 "addEventListener('storage'", "no longer on the page", "No bookmarks yet", "isn’t keeping bookmarks"):
+        assert hook in html
+    # The toggle sits beside the card's button, never inside it, on child cards and link cards alike.
+    assert "after: acts(id, viewBox(id))" in html and "</button>${after}</div>" in html
+    assert "go ›</span></button>${acts(id)}</div>" in html
+    # The synthetic roots that join several top-level nodes aren't nodes to bookmark.
+    assert "SYNTH.includes(id) ? ''" in html and "SYNTH = ['__tree_root__', '__how_root__']" in html
+    # Stored text is escaped before it goes into the page.
+    assert "esc(name)" in html and "${m.name}" not in html
+    assert 'id="bmpanel"' in render_trees_html([("A", _sig_tree()), ("B", _sig_tree())], "Both")
 
 
 def _git_repo(path, remote):
@@ -763,7 +987,8 @@ def test_render_tree_html_inlines_the_shared_data_viewer():
     assert DATA_VIEWER_PLACEHOLDER not in html and "const DataViewer = (() =>" in html
     # The page's own script builds on it rather than keeping a copy.
     assert html.index("const DataViewer") < html.index("DataViewer.filterState(N, ROOT, FILT, pathTo)")
-    assert "DataViewer.stepHtml(" in html and "DataViewer.kidHtml(" in html and "DataViewer.index(N, ROOT)" in html
+    assert "DataViewer.stepHtml(" in html and "DataViewer.kidHtml(" in html and "DataViewer.compsHtml(" in html
+    assert "DataViewer.index(VIEWS[v].tree.nodes, VIEWS[v].tree.root)" in html
 
 
 def _run_data_viewer(script: str):
@@ -796,7 +1021,9 @@ def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
     # By time 3: the tree (first row at 4) isn't there yet; the event (born 3) is; the rock has its rows so far.
     assert set(got["t3"]) == {"__tree_root__", "rock", "ev"} and got["t3"]["__tree_root__"]["children"] == ["rock", "ev"]
     rock3 = got["t3"]["rock"]
-    assert rock3["components"] == {"position": [{"x": 0, "time": 1}], "object": [{"type": "rock"}], "hit": [{"by": "a", "time": 2}]}
+    # The description is one of its components (a box like any other), and also its text.
+    assert rock3["components"] == {"position": [{"x": 0, "time": 1}], "object": [{"type": "rock"}], "hit": [{"by": "a", "time": 2}],
+                                   "description": [{"value": "A rock.", "time": 1}]}
     assert rock3["description"] == "A rock."
     # A current-value type keeps only its latest row; an accumulating one keeps every row; all history keeps both.
     assert got["t9"]["position"] == [{"x": 2, "time": 5}] and len(got["t9"]["hit"]) == 2
@@ -806,14 +1033,22 @@ def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
 
 def test_data_viewer_shares_markup_with_the_topics_page():
     got = _run_data_viewer("""
-      const N = {r: {name: 'r', children: ['a', 'b']}, a: {name: 'a', children: [], components: {position: [{x: 1}]}}, b: {name: 'b', children: [], description: 'd'}};
+      const N = {r: {name: 'r', children: ['a', 'b']}, a: {name: 'a', children: [], components: {position: [{x: 1, _index: 0}]}},
+                 b: {name: 'b', children: [], components: {description: [{value: 'd'}], question: [{value: 'Why?', status: 'open', _style: 0}]}}};
+      const styles = [{tone: 'attention', label: 'Open question', anchor: 'q', said: ['status']}];
       const ix = DataViewer.index(N, 'r'), st = DataViewer.filterState(N, 'r', new Set(['position']), ix.pathTo);
       console.log(JSON.stringify({kids: ix.KIDS.r, path: ix.pathTo('a'), bar: DataViewer.filterBarHtml(st, new Set(['position']), 'r'),
-        kid: DataViewer.kidHtml({id: 'b', depth: 1, name: 'b', miss: true}), comp: DataViewer.compHtml('position', N.a.components.position)}));""")
+        kid: DataViewer.kidHtml({id: 'b', depth: 1, name: 'b', miss: true}),
+        a: DataViewer.compsHtml({id: 'a', path: 'f.yaml:a', name: 'a'}, N.a.components, null, new Set()),
+        b: DataViewer.compsHtml({id: 'b', name: 'b'}, N.b.components, styles, new Set())}));""")
     assert got["kids"] == ["a", "b"] and got["path"] == ["r", "a"]
     assert 'data-filter="description"' in got["bar"] and 'aria-pressed="true"' in got["bar"] and "Showing 1 of 2 with position" in got["bar"]
     assert 'class="kid fmiss"' in got["kid"] and 'data-id="b"' in got["kid"]
-    assert got["comp"].startswith('<details class="comp"><summary>position</summary><div class="crow">')
+    # Every component is a box of the same parts; a styled one takes its tone, label and anchor from its style.
+    assert got["a"].startswith('<details class="csec comp" data-comp="position" open><summary>position</summary><div class="cbox crow" id="position-a-0">')
+    assert 'data-copy="f.yaml:a#0"' in got["a"] and '<span class="fk">x</span><span class="fv">1</span>' in got["a"]
+    assert '<div class="cbox crow" id="q-b-0" data-tone="attention">' in got["b"] and "<b>Open question</b>" in got["b"]
+    assert "status" not in got["b"] and "data-copy" not in got["b"]
 
 
 def test_registry_tree_reads_one_source_preferring_the_current_world_export(tmp_path):
@@ -870,7 +1105,12 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     assert rock["description"] == "A grey rock." and rock["components"]["position"][0]["x"] == 1.0
     # A top-level key with its own parent row lives under that parent, not under the root too.
     assert nodes[by_name["desk"]]["children"] == [by_name["pen"], by_name["god"]]
-    assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen"}]
+    assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen", "_index": 0}]
+    # A made-up root is no entity, so it has no entity path, even over a single top-level one.
+    assert nodes[by_name["pen"]]["path"].endswith(":desk.pen") and not root.get("path")
+    (save / "world" / "world.yaml").write_text("desk:\n  pen:\n  - object: {type: pen}\n")
+    single = b.world_tree(save, builtins)
+    assert single["root"] == "__tree_root__" and not single["nodes"]["__tree_root__"].get("path")
 
 
 def test_component_filter_appears_only_for_trees_that_ask_for_it():
