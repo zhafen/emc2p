@@ -3692,7 +3692,8 @@ sparring_council_write_log:
     - question:
           value: For existing illacc data, accept best-effort grouping by world time with an unplaced bucket?
           suggestion: Yes; exact attribution starts once the log exists.
-          status: open
+          answer: Yes.
+          status: answered
 
 sparring_council_smoother_conversation:
     - parent: sparring_council_agenda
@@ -4678,6 +4679,11 @@ sparring_council_agenda:
           response: >
               Recorded. Next: for existing illacc data, accept best-effort grouping by world
               time with an unplaced bucket?
+    - topic:
+          prompt: >
+              (Open questions) Best-effort grouping for existing illacc data: "Yes, we should."
+          prompt_time: '2026-12-25T15:33:00Z'
+          response: Recorded. That closes the Open Slate's questions.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
