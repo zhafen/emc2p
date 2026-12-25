@@ -4185,6 +4185,14 @@ sparring_council_agenda:
               Recorded the player's request at 123.7170 s and the numbers at 123.7171 s. Everyone
               is within 20 m, Owzek (7.5-7.8 m) included. Paused with the tie pending; resume
               token instes_check_in_20. Relere viewer updated.
+    - topic:
+          prompt: >
+              (Text chat) "Instes, it doesn't grow out of what the towers shed. Still want to
+              plant it?"
+          prompt_time: '2026-12-25T05:18:00Z'
+          response: >
+              Sent at 123.7172 s. Only Instes was asked; Dolris and Anhes wait. Her reply and the
+              player's message will be recorded at their own times once she answers.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
