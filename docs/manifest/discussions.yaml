@@ -4887,11 +4887,20 @@ sparring_council_agenda:
               Yes for the cheap ones: report resolve/plan and the drawn times in the result,
               auto-create the next check-in on "continue", and drop the empty event row.
               Perception and round trips come later.
-          status: open
+          answer: Yes: fix resolve/plan in the result, auto-create the next check-in on continue, report drawn times, and drop the empty event row now.
+          status: answered
     - question:
           value: What random_seed should the live illacc save use?
           suggestion: 20261224, the seed the earlier reaction times were drawn from.
-          status: open
+          answer: 20261224.
+          status: answered
+    - topic:
+          prompt: '"Yes, fix those four now and use that seed."'
+          prompt_time: '2026-12-25T16:20:00Z'
+          response: >
+              A subagent is fixing the four advance_simulation friction points and setting
+              random_seed 20261224 on simulation_clock in the live save, without advancing the
+              clock. The fifth discrepancy (line stopping) is still open.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
