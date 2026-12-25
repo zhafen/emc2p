@@ -3866,6 +3866,19 @@ sparring_council_agenda:
               offers tablets with value tags in the commons, by the table, and asks who will build
               it with her. Anhes means to stop after his first sentence if anyone else starts.
               Next check-ins are 0.2 s after the onset. To be recorded after events 7-8.
+    - topic:
+          prompt: >
+              (Hearing all four gods start at once) I will wait for a second, and then their
+              reaction time should be staggered now, right?
+          prompt_time: '2026-12-25T00:00:00Z'
+          response: >
+              Not yet. The offsets were used only once, at event 6. The 79.4 s starts were
+              planned unstaggered. Proposed: reuse each person's same reaction time (player
+              0.169, Owzek 0.191, Dolris 0.199, Instes 0.201, Anhes 0.239). The four would then
+              start within 48 ms of each other, still before anyone hears another (0.2 s), so
+              all four still begin. The player said let's see what happens: record
+              staggered starts, each god then checks in on hearing each other god's start
+              (onset plus own reaction time). The player waits about 1 s.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -3884,17 +3897,6 @@ event_sim_audit:
           value: Should an event-sim audit run automatically after each recorded event, not only on request?
           suggestion: Yes - fold the checks into each recording's verify script, so a failed check blocks the commit.
           status: open
-    - topic:
-          prompt: >
-              (Hearing all four gods start at once) I will wait for a second, and then their
-              reaction time should be staggered now, right?
-          prompt_time: '2026-12-25T00:00:00Z'
-          response: >
-              Not yet. The offsets were used only once, at event 6. The 79.4 s starts were
-              planned unstaggered. Proposed: reuse each person's same reaction time (player
-              0.169, Owzek 0.191, Dolris 0.199, Instes 0.201, Anhes 0.239). The four would then
-              start within 48 ms of each other, still before anyone hears another (0.2 s), so
-              all four still begin.
 how_graph_audits:
     - parent: domain_model
     - description: >
