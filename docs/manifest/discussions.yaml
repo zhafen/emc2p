@@ -3636,6 +3636,21 @@ sparring_council_write_log:
           suggestion: Yes; exact attribution starts once the log exists.
           status: open
 
+sparring_council_smoother_conversation:
+    - parent: sparring_council_agenda
+    - topic:
+          prompt: >
+              New discussion point: making conversation smoother. May need a real life technique
+              like a talking stone/stick.
+          prompt_time: '2026-12-25T00:15:00Z'
+          response: >
+              Added to the council agenda. Context: three rounds of simultaneous starts at 79.4
+              and 80.0 s, each ending in everyone yielding, until the player took the floor by
+              naming Owzek.
+    - question:
+          value: Should the council use a turn-taking object (a talking stone or stick) so only its holder speaks?
+          suggestion: Yes - an in-world object whose holder is the one speaker. Whoever finishes hands it on or sets it down, and an onset while someone holds it counts as an interruption.
+          status: open
 sparring_council_agenda:
     - parent: cairn_playtest
     - topic:
@@ -3938,6 +3953,15 @@ sparring_council_agenda:
               syllables) runs to about 103.1 s. The gods were asked separately for 103.1 s,
               each with a secret 1-10 number. Their answers are held until the player gives
               their own 103.1 s choice.
+    - topic:
+          prompt: >
+              (At 103.1 s, end of the player's line) I wait for their answers.
+          prompt_time: '2026-12-25T00:15:00Z'
+          response: >
+              Revealed the gods' 103.1 s choices. Owzek speaks alone: "Thank you. I'll take it..."
+              (the hall's commons-facing wall, one slate per question, answered ones to the
+              shelves; ready with a number). Dolris, Instes and Anhes wait and listen, each holding
+              a secret number. Instes nods to the newcomer.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
