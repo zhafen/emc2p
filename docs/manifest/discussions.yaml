@@ -4718,6 +4718,17 @@ sparring_council_agenda:
               Commons. relere_commons (20×20 m at the origin) already contains the How Tree and
               the Open Slate spatially, but neither has a parent row; a subagent is adding parent
               rows to relere_commons and restating its description.
+    - topic:
+          prompt: >
+              (Auto audit) "There is some level of instantaneous auditing feedback for checking
+              data model etc., and that should already be in place for advance simulation, so
+              that type of auditing is not necessary. The larger-scale auditing is what we're
+              talking about."
+          prompt_time: '2026-12-25T15:38:00Z'
+          response: >
+              Revised the N suggestion for the larger-scale audit: every 100 check-ins plus the
+              end of each scene. The instant checks are out of scope; whether they cover
+              advance_simulation fully goes on the friction list from the scheduling dry run.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
@@ -4738,9 +4749,10 @@ event_sim_audit:
     - question:
           value: What should N (events between automatic event-sim audits) default to?
           suggestion: >
-              25 check-ins: about one second of a five-fighter bout at the ~0.2 s poll, or
-              about five rounds of a five-person conversation. Also always audit at a pause
-              (before handing back to the player), so nothing unaudited reaches the viewer.
+              For the larger-scale audit (consistency across events: physics, earshot, timing,
+              who knew what), not the instant data-model checks: every 100 check-ins, about 4 s
+              of a five-fighter bout or about 20 conversation rounds, plus at the end of each
+              scene. It costs an agent pass, so not per pause.
           status: open
 how_graph_audits:
     - parent: domain_model
