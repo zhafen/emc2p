@@ -97,6 +97,22 @@ def write_graph(registry, output_path: str | Path) -> Path:
 
 
 HOW_TREE_TEMPLATE_PATH = Path(__file__).parent / "how_tree.html"
+DATA_VIEWER_PATH = Path(__file__).parent / "data_viewer.js"
+DATA_VIEWER_PLACEHOLDER = "/*__DATA_VIEWER__*/"
+
+
+def data_viewer_js() -> str:
+    """The registry data viewer's script (data_viewer.js: logic and markup, no style), safe to inline in a ``<script>``.
+
+    how_tree.html builds on it, and other pages (story-simulator's world
+    viewer) inline it to show a registry the same way under their own style.
+
+    Components
+    ----------
+    - how: How does another page get the same registry data viewer as the topics page?
+    - how_parent: render_tree_html
+    """
+    return DATA_VIEWER_PATH.read_text().replace("</script", "<\\/script")
 
 # Tests in a file or directory named like this are human-validated (extra carefully
 # verified, e.g. tests/test_human_validated/ or test_acceptance.py) and shown apart.
@@ -684,7 +700,7 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     - how_parent: emc2p_drilldown_trees
     """
     data = json.dumps(tree, default=str).replace("</", "<\\/")
-    html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
+    html = HOW_TREE_TEMPLATE_PATH.read_text().replace(DATA_VIEWER_PLACEHOLDER, data_viewer_js(), 1).replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
 
 

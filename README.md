@@ -44,6 +44,25 @@ on emc2p and adds its own component definitions and dataflows on top.
 - Already-compliant comments/docstrings don't need reformatting just to
   match this convention.
 
+## Registry data viewer
+
+`emc2p/entity_graph/data_viewer.js` is one implementation of a registry
+data viewer -- logic and markup only, no style: a drill-down over a
+registry's entities, every component row of each, and a component filter
+(keep only entities holding every selected type). Pages inline it with
+`emc2p.entity_graph.data_viewer_js()` and style its class names
+themselves.
+
+- The topics page's World registry tab is built on it (how_tree.html,
+  which adds questions, tests and diffs): `apps/entity_graph/build_registry_tree.py`
+  writes the tree with `emc2p.entity_graph.registry_view.world_tree`.
+- `DataViewer.mount(el, tree)` puts the whole viewer into any element.
+  A tree from `DataViewer.treeFromRows(rows, {collapse})` (rows
+  `[entity, type, time or null, fields]`) follows `setTime(t)`: rows
+  recorded by then, a current-value type cut to its latest row (like a
+  save's collapsed `world/` export), or every row with `setAll(true)`.
+  story-simulator's world viewer uses this for its Data tab.
+
 ## Headless MCP test sessions (Claude + Copilot)
 
 `emc2p.testing.headless_session.HeadlessSession` now supports provider-based

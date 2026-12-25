@@ -738,12 +738,82 @@ def test_render_tree_html_has_a_source_link_that_does_not_navigate():
 
 
 def _registry_builder():
+    from emc2p.entity_graph import registry_view
+    return registry_view
+
+
+def test_registry_tree_app_is_a_thin_wrapper_over_the_package():
     import sys
     from pathlib import Path
 
+    from emc2p.entity_graph import registry_view
+
     sys.path.insert(0, str(Path(__file__).parents[1] / "apps" / "entity_graph"))
     import build_registry_tree
-    return build_registry_tree
+    assert build_registry_tree.world_tree is registry_view.world_tree
+    assert build_registry_tree.save_sources is registry_view.save_sources
+
+
+def test_render_tree_html_inlines_the_shared_data_viewer():
+    from emc2p.entity_graph import DATA_VIEWER_PLACEHOLDER, data_viewer_js, render_tree_html
+
+    js = data_viewer_js()
+    assert js.startswith("// The registry data viewer") and "</script" not in js
+    html = render_tree_html({"root": "r", "nodes": {"r": dict(name="r", question=None, children=[])}}, "T")
+    assert DATA_VIEWER_PLACEHOLDER not in html and "const DataViewer = (() =>" in html
+    # The page's own script builds on it rather than keeping a copy.
+    assert html.index("const DataViewer") < html.index("DataViewer.filterState(N, ROOT, FILT, pathTo)")
+    assert "DataViewer.stepHtml(" in html and "DataViewer.kidHtml(" in html and "DataViewer.index(N, ROOT)" in html
+
+
+def _run_data_viewer(script: str):
+    """Run `script` under node with DataViewer defined; return what it prints, parsed as JSON."""
+    import shutil
+    import subprocess
+
+    from emc2p.entity_graph import DATA_VIEWER_PATH
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    out = subprocess.run([node, "-e", DATA_VIEWER_PATH.read_text() + "\n" + script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
+    got = _run_data_viewer("""
+      const rows = [['rock', 'position', 1, {x: 0}], ['rock', 'position', 5, {x: 2}], ['rock', 'object', null, {type: 'rock'}],
+                    ['rock', 'hit', 2, {by: 'a'}], ['rock', 'hit', 6, {by: 'b'}], ['rock', 'description', 1, {value: 'A rock.'}],
+                    ['tree', 'position', 4, {x: 9}], ['ev', 'event', null, {start_time: 3}]];
+      const tree = DataViewer.treeFromRows(rows, {name: 'w', collapse: ['position', 'description'], born: {ev: 3}});
+      const at = (t, all) => DataViewer.nodesAt(tree, t, all);
+      console.log(JSON.stringify({
+        root: tree.nodes[tree.root].children,
+        t3: at(3, false), t9: at(9, false).rock.components, all9: at(9, true).rock.components,
+        st: DataViewer.filterState(at(9, false), tree.root, new Set(['position']), id => [tree.root, id]).MATCH.size,
+      }));""")
+    assert got["root"] == ["rock", "tree", "ev"]
+    # By time 3: the tree (first row at 4) isn't there yet; the event (born 3) is; the rock has its rows so far.
+    assert set(got["t3"]) == {"__tree_root__", "rock", "ev"} and got["t3"]["__tree_root__"]["children"] == ["rock", "ev"]
+    rock3 = got["t3"]["rock"]
+    assert rock3["components"] == {"position": [{"x": 0, "time": 1}], "object": [{"type": "rock"}], "hit": [{"by": "a", "time": 2}]}
+    assert rock3["description"] == "A rock."
+    # A current-value type keeps only its latest row; an accumulating one keeps every row; all history keeps both.
+    assert got["t9"]["position"] == [{"x": 2, "time": 5}] and len(got["t9"]["hit"]) == 2
+    assert len(got["all9"]["position"]) == 2
+    assert got["st"] == 2  # rock and tree hold a position
+
+
+def test_data_viewer_shares_markup_with_the_topics_page():
+    got = _run_data_viewer("""
+      const N = {r: {name: 'r', children: ['a', 'b']}, a: {name: 'a', children: [], components: {position: [{x: 1}]}}, b: {name: 'b', children: [], description: 'd'}};
+      const ix = DataViewer.index(N, 'r'), st = DataViewer.filterState(N, 'r', new Set(['position']), ix.pathTo);
+      console.log(JSON.stringify({kids: ix.KIDS.r, path: ix.pathTo('a'), bar: DataViewer.filterBarHtml(st, new Set(['position']), 'r'),
+        kid: DataViewer.kidHtml({id: 'b', depth: 1, name: 'b', miss: true}), comp: DataViewer.compHtml('position', N.a.components.position)}));""")
+    assert got["kids"] == ["a", "b"] and got["path"] == ["r", "a"]
+    assert 'data-filter="description"' in got["bar"] and 'aria-pressed="true"' in got["bar"] and "Showing 1 of 2 with position" in got["bar"]
+    assert 'class="kid fmiss"' in got["kid"] and 'data-id="b"' in got["kid"]
+    assert got["comp"].startswith('<details class="comp"><summary>position</summary><div class="crow">')
 
 
 def test_registry_tree_reads_one_source_preferring_the_current_world_export(tmp_path):

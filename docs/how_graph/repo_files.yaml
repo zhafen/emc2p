@@ -65,9 +65,10 @@ emc2p_builtin_schema_files:
     - how_parent: emc2p_component_schema
 
 emc2p_viewer_pages:
-    - description: The HTML pages the graph viewers fill in.
+    - description: The HTML pages the graph viewers fill in, and the registry data viewer script they share.
     - source_file: emc2p/entity_graph/template.html
     - source_file: emc2p/entity_graph/how_tree.html
+    - source_file: emc2p/entity_graph/data_viewer.js
     - how: How are graph views laid out and made interactive in a browser?
     - how_parent: emc2p_viewer_foundations
 
