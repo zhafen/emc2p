@@ -3649,6 +3649,14 @@ viewer:
               "World viewer" (generic, matches build_world_viewer.py), or "Illacc viewer" (this
               world), or an in-world name like "the Scrying Pane".
           status: open
+    - topic:
+          prompt: (Panning speech bubbles finished.)
+          prompt_time: '2026-12-25T21:20:00Z'
+          response: >
+              Done (story-simulator 10589e8). Bubbles over four lines stay four lines tall and
+              scroll at about 3.5 words/s in real time, the same at every play speed. They pause
+              1.5 s at the top and 2 s at the bottom, then loop. With reduced motion you scroll
+              by hand, and a tap opens the line in Chat.
 write_log:
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
     - question:
