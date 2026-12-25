@@ -4255,6 +4255,16 @@ sparring_council_agenda:
               Queued as the player's next text-chat message, sent at the moment both are back
               (or at the wait cap), to everyone within 20 m. Then Owzek and Dolris will be asked
               for names.
+    - topic:
+          prompt: >
+              (Done) Sim rebuilds the viewer in the event loop, story-simulator 336dfac.
+          prompt_time: '2026-12-25T05:50:00Z'
+          response: >
+              It's opt-in via STORY_SIM_VIEWER_OUT / STORY_SIM_VIEWER_ARGS. Every save export
+              rebuilds all four tabs in about 0.6 s (now with the libyaml C loader), skips
+              unchanged exports, and writes a freshness stamp. A failed rebuild only logs a
+              warning. The orchestrator updates the Relere viewer from it each turn. Caveat: it
+              hooks emc2p's private _export_registry, so an emc2p change could break it.
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
