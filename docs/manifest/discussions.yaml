@@ -4795,6 +4795,15 @@ sparring_council_agenda:
     - question:
           value: "2.2 s guard: Owzek said the guard was defence, so the player punches at 2.25 s; the recorded bout has the player switch to a kick. Leave the record as is?"
           status: open
+    - topic:
+          prompt: >
+              "Did I hear right that we were doing a general guard against what seemed like a
+              one-off situation?" Then: "No guard."
+          prompt_time: '2026-12-25T15:44:00Z'
+          response: >
+              Yes, it had been offered as an option. The scheduling agent was told: no guard. Keep
+              the new tie-break, and only confirm the paused scene resumes correctly in the new
+              order (player_check_in_54 first is fine).
 event_sim_audit:
     - parent: cairn_playtest
     - topic:
