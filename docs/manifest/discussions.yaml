@@ -3779,6 +3779,17 @@ event_simulation:
               section and can whisper back with `whisper <alias>: "..."`. The World Viewer shows the
               player's whispers dashed and labelled, hides others' whispers, and draws no scene bubble.
               166 tests pass.
+    - topic:
+          prompt: (Call god models only on new input, finished.)
+          prompt_time: '2026-12-26T03:05:00Z'
+          response: >
+              Done (story-simulator 25aae4c, 9ee7894, 3a24333). A god's model is called only on new
+              input: speech heard (whispers too), a collision, someone entering or leaving sight, an
+              event involving them ending (such as arrival), or a requested wake (`continue: <who>` or
+              `continue: <who> in N s`). Otherwise the check-in is recorded as "carries on", with no
+              call and no next check-in. Long actions schedule one check-in at their end. State is kept
+              in check_in_attention rows (a new builtins component). 170 tests pass. A 28 s walk now
+              takes about 2 calls instead of about 140.
 viewer:
     - topic_state:
           value: in progress
