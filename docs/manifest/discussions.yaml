@@ -3854,7 +3854,8 @@ event_simulation:
     - question:
           value: spatial_configuration duplicates position and dimensions and nothing reads it. Should new writes stop using it, leaving its two old rows as history?
           suggestion: Yes; stop writing it, and keep the old rows.
-          status: open
+          answer: '"Yep, you can close out that question." New writes stop using spatial_configuration; its two old rows stay as history.'
+          status: answered
     - topic:
           prompt: (Whispers finished.)
           prompt_time: '2026-12-26T02:24:00Z'
