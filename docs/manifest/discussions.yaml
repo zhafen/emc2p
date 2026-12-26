@@ -6144,6 +6144,22 @@ first_adventure:
               and stiffness, so any new weapon gets one from its data.
           answer: null
           status: open
+    - topic:
+          prompt: How are NPCs motivated, and what tasks and infrastructure does that call for?
+          prompt_time: '2026-12-26T22:10:00Z'
+          response: >
+              Answered by the user: NPCs are motivated by completing tasks (story_sim_npc_tasks), and
+              structures are the visualization of any infrastructure created to complete tasks
+              (story_sim_visible_infrastructure). Two new open questions under completing tasks, each with the
+              user's three candidate solutions: what tasks NPCs should complete (story_sim_agenda: build out
+              the world, build out the code engine, accomplish in-game objectives) and what infrastructure they
+              need (story_sim_npc_support: memories, task assignment, allocation).
+    - topic:
+          prompt: >
+              Literature and repository reviews of map generation (including Chris Arsenault's work) and of
+              orchestrating swarms of more than 25 agents (including Google's social simulation work).
+          prompt_time: '2026-12-26T22:10:00Z'
+          response: null
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
