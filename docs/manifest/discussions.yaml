@@ -2081,6 +2081,24 @@ sparring_bout:
     - question:
           value: Are hardwood for the cane and shield, and rawhide for Anhes's cord, the materials you want?
           suggestion: Yes; the shield could be steel-rimmed later.
+          answer: "No: steel cane and shield. Anhes's cord stays rawhide."
+          status: answered
+    - topic:
+          prompt: >
+              "Use your best effort for the shield. Steel weapons, which is what we'll use. Solid
+              steel, with a radius just enough to hold nicely in my hand for the cane. Maximum length
+              that lets me strike within just under one polling time."
+          prompt_time: '2026-12-26T02:55:00Z'
+          response: >
+              Shield: a round steel plate, 0.6 m across, 1.5 mm thick, 3.3 kg, with a leather strap. Cane:
+              solid steel, 3 cm across, 5.55 kg per metre. Strike rule: constant force from rest,
+              T = 2D/v, v = √(2E/m), E = 300 J (full store), m = whole arm 3.75 kg + cane. The longest
+              cane with T < 0.2 s depends on how far the tip travels: a thrust (D = 0.7 m) is limited
+              only by mass, up to about 1.5 m and 8.5 kg; a swing (tip travels about 0.7 m + L) allows
+              only about 0.33 m and 1.8 kg.
+    - question:
+          value: Is the cane's strike a thrust (tip travels 0.7 m, so up to about 1.5 m long) or a swing (tip travels 0.7 m + its length, so about 0.33 m long)?
+          suggestion: A swing, since it's a sword-and-shield style; or a 0.9 m cane with swings taking about 0.39 s.
           status: open
 combat_rules:
     - topic_state:
