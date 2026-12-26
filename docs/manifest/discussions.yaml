@@ -2099,7 +2099,8 @@ sparring_bout:
     - question:
           value: Is the cane's strike a thrust (tip travels 0.7 m, so up to about 1.5 m long) or a swing (tip travels 0.7 m + its length, so about 0.33 m long)?
           suggestion: A swing, since it's a sword-and-shield style; or a 0.9 m cane with swings taking about 0.39 s.
-          status: open
+          answer: "Swings: 'Always do swings, except thrusting weapons, which canes are not.' Cane 0.33 m, 1.83 kg; rule added to rules.md."
+          status: answered
 combat_rules:
     - topic_state:
           value: in progress
