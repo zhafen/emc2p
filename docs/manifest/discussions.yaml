@@ -2670,7 +2670,8 @@ combat_rules:
     - question:
           value: With D = reach for every strike, thrusts and swings with the same weapon now take the same time. Is that intended, or should a thrust differ some other way (e.g. less moving mass)?
           suggestion: Same D; a thrust moves less of the arm (forearm and hand only).
-          status: open
+          answer: '"That''s what I want. That works." Same time for a thrust and a swing.'
+          status: answered
 movement_physics:
     - topic_state:
           value: in progress
