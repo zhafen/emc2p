@@ -1463,6 +1463,16 @@ relere_playthrough:
               relevant ones, before the next god turn?
           suggestion: Yes; inspect the logged prompts for Anhes, Dolris and Instes first.
           status: open
+    - topic:
+          prompt: '"Experiment with the prompts and DeepSeek with one of the gods until they answer my question. Then tell me what you changed."'
+          prompt_time: '2026-12-26T00:30:00Z'
+          response: >
+              Done (story-simulator, "Gods' prompt: story so far..."). The prompt now gives (1) the
+              story so far, the world's scene-level events including the sparring council and bout;
+              (2) the latest line heard in its own section; (3) "If the latest message asks something
+              of you or of everyone, respond to that directly." In dry runs that wrote nothing:
+              Anhes volunteered, Instes volunteered, and Dolris asked that the bout's worth be named
+              before picking. About $0.0006 a call. The recorded replies in the save are unchanged.
 sparring_bout:
     - topic_state:
           value: in progress
