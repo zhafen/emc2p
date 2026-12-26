@@ -1509,6 +1509,17 @@ relere_playthrough:
               The recorder logs the line and walks the player to the sparring ground's south edge
               (about 39 m north), answering "keep walking" at the player's check-ins. The gods act via
               DeepSeek. A weapon Anhes names is recorded only as speech; building weapons is still open.
+    - topic:
+          prompt: (The walk to the sparring ground was recorded.)
+          prompt_time: '2026-12-26T02:10:00Z'
+          response: >
+              story-simulator 01dfbf2. The player walked 36.2 m in one action to the sparring ground's
+              south edge (world 290.40). Anhes chose a cord, holding the knot end; he has none yet, so
+              the ground must lend one, or his own gold loop serves. Dolris will tag the knot end.
+              Instes wants the cord's worn stretches. Owzek ledgered it all and will cover the cord
+              himself if the ground can't. Owzek is at the bench; Anhes arrives at 291.5; Dolris and
+              Instes stayed by the row. 6 DeepSeek calls, $0.0037. The gods' continue lines still
+              schedule 0.2 s polls; the model-call fix addresses this.
 sparring_bout:
     - topic_state:
           value: in progress
