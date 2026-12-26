@@ -2285,6 +2285,14 @@ sparring_bout:
           response: >
               The player walks into the cord's reach; Anhes holds ("the loop flies when you move"). Paused at
               player_check_in_64 (world 324.533), 3.15 m apart, the player's store full at 600 J.
+    - topic:
+          prompt: >
+              "I don't say anything, I keep moving forward though."
+          prompt_time: '2026-12-26T19:47:00Z'
+          response: >
+              Anhes swings at world 324.5708: 400 J at the player's cane wrist, landing at 325.0595, with a
+              half-pace step to his left (east). Paused at player_check_in_65 (324.6907), 2.93 m apart, for
+              the player's defence.
 combat_rules:
     - topic_state:
           value: in progress
