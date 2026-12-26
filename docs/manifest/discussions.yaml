@@ -20,6 +20,9 @@ god_design:
     - topic_state:
           value: complete
           time: '2026-12-25T21:50:00Z'
+    - topic_state:
+          value: closed
+          time: '2026-12-26T00:58:00Z'
     - description: 'The four gods themselves: personas, personalities, demographics, appearance, sprites and their rooms.'
     - topic:
           prompt: >
@@ -485,6 +488,9 @@ naming:
     - topic_state:
           value: complete
           time: '2026-12-25T21:50:00Z'
+    - topic_state:
+          value: closed
+          time: '2026-12-26T00:58:00Z'
     - description: Drawing, rating and settling names for the gods, the world (Illacc) and the gods' home (Relere).
     - topic:
           prompt: >
@@ -689,6 +695,9 @@ world_model:
     - topic_state:
           value: complete
           time: '2026-12-25T21:50:00Z'
+    - topic_state:
+          value: closed
+          time: '2026-12-26T00:58:00Z'
     - description: 'How world state is modeled and recorded: the domain model, world rules, agentic workflows and imported data.'
     - topic:
           prompt: >
@@ -4581,6 +4590,13 @@ commons_page:
               are in progress. On DeepSeek: the existing path only answers the world soul's
               judgments and knows nothing of a god's persona or perception; the agent is adding
               that character layer (uncommitted work in progress).
+    - topic:
+          prompt: '"All ready to close topics can be closed." / "Evaluate adding row deletion under rare circumstances."'
+          prompt_time: '2026-12-26T00:58:00Z'
+          response: >
+              Closed god_design, naming, world_model and llm_research. A subagent is evaluating rare
+              row deletion in emc2p (hard delete, a soft retraction mark, rewind-to-time, or the status
+              quo plus a documented restore), prompted by the restore-based rewind of the gods' turns.
 how_graph:
     - topic_state:
           value: in progress
@@ -4705,6 +4721,9 @@ llm_research:
     - topic_state:
           value: complete
           time: '2026-12-25T21:50:00Z'
+    - topic_state:
+          value: closed
+          time: '2026-12-26T00:58:00Z'
     - description: LLM reasoning, acting models and image generation.
     - topic:
           prompt: >
