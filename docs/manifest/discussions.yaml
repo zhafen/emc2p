@@ -3900,6 +3900,13 @@ event_simulation:
               already answered, unless the line names it or everyone, asks something, comes from the player,
               or is a shout or a whisper to it. Meanwhile the world soul folded the loop's queued check-ins
               (7 calls, $0.0055).
+    - topic:
+          prompt: '"If you had free rein over this project, what is the first thing you would change?" Then: "Good call. Go ahead and start implementing that."'
+          prompt_time: '2026-12-26T04:06:00Z'
+          response: >
+              A hard cap on god-to-god wakes per advance (e.g. 8). Further check-ins woken only by god
+              speech carry on with no call, and a note is logged when the cap is hit. Player speech,
+              collisions, arrivals and sight changes are never capped. Added to the new-input subagent's work.
 viewer:
     - topic_state:
           value: in progress
