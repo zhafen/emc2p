@@ -3883,7 +3883,8 @@ event_simulation:
     - question:
           value: Is 100 m the right range for a shout?
           suggestion: Yes.
-          status: open
+          answer: '"One hundred meters seems good. We''ll do that for now."'
+          status: answered
 viewer:
     - topic_state:
           value: in progress
