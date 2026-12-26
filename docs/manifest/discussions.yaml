@@ -6211,7 +6211,10 @@ first_adventure:
               questions, changes only, hide viewed), with the tabs in the same config. Open questions on the how
               graph matter less than conversation topics.
           prompt_time: '2026-12-26T22:31:00Z'
-          response: null
+          response: >
+              Done. apps/entity_graph/commons.yaml lists the tabs, how each is built and its rules for what is bold,
+              shown only or hidden; build_commons.py builds the whole page and stops if a listed tab can't be built.
+              Open questions are quiet on the how graph and changes, and stand out in the topics.
     - topic:
           prompt: What happened to the Agents of Glass how tab?
           prompt_time: '2026-12-26T22:33:00Z'
@@ -6226,6 +6229,24 @@ first_adventure:
               Yes, approved. One keyed_subagent responder; when a request names a character it gets no tools, the
               character model and its prompt unframed. Characters' calls then share the 5-minute time budget. Being
               implemented on the story-simulator branch.
+    - topic:
+          prompt: >
+              World Viewer: show one ring, the attack distance of the weapon in hand (or unarmed), from a new
+              equipment component.
+          prompt_time: '2026-12-26T22:42:00Z'
+          response: >
+              Done. equipment (distance, equipped_to, time) sits on the weapon, or on the body for unarmed (1.0 m, the
+              kick distance in the rules). The player's ring is now the cane's 1.035 m.
+    - topic:
+          prompt: World Viewer does not show the strike that connects.
+          prompt_time: '2026-12-26T22:43:00Z'
+          response: >
+              This bout's contacts had never been written as collision rows, which the viewer draws hits from. All
+              three are recorded now; every later contact needs them too.
+    - topic:
+          prompt: World Viewer, show a component type's definition when that component is selected.
+          prompt_time: '2026-12-26T22:44:00Z'
+          response: The Data tab shows each selected type's description and fields under the chips.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
