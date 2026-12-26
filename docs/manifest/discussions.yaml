@@ -4124,6 +4124,36 @@ write_log:
               Recorded. Next: Dolris wanted one bout's spend measured before the budgets
               change.
 
+    - topic:
+          prompt: '(Row deletion evaluation finished.)'
+          prompt_time: '2026-12-26T01:00:00Z'
+          response: >
+              Recommendation: a soft "retracted" mark (honoured by the type-2 collapse, the exports, the
+              viewer and audits) with rewind-to-time on top, using the proposed write log to know what an
+              event chain wrote. It is undoable, so it keeps the full-history promise. Hard delete: small
+              effort but high risk and no record. Status quo plus a documented restore: high risk. No doc
+              gives a reason for never deleting; it is stated, not decided. emc2p's Registrar can already
+              replace a whole component table, which is an unlogged hard delete.
+    - question:
+          value: "Who may retract rows or rewind: only you, or the world soul too?"
+          suggestion: "Only you, on request; the world soul proposes."
+          status: open
+    - question:
+          value: "Should retracted rows still show, greyed, in world_history/ and the World Viewer?"
+          suggestion: "Yes in world_history/ (marked); hidden in the viewer by default."
+          status: open
+    - question:
+          value: "Should the registrar's existing whole-table replace be logged as well?"
+          suggestion: "Yes."
+          status: open
+    - question:
+          value: "Is the write log approved as the thing rewind depends on?"
+          suggestion: "Yes."
+          status: open
+    - question:
+          value: "Is a hard delete ever allowed, e.g. for an empty row left by a bug?"
+          suggestion: "No; retract it instead."
+          status: open
 workflow:
     - topic_state:
           value: in progress
