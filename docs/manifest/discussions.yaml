@@ -3717,6 +3717,18 @@ event_simulation:
               Changed: whispers reach only recipients strictly within 20 m. One new field, speech.type
               (chat | whisper, default chat); for a whisper the existing heard_by names its recipients
               and nobody else hears it. No `to` field.
+    - topic:
+          prompt: (Bug fixes finished.)
+          prompt_time: '2026-12-26T02:14:00Z'
+          response: >
+              Missing turns fixed (story-simulator cd05829): four core.py writes (plan check-ins, the
+              world clock, pending saves, advance_until) skipped the export; all now go through the
+              same export helper as update_registry, with a test. spatial_configuration was left alone:
+              nothing reads it and it repeats position/dimensions; no rows deleted.
+    - question:
+          value: spatial_configuration duplicates position and dimensions and nothing reads it. Should new writes stop using it, leaving its two old rows as history?
+          suggestion: Yes; stop writing it, and keep the old rows.
+          status: open
 viewer:
     - topic_state:
           value: in progress
