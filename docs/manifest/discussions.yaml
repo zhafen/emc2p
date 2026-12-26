@@ -2261,6 +2261,24 @@ sparring_bout:
               waiting..." The bout has not started (world 322.4958). 3 calls, $0.0026. Two more code gaps
               (no-call resolves don't mark input as seen; arrival wakes are skipped after a mid-walk choice)
               were sent to the new-input subagent.
+    - topic:
+          prompt: >
+              (Bout 2) "I start walking towards Anhes, shield raised, cane at the ready. I put in just
+              enough energy to get to walking speed. My plan is to walk up to him until in striking
+              distance for my cane." Then: "Jump movement with low cruise speed."
+          prompt_time: '2026-12-26T14:45:00Z'
+          response: >
+              Bout 2 began at world 322.4958: cautious jump movement, 0.15 s hops, cruise 1.4 m/s, moving
+              mass 80.13 kg with cane and shield. Anhes holds, cord slack ("waiting on you"). Paused at
+              player_check_in_63 (324.2958), the player at y 39.52, 3.48 m from him, one hop before his
+              cord's 3.45 m reach.
+    - topic:
+          prompt: '"Store should be 600 J for each of us."'
+          prompt_time: '2026-12-26T14:50:00Z'
+          response: >
+              Player and Anhes both start bout 2 with full 600 J stores (rules.md; story-simulator b840ac0).
+              Power stays 900 W and binding energy is unchanged. A full release now lands the cane in about
+              0.141 s and the cord in about 0.399 s.
 combat_rules:
     - topic_state:
           value: in progress
@@ -4004,6 +4022,13 @@ event_simulation:
               A hard cap on god-to-god wakes per advance (e.g. 8). Further check-ins woken only by god
               speech carry on with no call, and a note is logged when the cap is hit. Player speech,
               collisions, arrivals and sight changes are never capped. Added to the new-input subagent's work.
+    - topic:
+          prompt: (Problem found in play) Anhes said he would hold "until the player moves" while the player was already walking toward him.
+          prompt_time: '2026-12-26T15:05:00Z'
+          response: >
+              A god's prompt listed positions but no motion. It now shows where a moving character is by now,
+              its speed and whether it is coming closer. Owzek's missing arrival row at the bench was added
+              too. Anhes's answer stood, and he was asked again 0.2 s later with the motion visible.
 viewer:
     - topic_state:
           value: in progress
@@ -4538,6 +4563,12 @@ write_log:
           suggestion: "No; retract it instead."
           answer: "No: 'We'll retain the not deleting rows.'"
           status: answered
+    - topic:
+          prompt: '"Check on the rewrite status and have an agent work on it." (Taken to mean the write log and rewind work.)'
+          prompt_time: '2026-12-26T14:55:00Z'
+          response: >
+              Built in emc2p (048c74c, a6e0693) but not yet used by story-simulator. A subagent is checking it
+              against real Postgres, then bumping the pin and greying out retracted rows in the World Viewer.
 workflow:
     - topic_state:
           value: in progress
