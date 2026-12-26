@@ -4423,7 +4423,8 @@ write_log:
     - question:
           value: "Is the write log approved as the thing rewind depends on?"
           suggestion: "Yes."
-          status: open
+          answer: '"Yes, this is in addition to that [the time_dimension history]. Then sure, yes. Write log approved."'
+          status: answered
     - question:
           value: "Is a hard delete ever allowed, e.g. for an empty row left by a bug?"
           suggestion: "No; retract it instead."
