@@ -1487,6 +1487,18 @@ relere_playthrough:
           prompt: '"Yes, rewind and re-ask them with the new prompt."'
           prompt_time: '2026-12-26T00:33:00Z'
           response: The recorder is rewinding the four gods' turns after the player's wait and re-asking them with the new prompt, until the player's next turn.
+    - topic:
+          prompt: (Rewind done; the gods were re-asked with the new prompt.)
+          prompt_time: '2026-12-26T01:20:00Z'
+          response: >
+              Rewound by reseeding from 673df5a's exports twice; backups
+              save_02a0070ea446dee926cef81e_bak_rewind_20261226 and _bak_rewind2_20261226 were kept
+              (story-simulator 6dffa98). Anhes volunteered for the next bout. Dolris will weigh what it
+              changes on the How Tree. Instes wants the bout's failures sent to her salvage yard.
+              Owzek noted that in the ledger and stands behind Anhes's bout. No bout has started; the
+              scene is paused at player_check_in_56. Cost about $0.003. Follow-ups: the plan step
+              creates check-ins without re-exporting them (bug), and spatial_configuration is undeclared
+              in builtins (its reseed typed it as text).
 sparring_bout:
     - topic_state:
           value: in progress
