@@ -2653,6 +2653,20 @@ combat_rules:
               Suggested: 1 kg, soft like the body. Cane reach: about arm length (0.75 m, shoulder to fist)
               plus the cane past the fist (about 0.28 m), so about 1.0 m from the shoulder, or about 1.2 m
               from the body's centre line. The 0.7 m in the strike rule is the hand's travel, not reach.
+    - topic:
+          prompt: >
+              "That's why: we don't ever want a distance that doesn't set reach. Redo the calculation with in
+              mind that distance and reach are intrinsically tied."
+          prompt_time: '2026-12-26T03:45:00Z'
+          response: >
+              Redone with D = reach = 0.75 m arm (shoulder to grip) + the cane past a 4.5 cm grip. The
+              result is unchanged: L = 0.33 m gives D = 1.035 m and T = 0.1996 s (0.34 m would take 0.203 s).
+              The old 0.7 m + length already equalled reach to within a centimetre. The rules now say
+              D is reach; the thrusting exception (D = 0.7 m) is removed because it broke that.
+    - question:
+          value: With D = reach for every strike, thrusts and swings with the same weapon now take the same time. Is that intended, or should a thrust differ some other way (e.g. less moving mass)?
+          suggestion: Same D; a thrust moves less of the arm (forearm and hand only).
+          status: open
 movement_physics:
     - topic_state:
           value: in progress
