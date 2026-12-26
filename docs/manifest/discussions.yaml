@@ -3686,6 +3686,18 @@ event_simulation:
               contact, someone entering or leaving sight, their action finishing, or a wake-up they
               asked for); long actions schedule one check-in at their end; and `continue: <who> in N s`
               lets a god wake without new input. State lives in the registry.
+    - topic:
+          prompt: '"Proximity chat lets anybody within the radius post in the overall chat. Please also allow DMs, the equivalent of whispers."'
+          prompt_time: '2026-12-26T02:03:00Z'
+          response: >
+              A subagent is adding whispers: a `to` field on speech; heard_by = speaker plus recipients;
+              gods see whispers addressed to them in their own section and can send one with
+              `whisper <alias>: "..."`; the World Viewer shows whispers involving the player, styled
+              apart, with no scene bubble. Default: a whisper reaches its recipients at any distance.
+    - question:
+          value: Should a whisper reach its recipients at any distance (like a game whisper or a DM to the world soul), or only within earshot?
+          suggestion: Any distance.
+          status: open
 viewer:
     - topic_state:
           value: in progress
