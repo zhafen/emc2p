@@ -517,63 +517,63 @@ god_design:
     - question:
           value: "Approve Owzek's scenery grudge (in the live save as a quirk row, t=322.4958): the reading ground, which \"borrowed\" 30 m of floor from the Towers path a thousand years ago and never acknowledged the loan; Owzek keeps a ledger page open for it?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Owzek's phrase grudge (in the live save as a quirk row, t=322.4958): \"let's call it even\": the last one to say it was a cloud, which then rained on the wrong side of the mountain and called that even too?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Owzek's personality grudge (in the live save as a quirk row, t=322.4958): breezy round-it-down types who wave off small debts; a pebble owed since the first morning proves a nothing grows interest?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Anhes's scenery grudge (in the live save as a quirk row, t=322.4958): the commons table, whose corners point away from each other like relatives not on speaking terms; its north-east corner snagged his thread on purpose?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Anhes's phrase grudge (in the live save as a quirk row, t=322.4958): \"it is what it is\": a smug pebble said it at the start of everything and refused to elaborate, so he distrusts pebbles as a category?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Anhes's personality grudge (in the live save as a quirk row, t=322.4958): people who settle a tangle by cutting it; one once \"resolved\" his favourite knot with scissors, then went for a walk?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Dolris's scenery grudge (in the live save as a quirk row, t=322.4958): the path to the Towers: 501 steps going north, 500 coming back, and it has never refunded the extra step?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Dolris's phrase grudge (in the live save as a quirk row, t=322.4958): \"priceless\": a seagull called a stale crust priceless, then refused to sell it?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Dolris's personality grudge (in the live save as a quirk row, t=322.4958): grab-it-and-go types who take a thing without reading its tag; a goat once ate one of her tags unread?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Instes's scenery grudge (in the live save as a quirk row, t=322.4958): the great tablet, for being completely inedible: she tried a corner, it chipped her trowel, and it never apologised?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Instes's phrase grudge (in the live save as a quirk row, t=322.4958): \"built to last\": the last thing built to last was a fence so smug about it that she still takes it personally?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
     - question:
           value: "Approve Instes's personality grudge (in the live save as a quirk row, t=322.4958): tidy completionists who declare a thing done; a beaver did it to a dam she was still improving?"
           suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
-          answer: null
-          status: open
+          answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
+          status: answered
 naming:
     - topic_state:
           value: complete
@@ -6339,7 +6339,7 @@ handoffs:
               - A god's model is called only on new input: speech heard (not chatter in an exchange it already answered), collision,
                 sight change, arrival, or a requested continue. Cap: 8 god-to-god wakes per advance.
               - Speech types: chat (strict 20 m), whisper (to named hearers within 20 m), shout (100 m).
-              - Each god has three grudges (quirk component). These are pending the user's approval (open questions under god_design).
+              - The gods' twelve grudges (quirk component) were rejected on 2026-12-26 and retracted; grudges come as history is built.
               - Never give anyone a mouth; nothing about how characters are drawn; gods' secret numbers stay out of the registry until
                 spoken; hold gods' simultaneous choices until the player's choice for the same instant arrives; narration starts `> narrator:`.
 
