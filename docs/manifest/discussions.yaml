@@ -2135,6 +2135,16 @@ sparring_bout:
           value: Should the bout's opening setup be 6 m apart at (0, 37) and (0, 43), stores full, turns every 0.2 s from t = 0, with Owzek witnessing from the bench?
           suggestion: Yes.
           status: open
+    - topic:
+          prompt: (Anhes manifested his cord.)
+          prompt_time: '2026-12-26T03:15:00Z'
+          response: >
+              Anhes: "Nine feet. Long enough to reach a thing and come back, short enough that I cannot
+              hide behind it." His cord is rawhide, 2.74 m, 0.274 kg, knot end in his right fist
+              (story-simulator 5b5413d). A full 300 J swing: D = 0.7 + 2.74 m, m = 4.02 kg, so
+              T is about 0.56 s, nearly three turns. Paused at player_check_in_59. A subagent is fixing two
+              new-input gaps: speech stamped just after a check-in was missed, and gods who never chose
+              under the new code got no check-ins.
 combat_rules:
     - topic_state:
           value: in progress
