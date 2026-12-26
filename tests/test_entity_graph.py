@@ -847,7 +847,8 @@ def test_render_diff_tree_has_viewed_checks_and_progress():
     from emc2p.entity_graph import diff_trees, render_tree_html
 
     html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
-    for hook in ('"Changes only"', '"Hide viewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
+    for hook in ('"Changes only"', '"Hide viewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change",
+                 "deep(q) - deep(p)", "Click to jump to the deepest one."):
         assert hook in html
 
 

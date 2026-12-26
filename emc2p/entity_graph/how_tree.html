@@ -515,7 +515,7 @@ const dBadge = id => {
   const all = CHG.reduce((t, k) => t + changesBelow(id)[k].size, 0), [a, r, c] = unviewedBelow(id);
   if (!all) return '';
   if (!(a + r + c)) return `<span class="dcount" title="All ${all} changes below viewed"><span class="done">✓ ${all} viewed</span></span>`;
-  return `<span class="dcount next" data-next="${esc(id)}" title="Not yet viewed below: ${a} added, ${r} removed, ${c} changed (${all} changes in all). Click to jump to the first one.">${a ? `<span class="a">+${a}</span>` : ''}${r ? `<span class="r">−${r}</span>` : ''}${c ? `<span class="c">~${c}</span>` : ''}</span>`;
+  return `<span class="dcount next" data-next="${esc(id)}" title="Not yet viewed below: ${a} added, ${r} removed, ${c} changed (${all} changes in all). Click to jump to the deepest one.">${a ? `<span class="a">+${a}</span>` : ''}${r ? `<span class="r">−${r}</span>` : ''}${c ? `<span class="c">~${c}</span>` : ''}</span>`;
 };
 const wasHtml = n => {
   if (!n.was) return '';
@@ -806,8 +806,9 @@ function go(newPath, push = true) {
 document.addEventListener('click', e => {
   if (e.target.closest('.viewed, a[href]')) return;  // a source link opens on its own, without navigating
   const x = e.target.closest('[data-next]');
-  if (x) {  // jump to the first unviewed change below, in tree order (Back returns here)
-    const b = changesBelow(x.dataset.next), t = CHG.flatMap(k => [...b[k]]).filter(i => !isViewed(i)).sort((p, q) => ORDER[p] - ORDER[q])[0];
+  if (x) {  // jump to the deepest unviewed change below, the first in tree order among equals (Back returns here)
+    const b = changesBelow(x.dataset.next), deep = i => pathTo(i).length;
+    const t = CHG.flatMap(k => [...b[k]]).filter(i => !isViewed(i)).sort((p, q) => deep(q) - deep(p) || ORDER[p] - ORDER[q])[0];
     if (t) { backStack.push(path); return go(pathTo(t)); }
   }
   const l = e.target.closest('[data-link]'); if (l) { backStack.push(path); return go(pathTo(l.dataset.link)); }
