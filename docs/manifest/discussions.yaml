@@ -3729,6 +3729,15 @@ event_simulation:
           value: spatial_configuration duplicates position and dimensions and nothing reads it. Should new writes stop using it, leaving its two old rows as history?
           suggestion: Yes; stop writing it, and keep the old rows.
           status: open
+    - topic:
+          prompt: (Whispers finished.)
+          prompt_time: '2026-12-26T02:24:00Z'
+          response: >
+              In (story-simulator beba37c, 8f77663). speech.type is chat or whisper (default chat); a
+              whisper reaches only its heard_by recipients within 20 m. Gods get a "whispered to you"
+              section and can whisper back with `whisper <alias>: "..."`. The World Viewer shows the
+              player's whispers dashed and labelled, hides others' whispers, and draws no scene bubble.
+              166 tests pass.
 viewer:
     - topic_state:
           value: in progress
