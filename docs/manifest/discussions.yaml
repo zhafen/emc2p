@@ -4410,7 +4410,7 @@ write_log:
     - question:
           value: "Should the registrar's existing whole-table replace be logged as well?"
           suggestion: "Yes."
-          answer: '"Yeah, I think so, probably." Log it: Registrar.overwrite (no current callers) records the replaced table in the change log like any other change.'
+          answer: '"Yeah, I think so, probably." Then, offered removal instead: "Sure. Yep, you can go ahead and remove it." Registrar.overwrite (no callers) removed.'
           status: answered
     - question:
           value: "Is the write log approved as the thing rewind depends on?"
