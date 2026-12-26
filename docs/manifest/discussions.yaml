@@ -2525,6 +2525,17 @@ combat_rules:
               save: human_body 0.3 / 5e4, plus steel, bronze, stone, hardwood, bone and leather.
               rules.md has the spring model, the uniform body e and the table; the parry rule now
               applies to 0.3. design_notes has the future magic reinforcement note.
+    - topic:
+          prompt: >
+              "Sharp weapons don't make a difference, because of the way the energy is distributed."
+              Then: "Under our current combat rules it shouldn't make any difference. Take a look and
+              see if I'm wrong."
+          prompt_time: '2026-12-26T01:56:00Z'
+          response: >
+              Correct. The spring model's damage, D_i = φ_i(1 − e_i²)·½μv², depends only on masses,
+              speed and each material's restitution and stiffness. There's no contact-area, edge or
+              penetration term, and damage comes off the whole body, not a part. Added to
+              docs/combat/rules.md (story-simulator 4b409f2).
 movement_physics:
     - topic_state:
           value: in progress
