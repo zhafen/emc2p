@@ -201,8 +201,9 @@ const DataViewer = (() => {
   // button (data-pic) that a page may use to enlarge it, with its caption instead of its path and alt text.
   const boxHtml = (node, type, row, i, style, expanded) => {
     const src = /^data:image\//.test(row._src || '') ? row._src : null, alt = row.alt || row.caption || row.value;
+    const href = type === 'link' && /^https?:\/\/\S+$/i.test(row.value || '') ? row.value : null;  // a link component: its label, opening its page
     const key = `${style.anchor || type}-${node.id}-${i}`, said = style.said || [], names = style.labels || {};
-    const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k) && !(src && (k === 'value' || k === 'alt')));
+    const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k) && !(src && (k === 'value' || k === 'alt')) && !(href && (k === 'value' || k === 'label')));
     const main = fields.find(([k]) => k === 'value') || fields.find(([, v]) => typeof v === 'string');
     const name = k => names[k] ?? (k === 'value' || (src && k === 'caption') ? '' : k);
     const rich = k => (style.rich || []).includes(k) && typeof row[k] === 'string';  // Markdown and math (richText)
@@ -213,8 +214,9 @@ const DataViewer = (() => {
       (row._retracted ? '<div class="clabel"><b>retracted</b></div>' : '') +
       (style.label || style.hint ? `<div class="clabel">${style.label ? `<b>${esc(style.label)}</b>` : ''}${style.hint ? `<span class="hint">${esc(style.hint)}</span>` : ''}</div>` : '') +
       (src ? `<button type="button" class="pic" data-pic aria-label="Enlarge picture: ${esc(alt)}" title="Enlarge"><img src="${esc(src)}" alt="${esc(alt)}"></button>` : '') +
+      (href ? `<a class="main" href="${esc(href)}" target="_blank" rel="noopener">${esc(row.label || href)} ↗</a>` : '') +
       (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded, rich(main[0])) : '') +
-      fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label && !src ? '<div class="none">no fields</div>' : '') + '</div>';
+      fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label && !src && !href ? '<div class="none">no fields</div>' : '') + '</div>';
   };
   // An entity's components: one section per type, one box per component, both in their styles' order.
   // A section starts open when it holds something in the attention tone, else as its style says, else

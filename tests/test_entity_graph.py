@@ -1409,6 +1409,15 @@ def test_image_box_shows_the_picture_escaped_and_only_from_a_data_uri():
     assert all("<img" not in h and "a.svg" in h for h in got[1:])
 
 
+def test_link_box_opens_only_a_web_address():
+    got = _run_data_viewer("""
+      const box = row => DataViewer.boxHtml({id: 'n', name: 'n'}, 'link', row, 0, {}, new Set());
+      console.log(JSON.stringify([box({value: 'https://example.com/a"b', label: 'A <b>'}), box({value: 'https://example.com'}), box({value: 'javascript:alert(1)'})]));""")
+    assert 'href="https://example.com/a&quot;b" target="_blank" rel="noopener">A &lt;b&gt; ↗</a>' in got[0]
+    assert ">https://example.com ↗</a>" in got[1]
+    assert "<a " not in got[2] and "javascript:alert(1)" in got[2]
+
+
 def test_commons_config_can_give_bookmarks(monkeypatch, tmp_path):
     b, config, out = _commons(monkeypatch, tmp_path)
     config["bookmarks"] = [{"tab": "One Tab", "node": "a"}]

@@ -94,3 +94,18 @@ image:
               description: A short text shown below the picture.
               type: str
               nullable: true
+
+link:
+    - description: >
+          A web page the entity refers to, such as the work an idea came
+          from (a credit), shown on it in the viewer pages. An entity may
+          have several.
+    - component_type
+    - field:
+          value:
+              description: The page's full address, starting with https:// or http://.
+              type: str
+          label:
+              description: The text to show for the link, e.g. a title and who made it.
+              type: str
+              nullable: true
