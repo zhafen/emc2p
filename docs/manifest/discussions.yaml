@@ -6219,6 +6219,13 @@ first_adventure:
               It was dropped by mistake: the written build steps never listed it, so rebuilds left it out. It is
               back, built from docs/how_graph/agents_of_glass.yaml on story-simulator branch
               claude/agents-of-glass-how-tree (22 nodes), and will be listed in the new Commons config.
+    - topic:
+          prompt: Should the "character" responder be united with keyed_subagent, as keyed_subagent was designed for?
+          prompt_time: '2026-12-26T22:37:00Z'
+          response: >
+              Yes, approved. One keyed_subagent responder; when a request names a character it gets no tools, the
+              character model and its prompt unframed. Characters' calls then share the 5-minute time budget. Being
+              implemented on the story-simulator branch.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
