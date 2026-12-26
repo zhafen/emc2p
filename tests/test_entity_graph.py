@@ -1225,19 +1225,26 @@ def test_commons_build_fails_on_any_tab_it_cannot_build(monkeypatch, tmp_path):
             b.build_commons(config, out)
 
 
-def test_commons_tab_can_come_from_another_branch(monkeypatch, tmp_path):
+def test_commons_diff_tabs_are_named_after_their_branch(monkeypatch, tmp_path):
     b, config, out = _commons(monkeypatch, tmp_path)
-    repo, git = tmp_path / "side", lambda *a: subprocess.run(["git", "-C", str(tmp_path / "side"), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True)
+    repo = tmp_path / "work"
     repo.mkdir()
-    git("init", "-q", "-b", "main")
-    (repo / "old.txt").write_text("main")
-    git("add", "."), git("commit", "-qm", "a"), git("checkout", "-qb", "other")
-    (repo / "t.json").write_text((tmp_path / "t.json").read_text())
-    git("add", "."), git("commit", "-qm", "b"), git("checkout", "-q", "main"), git("remote", "add", "origin", str(repo))
-    config["tabs"][0].update(at=f"{repo} other", build="cp side/t.json {out}")
-    assert "One Tab" in b.build_commons(config, out)
-    assert not (repo / "t.json").exists()
-    assert len(subprocess.run(["git", "-C", str(repo), "worktree", "list"], capture_output=True, text=True).stdout.splitlines()) == 1
+    (repo / "f").write_text("x")
+    sha = _git_repo(repo, "https://github.com/acme/app.git")
+    subprocess.run(["git", "-C", str(repo), "checkout", "-qb", "claude/now"], check=True)
+    monkeypatch.setattr(b, "REPO", repo)
+    diffs = {"tabs": [{"diff": ".", "key": "Changes"}, {"diff": "claude/other"}]}
+    now, other = b.name_diffs(diffs)["tabs"]
+    assert now["name"] == "claude/now" and now["build"].endswith(" --changes {out}") and now["key"] == "Changes"
+    assert other["name"] == "claude/other" and other["build"].endswith(" --branch claude/other {out}")
+    assert [t["name"] for t in b.name_diffs(diffs, "claude/other")["tabs"]] == ["claude/other"]  # one tab per branch
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--detach", sha], check=True)
+    with pytest.raises(RuntimeError, match="--branch"):
+        b.name_diffs(diffs)
+    # The page shows the branch's name and keeps readers' marks under the tab's key.
+    config["tabs"][0].update(name="claude/now", key="Changes")
+    data = _page_data(b.build_commons(config, out))
+    assert (data["views"][0]["label"], data["views"][0]["key"]) == ("claude/now", "Changes") and (out / "claude_now.json").exists()
 
 
 def test_commons_config_lists_every_tab_with_valid_rules():
@@ -1246,8 +1253,9 @@ def test_commons_config_lists_every_tab_with_valid_rules():
 
     config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
     assert config["title"] == "Commons"  # the key of every reader's saved marks
-    assert [t["name"] for t in config["tabs"]] == ["Conversation topics", "How graph", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
-    assert all("{out}" in t["build"] for t in config["tabs"])
+    assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
+        "Conversation topics", "How graph", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
+    assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:
         check_styles([], t.get("rules", []))
 

@@ -64,7 +64,7 @@ builds all of it:
 
 ```bash
 uv run python apps/entity_graph/build_commons.py OUT_DIR \
-  --reuse "How graph" --reuse Changes   # only when no how data changed
+  --reuse "How graph" --reuse diffs   # only when no how data changed
 ```
 
 Its tabs, in order, with what each is built from and what it emphasises
@@ -78,9 +78,12 @@ Publish ``OUT_DIR/index.html`` with ``OUT_DIR/tower.html`` alongside it
 (the Artifact tool's ``files``), so the tower is a tab of the topics page
 rather than a page of its own that gets forgotten.
 
-The Changes tab is the how graph as it was at a baseline overlaid on
-now (``diff_trees.py``). The baseline is each repository's
-``origin/main`` by default (the joined build's ``--changes`` mode), so the
-tab shows what the current branches change; ``--since WHEN`` compares to
-any other point instead. It's the view for "what changed": anchored in
-the how graph rather than in files.
+Each ``diff`` tab is the how graph with one branch's changes overlaid
+(``diff_trees.py``), named after the branch. ``diff: .`` is the working
+branch (its name comes from git; pass ``--branch NAME`` in a detached
+checkout), with uncommitted work, since each repository's ``origin/main``
+(the joined build's ``--changes`` mode). Any other is a branch on origin,
+since it left the working branch (``--branch NAME`` there): add one to see
+what another branch changed. ``--reuse diffs`` reuses them all, and
+``--since WHEN`` compares to any other point. It's the view for "what
+changed": anchored in the how graph rather than in files.
