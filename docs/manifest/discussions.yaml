@@ -6253,7 +6253,7 @@ first_adventure:
           response: >
               No probabilities: a block works if the shield covers the spot before the strike lands. T = D * sqrt(2m/E),
               so E = 2*m*D^2/T^2: 7.05 kg moving (arm 3.75 + shield 3.3), 0.3 m, 0.369 s gives 9.3 J. Now an open question in the how
-              graph (story_sim_block_success), with the current way as an unselected solution.
+              graph (story_sim_defense_outcome), with the current way as an unselected solution.
     - topic:
           prompt: Turn the event loop diagram into a how node, a child per diagram node, with its image, bookmarked.
           prompt_time: '2026-12-26T22:53:00Z'
