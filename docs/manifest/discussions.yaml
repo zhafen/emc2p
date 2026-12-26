@@ -2153,6 +2153,13 @@ sparring_bout:
               322.5. Dolris will bring a blank tag for the knot end; she said it in chat, so only Instes heard.
               Anhes stepped onto the ground: "The cord is ready and so am I. Whenever you would have us
               begin, say the word and I will throw." Paused before the bout. 3 calls, $0.0022.
+    - topic:
+          prompt: '"Let''s wait for Dolris and Instes to arrive, and let''s get Anhes and myself in place first."'
+          prompt_time: '2026-12-26T03:35:00Z'
+          response: >
+              The player walks to the south mark (0, 37) facing north and Anhes to the north mark (0, 43)
+              facing south; the scene advances until Dolris and Instes arrive (about 322.5), then stops before
+              the bout.
 combat_rules:
     - topic_state:
           value: in progress
