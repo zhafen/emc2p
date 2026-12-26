@@ -2070,6 +2070,18 @@ sparring_bout:
           answer: Whether to cut off is post-hoc, but for now yes.
           status: closed
 
+    - topic:
+          prompt: '"We''re good to keep going on the sparring session. The weapon I''ll select is a cane and shield. Like sword and shield, but cane instead."'
+          prompt_time: '2026-12-26T02:50:00Z'
+          response: >
+              The world soul builds three objects at the bench, lent by the sparring ground: a hardwood
+              cane (0.9 m, 0.4 kg), a hardwood round shield (0.6 m, 3 kg) and a rawhide cord (1.5 m,
+              0.15 kg, knotted loop). The player takes the cane and shield, Anhes the cord. The run
+              stops before the bout begins, for step-by-step approval.
+    - question:
+          value: Are hardwood for the cane and shield, and rawhide for Anhes's cord, the materials you want?
+          suggestion: Yes; the shield could be steel-rimmed later.
+          status: open
 combat_rules:
     - topic_state:
           value: in progress
