@@ -77,6 +77,17 @@ class TestWriteLog:
         assert log["tables"].iloc[3] == "status_reading"
         assert set(log["tables"].iloc[0].split(",")) == {"entity_id", "field"}
 
+    def test_log_columns_are_never_null_typed(self):
+        """A write with no author, world time or note (all-null optional fields)
+        still inserts concretely typed columns; Postgres rejects null-typed ones."""
+        r = Registry(ibis.duckdb.connect(), {})
+        r.merge(_schema())
+        r.retract(entries=[1])
+        for name in ("_write_log", "_write_log_rows"):
+            schema = r._con.table(name).schema()
+            assert not schema.null_fields, (name, schema)
+            assert set(schema.types) <= {ibis.dtype("int64"), ibis.dtype("string")}
+
     def test_rows_added_are_logged(self, registry):
         rows = registry.write_log_rows(4)
         assert list(rows["component_type"]) == ["status_reading"]
@@ -91,6 +102,13 @@ class TestWriteLog:
         log = r.write_log()
         assert list(log["kind"]) == ["baseline", "write"]
         assert list(r.write_log_rows(1)["component_type"]) == ["entity_id"]
+
+    def test_empty_log_left_by_a_failed_write_still_gets_a_baseline(self):
+        r = _batch(**{"entity_id": {"value": ["e1"], "display_key": ["e1"]}})
+        r._con.create_table("_write_log", schema=ibis.schema({"entry_id": "int64", "kind": "string", "author": "string",
+                            "wall_time": "string", "world_time": "string", "tables": "string", "note": "string"}))
+        r.merge(_batch(note={"entity_id": ["e1"], "value": ["hi"]}))
+        assert list(r.write_log()["kind"]) == ["baseline", "write"]
 
     def test_log_and_retractions_survive_save_and_reload(self, registry, tmp_path):
         registry.retract(rows=[_key(registry, "closed")], author="player")

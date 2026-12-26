@@ -574,10 +574,14 @@ class Registry:
         - how_parent: emc2p_write_log_recording
         """
         tables = self._con.list_tables()
-        if _LOG in tables:
+        if _LOG in tables and self._con.table(_LOG).count().to_pyarrow().as_py() > 0:
             return
-        self._con.create_table(_LOG, schema=_LOG_SCHEMA)
-        self._con.create_table(_LOG_ROWS, schema=_LOG_ROWS_SCHEMA)
+        # An empty log (e.g. left by a write that failed after creating it)
+        # still gets its baseline.
+        if _LOG not in tables:
+            self._con.create_table(_LOG, schema=_LOG_SCHEMA)
+        if _LOG_ROWS not in tables:
+            self._con.create_table(_LOG_ROWS, schema=_LOG_ROWS_SCHEMA)
         held = {ct: _table_keys(self.get(ct).to_pyarrow()) for ct in self._component_types}
         if any(held.values()):
             self._append_log(
@@ -599,16 +603,20 @@ class Registry:
         log = self._con.table(_LOG)
         last = log["entry_id"].max().to_pandas()
         entry_id = 1 if last is None or pd.isna(last) else int(last) + 1
-        self._con.insert(_LOG, pd.DataFrame([{
+        # Inserted as explicitly typed memtables: an all-null column (no
+        # author, no target_entry) would otherwise be null-typed, which
+        # Postgres refuses outright.
+        self._con.insert(_LOG, ibis.memtable(pd.DataFrame([{
             "entry_id": entry_id, "kind": kind, "author": author,
             "wall_time": datetime.now(timezone.utc).isoformat(),
             "world_time": None if world_time is None else str(world_time),
             "tables": ",".join(tables), "note": note,
-        }]).astype({"entry_id": "int64"}))
+        }]), schema=_LOG_SCHEMA))
         if rows:
             df = pd.DataFrame(rows, columns=["action", "component_type", "row_key", "target_entry"])
             df.insert(0, "entry_id", entry_id)
-            self._con.insert(_LOG_ROWS, df.astype({"entry_id": "int64", "target_entry": "Int64"}))
+            df["target_entry"] = df["target_entry"].astype("Int64")
+            self._con.insert(_LOG_ROWS, ibis.memtable(df, schema=_LOG_ROWS_SCHEMA))
         self._retracted_cache = None
         self._live_cache = {}
         return entry_id
