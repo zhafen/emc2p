@@ -4400,7 +4400,8 @@ write_log:
     - question:
           value: "Who may retract rows or rewind: only you, or the world soul too?"
           suggestion: "Only you, on request; the world soul proposes."
-          status: open
+          answer: '"The world soul can too. As needed."'
+          status: answered
     - question:
           value: "Should retracted rows still show, greyed, in world_history/ and the World Viewer?"
           suggestion: "Yes in world_history/ (marked); hidden in the viewer by default."
