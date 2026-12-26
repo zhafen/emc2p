@@ -2145,6 +2145,14 @@ sparring_bout:
               T is about 0.56 s, nearly three turns. Paused at player_check_in_59. A subagent is fixing two
               new-input gaps: speech stamped just after a check-in was missed, and gods who never chose
               under the new code got no check-ins.
+    - topic:
+          prompt: (The player's shout was answered.)
+          prompt_time: '2026-12-26T03:25:00Z'
+          response: >
+              story-simulator 6030f4a. Dolris and Instes are coming to watch; they arrive at about 321 and
+              322.5. Dolris will bring a blank tag for the knot end; she said it in chat, so only Instes heard.
+              Anhes stepped onto the ground: "The cord is ready and so am I. Whenever you would have us
+              begin, say the word and I will throw." Paused before the bout. 3 calls, $0.0022.
 combat_rules:
     - topic_state:
           value: in progress
