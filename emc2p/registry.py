@@ -7,12 +7,17 @@ Components
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import math
 import warnings
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import ibis
 import pandas as pd
+import pyarrow as pa
 
 from .utils import candidate_entity_ids
 
@@ -20,6 +25,76 @@ _TABLE_META_COLS = {"entity_id", "component_index", "modifier"}
 
 
 _KNOWN_SOURCE_EXTENSIONS = (".yaml", ".yml", ".py", ".csv")
+
+# The write log (see Registry.merge/retract/rewind): kept as two plain tables
+# in the registry's own backend, beside the component tables but never one.
+_LOG = "_write_log"
+_LOG_ROWS = "_write_log_rows"
+_LOG_SCHEMA = ibis.schema({
+    "entry_id": "int64", "kind": "string", "author": "string", "wall_time": "string",
+    "world_time": "string", "tables": "string", "note": "string",
+})
+_LOG_ROWS_SCHEMA = ibis.schema({
+    "entry_id": "int64", "action": "string", "component_type": "string",
+    "row_key": "string", "target_entry": "int64",
+})
+# Fields an exported EC entry never shows (see export_manifest.entity_first_data).
+_DISPLAY_META_COLS = {"entity_id", "component_index", "modifier", "is_primary", "is_inherited"}
+
+
+def _is_log_table(name: str) -> bool:
+    return name in (_LOG, _LOG_ROWS)
+
+
+def _key_value(value):
+    """Normalize one cell for `row_key`: null-like to None, integral floats to int.
+
+    Components
+    ----------
+    - how_parent: emc2p_write_log_recording
+    """
+    if value is None:
+        return None
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        return int(value) if value.is_integer() else value
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, (list, tuple)):
+        return [_key_value(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _key_value(v) for k, v in value.items()}
+    return value
+
+
+def row_key(row: dict) -> str:
+    """A row's identity in the write log: a hash of its non-null, non-``_`` columns.
+
+    Matches how ``Registry.merge`` dedupes rows (by content), so restating a
+    row gives the same key. Nulls are left out so a column added to a table
+    later (null for older rows) doesn't change an old row's key, and an
+    integral float hashes like the int, so a column typed differently in
+    one batch still matches.
+
+    Components
+    ----------
+    - how: How is one stored row named for a retraction?
+    - how_parent: emc2p_write_log_recording
+    """
+    items = {}
+    for k, v in row.items():
+        if str(k).startswith("_"):
+            continue
+        v = _key_value(v)
+        if v is not None:
+            items[k] = v
+    text = json.dumps(items, sort_keys=True, default=str)
+    return hashlib.sha1(text.encode()).hexdigest()[:16]
+
+
+def _table_keys(table: pa.Table) -> list[str]:
+    return [row_key(r) for r in table.to_pylist()]
 
 
 def _origin_from_filepath(filepath) -> str:
@@ -201,6 +276,8 @@ class Registry:
         """
         ibis.options.interactive = True
         self._con = conn
+        if any(_is_log_table(k) for k in components):
+            components = {k: v for k, v in components.items() if not _is_log_table(k)}
         self._components = components
         self._component_types = [
             k for k, v in components.items()
@@ -212,6 +289,8 @@ class Registry:
             if isinstance(v, ibis.Table)
         }
         self._component_instances_cache: ibis.Table | None = None
+        self._retracted_cache: dict[str, set[str]] | None = None
+        self._live_cache: dict[str, ibis.Table] = {}
 
     def update(self, components: dict) -> None:
         """Add or overwrite component tables in the registry.
@@ -234,6 +313,7 @@ class Registry:
             if comp_type not in self._component_types and comp_type != "schema":
                 self._component_types.append(comp_type)
         self._component_instances_cache = None
+        self._live_cache = {}
 
     def _resolve_null_typed_columns(self, comp_type: str, table: ibis.Table) -> ibis.Table:
         """Give a concrete type to any column DuckDB would otherwise reject.
@@ -295,8 +375,15 @@ class Registry:
             return
         self._schemas[component_type] = schema
 
-    def merge(self, other: "Registry") -> None:
+    def merge(self, other: "Registry", author: str | None = None, world_time: Any = None) -> int:
         """Union all component tables from another registry into this one.
+
+        Every merge is a write, appended to the write log (see
+        ``write_log``): when (wall clock, and ``world_time`` if given), who
+        (``author``, e.g. ``"world_soul"`` or ``"player"``), which component
+        tables it touched and the key (see ``row_key``) of every row it
+        carried. Returns the new entry's id. This is in addition to the
+        time_dimension history the tables themselves keep.
 
         Existing component types are unioned and deduplicated; new component
         types are added directly.
@@ -319,6 +406,8 @@ class Registry:
         - how: How are two registries combined?
         - how_parent: emc2p_registry_merging
         """
+        self._ensure_write_log()
+        added = {ct: _table_keys(other.get(ct).to_pyarrow()) for ct in other.component_types}
         for comp_type in other.component_types:
             seq_col = self._seq_column(comp_type, other)
             incoming_table = other.get(comp_type)
@@ -368,6 +457,12 @@ class Registry:
         for comp_type, schema in other._schemas.items():
             if comp_type not in other.component_types:
                 self.declare_schema(comp_type, schema)
+
+        return self._append_log(
+            "write", author, world_time,
+            tables=[ct for ct, keys in added.items() if keys],
+            rows=[("add", ct, k, None) for ct, keys in added.items() for k in dict.fromkeys(keys)],
+        )
 
     def _seq_column(self, component_type: str, other: "Registry") -> str | None:
         """Return `component_type`'s ``_seq_{field}`` write-order column name, if any.
@@ -463,6 +558,296 @@ class Registry:
 
         return existing.select(all_cols).union(new_rows.select(all_cols), distinct=True)
 
+    # Write log: every merge appended, retractions as soft marks, rewinds
+    # as retractions of whole entries. Nothing here ever deletes a row.
+
+    def _ensure_write_log(self) -> None:
+        """Create the write log tables, with a baseline entry for data already held.
+
+        A registry that held rows before it kept a log (e.g. a save from
+        before this existed) gets one ``baseline`` entry adding every
+        existing row, so a later rewind past a restatement of such a row
+        still knows the row existed beforehand.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_log_recording
+        """
+        tables = self._con.list_tables()
+        if _LOG in tables:
+            return
+        self._con.create_table(_LOG, schema=_LOG_SCHEMA)
+        self._con.create_table(_LOG_ROWS, schema=_LOG_ROWS_SCHEMA)
+        held = {ct: _table_keys(self.get(ct).to_pyarrow()) for ct in self._component_types}
+        if any(held.values()):
+            self._append_log(
+                "baseline", "baseline", None,
+                tables=[ct for ct, keys in held.items() if keys],
+                rows=[("add", ct, k, None) for ct, keys in held.items() for k in dict.fromkeys(keys)],
+            )
+
+    def _append_log(
+        self, kind: str, author: str | None, world_time: Any, tables: list[str],
+        rows: list[tuple], note: str | None = None,
+    ) -> int:
+        """Append one entry (and its rows) to the write log; return its id.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_log_recording
+        """
+        log = self._con.table(_LOG)
+        last = log["entry_id"].max().to_pandas()
+        entry_id = 1 if last is None or pd.isna(last) else int(last) + 1
+        self._con.insert(_LOG, pd.DataFrame([{
+            "entry_id": entry_id, "kind": kind, "author": author,
+            "wall_time": datetime.now(timezone.utc).isoformat(),
+            "world_time": None if world_time is None else str(world_time),
+            "tables": ",".join(tables), "note": note,
+        }]).astype({"entry_id": "int64"}))
+        if rows:
+            df = pd.DataFrame(rows, columns=["action", "component_type", "row_key", "target_entry"])
+            df.insert(0, "entry_id", entry_id)
+            self._con.insert(_LOG_ROWS, df.astype({"entry_id": "int64", "target_entry": "Int64"}))
+        self._retracted_cache = None
+        self._live_cache = {}
+        return entry_id
+
+    def _log_frames(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+        if _LOG not in self._con.list_tables():
+            return (pd.DataFrame(columns=list(_LOG_SCHEMA.names)),
+                    pd.DataFrame(columns=list(_LOG_ROWS_SCHEMA.names)))
+        return self._con.table(_LOG).to_pandas(), self._con.table(_LOG_ROWS).to_pandas()
+
+    @staticmethod
+    def _active_entries(log: pd.DataFrame, rows: pd.DataFrame) -> set[int]:
+        """Entry ids not retracted by a later, itself active, retraction.
+
+        Walks newest to oldest: a retraction only names earlier entries, so
+        by the time an entry is reached, whether it is retracted is settled.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_log_retraction
+        """
+        targets = rows[rows["action"] == "retract_entry"].groupby("entry_id")["target_entry"].apply(set)
+        retracted: set[int] = set()
+        for eid in sorted(log["entry_id"].astype(int), reverse=True):
+            if eid not in retracted:
+                retracted |= {int(t) for t in targets.get(eid, set())}
+        return set(log["entry_id"].astype(int)) - retracted
+
+    def _retracted_keys(self) -> dict[str, set[str]]:
+        """Component type -> keys of its rows that are currently retracted.
+
+        A row's latest active log event decides: an ``add`` keeps it, a
+        ``retract`` hides it, and a row whose every event is inactive (only
+        ever added by rewound or retracted writes) is hidden too. A row with
+        no log event at all is never hidden.
+
+        Components
+        ----------
+        - how_parent: emc2p_write_log_retraction
+        """
+        if self._retracted_cache is not None:
+            return self._retracted_cache
+        log, rows = self._log_frames()
+        result: dict[str, set[str]] = {}
+        if (log["kind"] == "retract").any():
+            active = self._active_entries(log, rows)
+            events = rows[rows["action"].isin(["add", "retract"])]
+            live = events[events["entry_id"].astype(int).isin(active)]
+            latest = live.sort_values("entry_id").groupby(["component_type", "row_key"])["action"].last()
+            hidden = set(latest[latest == "retract"].index)
+            hidden |= (set(zip(events["component_type"], events["row_key"]))
+                       - set(zip(live["component_type"], live["row_key"])))
+            for ct, key in hidden:
+                result.setdefault(ct, set()).add(key)
+        self._retracted_cache = result
+        return result
+
+    def write_log(self) -> pd.DataFrame:
+        """Every write log entry, oldest first, with whether it is still ``active``.
+
+        Columns: entry_id, kind (``write``, ``retract`` or ``baseline``),
+        author, wall_time (UTC, ISO), world_time, tables (comma-joined),
+        note, active (False once a later active retraction names it).
+
+        Components
+        ----------
+        - how: How is the history of writes read?
+        - how_parent: emc2p_write_log_reads
+        """
+        log, rows = self._log_frames()
+        log = log.sort_values("entry_id").reset_index(drop=True)
+        active = self._active_entries(log, rows)
+        log["active"] = log["entry_id"].astype(int).isin(active)
+        return log
+
+    def write_log_rows(self, entry_id: int | None = None) -> pd.DataFrame:
+        """The rows a write log entry names (all entries' if ``entry_id`` is None).
+
+        ``action`` is ``add`` (a row a write carried), ``retract`` (a row a
+        retraction names) or ``retract_entry`` (a whole earlier entry, in
+        ``target_entry``).
+
+        Components
+        ----------
+        - how: How are the rows one write touched read?
+        - how_parent: emc2p_write_log_reads
+        """
+        _, rows = self._log_frames()
+        if entry_id is not None:
+            rows = rows[rows["entry_id"] == entry_id]
+        return rows.reset_index(drop=True)
+
+    def retract(
+        self,
+        rows: list[tuple[str, str]] | None = None,
+        entries: list[int] | None = None,
+        author: str | None = None,
+        world_time: Any = None,
+        note: str | None = None,
+    ) -> int:
+        """Retract rows and/or whole earlier entries; return the retraction's entry id.
+
+        A soft mark, never a delete: the retraction is itself a log entry
+        naming what it retracts. Retracted rows drop out of current-state
+        reads (``view_current`` and friends, and a collapsed export) but stay
+        in ``view``/``get`` and the full-history export. Retracting an entry
+        undoes it, so retracting a retraction (or a rewind) restores what it
+        hid, and writing a retracted row again restores it too.
+
+        Args:
+            rows: ``(component_type, row_key)`` pairs; see ``rows`` for keys.
+            entries: Earlier entry ids to retract whole (see ``write_log``).
+            author: Who is retracting, e.g. ``"player"`` or ``"world_soul"``.
+            world_time: The world time of the retraction, if any.
+            note: Why, in a few words.
+
+        Raises:
+            ValueError: If nothing is named, or a row or entry isn't in the log.
+
+        Components
+        ----------
+        - how: How is a row taken back without a delete?
+        - how_parent: emc2p_write_log_retraction
+        """
+        rows, entries = list(rows or []), [int(e) for e in entries or []]
+        if not rows and not entries:
+            raise ValueError("Name at least one row or entry to retract.")
+        self._ensure_write_log()
+        log, logged = self._log_frames()
+        known_rows = set(zip(logged["component_type"], logged["row_key"]))
+        missing = [r for r in rows if tuple(r) not in known_rows]
+        unknown = sorted(set(entries) - set(log["entry_id"].astype(int)))
+        if missing or unknown:
+            raise ValueError(f"Not in the write log: rows {missing}, entries {unknown}.")
+        return self._append_log(
+            "retract", author, world_time,
+            tables=sorted({ct for ct, _ in rows}),
+            rows=[("retract", ct, key, None) for ct, key in rows]
+            + [("retract_entry", None, None, e) for e in entries],
+            note=note,
+        )
+
+    def rewind(
+        self, to_entry: int, author: str | None = None, world_time: Any = None, note: str | None = None
+    ) -> int:
+        """Rewind to just after entry ``to_entry``: retract every entry after it.
+
+        Logged as one retraction naming those entries, so the state reads as
+        it did right after ``to_entry`` (rows retracted since then come back,
+        rows written since are hidden), and retracting the returned entry
+        undoes the rewind.
+
+        Components
+        ----------
+        - how: How is the world wound back to an earlier write?
+        - how_parent: emc2p_write_log_retraction
+        """
+        log, _ = self._log_frames()
+        later = sorted(int(e) for e in log["entry_id"] if int(e) > to_entry)
+        if not later:
+            raise ValueError(f"No entries after {to_entry} to rewind.")
+        return self.retract(entries=later, author=author, world_time=world_time,
+                            note=note or f"rewind to {to_entry}")
+
+    def _live_table(self, table_name: str) -> ibis.Table:
+        """``table_name`` without its retracted rows (see ``retract``).
+
+        Components
+        ----------
+        - how_parent: emc2p_write_log_reads
+        """
+        t = self._table_or_declared(table_name)
+        hidden = self._retracted_keys().get(table_name)
+        if not hidden:
+            return t
+        if table_name not in self._live_cache:
+            data = t.to_pyarrow()
+            keep = [k not in hidden for k in _table_keys(data)]
+            self._live_cache[table_name] = ibis.memtable(data.filter(pa.array(keep, type=pa.bool_())))
+        return self._live_cache[table_name]
+
+    def rows(self, component_type: str) -> pd.DataFrame:
+        """Every stored row of ``component_type``, with its ``_row`` key and ``_retracted`` flag.
+
+        The ``_row`` key is what ``retract`` takes to name a row.
+
+        Components
+        ----------
+        - how: How is each stored record listed with the key a retraction names?
+        - how_parent: emc2p_write_log_reads
+        """
+        data = self.get(component_type).to_pyarrow()
+        hidden = self._retracted_keys().get(component_type, set())
+        df = data.to_pandas()
+        df["_row"] = _table_keys(data)
+        df["_retracted"] = df["_row"].isin(hidden)
+        return df
+
+    def retracted_rows(self) -> list[dict]:
+        """Every retracted row as ``{"alias", "component", "fields"}``, as an EC export shows it.
+
+        For a viewer reading exported files rather than the registry: alias
+        is the entity's display key, component carries any modifier
+        (``"solution of"``), and fields leave out the same metadata, ``*_eid``
+        and null columns the export does.
+
+        Components
+        ----------
+        - how: How does a viewer of exported files know which rows to grey out?
+        - how_parent: emc2p_write_log_reads
+        """
+        hidden = self._retracted_keys()
+        if not hidden:
+            return []
+        aliases = {}
+        if "entity_id" in self._components:
+            spine = self._components["entity_id"].to_pandas()
+            col = "display_key" if "display_key" in spine.columns else "value"
+            aliases = dict(zip(spine["value"], spine[col]))
+        out = []
+        for ct in sorted(hidden):
+            if ct not in self._components:
+                continue
+            for row in self.get(ct).to_pyarrow().to_pylist():
+                if row_key(row) not in hidden[ct]:
+                    continue
+                modifier = row.get("modifier")
+                fields = {
+                    k: v for k, v in row.items()
+                    if k not in _DISPLAY_META_COLS and not k.endswith("_eid")
+                    and not k.startswith("_") and _key_value(v) is not None
+                }
+                out.append({
+                    "alias": aliases.get(row.get("entity_id"), row.get("entity_id")),
+                    "component": f"{ct} {modifier}" if modifier else ct,
+                    "fields": fields,
+                })
+        return out
+
     def to_database(self, path: str | Path) -> None:
         """Export all component tables as-is to a database.
 
@@ -480,10 +865,13 @@ class Registry:
         - how_parent: emc2p_registry_lifecycle
         """
         out_con = ibis.connect(str(path))
+        log_tables = [t for t in (_LOG, _LOG_ROWS) if t in self._con.list_tables()]
         for comp_type in self._component_types:
             out_con.create_table(
                 comp_type, self.get(comp_type).to_pyarrow(), overwrite=True
             )
+        for name in log_tables:
+            out_con.create_table(name, self._con.table(name).to_pyarrow(), overwrite=True)
         out_con.disconnect()
 
     @classmethod
@@ -939,7 +1327,7 @@ class Registry:
         ----------
         - how_parent: emc2p_registry_current_values
         """
-        t = self._table_or_declared(table_name)
+        t = self._live_table(table_name)
         time_field = self._time_dimension_field(table_name)
         if time_field is None or time_field not in t.columns:
             return t

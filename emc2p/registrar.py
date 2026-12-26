@@ -78,8 +78,9 @@ class Registrar:
         self,
         input_dirs: str | Path | list[str | Path] | None = None,
         time: Any = None,
+        author: str | None = None,
         **inputs,
-    ) -> None:
+    ) -> int:
         """Load new data and merge it into the current registry.
 
         The general-purpose way to grow the registry: from manifest
@@ -101,6 +102,8 @@ class Registrar:
                 that ``view_current`` can pick the most recent version of a
                 slowly changing dimension. Only null values in the newly
                 loaded components are filled; existing data is untouched.
+            author: Who is writing, e.g. ``"world_soul"`` or ``"player"``,
+                recorded in the write log with ``time`` as the world time.
             **inputs: Additional inputs forwarded to ``base_etl``, e.g.
                 ``yaml_strings={"key": "raw yaml text"}`` or
                 ``python_strings={...}``.
@@ -119,8 +122,43 @@ class Registrar:
             existing_registry=self._registry,
             **inputs,
         )
-        self._registry.merge(new_registry)
+        entry_id = self._registry.merge(new_registry, author=author, world_time=time)
         new_registry.close()
+        return entry_id
+
+    def retract(
+        self,
+        rows: list[tuple[str, str]] | None = None,
+        entries: list[int] | None = None,
+        author: str | None = None,
+        time: Any = None,
+        note: str | None = None,
+    ) -> int:
+        """Retract rows ``(component_type, row_key)`` and/or whole write log entries.
+
+        A logged soft mark, never a delete; see ``Registry.retract``. Row
+        keys come from ``registry.rows(component_type)`` or
+        ``registry.write_log_rows(entry_id)``. Returns the retraction's
+        entry id; retracting that entry undoes it.
+
+        Components
+        ----------
+        - how: How is a write taken back through one object?
+        - how_parent: emc2p_registrar_writes
+        """
+        return self._registry.retract(rows, entries, author=author, world_time=time, note=note)
+
+    def rewind(self, to_entry: int, author: str | None = None, time: Any = None, note: str | None = None) -> int:
+        """Rewind to just after write log entry ``to_entry``; see ``Registry.rewind``.
+
+        Returns the rewind's own entry id; retract that entry to undo it.
+
+        Components
+        ----------
+        - how: How is the world wound back through one object?
+        - how_parent: emc2p_registrar_writes
+        """
+        return self._registry.rewind(to_entry, author=author, world_time=time, note=note)
 
     def _base_etl_module(self) -> ModuleType:
         """The dataflow module ``update()`` runs to load/validate/derive.
@@ -290,6 +328,10 @@ class Registrar:
     @property
     def registry(self) -> Registry:
         return self._registry
+
+    @property
+    def write_log(self):
+        return self._registry.write_log
 
     @property
     def view(self):

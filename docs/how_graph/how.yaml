@@ -434,6 +434,26 @@ emc2p_registry_merging:
     - description: Combining another registry's tables while keeping write order.
     - how: How are two stores combined without losing row order?
     - how_parent: emc2p_registry_writes
+emc2p_registry_write_log:
+    - description: The append-only log of every write, with who and when, and retractions and rewinds as soft marks over it.
+    - how: How is every write recorded, and taken back without deleting anything?
+    - how_parent: emc2p_registry_writes
+emc2p_write_log_recording:
+    - description: Appending each write to the log, with a key naming every row the write carried.
+    - how: How does each write land in the log?
+    - how_parent: emc2p_registry_write_log
+emc2p_write_log_retraction:
+    - description: Retractions and rewinds as log entries, and which entries and rows stay in force.
+    - how: How are rows and whole writes taken back, and the taking back undone?
+    - how_parent: emc2p_registry_write_log
+emc2p_write_log_reads:
+    - description: Reading the log, the rows behind each entry, and tables with retracted rows left out or marked.
+    - how: How are the log and every taken-back record read?
+    - how_parent: emc2p_registry_write_log
+emc2p_session_write_log:
+    - description: The MCP tools a client calls to read the write log, retract and rewind.
+    - how: How does a client see and take back writes through the server?
+    - how_parent: emc2p_registry_write_log
 emc2p_registry_type_reads:
     - description: Reading one component type's table, raw, joined, safe or current.
     - how: How is one kind of data read?
@@ -763,6 +783,10 @@ emc2p_registry_overview_tests:
     - description: Tests of listings and result formatting.
     - how: How are listings and result formatting verified?
     - how_parent: ecs_system.test_registry
+emc2p_write_log_tests:
+    - description: Tests of the write log, retraction and rewind.
+    - how: How are logging, retracting and rewinding writes verified?
+    - how_parent: emc2p_storage_tests
 emc2p_write_order_tie_tests:
     - description: The sequence column that breaks ties between same-time rows.
     - how: How are ties between same-time rows settled?

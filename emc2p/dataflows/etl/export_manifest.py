@@ -108,17 +108,16 @@ def components(registry: Registry, collapse_time_dimension: bool = True) -> dict
             kept alongside a collapsed current-state one. The full history is
             always still in the registry itself either way, reachable via
             ``view`` even when this defaults to collapsing the export.
+            Collapsing also leaves out retracted rows (see
+            ``Registry.retract``), of every component type; the uncollapsed
+            export keeps them, being the full history.
 
     Components
     ----------
     - how: How does export get input tables?
     """
     result = {
-        comp_type: (
-            registry._current_table(comp_type)
-            if collapse_time_dimension and registry._time_dimension_field(comp_type) is not None
-            else table
-        )
+        comp_type: registry._current_table(comp_type) if collapse_time_dimension else table
         for comp_type, table in registry._components.items()
     }
     if "parent" not in result:

@@ -317,11 +317,12 @@ class TestTimeProvider:
 
 
 class TestMount:
-    def test_mounts_all_six_tools_with_real_descriptions(self):
+    def test_mounts_all_tools_with_real_descriptions(self):
         server = FastMCP("test")
         RegistrarSessions().mount(server)
         tools = {t.name: t for t in server._tool_manager.list_tools()}
-        assert set(tools) == {"open_registry", "view_registry", "view_entity", "update_registry", "consolidate_review", "export_graph"}
+        assert set(tools) == {"open_registry", "view_registry", "view_entity", "update_registry", "consolidate_review",
+                              "export_graph", "view_write_log", "retract", "rewind"}
         for tool in tools.values():
             assert tool.description, f"{tool.name} has no description"
 
@@ -345,7 +346,44 @@ class TestMount:
         server = FastMCP("test")
         RegistrarSessions().mount(server, exclude={"open_registry"})
         tools = {t.name: t for t in server._tool_manager.list_tools()}
-        assert set(tools) == {"view_registry", "view_entity", "update_registry", "consolidate_review", "export_graph"}
+        assert set(tools) == {"view_registry", "view_entity", "update_registry", "consolidate_review", "export_graph",
+                              "view_write_log", "retract", "rewind"}
+
+
+class TestWriteLogTools:
+    """view_write_log, retract and rewind over the session tools.
+
+    Components
+    ----------
+    - how_parent: emc2p_write_log_tests
+    """
+
+    pytestmark = pytest.mark.slow
+
+    def test_retract_and_rewind_reach_the_export(self, tmp_path):
+        sessions = RegistrarSessions()
+        session = _session()
+        export_dir = tmp_path / "export"
+        sessions.open(session, _db_url(tmp_path), manifest_dir=STATUS_BOARD_SCENARIO_DIR, export_dir=str(export_dir))
+        sessions.update_registry(session, "widget_a:\n    - status:\n        value: humming\n", author="player")
+        log = sessions.view_write_log(session)
+        assert "player" in log
+
+        entry = int(sessions.get_registrar(session).write_log()["entry_id"].iloc[-1])
+        rows = sessions.view_write_log(session, entry_id=entry)
+        assert "widget_a" in rows and "status:" in rows
+        status_row = next(line.split()[1] for line in rows.splitlines() if line.startswith("- status:"))
+
+        assert "Retracted" in sessions.retract(session, rows=[status_row], author="world_soul", note="oops")
+        current = (export_dir / "registry" / "session.yaml").read_text()
+        history = (export_dir / "registry_history" / "session.yaml").read_text()
+        assert "humming" not in current and "humming" in history
+        retracted = json.loads((export_dir / "retracted.json").read_text())
+        assert retracted == [{"alias": "widget_a", "component": "status", "fields": {"value": "humming"}}]
+
+        assert "Rewound" in sessions.rewind(session, to_entry=entry, author="player")
+        assert "humming" in (export_dir / "registry" / "session.yaml").read_text()
+        assert json.loads((export_dir / "retracted.json").read_text()) == []
 
 
 class TestExportGraph:

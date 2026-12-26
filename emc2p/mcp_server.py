@@ -28,6 +28,7 @@ Components
 from __future__ import annotations
 
 import base64
+import json
 import weakref
 from pathlib import Path
 from typing import Any, Callable
@@ -55,10 +56,14 @@ INSTRUCTIONS = (
 # Every write in one session shares this source key, so repeated writes to
 # the same alias hash to the same entity_id instead of forking a duplicate.
 SOURCE_KEY = "session"
+# Written beside the exports: the history rows currently retracted.
+RETRACTED_FILENAME = "retracted.json"
 
 # The plain-session methods `dispatch()` (below) allows calling by name --
 # every other method/attribute on the instance stays unreachable that way.
-_DISPATCHABLE_METHODS = {"view_registry", "view_entity", "update_registry", "consolidate_review"}
+_DISPATCHABLE_METHODS = {
+    "view_registry", "view_entity", "update_registry", "consolidate_review", "view_write_log", "retract", "rewind",
+}
 
 
 class RegistrarSessions:
@@ -243,6 +248,7 @@ class RegistrarSessions:
         yaml_string: str | None = None,
         preview: bool = False,
         confirm_token: str | None = None,
+        author: str | None = None,
     ) -> str:
         """Merge entity-first YAML into the registry, run through the same ETL as save files.
 
@@ -276,6 +282,8 @@ class RegistrarSessions:
             confirm_token: A token from a prior `preview=True` call --
                 merges that exact previously-previewed write now.
                 `yaml_string` is not needed (and ignored) in this call.
+            author: Who is writing (e.g. "world_soul" or "player"), kept in
+                the write log (see view_write_log).
         """
         __iacs__ = {
             "how": "How does a client record what happened?",
@@ -284,7 +292,7 @@ class RegistrarSessions:
         registrar = self.get_registrar(session)
 
         if confirm_token is not None:
-            self._merge_and_sync(session, registrar, _decode_pending_write(confirm_token))
+            self._merge_and_sync(session, registrar, _decode_pending_write(confirm_token), author)
             return "Merged into the registry."
 
         if yaml_string is None:
@@ -294,10 +302,106 @@ class RegistrarSessions:
             )
 
         if not preview:
-            self._merge_and_sync(session, registrar, yaml_string)
+            self._merge_and_sync(session, registrar, yaml_string, author)
             return "Merged into the registry."
 
         return self._preview(registrar, yaml_string)
+
+    def view_write_log(self, session, entry_id: int | None = None, limit: int = 20) -> str:
+        """Show the write log: every registry write and retraction, newest last.
+
+        Without `entry_id`, lists the last `limit` entries (id, kind, author,
+        world time, tables, and whether a later retraction or rewind undid
+        it). With `entry_id`, lists the rows that entry wrote or retracted,
+        each as `component:row_key alias fields` -- the `component:row_key`
+        is what retract's `rows` takes.
+
+        Args:
+            entry_id: One entry to list the rows of.
+            limit: How many recent entries to list (default 20).
+        """
+        __iacs__ = {
+            "how": "How does a client see who wrote what, and when?",
+            "how_parent": "emc2p_session_write_log",
+        }
+        registry = self.get_registrar(session).registry
+        if entry_id is None:
+            log = registry.write_log().tail(limit)
+            return log.fillna("").to_markdown(index=False) if len(log) else "The write log is empty."
+        rows = registry.write_log_rows(entry_id)
+        if not len(rows):
+            return f"Entry {entry_id} names no rows."
+        spine = registry.get("entity_id").to_pandas()
+        aliases = dict(zip(spine["value"], spine["display_key"])) if "display_key" in spine.columns else {}
+        lines, found = [], {}
+        for _, r in rows.iterrows():
+            if r["action"] == "retract_entry":
+                lines.append(f"- retracts entry {int(r['target_entry'])}")
+                continue
+            ct = r["component_type"]
+            if ct not in found:
+                found[ct] = registry.rows(ct).set_index("_row") if ct in registry.component_types else None
+            table, alias, fields = found[ct], "", {}
+            if table is not None and r["row_key"] in table.index:
+                row = table.loc[r["row_key"]]
+                row = row.iloc[0] if getattr(row, "ndim", 1) > 1 else row
+                alias = aliases.get(row.get("entity_id"), "")
+                fields = {k: v for k, v in row.items() if not str(k).startswith("_") and k not in
+                          ("entity_id", "component_index", "modifier") and v is not None and v == v}
+            verb = "retracts " if r["action"] == "retract" else ""
+            lines.append(f"- {verb}{ct}:{r['row_key']} {alias} {json.dumps(fields, default=str)}")
+        return "\n".join(lines)
+
+    def retract(
+        self,
+        session,
+        rows: list[str] | None = None,
+        entries: list[int] | None = None,
+        author: str | None = None,
+        note: str | None = None,
+    ) -> str:
+        """Retract rows or whole writes: a logged soft mark, never a delete.
+
+        Retracted rows drop out of the current state (and its export) but
+        stay in the full history, shown greyed out. Retracting a retraction
+        or a rewind entry undoes it. Find row keys and entry ids with
+        view_write_log.
+
+        Args:
+            rows: Rows as `component:row_key` strings, from view_write_log.
+            entries: Write log entry ids to retract whole.
+            author: Who is retracting, e.g. "world_soul" or "player".
+            note: Why, in a few words.
+        """
+        __iacs__ = {
+            "how": "How does a client take back a write?",
+            "how_parent": "emc2p_session_write_log",
+        }
+        registrar = self.get_registrar(session)
+        pairs = [tuple(r.split(":", 1)) for r in rows or []]
+        entry = registrar.retract(pairs, entries, author=author, time=self._time_provider(registrar), note=note)
+        self._sync(session, registrar)
+        return f"Retracted as entry {entry}; retract entry {entry} to undo it."
+
+    def rewind(self, session, to_entry: int, author: str | None = None, note: str | None = None) -> str:
+        """Rewind the registry to just after write log entry `to_entry`.
+
+        Every later entry is retracted (nothing is deleted), as one logged
+        entry, so the rewind itself can be undone by retracting it.
+
+        Args:
+            to_entry: The last entry to keep (see view_write_log).
+            author: Who is rewinding, e.g. "world_soul" or "player".
+            note: Why, in a few words.
+        """
+        __iacs__ = {
+            "how": "How does a client wind the world back?",
+            "how_parent": "emc2p_session_write_log",
+        }
+        registrar = self.get_registrar(session)
+        entry = registrar.rewind(to_entry, author=author, time=self._time_provider(registrar), note=note)
+        self._sync(session, registrar)
+        return f"Rewound to entry {to_entry} as entry {entry}; retract entry {entry} to undo it."
 
     def export_graph(self, session, output_path: str) -> str:
         """Write this session's live registry as an entity graph to `output_path`.
@@ -343,12 +447,16 @@ class RegistrarSessions:
 
     # Internal helpers
 
-    def _merge_and_sync(self, session, registrar: Registrar, yaml_string: str) -> None:
+    def _merge_and_sync(self, session, registrar: Registrar, yaml_string: str, author: str | None = None) -> None:
         _validate_write(registrar, yaml_string)
         registrar.update(
             yaml_strings={SOURCE_KEY: yaml_string},
             time=self._time_provider(registrar),
+            author=author,
         )
+        self._sync(session, registrar)
+
+    def _sync(self, session, registrar: Registrar) -> None:
         export_dir = self._export_dirs.get(session)
         if export_dir is not None:
             self._export_registry(registrar, export_dir)
@@ -362,7 +470,8 @@ class RegistrarSessions:
         component type shows only its current row per entity); the other
         holds the same content, uncollapsed (every row ever recorded). Each
         is a directory, not a fixed filename, since a save can be split
-        across multiple files.
+        across multiple files. Retracted rows are left out of the first and
+        kept in the second, and listed in RETRACTED_FILENAME beside them.
 
         Components
         ----------
@@ -379,6 +488,12 @@ class RegistrarSessions:
         for path in registrar.export_manifest(output_dir=str(history_dir), collapse_time_dimension=False):
             if Path(path) != history_yaml:
                 Path(path).unlink(missing_ok=True)
+
+        # Which history rows are retracted, for a viewer to grey out: JSON, so
+        # a loader globbing the save's yaml never reads it as entities.
+        (export_dir / RETRACTED_FILENAME).write_text(
+            json.dumps(registrar.registry.retracted_rows(), indent=1, default=str) + "\n"
+        )
 
     def _preview(self, registrar: Registrar, yaml_string: str) -> str:
         """Validate `yaml_string` without merging it yet, and build a review + confirm_token.
@@ -439,8 +554,21 @@ class RegistrarSessions:
             ctx: Context,
             preview: bool = False,
             confirm_token: str | None = None,
+            author: str | None = None,
         ) -> str:
-            return self.update_registry(ctx.request_context.session, yaml_string, preview, confirm_token)
+            return self.update_registry(ctx.request_context.session, yaml_string, preview, confirm_token, author)
+
+        def view_write_log(ctx: Context, entry_id: int | None = None, limit: int = 20) -> str:
+            return self.view_write_log(ctx.request_context.session, entry_id, limit)
+
+        def retract(
+            ctx: Context, rows: list[str] | None = None, entries: list[int] | None = None,
+            author: str | None = None, note: str | None = None,
+        ) -> str:
+            return self.retract(ctx.request_context.session, rows, entries, author, note)
+
+        def rewind(to_entry: int, ctx: Context, author: str | None = None, note: str | None = None) -> str:
+            return self.rewind(ctx.request_context.session, to_entry, author, note)
 
         def consolidate_review(ctx: Context, limit: int = 20) -> str:
             return self.consolidate_review(ctx.request_context.session, limit)
@@ -457,6 +585,9 @@ class RegistrarSessions:
             "update_registry": (update_registry, self.update_registry.__doc__),
             "consolidate_review": (consolidate_review, self.consolidate_review.__doc__),
             "export_graph": (export_graph, self.export_graph.__doc__),
+            "view_write_log": (view_write_log, self.view_write_log.__doc__),
+            "retract": (retract, self.retract.__doc__),
+            "rewind": (rewind, self.rewind.__doc__),
         }
         for name, (fn, description) in tools.items():
             if name not in exclude:
