@@ -6069,6 +6069,20 @@ name_candidate_typrcept:
     - name_source:
           word: intercept
           language: English
+first_adventure:
+    - description: 'The first adventure beyond the sparring ground: rewards, growth, gear and enemies.'
+    - topic:
+          prompt: >
+              Open questions for the first adventure, to add to the how tree, some as children of others: how
+              do we reward the player; how does the player grow stronger; how does the player get better
+              gear; how do small enemy NPCs work?
+          prompt_time: '2026-12-26T20:00:00Z'
+          response: >
+              Added to story-simulator's how graph, each flagged as an open question: story_sim_incentives
+              (under story_sim_narrative) > story_sim_power_progression > story_sim_equipment_upgrades, and
+              story_sim_minor_foes (under story_sim_agent_play). Bout 2 stays paused at
+              player_check_in_65, Anhes's cord mid-swing.
+
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
     - topic:
