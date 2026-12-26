@@ -2637,6 +2637,22 @@ combat_rules:
               speed and each material's restitution and stiffness. There's no contact-area, edge or
               penetration term, and damage comes off the whole body, not a part. Added to
               docs/combat/rules.md (story-simulator 4b409f2).
+    - topic:
+          prompt: >
+              "I also want to deal with magic. So far it's been simple physical stuff. The cane has a
+              reach; that distance combined with the energy determines the time and how hard things hit.
+              For basic magic we'll do the same. Our very first magical thing: a blast of energy." Then:
+              "Not just yet; keep it simple first. Make combat notes, don't implement it, but work out the
+              recommended approach. And the cane's distance should be the distance I can reach with it. Is
+              that just my reach plus 0.3?"
+          prompt_time: '2026-12-26T03:42:00Z'
+          response: >
+              Notes in docs/combat/design_notes.md section 6. The blast is a packet of mass m_b launched at
+              √(2E/m_b), crossing D in D/v, with a spring-model collision as a "blast energy" material. A
+              check is needed against the gun problem (heavy m_b, loss per metre, or a cast time).
+              Suggested: 1 kg, soft like the body. Cane reach: about arm length (0.75 m, shoulder to fist)
+              plus the cane past the fist (about 0.28 m), so about 1.0 m from the shoulder, or about 1.2 m
+              from the body's centre line. The 0.7 m in the strike rule is the hand's travel, not reach.
 movement_physics:
     - topic_state:
           value: in progress
