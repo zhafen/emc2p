@@ -1520,6 +1520,13 @@ relere_playthrough:
               himself if the ground can't. Owzek is at the bench; Anhes arrives at 291.5; Dolris and
               Instes stayed by the row. 6 DeepSeek calls, $0.0037. The gods' continue lines still
               schedule 0.2 s polls; the model-call fix addresses this.
+    - topic:
+          prompt: '"There should only be one character now who hasn''t done much of significance, no sparring and no creating. Is that Instes?"'
+          prompt_time: '2026-12-26T03:10:00Z'
+          response: >
+              No. Instes built the sparring ground, Dolris the How Tree, Owzek sparred and built the Open
+              Slate, and Anhes is about to spar (his gold-thread roots run under the How Tree). Dolris and
+              Instes have built but not sparred.
 sparring_bout:
     - topic_state:
           value: in progress
@@ -2111,6 +2118,23 @@ sparring_bout:
               player_check_in_58 (294.40); the bout has not started. mass had no time field, so the cane
               showed two masses; it now has a time_dimension time field (ff15335) and the cane gets a
               superseding 1.83 kg row.
+    - topic:
+          prompt: '"Both me and Anhes are ready, set facing each other." (Meant as a question.)'
+          prompt_time: '2026-12-26T03:05:00Z'
+          response: >
+              Not yet: Anhes hadn't taken a cord, and the two stood side by side at the south edge. The
+              proposed opening setup: 6 m apart at (0, 37) and (0, 43), stores full at 300 J, turns every
+              0.2 s, Owzek witnessing. Anhes's 1.5 m cord swing would take about 0.36 s.
+    - topic:
+          prompt: >
+              "You get to choose exactly how long the cord is. I'm not lending you a cord. You have
+              manifested the cord out of midair, because you are a god. Choose how you want it to be."
+          prompt_time: '2026-12-26T03:08:00Z'
+          response: The recorder logs the line; Anhes chooses his cord via DeepSeek and the world soul creates it in his hand. The lent cord stays on the bench.
+    - question:
+          value: Should the bout's opening setup be 6 m apart at (0, 37) and (0, 43), stores full, turns every 0.2 s from t = 0, with Owzek witnessing from the bench?
+          suggestion: Yes.
+          status: open
 combat_rules:
     - topic_state:
           value: in progress
