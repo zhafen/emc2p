@@ -500,6 +500,17 @@ god_design:
           value: How should personality quirks be designed systematically (kinds, how they trigger, how strongly they colour a god's choices)?
           suggestion: Later; start from the quirk component's kind field.
           status: open
+    - topic:
+          prompt: (The gods' grudges are in.)
+          prompt_time: '2026-12-26T04:20:00Z'
+          response: >
+              story-simulator b0eadc9 (quirk schema and persona) and ccaabe1 (12 rows at 322.4958).
+              Owzek: the reading ground "borrowed" 30 m of floor; "let's call it even" (a cloud said it);
+              round-it-down types. Anhes: the commons table's snagging corner; "it is what it is" (a smug
+              pebble); knot-cutters. Dolris: the Towers path's extra step; "priceless" (a seagull); people who
+              don't read tags (a goat). Instes: the great tablet chipped her trowel; "built to last" (a smug
+              fence); people who call things finished (a beaver). Problem found: the write-log work's
+              uncommitted pin bump broke Postgres writes (a null-typed column); sent back to that subagent.
 naming:
     - topic_state:
           value: complete
