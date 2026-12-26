@@ -3641,6 +3641,15 @@ event_simulation:
               48 description times were restored as new rows at the exact event start/end times
               (story-simulator 4460da1); the old integer rows stay in history. 14 were skipped:
               10 already exact, and 4 slate-reading ones whose time was never a clock value.
+    - topic:
+          prompt: >
+              "Go ahead and make your fix to the missing turns bug, and if it's worth doing, the other
+              bug as well. We'll retain the not deleting rows."
+          prompt_time: '2026-12-26T01:50:00Z'
+          response: >
+              A subagent is fixing the plan step's missing export (every registry write path will
+              export like update_registry does, test first), and declaring spatial_configuration if
+              it's legitimate and cheap. Rows are still never deleted.
 viewer:
     - topic_state:
           value: in progress
@@ -4165,7 +4174,8 @@ write_log:
     - question:
           value: "Is a hard delete ever allowed, e.g. for an empty row left by a bug?"
           suggestion: "No; retract it instead."
-          status: open
+          answer: "No: 'We'll retain the not deleting rows.'"
+          status: answered
 workflow:
     - topic_state:
           value: in progress
