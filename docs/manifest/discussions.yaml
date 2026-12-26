@@ -499,7 +499,10 @@ god_design:
     - question:
           value: How should personality quirks be designed systematically (kinds, how they trigger, how strongly they colour a god's choices)?
           suggestion: Later; start from the quirk component's kind field.
-          status: open
+          answer: >
+              Moved to the how graph as story_sim_petty_traits (story-simulator). Selected for now: every quirk goes
+              into every prompt. Partial candidate: relation components that show a quirk when its target is viewed.
+          status: answered
     - topic:
           prompt: (The gods' grudges are in.)
           prompt_time: '2026-12-26T04:20:00Z'
