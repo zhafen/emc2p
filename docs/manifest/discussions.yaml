@@ -2164,6 +2164,16 @@ sparring_bout:
               The player walks to the south mark (0, 37) facing north and Anhes to the north mark (0, 43)
               facing south; the scene advances until Dolris and Instes arrive (about 322.5), then stops before
               the bout.
+    - topic:
+          prompt: (Everyone placed for the bout.)
+          prompt_time: '2026-12-26T04:08:00Z'
+          response: >
+              story-simulator 748b981. The player is at (0, 37) facing north and Anhes at (0, 43) facing
+              south; Owzek witnesses from the bench and Dolris and Instes stand beside it. Anhes: "Then I hold
+              until the player moves." Owzek: "Witness stays where it is. The ledger is open and the entry is
+              waiting..." The bout has not started (world 322.4958). 3 calls, $0.0026. Two more code gaps
+              (no-call resolves don't mark input as seen; arrival wakes are skipped after a mid-walk choice)
+              were sent to the new-input subagent.
 combat_rules:
     - topic_state:
           value: in progress
