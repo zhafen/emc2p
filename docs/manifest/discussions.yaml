@@ -6293,6 +6293,15 @@ first_adventure:
           response: >
               Under story_sim_narrative; Relere's Towers stay with the Illacc scenario. The page still has a few Relere
               specifics (title, labels, starting view, Towers), waiting on the user.
+    - topic:
+          prompt: >
+              Spread the Agents of Glass lessons to the places they fit, without aog in their names, each crediting the
+              project with a link.
+          prompt_time: '2026-12-26T23:30:00Z'
+          response: >
+              Done on claude/agents-of-glass-how-tree: the lessons node is gone, five groups and the guard ledger sit
+              under existing questions, and all 22 carry the new link component. The branch isn't pushed yet; that
+              needs the user's OK.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
