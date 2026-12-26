@@ -1499,6 +1499,16 @@ relere_playthrough:
               scene is paused at player_check_in_56. Cost about $0.003. Follow-ups: the plan step
               creates check-ins without re-exporting them (bug), and spatial_configuration is undeclared
               in builtins (its reseed typed it as text).
+    - topic:
+          prompt: >
+              "All right, Anhes, you're up. Let's go on over to the sparring ground. Now, along the
+              way, think about what weapon you would like to use. Because this new bout will be with
+              weapons." (player_check_in_56)
+          prompt_time: '2026-12-26T01:52:00Z'
+          response: >
+              The recorder logs the line and walks the player to the sparring ground's south edge
+              (about 39 m north), answering "keep walking" at the player's check-ins. The gods act via
+              DeepSeek. A weapon Anhes names is recorded only as speech; building weapons is still open.
 sparring_bout:
     - topic_state:
           value: in progress
