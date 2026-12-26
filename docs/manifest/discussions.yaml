@@ -6281,6 +6281,18 @@ first_adventure:
           response: >
               Stopped at 326.246, store full at 326.782. Anhes hopped back and at 326.618 swung 559 J at the cane
               wrist, landing at 327.031; the shield already covers it. Paused at player_check_in_71.
+    - topic:
+          prompt: Would advance_simulation sit better next to the event loop?
+          prompt_time: '2026-12-26T23:25:00Z'
+          response: >
+              Yes, moved: advance_simulation and advance_until are now siblings of _run_event_loop, and advance_until's
+              checks sit under it. The pause/resume group keeps only its helpers.
+    - topic:
+          prompt: The world viewer should not be specific to a scenario; where does it belong?
+          prompt_time: '2026-12-26T23:22:00Z'
+          response: >
+              Under story_sim_narrative; Relere's Towers stay with the Illacc scenario. The page still has a few Relere
+              specifics (title, labels, starting view, Towers), waiting on the user.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
