@@ -2619,7 +2619,8 @@ combat_rules:
               Each god chooses their own in character (they know their domains), within the
               six materials. You choose yours. The world soul makes them as built objects (one
               entity each) with a material, mass, reach and description.
-          status: open
+          answer: '"Yeah, that can be closed out." Each combatant makes or chooses their own. (The bench is the sparring ground''s south-edge bench, part of Instes''s build at world time 1.0, not a workbench.)'
+          status: answered
     - topic:
           prompt: (Material data finished.)
           prompt_time: '2026-12-25T21:56:00Z'
