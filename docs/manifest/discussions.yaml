@@ -6107,6 +6107,22 @@ first_adventure:
           response: >
               Added to the how graph as an open question: story_sim_general_rules, under story_sim_quality,
               since it applies to every system rather than to one.
+    - topic:
+          prompt: How do characters decide how much energy to use?
+          prompt_time: '2026-12-26T21:30:00Z'
+          response: >
+              Selected by the user: they are told what is needed to act in time. Not selected: best guess;
+              encouraged to calculate. In the how graph as story_sim_effort_choice with its three candidate
+              solutions, and in docs/combat/rules.md.
+    - topic:
+          prompt: >
+              "I just wanted to keep walking at speed, trying tanking the hits with blocks" (bout 2, the
+              answer to Anhes's first cord swing)
+          prompt_time: '2026-12-26T21:35:00Z'
+          response: >
+              No push forward. Shield across with 50 J, in place at 324.85. The 400 J cord hits it at 325.06:
+              the steel absorbs 3.3 J, the player's binding is untouched (1237.97 J), and the knock slows the
+              walk from 1.4 to 0.645 m/s. Anhes kept his feet planted. Paused at player_check_in_66 (325.071).
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
