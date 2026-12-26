@@ -1364,3 +1364,47 @@ def test_topic_state_styles_colour_by_current_state_only():
     # Cards and path rows carry their state, which has its own colours, a filled pill, and a filter with a count.
     assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="complete"] { --s: var(--ok)' in html
     assert 'data-state-badge="complete"' in html and '"label": "Ready to close"' in html
+
+
+def test_image_rows_carry_their_file_as_a_data_uri(tmp_path):
+    from emc2p.entity_graph import registry_to_tree
+    from emc2p.entity_graph.source_links import add_images
+    from emc2p.registrar import Registrar
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.svg").write_text("<svg/>")
+    (tmp_path / "secret.svg").write_text("<svg/>")
+    (repo / "t.yaml").write_text(textwrap.dedent("""\
+        shown:
+            - image: {value: a.svg, alt: A circle, caption: One circle}
+        plain:
+            - image: missing.svg
+            - image: t.yaml
+            - image: ../secret.svg
+        """))
+    _git_repo(repo, "https://github.com/acme/app.git")
+    registry = Registrar.from_manifest([str(repo)]).registry
+    rows = {n["name"]: n["components"].get("image") for n in add_images(registry, registry_to_tree(registry, root=["shown", "plain"]))["nodes"].values()}
+    assert rows["shown"][0]["_src"] == "data:image/svg+xml;base64,PHN2Zy8+" and rows["shown"][0]["alt"] == "A circle"
+    assert len(rows["plain"]) == 3 and not any("_src" in r for r in rows["plain"])
+
+
+def test_image_box_shows_the_picture_escaped_and_only_from_a_data_uri():
+    got = _run_data_viewer("""
+      const box = row => DataViewer.boxHtml({id: 'n', name: 'n'}, 'image', row, 0, {}, new Set());
+      console.log(JSON.stringify([box({value: 'a.svg', alt: 'x" onerror="y', caption: 'C', _src: 'data:image/png;base64,AA=='}),
+        box({value: 'a.svg', _src: 'https://example.com/a.svg'}), box({value: 'a.svg'})]));""")
+    assert '<img src="data:image/png;base64,AA==" alt="x&quot; onerror=&quot;y">' in got[0]
+    assert ">C</" in got[0] and "a.svg" not in got[0]
+    assert all("<img" not in h and "a.svg" in h for h in got[1:])
+
+
+def test_commons_config_can_give_bookmarks(monkeypatch, tmp_path):
+    b, config, out = _commons(monkeypatch, tmp_path)
+    config["bookmarks"] = [{"tab": "One Tab", "node": "a"}]
+    assert _page_data(b.build_commons(config, out))["bookmarks"] == [{"view": "One Tab", "id": "a", "name": "a"}]
+    for bad in ({"tab": "One Tab", "node": "gone"}, {"tab": "No Tab", "node": "a"}):
+        config["bookmarks"] = [bad]
+        with pytest.raises(RuntimeError, match="names 0 nodes"):
+            b.build_commons(config, out)

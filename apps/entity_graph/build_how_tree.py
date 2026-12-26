@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 from emc2p.entity_graph import registry_to_how_tree, render_how_tree_html
-from emc2p.entity_graph.source_links import add_source_urls
+from emc2p.entity_graph.source_links import add_images, add_source_urls
 from emc2p.registrar import Registrar
 
 
@@ -40,6 +40,7 @@ def expand(args: list[str]) -> list[str]:
 if __name__ == "__main__":
     out, root, manifests = sys.argv[1], sys.argv[2], expand(sys.argv[3:])
     registry = Registrar.from_manifest(manifests).registry
-    tree = add_source_urls(registry, registry_to_how_tree(registry, root=None if root == "-" else root.split(",")))
+    tree = registry_to_how_tree(registry, root=None if root == "-" else root.split(","))
+    tree = add_images(registry, add_source_urls(registry, tree))
     Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json") else render_how_tree_html(tree))
     print(f"wrote {out} ({len(tree['nodes'])} nodes)")
