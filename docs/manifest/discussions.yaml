@@ -3824,6 +3824,21 @@ event_simulation:
               call and no next check-in. Long actions schedule one check-in at their end. State is kept
               in check_in_attention rows (a new builtins component). 170 tests pass. A 28 s walk now
               takes about 2 calls instead of about 140.
+    - topic:
+          prompt: >
+              "Let's create a new option. We have whisper, we have chat; I'd like to add shout, with a
+              much larger range." Shouted: "Dolris, Instes, please come watch the bout. I need one more
+              volunteer once Anhes and I are finished. That volunteer will gain the power to make many
+              individual creatures or people, not that strong, for a combat demo."
+          prompt_time: '2026-12-26T03:18:00Z'
+          response: >
+              speech.type gains `shout` (range 100 m, new input for everyone in range; gods shout with
+              `shout: "..."`; a bolder bubble in the viewer), folded into the new-input fix. The recorder
+              writes the shout by hand now, and Dolris and Instes react.
+    - question:
+          value: Is 100 m the right range for a shout?
+          suggestion: Yes.
+          status: open
 viewer:
     - topic_state:
           value: in progress
