@@ -1462,7 +1462,8 @@ relere_playthrough:
               first ("X just said to you: ..."), state the current scene, and trim memories to the
               relevant ones, before the next god turn?
           suggestion: Yes; inspect the logged prompts for Anhes, Dolris and Instes first.
-          status: open
+          answer: "Experiment until they answer. Done: story so far, latest message singled out, answer it first (logging not added)."
+          status: answered
     - topic:
           prompt: '"Experiment with the prompts and DeepSeek with one of the gods until they answer my question. Then tell me what you changed."'
           prompt_time: '2026-12-26T00:30:00Z'
@@ -1473,6 +1474,10 @@ relere_playthrough:
               of you or of everyone, respond to that directly." In dry runs that wrote nothing:
               Anhes volunteered, Instes volunteered, and Dolris asked that the bout's worth be named
               before picking. About $0.0006 a call. The recorded replies in the save are unchanged.
+    - topic:
+          prompt: '"Yes, rewind and re-ask them with the new prompt."'
+          prompt_time: '2026-12-26T00:33:00Z'
+          response: The recorder is rewinding the four gods' turns after the player's wait and re-asking them with the new prompt, until the player's next turn.
 sparring_bout:
     - topic_state:
           value: in progress
