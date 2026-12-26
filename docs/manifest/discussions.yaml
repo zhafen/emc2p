@@ -2101,6 +2101,16 @@ sparring_bout:
           suggestion: A swing, since it's a sword-and-shield style; or a 0.9 m cane with swings taking about 0.39 s.
           answer: "Swings: 'Always do swings, except thrusting weapons, which canes are not.' Cane 0.33 m, 1.83 kg; rule added to rules.md."
           status: answered
+    - topic:
+          prompt: (Weapons built; player armed.)
+          prompt_time: '2026-12-26T03:00:00Z'
+          response: >
+              story-simulator 47822eb. The player holds the steel cane (0.33 m, 3 cm) in the right hand
+              and the steel shield on the left arm. The rawhide cord is on the bench; Anhes hasn't taken
+              it. He asks the player to tell him the cord's length before he sets the knot end. Paused at
+              player_check_in_58 (294.40); the bout has not started. mass had no time field, so the cane
+              showed two masses; it now has a time_dimension time field (ff15335) and the cane gets a
+              superseding 1.83 kg row.
 combat_rules:
     - topic_state:
           value: in progress
