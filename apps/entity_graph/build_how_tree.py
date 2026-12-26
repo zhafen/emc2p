@@ -5,7 +5,7 @@ Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html ROOTS MANIFEST
 ROOTS is one root entity key, several joined by commas, or ``-`` for every
 parentless entity with children. Pass every project's manifest/code
 directories together to get one joined graph. An OUT ending in ``.json``
-gets the tree itself, for merge_views.py. Each node links to its source
+gets the tree itself, for build_commons.py. Each node links to its source
 on GitHub at the commit each repository's checkout is at.
 
 Components

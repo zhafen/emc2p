@@ -58,31 +58,27 @@ about to bump their pin to pick it up.
 discussed (``topic`` rows: prompt, prompt_time, response; open decisions
 as ``question`` rows). At the end of every turn that raises a topic or
 answers a question, add or update its rows there, rebuild the page, and
-republish the Commons artifact (formerly "How Graph & Conversation Topics"). The page also holds the
-joined how graph behind a view switch: rebuild its JSON (the joined
-build across the sibling checkouts, with an OUT ending in ``.json``) only
-when how data changed, and reuse the last one otherwise.
+republish the Commons artifact (formerly "How Graph & Conversation Topics"). The page also holds
+the joined how graph and other views behind a view switch. One command
+builds all of it:
 
 ```bash
-uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
-  topics.json - docs/manifest/discussions.yaml
-uv run python apps/entity_graph/build_registry_tree.py registry.json ../story-simulator/data/illacc
-uv run python apps/infra_tower/build.py tower.html . ../iacs ../story-simulator --back "Topics=index.html"
-uv run python apps/entity_graph/merge_views.py OUT.html "Commons" \
-  "Conversation topics=topics.json" "How graph=how.json" "Changes=changes.json" \
-  "World registry=registry.json" "Infrastructure tower=tower.html"
+uv run python apps/entity_graph/build_commons.py OUT_DIR \
+  --reuse "How graph" --reuse Changes   # only when no how data changed
 ```
 
-``registry.json`` is the active story-simulator world save (the save dir
-passed in; currently ``data/illacc``) as of its current state, one node
-per entity, with a component filter on its tab. Rebuild it whenever the
-world changed.
+Its tabs, in order, with what each is built from and what it emphasises
+and filters, are listed in ``apps/entity_graph/commons.yaml``: add, change
+or drop a tab there, never by a build step of its own. A listed tab that
+can't be built fails the build. ``--only TAB`` builds one tab and reuses
+the others from ``OUT_DIR``. The World registry tab names the active
+story-simulator save there; rebuild it whenever the world changed.
 
-Publish OUT.html with ``tower.html`` alongside it (the Artifact tool's
-``files``), so the tower is a tab of the topics page rather than a page
-of its own that gets forgotten.
+Publish ``OUT_DIR/index.html`` with ``OUT_DIR/tower.html`` alongside it
+(the Artifact tool's ``files``), so the tower is a tab of the topics page
+rather than a page of its own that gets forgotten.
 
-``changes.json`` is the how graph as it was at a baseline overlaid on
+The Changes tab is the how graph as it was at a baseline overlaid on
 now (``diff_trees.py``). The baseline is each repository's
 ``origin/main`` by default (the joined build's ``--changes`` mode), so the
 tab shows what the current branches change; ``--since WHEN`` compares to

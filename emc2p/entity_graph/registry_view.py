@@ -88,5 +88,5 @@ def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict
     src = files[0].parent if len(files) == 1 else save
     nodes[root].update(name=f"{save.resolve().name} (world registry)", location=str(src),
                        description=f"Current state of the {save.resolve().name} world save, read from {src}.")
-    tree["filters"] = ["component"]
+    tree["rules"] = [{"type": "*", "filter": "only"}]
     return tree

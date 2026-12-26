@@ -19,7 +19,7 @@
 // row as `_style` by component_styles.py), never code here.
 //
 // A tree is {root, nodes: {id: {name, children, components: {type: [row]},
-// description, location, ...}}, child_noun, filters}. A timed tree
+// description, location, ...}}, child_noun, rules}. A timed tree
 // (treeFromRows) holds each node's rows as {type: [[time or null, fields]]}
 // instead, and mount() shows them as of a world time: every row recorded by
 // then, a current-value type (one of tree.collapse) cut to its latest row,
@@ -56,26 +56,46 @@ const DataViewer = (() => {
     return { parent, KIDS, LINKS, pathTo, sizeOf };
   }
 
-  // Component filter: a node's types are its component types (a description is one of them).
+  // A view's rules (tree.rules, component_styles.py) with a `filter` are its filters: `only` keeps the nodes
+  // holding a component that the rule matches (every selected rule, when several are), `hide` drops a node once
+  // all of that type here and below matches. Type "*" stands for one rule per component type.
   const typesOf = n => Object.keys(n.components || {});
-  // Per type, how many nodes hold it; the nodes holding every selected type (MATCH); those and their ancestors (SHOWN).
-  function filterState(N, ROOT, FILT, pathTo) {
-    const ids = Object.keys(N).filter(id => id !== ROOT), counts = {};
-    ids.forEach(id => new Set(typesOf(N[id])).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
-    const MATCH = FILT.size ? new Set(ids.filter(id => { const ts = new Set(typesOf(N[id])); return [...FILT].every(t => ts.has(t)); })) : null;
-    const SHOWN = MATCH && new Set([...MATCH].flatMap(pathTo));
-    return { ids, counts, MATCH, SHOWN };
+  const rowsOf = (n, type) => (n.components || {})[type] || [];
+  // Same test as component_styles.py's _matches: an empty or absent field counts as null.
+  const meets = (row, when) => Object.entries(when || {}).every(([f, want]) => [].concat(want).includes(row[f] === '' ? null : row[f] ?? null));
+  // For the selected labels `ON`: every filter with the nodes it matches (`hits`), the matches of the selection
+  // (MATCH), and what stays visible, those and their ancestors (SHOWN); both null when nothing narrows the view.
+  // `narrow(keep)` gives the same for the selected rules that `keep` accepts.
+  function filterState(N, ROOT, rules, ON, pathTo, rows = (id, type) => rowsOf(N[id], type)) {
+    const ids = Object.keys(N).filter(id => id !== ROOT), above = list => new Set([...list].flatMap(pathTo));
+    const any = rules.some(r => r.type === '*'), named = rules.filter(r => r.filter && r.type !== '*');
+    // A selected type stays listed while no node has it (a timed tree, before its first row).
+    const types = any ? [...new Set([...ids.flatMap(id => typesOf(N[id])), ...[...ON].filter(k => !named.some(r => r.label === k))])].sort() : [];
+    const filters = [...named, ...types.map(type => ({ type, label: type, filter: 'only' }))]
+      .map(r => ({ ...r, hits: new Set(ids.filter(id => rows(id, r.type).some(row => meets(row, r.when)))), some: ids.some(id => rows(id, r.type).length) }));
+    const narrow = (keep = () => true) => {
+      const on = filters.filter(r => ON.has(r.label) && keep(r)), only = on.filter(r => r.filter === 'only'), gone = new Set();
+      on.filter(r => r.filter === 'hide').forEach(r => {
+        const left = above(ids.filter(id => !r.hits.has(id) && rows(id, r.type).length));
+        above(r.hits).forEach(id => left.has(id) || gone.add(id));
+      });
+      const MATCH = only.length ? new Set(ids.filter(id => !gone.has(id) && only.every(r => r.hits.has(id)))) : null;
+      return { MATCH, SHOWN: MATCH ? above(MATCH) : gone.size ? new Set(ids.filter(id => !gone.has(id))) : null };
+    };
+    return { ids, any, filters, narrow, ...narrow() };
   }
-  const filterBarHtml = ({ ids, counts, MATCH, SHOWN }, FILT, ROOT) => '<span class="flabel">Has component:</span>' +
-    Object.keys(counts).sort().map(t => `<button class="chip" data-filter="${esc(t)}" aria-pressed="${FILT.has(t)}" title="${plural(counts[t], 'node')} with ${esc(t)}">${esc(t)}<b>${counts[t]}</b></button>`).join('') +
-    (FILT.size ? '<button class="fclear" data-fclear>Clear</button>' : '') +
-    `<span class="fstat" aria-live="polite">${FILT.size ? `Showing ${MATCH.size} of ${ids.length} with ${[...FILT].map(esc).join(' AND ')}${SHOWN.size - (SHOWN.has(ROOT) ? 1 : 0) > MATCH.size ? ' (plus the nodes above them)' : ''}`
-      : `${ids.length} nodes · select components to show only nodes with all of them (AND)`}</span>`;
-  // A click on the filter bar: a chip toggles its type, Clear drops them all. True if the selection changed.
-  function filterClick(e, FILT) {
+  // A filter nothing matches is left out, unless it is selected or there could be something to hide.
+  const filterBarHtml = ({ ids, any, filters, MATCH, SHOWN }, ON, ROOT) => (any ? '<span class="flabel">Has component:</span>' : '') +
+    filters.filter(r => r.hits.size || ON.has(r.label) || (r.filter === 'hide' && r.some))
+      .map(r => `<button class="chip" data-filter="${esc(r.label)}" aria-pressed="${ON.has(r.label)}"${r.tone ? ` data-tone="${r.tone}"` : ''} title="${plural(r.hits.size, 'node')}">${esc(r.label)}<b>${r.hits.size}</b></button>`).join('') +
+    (ON.size ? '<button class="fclear" data-fclear>Clear</button>' : '') +
+    (MATCH ? `<span class="fstat" aria-live="polite">Showing ${MATCH.size} of ${ids.length} with ${filters.filter(r => r.filter === 'only' && ON.has(r.label)).map(r => esc(r.label)).join(' AND ')}${SHOWN.size - (SHOWN.has(ROOT) ? 1 : 0) > MATCH.size ? ' (plus the nodes above them)' : ''}</span>`
+      : any ? `<span class="fstat" aria-live="polite">${ids.length} nodes · select components to show only nodes with all of them (AND)</span>` : '');
+  // A click on the filter bar: a chip toggles its filter, Clear drops them all. True if the selection changed.
+  function filterClick(e, ON) {
     const c = e.target.closest('[data-filter]'), x = e.target.closest('[data-fclear]');
     if (!c && !x) return false;
-    if (x) FILT.clear(); else FILT.has(c.dataset.filter) ? FILT.delete(c.dataset.filter) : FILT.add(c.dataset.filter);
+    if (x) ON.clear(); else ON.has(c.dataset.filter) ? ON.delete(c.dataset.filter) : ON.add(c.dataset.filter);
     return true;
   }
 
@@ -256,7 +276,7 @@ const DataViewer = (() => {
       (n.rows[type] ??= []).push([t, fields, gone]);
       if (t !== null && !(e in born) && (n.born === null || t < n.born)) n.born = t;
     }
-    return { root: ROOT, nodes, child_noun, filters: ['component'], collapse, timed: true };
+    return { root: ROOT, nodes, child_noun, collapse, timed: true };
   }
   // The nodes of a timed tree as of t: entities born by then, with their rows then (a description among them, and also its text).
   function nodesAt(tree, t, all) {
@@ -278,7 +298,7 @@ const DataViewer = (() => {
     const label = opts.label || ((id, n) => n.name), timeLabel = opts.timeLabel || (t => 'time ' + t);
     const TIMES = timed ? [...new Set(Object.values(tree.nodes).flatMap(n => [n.born, ...Object.values(n.rows).flat().map(r => r[0])]).filter(x => x !== null))].sort((a, b) => a - b) : [];
     let T = Infinity, all = false, key = null, N = tree.nodes, ix, ALL, st, path = [ROOT], hits = [], hl = 0;
-    const FILT = new Set(), expanded = new Set(), opened = {};
+    const RULES = [{ type: '*', filter: 'only' }], FILT = new Set(), expanded = new Set(), opened = {};
     el.innerHTML = `<div class="filterbar" role="group" aria-label="Filter by component"></div>
       <div class="searchbox"><input class="search" type="search" placeholder="Find any entity by name or field…" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Find an entity"><div class="results" role="listbox"></div></div>
       ${timed ? '<button class="hist" type="button" aria-pressed="false">Show all history</button>' : ''}<p class="stat" aria-live="polite"></p>
@@ -290,7 +310,7 @@ const DataViewer = (() => {
       if (timed) N = nodesAt(tree, T, all);
       ix = index(N, ROOT);
       ALL = Object.entries(N).map(([id, n]) => [id, searchText(n, label(id, n))]);
-      st = filterState(N, ROOT, FILT, ix.pathTo);
+      st = filterState(N, ROOT, RULES, FILT, ix.pathTo);
       // Keep the selected path while it still exists; else the deepest of it that does.
       if (!path.every((id, i) => id in N && (!i || ix.parent[id] === path[i - 1]))) path = ix.pathTo(path.filter(id => id in N).pop() ?? ROOT);
     }
@@ -333,7 +353,7 @@ const DataViewer = (() => {
     el.addEventListener('click', e => {
       if (!e.target.closest('.searchbox')) { results.classList.remove('open'); search.setAttribute('aria-expanded', false); }
       const r = e.target.closest('[data-hit]'); if (r) return pick(r.dataset.hit);
-      if (filterClick(e, FILT)) { st = filterState(N, ROOT, FILT, ix.pathTo); return render(); }
+      if (filterClick(e, FILT)) { st = filterState(N, ROOT, RULES, FILT, ix.pathTo); return render(); }
       if (e.target.closest('.hist')) return api.setAll(!all);
       const k = e.target.closest('[data-id]'); if (k) return go([...path, k.dataset.id]);
       const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
@@ -362,7 +382,7 @@ const DataViewer = (() => {
     return api;
   }
 
-  return { esc, color, plural, reflow, firstPara, val, richText, hasMath, fieldsOf, index, typesOf, filterState, filterBarHtml, filterClick,
+  return { esc, color, plural, reflow, firstPara, val, richText, hasMath, fieldsOf, index, rowsOf, meets, filterState, filterBarHtml, filterClick,
     unwrap, longText, toggleMore, descHtml, copyBtn, copyPath, boxHtml, compsHtml, stepHtml, kidHtml, searchText, searchHits, resultHtml,
     asOf, treeFromRows, nodesAt, mount };
 })();

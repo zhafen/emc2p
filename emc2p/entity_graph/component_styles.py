@@ -26,6 +26,25 @@ None clears a key. A rule may set:
 - ``anchor``: the start of the box's element id, instead of the type name.
 - ``rich``: fields shown as light Markdown with math (``DataViewer.richText``) instead of plain text.
 
+What a view emphasises and filters is a second short list, its rules: the
+tree's ``rules`` key, else `DEFAULT_RULES`. A rule matches by ``type`` and
+``when`` as above, and says any of::
+
+    {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions",
+     "filter": "only", "on": False, "emphasise": "open question"}
+
+- ``filter``: a switch named ``label``. ``only`` keeps the matching nodes
+  and those above them; ``hide`` drops a node once every component of the
+  type, there and below, matches. ``on`` starts the switch on, and ``tone`` colors it.
+- ``emphasise``: the singular noun matches are counted by, in the
+  ``attention`` tone: on their node, every node above, the view's tab, and
+  a banner that steps through them.
+- ``bold``: the names on the way down to a match are bold.
+
+Type ``change`` is a node's change in a change view, with a ``value``
+(added, removed, changed) and whether it is ``viewed``; type ``*``, for a
+filter, stands for one rule per component type.
+
 Components
 ----------
 - how: How do differences between kinds of component stay data rather than code?
@@ -44,8 +63,7 @@ DEFAULT_STYLES = [
     {"type": "description", "order": -40},
     {"type": "question", "order": -20, "anchor": "q", "labels": {"suggestion": "suggested"},
      "rich": ["value", "suggestion", "answer"]},
-    {"type": "question", "when": {"status": ["open", None]}, "tone": "attention", "label": "Open question",
-     "badge": "open question", "hint": "Comment on this block to answer it.", "order": -30},
+    {"type": "question", "when": {"status": ["open", None]}, "label": "Open question", "hint": "Comment on this block to answer it.", "order": -30},
     {"type": "question", "when": {"status": "answered"}, "tone": "quiet", "label": "Answered"},
     {"type": "topic", "order": -10, "open": True, "labels": {"prompt": "", "prompt_time": "time"},
      "rich": ["prompt", "response"]},
@@ -63,6 +81,16 @@ DEFAULT_STYLES = [
     {"type": "topic_state", "when": {"_past": True}, "tone": None, "badge": None, "hint": None,
      "label": "Earlier state", "order": -55},
     {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
+]
+
+_RULE_KEYS = {"type", "when", "label", "filter", "on", "tone", "emphasise", "bold"}
+# A rule whose type a tree doesn't hold does nothing, so one list serves every view.
+DEFAULT_RULES = [
+    {"type": "change", "label": "Changes only", "filter": "only"},
+    {"type": "change", "when": {"viewed": True}, "label": "Hide viewed", "filter": "hide"},
+    {"type": "change", "when": {"viewed": False}, "bold": True},
+    {"type": "topic_state", "when": {"value": "complete", "_past": None}, "label": "Ready to close", "filter": "only", "tone": "good"},
+    {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
 ]
 
 
@@ -90,8 +118,8 @@ def _matches(rule: dict, component_type: str, row: dict) -> bool:
     return all(_value(row, f) in (want if isinstance(want, list) else [want]) for f, want in rule.get("when", {}).items())
 
 
-def check_styles(rules: list[dict]) -> None:
-    """Raise ValueError for a rule with an unknown key or tone, which would otherwise just do nothing.
+def check_styles(rules: list[dict], view_rules: list[dict] = ()) -> None:
+    """Raise ValueError for a style or view rule with an unknown key or value, which would otherwise just do nothing.
 
     Components
     ----------
@@ -104,6 +132,16 @@ def check_styles(rules: list[dict]) -> None:
             raise ValueError(f"unknown key {sorted(unknown)} in style rule {rule}")
         if rule.get("tone") not in (None, *TONES):
             raise ValueError(f"unknown tone {rule['tone']!r} in style rule {rule}; expected one of {TONES}")
+    for rule in view_rules:
+        unknown = set(rule) - _RULE_KEYS
+        if unknown or "type" not in rule:
+            raise ValueError(f"unknown key {sorted(unknown)} or no type in view rule {rule}")
+        if rule.get("filter") not in (None, "only", "hide") or rule.get("tone") not in (None, *TONES):
+            raise ValueError(f"unknown filter or tone in view rule {rule}")
+        if rule.get("filter") and rule["type"] != "*" and not rule.get("label"):
+            raise ValueError(f"a filter needs a label in view rule {rule}")
+        if rule.get("emphasise") and rule["type"] in ("change", "*"):
+            raise ValueError(f"only components can be emphasised, in view rule {rule}")
 
 
 def resolve_style(rules: list[dict], component_type: str, row: dict) -> dict:
@@ -172,16 +210,18 @@ def styled_tree(tree: dict) -> dict:
 
     The distinct resolved styles are listed under ``component_styles``, and
     each component row names its own by position as ``_style``. Each node
-    gets a ``tone`` and ``badges`` (`entity_style`). Rules are
-    `DEFAULT_STYLES`, then the tree's own ``styles``.
+    gets a ``tone`` and ``badges`` (`entity_style`). Styles are
+    `DEFAULT_STYLES`, what the view's ``rules`` (else `DEFAULT_RULES`)
+    emphasise, then the tree's own ``styles``.
 
     Components
     ----------
     - how: How does a page get every component's look worked out before opening?
     """
-    own = tree.get("styles") or []
-    check_styles(own)
-    rules, known, nodes = DEFAULT_STYLES + own, {}, {}
+    own, view = tree.get("styles") or [], tree.get("rules", DEFAULT_RULES)
+    check_styles(own, view)
+    loud = [{"type": r["type"], "when": r.get("when", {}), "tone": "attention", "badge": r["emphasise"]} for r in view if r.get("emphasise")]
+    rules, known, nodes = DEFAULT_STYLES + loud + own, {}, {}
     for i, n in tree["nodes"].items():
         comps, styles = _with_older_fields(n), []
         for t, rows in comps.items():
@@ -192,4 +232,4 @@ def styled_tree(tree: dict) -> dict:
         if n.get("open_questions") and "question" not in comps:
             styles += [("question", resolve_style(rules, "question", {}))] * n["open_questions"]
         nodes[i] = {**n, "components": comps, **entity_style(styles)}
-    return {**tree, "nodes": nodes, "component_styles": [json.loads(s) for s in known]}
+    return {**tree, "nodes": nodes, "rules": view, "component_styles": [json.loads(s) for s in known]}

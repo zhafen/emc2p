@@ -7,6 +7,7 @@ Components
 """
 
 import json
+import subprocess
 import textwrap
 
 import pandas as pd
@@ -468,11 +469,14 @@ def test_registry_to_tree_roots_include_childless_entities_with_subtitle_rows(tm
     assert sorted(tree["nodes"][c]["name"] for c in root["children"]) == ["combat", "viewer"]
 
 
+LOUD = [{"type": "question", "when": {"status": ["open", None]}, "emphasise": "open question"}]
+
+
 def test_render_tree_html_makes_open_questions_stand_out():
     import re
     from emc2p.entity_graph import render_tree_html
 
-    tree = {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[], open_questions=1)}}
+    tree = {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[], open_questions=1)}, "rules": LOUD}
     html = render_tree_html(tree, "Q")
     # Page-level banner that jumps (cycling) to the next node with an open question.
     assert '<button id="qnav" hidden></button>' in html
@@ -502,7 +506,7 @@ def test_resolve_style_lets_later_rules_override_and_covers_matched_fields():
     def tone(t, extra=(), **row):
         return resolve_style(DEFAULT_STYLES + list(extra), t, row).get("tone")
 
-    assert tone("question", value="A?") == tone("question", value="A?", status="open") == "attention"
+    assert tone("question", value="A?") is tone("question", value="A?", status="open") is None  # a view's rules emphasise it
     assert tone("question", value="A?", status="answered") == "quiet"
     assert tone("question", value="A?", status="parked") is None
     assert tone("topic", prompt="P") == tone("topic", prompt="P", response="") == "pending"
@@ -545,10 +549,10 @@ def test_entity_look_follows_from_its_components():
         "plain": node(note=[{"value": "N"}]),
         "blocked": node(ticket=[{"state": "blocked"}]),
     }
-    tree = {"root": "open", "nodes": nodes, "styles": [
+    tree = {"root": "open", "nodes": nodes, "rules": LOUD, "styles": [
         {"type": "ticket", "when": {"state": "blocked"}, "tone": "attention", "badge": "blocked ticket"}]}
     before = json.dumps(tree)
-    view, other = (v["tree"] for v in _page_data(render_trees_html([("A", tree), ("B", {**tree, "styles": []})]))["views"])
+    view, other = (v["tree"] for v in _page_data(render_trees_html([("A", tree), ("B", {"root": "open", "nodes": nodes})]))["views"])
     assert json.dumps(tree) == before  # the caller's tree is left as it was
     look = {i: (n["tone"], [(b["text"], b["count"]) for b in n["badges"]]) for i, n in view["nodes"].items()}
     assert look == {
@@ -560,6 +564,9 @@ def test_entity_look_follows_from_its_components():
         "blocked": ("attention", [("blocked ticket", 1)]),
     }
     assert other["nodes"]["blocked"]["tone"] is None  # a tree's rules are its own
+    quiet = other["nodes"]["open"]  # by default an open question is an ordinary, labelled box
+    assert quiet["tone"] == "pending" and [b["text"] for b in quiet["badges"]] == ["✓ selected"]
+    assert other["component_styles"][quiet["components"]["question"][0]["_style"]]["label"] == "Open question"
     row = view["nodes"]["blocked"]["components"]["ticket"][0]
     assert view["component_styles"][row["_style"]]["badge"] == "blocked ticket"
 
@@ -570,7 +577,7 @@ def test_older_payload_fields_become_components_once():
     old = dict(name="n", question=None, children=[], description="D.", note="N.", open_questions=1,
                components={"question": [{"value": "A?", "status": "open"}]})
     new = dict(old, open_questions=0, components={"description": [{"value": "D.", "_index": 0}], "link": [{"value": "x", "note": "N."}]})
-    nodes = _page_data(render_tree_html({"root": "o", "nodes": {"o": old, "n": new, "bare": dict(name="b", children=[])}}))["nodes"]
+    nodes = _page_data(render_tree_html({"root": "o", "nodes": {"o": old, "n": new, "bare": dict(name="b", children=[])}, "rules": LOUD}))["nodes"]
     texts = {i: {t: [r["value"] for r in rows] for t, rows in n["components"].items()} for i, n in nodes.items()}
     assert texts == {"o": {"question": ["A?"], "description": ["D."], "note": ["N."]},
                      "n": {"description": ["D."], "link": ["x"]}, "bare": {}}
@@ -840,7 +847,7 @@ def test_render_diff_tree_has_viewed_checks_and_progress():
     from emc2p.entity_graph import diff_trees, render_tree_html
 
     html = render_tree_html(diff_trees(_sig_tree("How A?"), _sig_tree("How B?")), "D")
-    for hook in ('id="hideviewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
+    for hook in ('"Changes only"', '"Hide viewed"', 'id="viewprog"', 'data-viewed=', "change_sig", "localStorage", "of ${m} change"):
         assert hook in html
 
 
@@ -1009,7 +1016,7 @@ def test_render_tree_html_inlines_the_shared_data_viewer():
     html = render_tree_html({"root": "r", "nodes": {"r": dict(name="r", question=None, children=[])}}, "T")
     assert DATA_VIEWER_PLACEHOLDER not in html and "const DataViewer = (() =>" in html
     # The page's own script builds on it rather than keeping a copy.
-    assert html.index("const DataViewer") < html.index("DataViewer.filterState(N, ROOT, FILT, pathTo)")
+    assert html.index("const DataViewer") < html.index("DataViewer.filterState(N, ROOT, rules, ON, pathTo, ruleRows)")
     assert "DataViewer.stepHtml(" in html and "DataViewer.kidHtml(" in html and "DataViewer.compsHtml(" in html
     assert "DataViewer.index(VIEWS[v].tree.nodes, VIEWS[v].tree.root)" in html
 
@@ -1038,7 +1045,7 @@ def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
       console.log(JSON.stringify({
         root: tree.nodes[tree.root].children,
         t3: at(3, false), t9: at(9, false).rock.components, all9: at(9, true).rock.components,
-        st: DataViewer.filterState(at(9, false), tree.root, new Set(['position']), id => [tree.root, id]).MATCH.size,
+        st: DataViewer.filterState(at(9, false), tree.root, [{type: '*', filter: 'only'}], new Set(['position']), id => [tree.root, id]).MATCH.size,
       }));""")
     assert got["root"] == ["rock", "tree", "ev"]
     # By time 3: the tree (first row at 4) isn't there yet; the event (born 3) is; the rock has its rows so far.
@@ -1071,7 +1078,7 @@ def test_data_viewer_shares_markup_with_the_topics_page():
       const N = {r: {name: 'r', children: ['a', 'b']}, a: {name: 'a', children: [], components: {position: [{x: 1, _index: 0}]}},
                  b: {name: 'b', children: [], components: {description: [{value: 'd'}], question: [{value: 'Why?', status: 'open', _style: 0}]}}};
       const styles = [{tone: 'attention', label: 'Open question', anchor: 'q', said: ['status']}];
-      const ix = DataViewer.index(N, 'r'), st = DataViewer.filterState(N, 'r', new Set(['position']), ix.pathTo);
+      const ix = DataViewer.index(N, 'r'), st = DataViewer.filterState(N, 'r', [{type: '*', filter: 'only'}], new Set(['position']), ix.pathTo);
       console.log(JSON.stringify({kids: ix.KIDS.r, path: ix.pathTo('a'), bar: DataViewer.filterBarHtml(st, new Set(['position']), 'r'),
         kid: DataViewer.kidHtml({id: 'b', depth: 1, name: 'b', miss: true}),
         a: DataViewer.compsHtml({id: 'a', path: 'f.yaml:a', name: 'a'}, N.a.components, null, new Set()),
@@ -1130,7 +1137,7 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     tree = b.world_tree(save, builtins)
     nodes = tree["nodes"]
     root = nodes[tree["root"]]
-    assert tree["filters"] == ["component"]
+    assert tree["rules"] == [{"type": "*", "filter": "only"}]
     assert root["name"].startswith("my_save")
     by_name = {n["name"]: i for i, n in nodes.items()}
     assert "stale" not in by_name and "position" not in by_name  # world/ only; builtins aren't world entities
@@ -1148,18 +1155,101 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     assert single["root"] == "__tree_root__" and not single["nodes"]["__tree_root__"].get("path")
 
 
-def test_component_filter_appears_only_for_trees_that_ask_for_it():
-    import json
-    import re
-    from emc2p.entity_graph import render_trees_html
+def test_view_rules_with_unknown_parts_are_refused_and_default_to_quiet_filters():
+    from emc2p.entity_graph.component_styles import DEFAULT_RULES, styled_tree
 
-    def tree(**extra):
-        return {"root": "r", "nodes": {"r": dict(name="r", question=None, children=[])}, **extra}
+    tree = {"root": "r", "nodes": {"r": dict(name="r", children=[])}}
+    assert styled_tree(tree)["rules"] == DEFAULT_RULES and not any(r.get("emphasise") for r in DEFAULT_RULES)
+    for bad in ({"type": "t", "colour": "red"}, {"label": "x"}, {"type": "t", "filter": "some", "label": "x"},
+                {"type": "t", "filter": "only"}, {"type": "change", "emphasise": "change"}):
+        with pytest.raises(ValueError, match="view rule"):
+            styled_tree({**tree, "rules": [bad]})
 
-    html = render_trees_html([("Topics", tree()), ("Registry", tree(filters=["component"]))], "Both")
-    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
-    assert "filters" not in data["views"][0]["tree"] and data["views"][1]["tree"]["filters"] == ["component"]
-    assert 'id="filterbar"' in html and "includes('component')" in html and " AND " in html
+
+def test_filter_rules_keep_or_hide_nodes_by_component_and_condition():
+    got = _run_data_viewer("""
+      const node = (children, components = {}) => ({name: 'n', children, components});
+      // r > a > (b, c), r > d > e, r > f
+      const N = {r: node(['a', 'd', 'f']), a: node(['b', 'c'], {change: [{viewed: true}]}), b: node([], {change: [{viewed: true}]}),
+        c: node([], {change: [{viewed: false}], question: [{value: '?'}]}), d: node(['e']), e: node([], {change: [{viewed: true}]}),
+        f: node([], {question: [{value: '?', status: 'answered'}]})};
+      const rules = [{type: 'question', when: {status: ['open', null]}, label: 'open', filter: 'only'}, {type: 'change', label: 'changed', filter: 'only'},
+        {type: 'change', when: {viewed: true}, label: 'viewed', filter: 'hide'}, {type: 'change', bold: true}, {type: 'nothing', label: 'none', filter: 'hide'}];
+      const ix = DataViewer.index(N, 'r'), list = s => s && [...s].filter(i => i !== 'r').sort().join('');
+      const run = (...on) => { const st = DataViewer.filterState(N, 'r', rules, new Set(on), ix.pathTo); return [list(st.MATCH), list(st.SHOWN)]; };
+      const st = DataViewer.filterState(N, 'r', rules, new Set(['changed']), ix.pathTo);
+      console.log(JSON.stringify({off: run(), open: run('open'), changed: run('changed'), viewed: run('viewed'), both: run('changed', 'viewed'),
+        narrow: st.narrow(r => r.type !== 'change').SHOWN, bar: DataViewer.filterBarHtml(st, new Set(['changed']), 'r')}));""")
+    assert got["off"] == [None, None]
+    assert got["open"] == ["c", "ac"]  # the match and what is above it
+    assert got["changed"] == ["abce", "abcde"]
+    assert got["viewed"] == [None, "acf"]  # a stays for c below it; d goes with e, though unchanged itself
+    assert got["both"] == ["ac", "ac"] and got["narrow"] is None
+    assert got["bar"].count('class="chip"') == 3 and 'data-filter="none"' not in got["bar"]  # nothing of that type to hide
+    assert "Has component" not in got["bar"] and "Showing 4 of 6 with changed" in got["bar"]
+
+
+def _commons(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend("apps/entity_graph")
+    import build_commons
+
+    (tmp_path / "t.json").write_text(json.dumps({"root": "r", "nodes": {"r": dict(name="r", children=["a"]), "a": dict(name="a", children=[])}}))
+    config = {"title": "C", "search": 'a "b"', "tabs": [{"name": "One Tab", "build": f"cp {tmp_path}/t.json {{out}}", "rules": LOUD},
+                                                        {"name": "Tower", "page": "tower.html", "build": "touch {out}"}]}
+    return build_commons, config, tmp_path / "out"
+
+
+def test_commons_page_is_built_from_its_config(monkeypatch, tmp_path):
+    b, config, out = _commons(monkeypatch, tmp_path)
+    page = b.build_commons(config, out)
+    data = _page_data(page)
+    assert [v["label"] for v in data["views"]] == ["One Tab"] and data["pages"] == [{"label": "Tower", "href": "tower.html"}]
+    assert data["views"][0]["tree"]["rules"] == LOUD
+    assert '<title>C</title>\n<meta name="claude:search" content="a &quot;b&quot;">' in page
+    assert (out / "one_tab.json").exists() and (out / "tower.html").exists()
+
+
+def test_commons_build_fails_on_any_tab_it_cannot_build(monkeypatch, tmp_path):
+    b, config, out = _commons(monkeypatch, tmp_path)
+    with pytest.raises(RuntimeError, match="One Tab.*to reuse"):
+        b.build_commons(config, out, reuse={"One Tab"})
+    b.build_commons(config, out)
+    config["tabs"][0]["build"] = "false"
+    with pytest.raises(RuntimeError, match="One Tab"):
+        b.build_commons(config, out)
+    assert "One Tab" in b.build_commons(config, out, reuse={"One Tab"})  # the last good file is kept
+    for bad in ("true", f"cp {tmp_path}/empty.json {{out}}"):  # writes nothing; writes a tree of just a root
+        (tmp_path / "empty.json").write_text('{"root": "r", "nodes": {"r": {}}}')
+        config["tabs"][0]["build"] = bad
+        with pytest.raises(RuntimeError, match="nothing written|no nodes below"):
+            b.build_commons(config, out)
+
+
+def test_commons_tab_can_come_from_another_branch(monkeypatch, tmp_path):
+    b, config, out = _commons(monkeypatch, tmp_path)
+    repo, git = tmp_path / "side", lambda *a: subprocess.run(["git", "-C", str(tmp_path / "side"), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True)
+    repo.mkdir()
+    git("init", "-q", "-b", "main")
+    (repo / "old.txt").write_text("main")
+    git("add", "."), git("commit", "-qm", "a"), git("checkout", "-qb", "other")
+    (repo / "t.json").write_text((tmp_path / "t.json").read_text())
+    git("add", "."), git("commit", "-qm", "b"), git("checkout", "-q", "main"), git("remote", "add", "origin", str(repo))
+    config["tabs"][0].update(at=f"{repo} other", build="cp side/t.json {out}")
+    assert "One Tab" in b.build_commons(config, out)
+    assert not (repo / "t.json").exists()
+    assert len(subprocess.run(["git", "-C", str(repo), "worktree", "list"], capture_output=True, text=True).stdout.splitlines()) == 1
+
+
+def test_commons_config_lists_every_tab_with_valid_rules():
+    import yaml
+    from emc2p.entity_graph.component_styles import check_styles
+
+    config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
+    assert config["title"] == "Commons"  # the key of every reader's saved marks
+    assert [t["name"] for t in config["tabs"]] == ["Conversation topics", "How graph", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
+    assert all("{out}" in t["build"] for t in config["tabs"])
+    for t in config["tabs"]:
+        check_styles([], t.get("rules", []))
 
 
 def test_rich_text_escapes_first_and_keeps_prices_and_shell_text_plain():
@@ -1253,7 +1343,6 @@ def test_registry_to_tree_takes_a_topics_latest_topic_state_as_its_state(tmp_pat
 
 
 def test_topic_state_styles_colour_by_current_state_only():
-    import re
     from emc2p.entity_graph import render_tree_html
     from emc2p.entity_graph.component_styles import DEFAULT_STYLES, resolve_style, styled_tree
 
@@ -1272,7 +1361,6 @@ def test_topic_state_styles_colour_by_current_state_only():
     assert out["r"]["tone"] == "quiet" and [b["text"] for b in out["r"]["badges"]] == ["closed"]
     assert out["a"]["badges"] == [dict(text="ready to close", tone="good", count=1)]
     html = render_tree_html(tree, "T")
-    # Cards and path rows carry their state, which has its own colours, a filled pill, and a count and filter.
+    # Cards and path rows carry their state, which has its own colours, a filled pill, and a filter with a count.
     assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="complete"] { --s: var(--ok)' in html
-    assert 'data-state-badge="complete"' in html and '<button id="readynav"' in html
-    assert re.search(r"N\[id\]\.state === 'complete'", html) and "</b> ready to close" in html
+    assert 'data-state-badge="complete"' in html and '"label": "Ready to close"' in html

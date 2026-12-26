@@ -7,7 +7,7 @@ the save's current state (``SAVE_DIR/world/``, else ``world_history/``,
 else every YAML under SAVE_DIR) with story-simulator's component schemas
 (``--builtins``, default ``manifest/builtins.yaml`` next to the save's
 ``data/`` directory), one node per entity under a root named after the
-save. An OUT ending in ``.json`` gets the tree itself, for merge_views.py
+save. An OUT ending in ``.json`` gets the tree itself, for build_commons.py
 (the topics page's World registry tab); any other OUT a page of its own.
 Either way the shared registry data viewer (data_viewer.js) draws it.
 

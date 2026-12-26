@@ -4,7 +4,7 @@ Usage: uv run python apps/entity_graph/diff_trees.py OUT OLD.json NEW.json [TITL
 
 OLD.json and NEW.json come from build_how_tree.py or build_tree.py run
 with an OUT ending in ``.json``. OUT ending in ``.json`` gets the overlaid
-tree (for merge_views.py); otherwise a standalone page. Each ``--repo``
+tree (for build_commons.py); otherwise a standalone page. Each ``--repo``
 names a local checkout to read the git diff from, so every change also
 carries its own lines of it (emc2p.entity_graph.add_inline_diffs). See
 emc2p.entity_graph.diff_trees.

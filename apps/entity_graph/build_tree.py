@@ -9,7 +9,7 @@ whose latest text is shown under each node, --noun labels a node's
 children (default "child"), --title the page. ROOTS is as for
 build_how_tree.py (``-`` for every parentless entity with children), and
 ``py:DIR`` paths expand the same way. An OUT ending in ``.json`` gets the
-tree itself, for merge_views.py. Each node links to its YAML (or code)
+tree itself, for build_commons.py. Each node links to its YAML (or code)
 source on GitHub.
 
 Components

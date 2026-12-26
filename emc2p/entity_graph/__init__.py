@@ -462,7 +462,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     nested YAML keys produce, or ``how_parent``) links it under its target;
     an entity may have several parents. Every node carries its components
     (see `_attach_components`), so selecting it shows them all, and an
-    ``open_questions`` count that the viewer badges, and its full entity
+    ``open_questions`` count, and its full entity
     ``path`` (which the viewer's copy button copies). `subtitle` names a
     component type whose latest row's first text field (``value``, else
     the first str) is shown under each node's name. `root` is an entity
@@ -826,8 +826,8 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
 
     `tree` may instead be ``{"views": [{"label", "tree"}, ...]}``, as
     `render_trees_html` builds, for several trees behind a view switch.
-    A tree's ``styles`` list adds rules for how its components look (see
-    `component_styles`).
+    A tree's ``styles`` list adds rules for how its components look, and
+    its ``rules`` say what it emphasises and filters (see `component_styles`).
 
     Components
     ----------
@@ -1086,7 +1086,7 @@ def diff_trees(old: dict, new: dict) -> dict:
     change. Every added, removed or changed node also gets a ``change_sig`` (`change_signature`), which the viewer's
     "Viewed" checks are keyed to, and a ``diff_url`` (`_add_diff_urls`)
     when both trees carry GitHub source links. The viewer bolds the route
-    down to every change.
+    down to every change not yet viewed (`component_styles.DEFAULT_RULES`).
 
     Components
     ----------

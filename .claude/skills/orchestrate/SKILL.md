@@ -58,32 +58,19 @@ once the page is 10 minutes stale, and the user says when typing resumes):
    answers or closes it; one that later work seems to resolve stays open,
    with that noted in its suggestion or a topic response.
 2. Commit and push that file (`git pull --no-rebase` first). Then run `uv run python apps/topic_audit/audit_topics.py --since <session start>` and add rows for any prompts it lists as uncovered.
-3. Rebuild. Topics, from `emc2p/`:
+3. Rebuild, from `emc2p/`, with one command (keep the same directory all
+   session, so tabs can be reused):
    ```bash
-   uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic \
-     $SP/topics.json - docs/manifest/discussions.yaml
+   uv run python apps/entity_graph/build_commons.py $SP/commons --reuse "How graph" --reuse Changes
    ```
-   How graph and Changes, from the checkouts' parent dir, only when how data
-   (docstrings, how_graph manifests) changed; otherwise reuse the last ones:
-   ```bash
-   bash story-simulator/scripts/build_how_graph.sh $SP/how.json
-   bash story-simulator/scripts/build_how_graph.sh --changes $SP/changes.json
-   ```
-   World registry (the active story-simulator world save's current
-   entities, with a component filter), tower and merge, from `emc2p/` (the
-   tower is a tab that opens `tower.html`, published beside the page).
-   Pass the active save dir (currently `../story-simulator/data/illacc`):
-   ```bash
-   uv run python apps/entity_graph/build_registry_tree.py $SP/registry.json ../story-simulator/data/illacc
-   uv run python apps/infra_tower/build.py $SP/tower.html . ../iacs ../story-simulator --back "Topics=index.html"
-   uv run python apps/entity_graph/merge_views.py $SP/topics_page.html \
-     "Commons" "Conversation topics=$SP/topics.json" \
-     "How graph=$SP/how.json" "Changes=$SP/changes.json" \
-     "World registry=$SP/registry.json" "Infrastructure tower=tower.html"
-   ```
-4. Republish `$SP/topics_page.html` with the Artifact tool, passing the
+   Drop the two `--reuse` on the first build, and when how data (docstrings,
+   how_graph manifests) changed. The tabs, their sources (the active world
+   save among them) and their emphasis and filters are listed in
+   `apps/entity_graph/commons.yaml`; a listed tab that can't be built fails
+   the build.
+4. Republish `$SP/commons/index.html` with the Artifact tool, passing the
    artifact's `url` so the link stays the same, and `files`
-   `{"tower.html": "$SP/tower.html"}`. If this session has not yet
+   `{"tower.html": "$SP/commons/tower.html"}`. If this session has not yet
    published or read it, `read` it first.
 
 ## 3. Artifact comments
