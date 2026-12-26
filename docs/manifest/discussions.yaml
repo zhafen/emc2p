@@ -6009,7 +6009,7 @@ name_candidate_typrcept:
           word: intercept
           language: English
 handoffs:
-    - description: Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".
+    - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
     - topic:
           prompt: 'Handoff: relere'
           prompt_time: '2026-12-26T13:30:00Z'
