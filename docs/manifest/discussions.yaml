@@ -3892,6 +3892,14 @@ event_simulation:
           suggestion: Yes.
           answer: '"One hundred meters seems good. We''ll do that for now."'
           status: answered
+    - topic:
+          prompt: '"Yeah, make that fix go to the code." (The chatter loop: gods kept waking each other.)'
+          prompt_time: '2026-12-26T03:51:00Z'
+          response: >
+              Added to the new-input subagent's work: a god isn't woken by a line in an exchange it has
+              already answered, unless the line names it or everyone, asks something, comes from the player,
+              or is a shout or a whisper to it. Meanwhile the world soul folded the loop's queued check-ins
+              (7 calls, $0.0055).
 viewer:
     - topic_state:
           value: in progress
