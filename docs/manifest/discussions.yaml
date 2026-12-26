@@ -2279,6 +2279,12 @@ sparring_bout:
               Player and Anhes both start bout 2 with full 600 J stores (rules.md; story-simulator b840ac0).
               Power stays 900 W and binding energy is unchanged. A full release now lands the cane in about
               0.141 s and the cord in about 0.399 s.
+    - topic:
+          prompt: '"Keep walking, shield ready. I want to see how well I can defend."'
+          prompt_time: '2026-12-26T15:30:00Z'
+          response: >
+              The player walks into the cord's reach; Anhes holds ("the loop flies when you move"). Paused at
+              player_check_in_64 (world 324.533), 3.15 m apart, the player's store full at 600 J.
 combat_rules:
     - topic_state:
           value: in progress
@@ -4419,6 +4425,12 @@ viewer:
           prompt: '"Make the viewer part of the scene significantly bigger, at least vertically."'
           prompt_time: '2026-12-26T04:04:00Z'
           response: The scene panel is now 88% of the window's height (at least 520 px), up from 62% capped at 640 px (story-simulator template.html). World Viewer updated.
+    - topic:
+          prompt: '"It looks like the viewer isn't updating?"'
+          prompt_time: '2026-12-26T15:36:00Z'
+          response: >
+              It had not been rebuilt this session. World Viewer updated to the current moment, and it will
+              be updated after every step of the bout.
 write_log:
     - topic_state:
           value: in progress
@@ -4569,6 +4581,15 @@ write_log:
           response: >
               Built in emc2p (048c74c, a6e0693) but not yet used by story-simulator. A subagent is checking it
               against real Postgres, then bumping the pin and greying out retracted rows in the World Viewer.
+    - topic:
+          prompt: (The write log, retraction and rewind reach the live world.)
+          prompt_time: '2026-12-26T16:10:00Z'
+          response: >
+              Done. Reloads used to bring retracted rows back; now the log and retractions carry over
+              (emc2p 5c91565; story-simulator bfa6c92). The World Viewer greys out retracted rows (96cf5b9),
+              and gods no longer hear retracted speech. The live save's log starts at world 324.533; earlier
+              writes are one baseline entry, so a rewind can't go back past it. First use: the 300 J store
+              rows superseded by the player's 600 J were retracted.
 workflow:
     - topic_state:
           value: in progress
