@@ -379,7 +379,7 @@ class TestWriteLogTools:
         history = (export_dir / "registry_history" / "session.yaml").read_text()
         assert "humming" not in current and "humming" in history
         retracted = json.loads((export_dir / "retracted.json").read_text())
-        assert retracted == [{"alias": "widget_a", "component": "status", "fields": {"value": "humming"}}]
+        assert retracted == [{"alias": "widget_a", "component": "status", "fields": {"value": "humming"}, "n": 0}]
 
         assert "Rewound" in sessions.rewind(session, to_entry=entry, author="player")
         assert "humming" in (export_dir / "registry" / "session.yaml").read_text()

@@ -186,7 +186,8 @@ const DataViewer = (() => {
     const field = ([k, v]) => { const long = val(v).length > 70;
       return `<div class="f${long ? ' long' : ''}">${name(k) ? `<span class="fk">${esc(name(k))}</span>` : ''}${long ? longText('fv', `${key}-${k}`, val(v), expanded, rich(k))
         : `<span class="fv">${rich(k) ? richText(val(v).trim(), true) : esc(val(v).trim())}</span>`}</div>`; };
-    return `<div class="cbox crow" id="${esc(key)}"${style.tone ? ` data-tone="${style.tone}"` : ''}>${copyBtn(node.path, node.name, row._index, type)}` +
+    return `<div class="cbox crow${row._retracted ? ' retracted' : ''}" id="${esc(key)}"${style.tone ? ` data-tone="${style.tone}"` : ''}>${copyBtn(node.path, node.name, row._index, type)}` +
+      (row._retracted ? '<div class="clabel"><b>retracted</b></div>' : '') +
       (style.label || style.hint ? `<div class="clabel">${style.label ? `<b>${esc(style.label)}</b>` : ''}${style.hint ? `<span class="hint">${esc(style.hint)}</span>` : ''}</div>` : '') +
       (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded, rich(main[0])) : '') +
       fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label ? '<div class="none">no fields</div>' : '') + '</div>';
@@ -235,23 +236,24 @@ const DataViewer = (() => {
 
   // Rows as of world time t: those recorded by then (or with no time); a type in `collapse` cut to its
   // latest row (ties: the later one written), unless `all`. Each row's time goes back in as its `time` field.
+  // Retracted rows show only with `all`, marked `_retracted` (boxHtml labels them, class `retracted`).
   function asOf(rows, t, collapse, all) {
     const out = {};
     for (const [type, list] of Object.entries(rows)) {
-      let rs = list.filter(([x]) => x === null || x <= t + EPS);
+      let rs = list.filter(([x, , gone]) => (x === null || x <= t + EPS) && (all || !gone));
       if (!all && collapse.has(type) && rs.length > 1) rs = [rs.reduce((b, r) => (r[0] ?? -Infinity) >= (b[0] ?? -Infinity) ? r : b)];
-      if (rs.length) out[type] = rs.map(([x, f]) => x === null ? f : { ...f, time: x });
+      if (rs.length) out[type] = rs.map(([x, f, gone]) => ({ ...f, ...(x === null ? {} : { time: x }), ...(gone ? { _retracted: true } : {}) }));
     }
     return out;
   }
-  // A timed tree from flat rows [entity, type, time or null, fields]: one node per entity, under one root.
+  // A timed tree from flat rows [entity, type, time or null, fields, anything, retracted?]: one node per entity, under one root.
   // `born` ({entity: time}) hides an entity before then; otherwise it appears with its first timed row.
   function treeFromRows(rows, { name = 'registry', description = null, location = null, collapse = [], born = {}, child_noun = 'node' } = {}) {
     const ROOT = '__tree_root__', nodes = { [ROOT]: { name, description, location, children: [], rows: {}, born: null } };
-    for (const [e, type, t, fields] of rows) {
+    for (const [e, type, t, fields, , gone] of rows) {
       let n = nodes[e];
       if (!n) { n = nodes[e] = { name: e, children: [], rows: {}, born: born[e] ?? null, location: null }; nodes[ROOT].children.push(e); }
-      (n.rows[type] ??= []).push([t, fields]);
+      (n.rows[type] ??= []).push([t, fields, gone]);
       if (t !== null && !(e in born) && (n.born === null || t < n.born)) n.born = t;
     }
     return { root: ROOT, nodes, child_noun, filters: ['component'], collapse, timed: true };
@@ -262,7 +264,7 @@ const DataViewer = (() => {
     for (const [id, n] of Object.entries(tree.nodes)) {
       if (n.born !== null && n.born > t + EPS) continue;
       const components = asOf(n.rows, t, collapse, all), desc = components.description;
-      const d = desc && desc[desc.length - 1];
+      const d = desc && desc.filter(r => !r._retracted).pop();
       N[id] = { ...n, components, description: n.description ?? (d ? val(d.value ?? d) : null) };
     }
     for (const n of Object.values(N)) n.children = n.children.filter(c => c in N);

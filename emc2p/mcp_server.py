@@ -58,6 +58,9 @@ INSTRUCTIONS = (
 SOURCE_KEY = "session"
 # Written beside the exports: the history rows currently retracted.
 RETRACTED_FILENAME = "retracted.json"
+# Also beside them: the write log, for `Registry.restore_write_log` to take up
+# after a reload of the full-history export into an empty registry.
+WRITE_LOG_FILENAME = "write_log.jsonl"
 
 # The plain-session methods `dispatch()` (below) allows calling by name --
 # every other method/attribute on the instance stays unreachable that way.
@@ -200,16 +203,16 @@ class RegistrarSessions:
         return f"Registry opened at {database_url}. Component types: {registrar.registry.component_types}."
 
     def view_registry(self, session, component_type: str) -> str:
-        """View all recorded data for one component type (e.g. "status", "object")."""
+        """View all recorded data for one component type (e.g. "status", "object"), retracted rows left out."""
         __iacs__ = {
             "how": "How does a client see every row of one component type?",
             "how_parent": "emc2p_session_tools",
         }
         registrar = self.get_registrar(session)
-        return registrar.view(component_type).to_pandas().fillna("null").to_markdown()
+        return registrar.view_live(component_type).to_pandas().fillna("null").to_markdown()
 
     def view_entity(self, session, entity_id: str) -> str:
-        """Return every recorded component instance for a specific entity.
+        """Return every recorded component instance for a specific entity, retracted rows left out.
 
         Args:
             entity_id: Entity hash, alias, or unambiguous path fragment.
@@ -471,7 +474,8 @@ class RegistrarSessions:
         holds the same content, uncollapsed (every row ever recorded). Each
         is a directory, not a fixed filename, since a save can be split
         across multiple files. Retracted rows are left out of the first and
-        kept in the second, and listed in RETRACTED_FILENAME beside them.
+        kept in the second, and listed in RETRACTED_FILENAME beside them;
+        the write log itself goes to WRITE_LOG_FILENAME.
 
         Components
         ----------
@@ -494,6 +498,7 @@ class RegistrarSessions:
         (export_dir / RETRACTED_FILENAME).write_text(
             json.dumps(registrar.registry.retracted_rows(), indent=1, default=str) + "\n"
         )
+        (export_dir / WRITE_LOG_FILENAME).write_text(registrar.registry.dump_write_log())
 
     def _preview(self, registrar: Registrar, yaml_string: str) -> str:
         """Validate `yaml_string` without merging it yet, and build a review + confirm_token.

@@ -442,6 +442,14 @@ emc2p_write_log_recording:
     - description: Appending each write to the log, with a key naming every row the write carried.
     - how: How does each write land in the log?
     - how_parent: emc2p_registry_write_log
+emc2p_write_log_row_keys:
+    - description: The content hash that names a stored row in the log, and which rows get one.
+    - how: How does the log name each row a write carried?
+    - how_parent: emc2p_write_log_recording
+emc2p_write_log_live_reads:
+    - description: Component tables read in full or typed views, minus the rows a retraction hides.
+    - how: How is data read with everything taken back left out?
+    - how_parent: emc2p_write_log_reads
 emc2p_write_log_retraction:
     - description: Retractions and rewinds as log entries, and which entries and rows stay in force.
     - how: How are rows and whole writes taken back, and the taking back undone?
@@ -449,6 +457,10 @@ emc2p_write_log_retraction:
 emc2p_write_log_reads:
     - description: Reading the log, the rows behind each entry, and tables with retracted rows left out or marked.
     - how: How are the log and every taken-back record read?
+    - how_parent: emc2p_registry_write_log
+emc2p_write_log_files:
+    - description: The write log saved beside a full-history export, its rows named so a reload can find each one again.
+    - how: How do the log and every retraction survive a trip through files?
     - how_parent: emc2p_registry_write_log
 emc2p_session_write_log:
     - description: The MCP tools a client calls to read the write log, retract and rewind.

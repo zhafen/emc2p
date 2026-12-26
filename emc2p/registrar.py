@@ -342,6 +342,14 @@ class Registrar:
         return self._registry.view_current
 
     @property
+    def view_live(self):
+        return self._registry.view_live
+
+    @property
+    def safe_view_live(self):
+        return self._registry.safe_view_live
+
+    @property
     def safe_view(self):
         return self._registry.safe_view
 

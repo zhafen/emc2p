@@ -174,7 +174,14 @@ class TestRetraction:
         registry.retract(rows=[_key(registry, "closed")])
         assert registry.retracted_rows() == [{
             "alias": "e1", "component": "status_reading",
-            "fields": {"as_of": "2024-06-01", "status": "closed"}}]
+            "fields": {"as_of": "2024-06-01", "status": "closed"}, "n": 0}]
+
+
+    def test_live_views_keep_history_without_retracted_rows(self, registry):
+        registry.retract(rows=[_key(registry, "closed")])
+        assert set(registry.view_live("status_reading").to_pandas()["status_reading.status"]) == {"open", "pending"}
+        assert registry.safe_view_live("nope").to_pandas().empty
+        assert "closed" not in registry.view_entity("e1") and "open" in registry.view_entity("e1")
 
 
 class TestRewind:
@@ -261,3 +268,58 @@ class TestRegistrarWriteLog:
         a.retract(entries=[undo])
         assert a.view_current("status_reading").to_pandas()["status_reading.status"].tolist() == ["open"]
         assert len(a.registry.get("status_reading").to_pandas()) == 2
+
+    def _reload(self, a, tmp_path):
+        """A fresh registrar loaded from `a`'s full-history export and write log."""
+        from emc2p.registrar import Registrar
+
+        a.export_manifest(tmp_path / "history", collapse_time_dimension=False)
+        b = Registrar()
+        b.update(yaml_strings={"s": (tmp_path / "history" / "s.yaml").read_text()})
+        b.registry.restore_write_log(a.registry.dump_write_log())
+        return b
+
+    def test_log_and_retractions_survive_export_and_reload(self, tmp_path):
+        """A row restated after its retraction reads the same as the retracted one; only the later stays live."""
+        from emc2p.registrar import Registrar
+
+        a = Registrar()
+        a.update(yaml_strings={"s": self._SCHEMA}, author="loader")
+        first = a.update(yaml_strings={"s": "cat:\n- status_reading:\n    status: open\n"}, time=1.0, author="player")
+        wrong = a.update(yaml_strings={"s": "cat:\n- status_reading:\n    status: closed\n"}, time=1.0, author="player")
+        again = a.update(
+            yaml_strings={"s": "cat:\n- description: A cat.\n- status_reading:\n    status: closed\n"}, time=1.0)
+        rows = a.registry.write_log_rows(wrong)
+        key = rows.loc[rows["component_type"] == "status_reading", "row_key"].iloc[0]
+        a.retract(rows=[("status_reading", key)], note="oops")
+        assert [r["n"] for r in a.registry.retracted_rows()] == [0]
+
+        b = self._reload(a, tmp_path)
+        cols = ["entry_id", "kind", "author", "wall_time", "world_time", "tables", "note", "active"]
+        assert b.write_log()[cols].fillna("").equals(a.write_log()[cols].fillna(""))
+        assert b.registry.retracted_rows() == a.registry.retracted_rows()
+        current = lambda r: r.view_current("status_reading").to_pandas()["status_reading.status"].tolist()
+        assert current(a) == current(b) == ["closed"]
+        b.retract(entries=[again])
+        assert current(b) == ["open"]
+        b.rewind(first)
+        assert current(b) == ["open"]
+        assert len(b.registry.get("status_reading").to_pandas()) == 3
+
+    def test_restoring_a_log_over_later_writes_raises(self):
+        from emc2p.registrar import Registrar
+
+        a = Registrar()
+        a.update(yaml_strings={"s": self._SCHEMA})
+        a.update(yaml_strings={"s": "cat:\n- status_reading:\n    status: open\n"}, time=1.0)
+        with pytest.raises(ValueError):
+            a.registry.restore_write_log(a.registry.dump_write_log())
+
+    def test_builtin_schema_rows_are_not_logged(self):
+        from emc2p.registrar import Registrar
+
+        a = Registrar()
+        entry = a.update(yaml_strings={"s": "cat:\n- description: A cat.\n"})
+        rows = a.registry.write_log_rows(entry)
+        assert len(rows[rows["component_type"] == "description"]) == 1
+        assert len(rows[rows["component_type"] == "entity_id"]) == 1

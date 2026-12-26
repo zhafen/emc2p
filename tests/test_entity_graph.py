@@ -1054,6 +1054,18 @@ def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
     assert got["st"] == 2  # rock and tree hold a position
 
 
+def test_data_viewer_shows_a_retracted_row_only_with_all_history_and_marked():
+    got = _run_data_viewer("""
+      const rows = [['rock', 'position', 1, {x: 0}, null], ['rock', 'position', 5, {x: 2}, null, 1]];
+      const tree = DataViewer.treeFromRows(rows, {name: 'w', collapse: ['position']});
+      const at = all => DataViewer.nodesAt(tree, 9, all).rock;
+      console.log(JSON.stringify({now: at(false).components, all: at(true).components,
+        html: DataViewer.compsHtml({id: 'rock', name: 'rock'}, at(true).components, {}, new Set())}));""")
+    assert got["now"] == {"position": [{"x": 0, "time": 1}]}
+    assert got["all"] == {"position": [{"x": 0, "time": 1}, {"x": 2, "time": 5, "_retracted": True}]}
+    assert got["html"].count('class="cbox crow retracted"') == 1 and got["html"].count("<b>retracted</b>") == 1
+
+
 def test_data_viewer_shares_markup_with_the_topics_page():
     got = _run_data_viewer("""
       const N = {r: {name: 'r', children: ['a', 'b']}, a: {name: 'a', children: [], components: {position: [{x: 1, _index: 0}]}},
