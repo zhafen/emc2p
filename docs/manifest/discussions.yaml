@@ -6169,8 +6169,8 @@ first_adventure:
     - question:
           value: Is github.com/chris-arsenault (The Canonry Game) the Chris Arsenault you meant?
           suggestion: Very likely, but the match rests on the name and the subject only.
-          answer: null
-          status: open
+          answer: Yes, that is the one.
+          status: answered
     - topic:
           prompt: >
               No binding energy for items; add "How is item durability determined?" with binding energy
@@ -6186,7 +6186,39 @@ first_adventure:
               Anhes planted his feet at (0, 43.354) and swung again at 325.518, 460 J at the cane wrist, where
               the shield already was. It landed at 325.974: no damage to the player, slowed from 2.1 to 1.26
               m/s. The player looks again at 325.981, in cane range.
-
+    - topic:
+          prompt: >
+              Queue up a simple homebrewed simulation for generating worlds on flat maps, with an artifact that
+              explores its parameters; keep it on a separate story-simulator branch.
+          prompt_time: '2026-12-26T22:25:00Z'
+          response: >
+              Built as the "Flat map generator" artifact. The code and its how node are only on story-simulator
+              branch claude/map-generator-homebrew, probably to be abandoned later.
+    - topic:
+          prompt: Remove the speech bubbles after a shorter time.
+          prompt_time: '2026-12-26T22:25:00Z'
+          response: World Viewer bubbles now last 5 s of world time plus a 1 s fade (was 30 s plus 5 s).
+    - topic:
+          prompt: '"I swing at Anhes side with everything."'
+          prompt_time: '2026-12-26T22:27:00Z'
+          response: >
+              588 J, landed at 326.123. Anhes got a forearm parry down 3 ms before (60 J): he absorbed 447.8 J
+              (binding 1500 to 1052.2; about 511 J without the parry) and was pushed back to 2.49 m/s. Paused at
+              player_check_in_70 (326.131).
+    - topic:
+          prompt: >
+              Generalize the Commons: each view sets a config of which components to bold and filter (open
+              questions, changes only, hide viewed), with the tabs in the same config. Open questions on the how
+              graph matter less than conversation topics.
+          prompt_time: '2026-12-26T22:31:00Z'
+          response: null
+    - topic:
+          prompt: What happened to the Agents of Glass how tab?
+          prompt_time: '2026-12-26T22:33:00Z'
+          response: >
+              It was dropped by mistake: the written build steps never listed it, so rebuilds left it out. It is
+              back, built from docs/how_graph/agents_of_glass.yaml on story-simulator branch
+              claude/agents-of-glass-how-tree (22 nodes), and will be listed in the new Commons config.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
