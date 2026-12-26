@@ -3697,7 +3697,15 @@ event_simulation:
     - question:
           value: Should a whisper reach its recipients at any distance (like a game whisper or a DM to the world soul), or only within earshot?
           suggestion: Any distance.
-          status: open
+          answer: "No distance: proximity still applies. Encode it as a new type-of-speech field on speech."
+          status: answered
+    - topic:
+          prompt: '"I don''t want them reaching a distance; proximity still. How are you encoding this in the data model? It should just be a new field on the speech component, a type of speech."'
+          prompt_time: '2026-12-26T02:05:00Z'
+          response: >
+              Changed: whispers reach only recipients strictly within 20 m. One new field, speech.type
+              (chat | whisper, default chat); for a whisper the existing heard_by names its recipients
+              and nobody else hears it. No `to` field.
 viewer:
     - topic_state:
           value: in progress
