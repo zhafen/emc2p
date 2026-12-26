@@ -1,12 +1,14 @@
 """Build the Commons page and everything on its tabs, as listed in commons.yaml.
 
-Usage: uv run python apps/entity_graph/build_commons.py OUT_DIR [--only TAB ...] [--reuse TAB ...] [--config FILE]
+Usage: uv run python apps/entity_graph/build_commons.py OUT_DIR [--only TAB ...] [--reuse TAB ...] [--branch NAME] [--config FILE]
 
 Writes OUT_DIR/index.html and the pages its tabs open (tower.html), to
 publish together, and keeps each tree tab's JSON there. Tabs are built in
 parallel. ``--reuse "How graph"`` takes a tab's file from the last build
 in OUT_DIR instead of building it, and ``--only "Conversation topics"``
-builds just that tab and reuses the rest. A tab that can't be built, or
+builds just that tab and reuses the rest. ``diffs`` there stands for every
+branch diff, whose tabs are named after their branches. ``--branch`` names
+the working branch when no branch is checked out. A tab that can't be built, or
 reused, stops the build with its error; none is ever left out.
 
 Components
@@ -18,6 +20,7 @@ Components
 import argparse
 import html
 import json
+import re
 import shlex
 import shutil
 import subprocess
@@ -33,35 +36,47 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
 
-def run(*command: str, cwd: Path = REPO) -> None:
-    """Run `command`, raising RuntimeError with its output when it fails."""
-    done = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+def run(*command: str) -> None:
+    """Run `command` from the emc2p checkout, raising RuntimeError with its output when it fails."""
+    done = subprocess.run(command, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
     if done.returncode:
         raise RuntimeError(f"{shlex.join(command)}\n{done.stdout.strip()}")
 
 
-def build_tab(tab: dict, out: Path) -> None:
-    """Write `tab`'s file to `out` with its command, beside a temporary checkout of its ``at`` branch if it names one.
+def name_diffs(config: dict, branch: str | None = None) -> dict:
+    """`config` with each ``diff`` tab named after its branch and given the command that builds it.
 
-    The last build's file stays until the command has written a new one.
+    ``diff: .`` is the branch checked out here (`branch`, when given): what
+    it and the uncommitted work changed since origin/main. Any other is a
+    branch on origin, and is left out when it is the one checked out, so
+    no branch has two tabs. Raises RuntimeError when no branch is checked
+    out and none is given.
 
     Components
     ----------
-    - how: How does one view get data that sits on another branch?
+    - how: How does one kind of tab show what any branch changed?
     """
+    tabs, script = [], "bash ../story-simulator/scripts/build_how_graph.sh"
+    if any(t.get("diff") == "." for t in config["tabs"]) and not branch:
+        branch = subprocess.run(["git", "-C", str(REPO), "branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
+        if not branch:
+            raise RuntimeError(f"no branch is checked out in {REPO}: name the working branch with --branch")
+    for tab in config["tabs"]:
+        if tab.get("diff") == ".":
+            tab = {**tab, "name": branch, "build": f"{script} --changes {{out}}"}
+        elif "diff" in tab:
+            if tab["diff"] == branch:
+                continue
+            tab = {**tab, "name": tab["diff"], "build": f"{script} --branch {shlex.quote(tab['diff'])} {{out}}"}
+        tabs.append(tab)
+    return {**config, "tabs": tabs}
+
+
+def build_tab(tab: dict, out: Path) -> None:
+    """Write `tab`'s file to `out` with its command. The last build's file stays until the command has written a new one."""
     with tempfile.TemporaryDirectory() as tmp:
-        cwd, new = REPO, Path(tmp) / out.name
-        if "at" in tab:
-            repo, branch = tab["at"].split()
-            repo = (REPO / repo).resolve()
-            cwd, checkout = Path(tmp), Path(tmp) / repo.name
-            run("git", "-C", str(repo), "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
-            run("git", "-C", str(repo), "worktree", "add", "-q", "--detach", str(checkout), f"origin/{branch}")
-        try:
-            run(*(part.format(out=new, emc2p=REPO) for part in shlex.split(tab["build"])), cwd=cwd)
-        finally:
-            if "at" in tab:
-                run("git", "-C", str(repo), "worktree", "remove", "--force", str(checkout))
+        new = Path(tmp) / out.name
+        run(*(part.format(out=new) for part in shlex.split(tab["build"])))
         if not new.exists():
             raise RuntimeError(f"nothing written by {tab['build']}")
         shutil.move(new, out)
@@ -87,7 +102,7 @@ def build_commons(config: dict, out_dir: Path, reuse=()) -> str:
     tabs, trees, failed = config["tabs"], {}, []
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    files = {t["name"]: out_dir / (t.get("page") or t["name"].lower().replace(" ", "_") + ".json") for t in tabs}
+    files = {t["name"]: out_dir / (t.get("page") or re.sub(r"\W+", "_", t["name"].lower()) + ".json") for t in tabs}
     with ThreadPoolExecutor() as pool:
         jobs = {t["name"]: pool.submit(build_tab, t, files[t["name"]]) for t in tabs if t["name"] not in reuse}
     for tab in tabs:
@@ -105,7 +120,8 @@ def build_commons(config: dict, out_dir: Path, reuse=()) -> str:
         raise RuntimeError("\n\n".join(failed))
     try:
         page = render_trees_html(list(trees.items()), config["title"], [(t["name"], t["page"]) for t in tabs if "page" in t],
-                                 [(b["tab"], b["node"]) for b in config.get("bookmarks", [])])
+                                 [(b["tab"], b["node"]) for b in config.get("bookmarks", [])],
+                                 {t["name"]: t["key"] for t in tabs if "key" in t})
     except ValueError as e:
         raise RuntimeError(str(e)) from None
     return page.replace("</title>", f'</title>\n<meta name="claude:search" content="{html.escape(config["search"])}">', 1)
@@ -117,12 +133,18 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, default=HERE / "commons.yaml")
     parser.add_argument("--only", action="append", default=[], metavar="TAB")
     parser.add_argument("--reuse", action="append", default=[], metavar="TAB")
+    parser.add_argument("--branch", help="the working branch's name, when the checkout is detached")
     args = parser.parse_args()
-    config = yaml.safe_load(args.config.read_text())
+    try:
+        config = name_diffs(yaml.safe_load(args.config.read_text()), args.branch)
+    except RuntimeError as e:
+        raise SystemExit(str(e)) from None
+    diffs = [t["name"] for t in config["tabs"] if "diff" in t]
+    args.only, args.reuse = ([n for a in given for n in (diffs if a == "diffs" else [a])] for given in (args.only, args.reuse))
     names = [t["name"] for t in config["tabs"]]
     unknown = [n for n in args.only + args.reuse if n not in names]
     if unknown:
-        parser.error(f"no tab named {', '.join(unknown)}; the tabs are {', '.join(names)}")
+        parser.error(f"no tab named {', '.join(unknown)}; the tabs are {', '.join(names)}, and diffs for every branch diff")
     reuse = set(args.reuse) | ({n for n in names if n not in args.only} if args.only else set())
     try:
         page = build_commons(config, args.out_dir, reuse)

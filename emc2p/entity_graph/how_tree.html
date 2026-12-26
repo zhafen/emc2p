@@ -242,7 +242,7 @@ button.bmgo:hover { background: var(--accent-soft); }
 /* View switch: one segmented control when the page holds several trees. */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .tabs[hidden] { display: none; }
-.tab { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
+.tab { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; border: 0; border-radius: 7px; background: none; padding: 7px 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--muted); }
 .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
 .tablink { text-align: center; text-decoration: none; }
 
@@ -383,6 +383,8 @@ const VIEWS = DATA.views || [{ label: null, tree: DATA }];
 const PAGES = DATA.pages || [];  // sibling pages (e.g. the infrastructure tower) shown as tabs that open them
 const SELECTED = VIEWS.map(w => new Set((w.tree.rules || []).filter(r => r.on).map(r => r.label)));  // per view, its selected filters
 let ON, SHOWN, FOUND, MATCH, BOLD;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes above a match of a bold rule
+// What a view's saved marks are kept under: its key, for a tab whose name changes, else its name.
+const viewName = v => VIEWS[v].key ?? VIEWS[v].label ?? '';
 let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, ALL, VKEY, VIEWED = {};
 // The registry data viewer's shared logic and markup (data_viewer.js): component boxes, the filter, the
 // path and cards, search, copying a path. This page adds questions' badges, tests, diffs and bookmarks to it.
@@ -549,7 +551,7 @@ function load(v) {
   ({ parent, KIDS, LINKS, pathTo, sizeOf } = ixIn(v)); testedBy = {}; memo = {};
   Object.entries(N).forEach(([id, n]) => (n.tests || []).forEach(t => (testedBy[t] ??= []).push(id)));
   let maxDepth = 0; Object.keys(N).forEach(id => { maxDepth = Math.max(maxDepth, pathTo(id).length - 1); });
-  VKEY = `emc2p.viewed:${document.title}:${VIEWS[v].label ?? ''}:${ROOT}`; loadViewed();
+  VKEY = `emc2p.viewed:${document.title}:${viewName(v)}:${ROOT}`; loadViewed();
   const tot = CHG.map(k => Object.values(N).filter(n => n.change === k).length);
   // (What a filter matches is counted on its chip, which fits a phone.)
   document.getElementById('counts').textContent = `${Object.keys(N).length} nodes · ${maxDepth + 1} levels` +
@@ -617,10 +619,10 @@ const hashFor = id => '#' + (VIEWS.length > 1 ? V + '/' : '') + id;
 // The last place shown (view label + node id), kept per page title so a reload or a
 // republished page (which may add tabs or nodes) reopens where the reader left off.
 const PLACE = `emc2p.place:${document.title}`;
-const savePlace = () => { try { localStorage.setItem(PLACE, JSON.stringify({ view: VIEWS[V].label ?? '', id: path[path.length - 1] })); } catch (e) { /* no storage */ } };
+const savePlace = () => { try { localStorage.setItem(PLACE, JSON.stringify({ view: viewName(V), id: path[path.length - 1] })); } catch (e) { /* no storage */ } };
 const restorePlace = () => {
   let p = null; try { p = JSON.parse(localStorage.getItem(PLACE) || 'null'); } catch (e) { return null; }
-  const v = p && VIEWS.findIndex(w => (w.label ?? '') === p.view);
+  const v = p && VIEWS.findIndex((w, i) => viewName(i) === p.view);
   if (!p || v < 0 || !VIEWS[v].tree.nodes[p.id]) return null;
   if (v !== V) load(v);
   return pathTo(p.id);
@@ -631,7 +633,6 @@ const BKEY = `emc2p.bookmarks:${document.title}`, SYNTH = ['__tree_root__', '__h
 const bmBox = document.getElementById('bmbox'), bmBtn = document.getElementById('bmbtn'), bmPanel = document.getElementById('bmpanel');
 const BMI = '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
 let MARKS = [], MARKED = new Set(), LISTED = [], unsaved = [], bmFail = false;
-const viewName = v => VIEWS[v].label ?? '';
 const markKey = m => JSON.stringify([m.view, m.id]);
 const viewOf = m => VIEWS.findIndex((w, v) => viewName(v) === m.view);
 const nodeOf = m => { const v = viewOf(m); return v >= 0 && !SYNTH.includes(m.id) && Object.hasOwn(VIEWS[v].tree.nodes, m.id) ? VIEWS[v].tree.nodes[m.id] : null; };
@@ -714,7 +715,7 @@ function renderMarks() {
       `<button type="button" class="bmrm" data-bm="${i}" aria-label="Remove bookmark: ${esc(name)}" title="Remove bookmark">×</button></li>`;
   };
   bmPanel.innerHTML = (bmFail ? '<p class="bmnote bmwarn" role="status">This browser isn’t keeping bookmarks: they will be gone after a reload.</p>' : '') +
-    (LISTED.length ? views.map(w => (VIEWS.length > 1 || views.length > 1 ? `<p class="bmgroup">${esc(w || 'Tree')}</p>` : '') +
+    (LISTED.length ? views.map(w => (VIEWS.length > 1 || views.length > 1 ? `<p class="bmgroup">${esc((VIEWS[viewOf({ view: w })]?.label ?? w) || 'Tree')}</p>` : '') +
       `<ul>${LISTED.map((m, i) => m.view === w ? entry(m, i) : '').join('')}</ul>`).join('')
       : '<p class="bmnote">No bookmarks yet. Use the bookmark icon on any node to keep it here.</p>');
   if (!f) return;

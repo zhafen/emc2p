@@ -1,9 +1,10 @@
 # The Commons page: its title, its search text, and its tabs in order. Built by build_commons.py.
 #
 # A tab has a `name` and the command that builds it, run from the emc2p checkout with the three
-# repositories side by side; {out} is the file to write. For a source that isn't on the working branch, `at`
-# ("REPO_DIR REMOTE_BRANCH") runs the command beside a temporary checkout of that branch instead, named like
-# the repository, and {emc2p} is the emc2p checkout. A tab with a `page` opens that
+# repositories side by side; {out} is the file to write. A tab with `diff: BRANCH` instead shows what that
+# branch changed in the how graph and is named after the branch; `diff: .` is the branch checked out, with its
+# uncommitted work, since origin/main, and any other is a branch on origin, since it left the working branch
+# (or main, when that is later). A `key` is what readers' saved marks are kept under when the name changes. A tab with a `page` opens that
 # page, published beside index.html; any other is a tree. `rules` says what the tab emphasises and which
 # filters it has; left out, it is what the builder set, else DEFAULT_RULES (emc2p/entity_graph/component_styles.py,
 # which describes rules): the change filters, and open questions as a quiet filter.
@@ -15,8 +16,8 @@
 title: Commons
 search: >-
   A drill-down tree of conversation topics and open questions, with other views on tabs: the how graph of
-  three code repositories, what changed in it, a world registry, lessons from Agents of Glass and an
-  infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
+  three code repositories, what each branch changed in it (lessons from Agents of Glass among them), a world
+  registry and an infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
 bookmarks:
   - {tab: How graph, node: _run_event_loop}  # the event loop, with its diagram
 tabs:
@@ -27,13 +28,12 @@ tabs:
       - {type: topic_state, when: {value: complete, _past: null}, label: Ready to close, filter: only, tone: good}
   - name: How graph
     build: bash ../story-simulator/scripts/build_how_graph.sh {out}
-  - name: Changes
-    build: bash ../story-simulator/scripts/build_how_graph.sh --changes {out}
+  - diff: .
+    key: Changes
   - name: World registry  # the active story-simulator save
     build: uv run python apps/entity_graph/build_registry_tree.py {out} ../story-simulator/data/illacc
-  - name: Agents of Glass
-    at: ../story-simulator claude/agents-of-glass-how-tree
-    build: uv run --project {emc2p} python {emc2p}/apps/entity_graph/build_how_tree.py {out} story_sim_aog_lessons story-simulator/docs/how_graph/agents_of_glass.yaml
+  - diff: claude/agents-of-glass-how-tree  # story-simulator: lessons from Agents of Glass
+    key: Agents of Glass
   - name: Infrastructure tower
     page: tower.html
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
