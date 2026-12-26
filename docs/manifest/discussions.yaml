@@ -6082,6 +6082,14 @@ first_adventure:
               (under story_sim_narrative) > story_sim_power_progression > story_sim_equipment_upgrades, and
               story_sim_minor_foes (under story_sim_agent_play). Bout 2 stays paused at
               player_check_in_65, Anhes's cord mid-swing.
+    - topic:
+          prompt: >
+              "Also, how is the world built? How are NPCs motivated? How are NPCs simulated en masse?"
+          prompt_time: '2026-12-26T20:10:00Z'
+          response: >
+              Added to the how graph as open questions: story_sim_setting_creation (under
+              story_sim_function), and story_sim_character_drives and story_sim_crowds under a new grouping
+              node, story_sim_npcs ("How do non-player characters work?"), which now also holds small enemies.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
