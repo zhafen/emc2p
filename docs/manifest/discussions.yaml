@@ -2134,7 +2134,11 @@ sparring_bout:
     - question:
           value: Should the bout's opening setup be 6 m apart at (0, 37) and (0, 43), stores full, turns every 0.2 s from t = 0, with Owzek witnessing from the bench?
           suggestion: Yes.
-          status: open
+          answer: >
+              "I approve the bout setup with the exception of the turn part. We previously hadn't turned on the event
+              simulation, so we had turns every 0.2 s. Now we're doing event simulation, so we use that instead, with the
+              polling time setting how quickly somebody can notice that something may affect them."
+          status: answered
     - topic:
           prompt: (Anhes manifested his cord.)
           prompt_time: '2026-12-26T03:15:00Z'
