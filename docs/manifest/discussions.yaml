@@ -5177,7 +5177,7 @@ how_graph:
               Moved the 15 open question rows onto how-graph nodes (each badged by
               open_questions there); question -> entity key (repo):
               halt rule and raised guard -> story_sim_combat_rules_drafts (story-simulator);
-              line stopping as an event -> story_sim_core_event_handling (story-simulator);
+              line stopping as an event -> process_event (story-simulator);
               reaction-time spread -> story_sim_combat_rules_drafts (story-simulator);
               where the viewer server lives -> story_sim_world_viewer (story-simulator);
               how to see it without localhost -> story_sim_world_viewer (story-simulator);
@@ -6257,13 +6257,18 @@ first_adventure:
     - topic:
           prompt: Turn the event loop diagram into a how node, a child per diagram node, with its image, bookmarked.
           prompt_time: '2026-12-26T22:53:00Z'
-          response: null
+          response: >
+              Done: _run_event_loop holds the image, with a child per step (pop, valid, process: advance clock,
+              resolve, plan, check-ins), and is bookmarked. The code has one step the drawing lacks: a character's own
+              choice between advancing the clock and resolving.
     - topic:
           prompt: >
               Changes and Agents of Glass should be the same kind of tab, the diff view of a branch, named after the
               branch.
           prompt_time: '2026-12-26T23:00:00Z'
-          response: null
+          response: >
+              Done: `diff: <branch>` in commons.yaml, each tab named after its branch and compared with where the branch
+              split off, so the agents-of-glass one shows its own 23 nodes only.
     - topic:
           prompt: >
               Add a World Viewer tab that is a simple debug log of the simulation: state at a time, and time per step,
