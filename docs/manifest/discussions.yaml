@@ -6227,8 +6227,8 @@ first_adventure:
           prompt_time: '2026-12-26T22:37:00Z'
           response: >
               Yes, approved. One keyed_subagent responder; when a request names a character it gets no tools, the
-              character model and its prompt unframed. Characters' calls then share the 5-minute time budget. Being
-              implemented on the story-simulator branch.
+              character model and its prompt unframed. Characters' calls share the 5-minute time budget. Done and in
+              use; all tests pass.
     - topic:
           prompt: >
               World Viewer: show one ring, the attack distance of the weapon in hand (or unarmed), from a new
@@ -6247,6 +6247,35 @@ first_adventure:
           prompt: World Viewer, show a component type's definition when that component is selected.
           prompt_time: '2026-12-26T22:44:00Z'
           response: The Data tab shows each selected type's description and fields under the chips.
+    - topic:
+          prompt: How were the shield's cost and block success worked out, and with what probabilities?
+          prompt_time: '2026-12-26T22:50:00Z'
+          response: >
+              No probabilities: a block works if the shield covers the spot before the strike lands. T = D * sqrt(2m/E),
+              so E = 2*m*D^2/T^2: 7.05 kg moving (arm 3.75 + shield 3.3), 0.3 m, 0.369 s gives 9.3 J. Now an open question in the how
+              graph (story_sim_block_success), with the current way as an unselected solution.
+    - topic:
+          prompt: Turn the event loop diagram into a how node, a child per diagram node, with its image, bookmarked.
+          prompt_time: '2026-12-26T22:53:00Z'
+          response: null
+    - topic:
+          prompt: >
+              Changes and Agents of Glass should be the same kind of tab, the diff view of a branch, named after the
+              branch.
+          prompt_time: '2026-12-26T23:00:00Z'
+          response: null
+    - topic:
+          prompt: >
+              Add a World Viewer tab that is a simple debug log of the simulation: state at a time, and time per step,
+              agent answer and function call.
+          prompt_time: '2026-12-26T23:03:00Z'
+          response: null
+    - topic:
+          prompt: '"I stay in place and charge to max, blocking with 50 J anything I see incoming."'
+          prompt_time: '2026-12-26T22:50:00Z'
+          response: >
+              Stopped at 326.246, store full at 326.782. Anhes hopped back and at 326.618 swung 559 J at the cane
+              wrist, landing at 327.031; the shield already covers it. Paused at player_check_in_71.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
