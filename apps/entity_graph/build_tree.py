@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from build_how_tree import expand  # noqa: E402
 
 from emc2p.entity_graph import registry_to_tree, render_tree_html  # noqa: E402
-from emc2p.entity_graph.source_links import add_source_urls  # noqa: E402
+from emc2p.entity_graph.source_links import add_images, add_source_urls  # noqa: E402
 from emc2p.registrar import Registrar  # noqa: E402
 
 if __name__ == "__main__":
@@ -38,8 +38,8 @@ if __name__ == "__main__":
             args.pop(i)
     out, root, manifests = args[0], args[1], expand(args[2:])
     registry = Registrar.from_manifest(manifests).registry
-    tree = add_source_urls(registry, registry_to_tree(registry, relation=opts["--relation"],
-                                                      root=None if root == "-" else root.split(","),
-                                                      subtitle=opts["--subtitle"], child_noun=opts["--noun"]))
+    tree = registry_to_tree(registry, relation=opts["--relation"], root=None if root == "-" else root.split(","),
+                            subtitle=opts["--subtitle"], child_noun=opts["--noun"])
+    tree = add_images(registry, add_source_urls(registry, tree))
     Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json") else render_tree_html(tree, opts["--title"]))
     print(f"wrote {out} ({len(tree['nodes'])} nodes)")

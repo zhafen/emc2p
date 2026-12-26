@@ -61,6 +61,7 @@ _SETTINGS = {"tone", "label", "badge", "hint", "labels", "order", "open", "ancho
 DEFAULT_STYLES = [
     {"type": "how", "order": -50},
     {"type": "description", "order": -40},
+    {"type": "image", "order": -35, "open": True},
     {"type": "question", "order": -20, "anchor": "q", "labels": {"suggestion": "suggested"},
      "rich": ["value", "suggestion", "answer"]},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open question", "hint": "Comment on this block to answer it.", "order": -30},

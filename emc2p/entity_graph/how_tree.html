@@ -289,6 +289,13 @@ button.bmgo:hover { background: var(--accent-soft); }
 .mathd { display: block; max-width: 100%; margin: 6px 0; padding: 4px 2px; overflow-x: auto; overflow-y: hidden; overflow-wrap: normal; text-align: center; }
 .mathd math { font-size: 1.15em; }
 .mathi, .mathd math { overflow-wrap: normal; }
+/* A picture (an image component): on white, as its file may be drawn for a light page; a click opens it larger. */
+.pic { display: block; max-width: 100%; margin: 2px 0; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: zoom-in; }
+.pic img { display: block; max-width: 100%; height: auto; }
+#picbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; overflow: auto; overscroll-behavior: contain; cursor: zoom-out; }
+#picbox img { display: block; margin: 0 auto; }
+#picbox button { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); min-width: 44px; min-height: 44px;
+  border: 1px solid #5b6876; border-radius: 8px; background: #fff; color: #18212b; font-size: 20px; cursor: pointer; }
 .cbox .copy { float: right; width: 32px; height: 32px; margin: -7px -7px -7px 6px; }
 .cbox .copy .bmi { width: 15px; height: 15px; }
 @media (pointer: coarse), (max-width: 480px) { .cbox { margin-top: 6px; } .cbox .copy { width: 44px; height: 40px; margin: -11px -10px -11px 4px; } }
@@ -363,6 +370,7 @@ button.bmgo:hover { background: var(--accent-soft); }
   <div class="label" id="kidsLabel"></div>
   <div id="kids"></div>
   <div id="links"></div>
+  <dialog id="picbox" aria-label="Enlarged picture"><button type="button" aria-label="Close">×</button><img alt=""></dialog>
   <div id="said" class="vh" role="status" aria-live="polite"></div>
 </main>
 
@@ -682,6 +690,15 @@ const copyBtn = id => DataViewer.copyBtn(N[id].path, label(N[id]));
 const acts = (id, view = '') => { const h = copyBtn(id) + markBtn(id) + view; return h && `<span class="acts">${h}</span>`; };
 const actCls = id => (SYNTH.includes(id) ? '' : ' hasmark') + (N[id].path ? ' hascopy' : '');
 document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) DataViewer.copyPath(b, document.getElementById('said')); });
+// A picture opens larger over the whole window, scrolling when it doesn't fit; a click anywhere, or Escape, closes it.
+const picBox = document.getElementById('picbox');
+document.addEventListener('click', e => {
+  const from = e.target.closest('[data-pic]')?.querySelector('img'); if (!from) return;
+  const to = picBox.querySelector('img'), w = from.naturalWidth;
+  to.src = from.src; to.alt = from.alt; to.style.width = `${Math.max(w, Math.min(2 * w, 2 * innerWidth))}px`;
+  picBox.showModal(); picBox.scrollTo(0, 0);
+});
+picBox.addEventListener('click', () => picBox.close());
 // The panel, grouped by view (in tab order, then views this page no longer has).
 function renderMarks() {
   if (bmPanel.hidden) return;
@@ -842,6 +859,16 @@ document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) {
 
 load(0);
 syncMarks(null, true);
+// The page's own bookmarks (DATA.bookmarks): each is added once per viewer, so one they remove stays removed.
+// They are remembered by view and name, since a node that moves gets a new id.
+const GKEY = `emc2p.bookmarks.given:${document.title}`;
+let given = []; try { given = [].concat(JSON.parse(localStorage.getItem(GKEY)) ?? []); } catch (e) { /* none yet */ }
+for (const m of DATA.bookmarks || []) {
+  const k = JSON.stringify([m.view, m.name]);
+  if (given.includes(k)) continue;
+  syncMarks({ m, on: true });
+  if (!bmFail) { given.push(k); try { localStorage.setItem(GKEY, JSON.stringify(given)); } catch (e) { /* given again next time */ } }
+}
 path = location.hash.length > 1 ? pathFromHash() : (restorePlace() || [ROOT]);
 savePlace();
 history.replaceState({ v: V, path }, '', hashFor(path[path.length - 1]));

@@ -1133,18 +1133,27 @@ def diff_trees(old: dict, new: dict) -> dict:
     return dict(new, root=root, nodes=nodes, diff=True)
 
 
-def render_trees_html(views, title: str = "Trees", pages=()) -> str:
+def render_trees_html(views, title: str = "Trees", pages=(), bookmarks=()) -> str:
     """Embed several trees in one drill-down page with a view switch; `views` is ``[(label, tree), ...]``.
 
     `pages` (``[(label, href), ...]``) adds tabs that open sibling pages, such as
-    the infrastructure tower published next to this one.
+    the infrastructure tower published next to this one. `bookmarks`
+    (``[(label, node name), ...]``) are added to each viewer's own
+    bookmarks once; one they remove stays removed. Raises ValueError for
+    one that doesn't name exactly one node of its view.
 
     Components
     ----------
     - how: How can several hierarchies share one page, a switch away?
     - how_parent: emc2p_multi_view_pages
     """
-    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views],
+    marks = []
+    for label, name in bookmarks:
+        ids = [i for i, n in dict(views).get(label, {"nodes": {}})["nodes"].items() if n["name"] == name]
+        if len(ids) != 1:
+            raise ValueError(f"the bookmark {name!r} names {len(ids)} nodes on the tab {label!r}, not one")
+        marks.append({"view": label, "id": ids[0], "name": name})
+    return render_tree_html({"views": [{"label": label, "tree": tree} for label, tree in views], "bookmarks": marks,
                              "pages": [{"label": label, "href": href} for label, href in pages]}, title)
 
 

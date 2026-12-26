@@ -14,6 +14,7 @@ Components
 from __future__ import annotations
 
 import ast
+import base64
 import importlib.util
 import os
 import re
@@ -24,6 +25,7 @@ from pathlib import Path
 from . import _clean, _py_module, _repo_root
 
 _PACKAGE_PREFIX = re.compile(r"^(\w[\w.-]*):(?!:)(.+)$")  # "emc2p:emc2p/x.py::Name"
+IMAGE_TYPES = {".svg": "svg+xml", ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".gif": "gif", ".webp": "webp"}
 _PARSED: dict = {}  # (path, mtime) -> (lines, ast or None)
 
 
@@ -232,4 +234,28 @@ def add_source_urls(registry, tree: dict, repos: dict | None = None) -> dict:
         url = source_url(path, line, repos) if path else None
         if url:
             n["source_url"] = url
+    return tree
+
+
+def add_images(registry, tree: dict) -> dict:
+    """Give each ``image`` row of `tree` (built from `registry`) its file's content, as a data URI under ``_src``.
+
+    The viewer shows it in an ``<img>``, where an SVG can't run scripts or
+    fetch anything. A row gets none, and shows as plain fields, when its
+    file is missing, isn't one of `IMAGE_TYPES`, or lies outside the
+    repository defining the entity. Returns `tree`.
+
+    Components
+    ----------
+    - how: How does a page hosted alone still show pictures kept as files?
+    - how_parent: render_tree_html
+    """
+    files = {r.value: _clean(r.filepath) for r in registry.get("entity_id").to_pandas().itertuples()}
+    for i, n in tree["nodes"].items():
+        for row in (n.get("components") or {}).get("image", []):
+            root = files.get(i) and _repo_root(os.path.abspath(files[i]))
+            path = root and (Path(root) / str(row.get("value"))).resolve()
+            if path and path.is_relative_to(Path(root).resolve()) and path.is_file() and path.suffix.lower() in IMAGE_TYPES:
+                data = base64.b64encode(path.read_bytes()).decode()
+                row["_src"] = f"data:image/{IMAGE_TYPES[path.suffix.lower()]};base64,{data}"
     return tree

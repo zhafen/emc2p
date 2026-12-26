@@ -9,11 +9,16 @@
 # which describes rules): the change filters, and open questions as a quiet filter.
 #
 # Names, and the order of the trees, are part of saved links, bookmarks and viewed marks: add new trees last.
+#
+# `bookmarks` (optional) lists nodes, each by its `tab` and `node` name, that the page adds to each viewer's
+# own bookmarks once: one they remove stays removed.
 title: Commons
 search: >-
   A drill-down tree of conversation topics and open questions, with other views on tabs: the how graph of
   three code repositories, what changed in it, a world registry, lessons from Agents of Glass and an
   infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
+bookmarks:
+  - {tab: How graph, node: _run_event_loop}  # the event loop, with its diagram
 tabs:
   - name: Conversation topics
     build: uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic {out} - docs/manifest/discussions.yaml

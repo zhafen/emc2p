@@ -10,7 +10,7 @@
 // here: step, depth, body, name, q, meta, loc, desc, more, clamp, kwrap,
 // kid, count, fnote, filterbar, flabel, chip, fclear, fstat, label, empty,
 // searchbox, search, results, res, crumb, hist, stat, copy, copied, byhand;
-// and for components csec (also comp: one section per type), cbox (also
+// pic; and for components csec (also comp: one section per type), cbox (also
 // crow: one box per component), clabel, hint, main, f, long, fk, fv, none.
 //
 // An entity is a container of uniform component boxes: every component has
@@ -197,11 +197,14 @@ const DataViewer = (() => {
 
   // One component box: its label, its main text (`value`, else its first text field), its other fields, a copy button.
   // `node` is {id, path, name} of its entity; `style` the row's resolved style (none: a plain box).
+  // A row with `_src` (an image's data URI, source_links.add_images) shows that picture, always through <img>, in a
+  // button (data-pic) that a page may use to enlarge it, with its caption instead of its path and alt text.
   const boxHtml = (node, type, row, i, style, expanded) => {
+    const src = /^data:image\//.test(row._src || '') ? row._src : null, alt = row.alt || row.caption || row.value;
     const key = `${style.anchor || type}-${node.id}-${i}`, said = style.said || [], names = style.labels || {};
-    const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k));
+    const fields = fieldsOf(row).filter(([k, v]) => val(v).trim() && !said.includes(k) && !(src && (k === 'value' || k === 'alt')));
     const main = fields.find(([k]) => k === 'value') || fields.find(([, v]) => typeof v === 'string');
-    const name = k => names[k] ?? (k === 'value' ? '' : k);
+    const name = k => names[k] ?? (k === 'value' || (src && k === 'caption') ? '' : k);
     const rich = k => (style.rich || []).includes(k) && typeof row[k] === 'string';  // Markdown and math (richText)
     const field = ([k, v]) => { const long = val(v).length > 70;
       return `<div class="f${long ? ' long' : ''}">${name(k) ? `<span class="fk">${esc(name(k))}</span>` : ''}${long ? longText('fv', `${key}-${k}`, val(v), expanded, rich(k))
@@ -209,8 +212,9 @@ const DataViewer = (() => {
     return `<div class="cbox crow${row._retracted ? ' retracted' : ''}" id="${esc(key)}"${style.tone ? ` data-tone="${style.tone}"` : ''}>${copyBtn(node.path, node.name, row._index, type)}` +
       (row._retracted ? '<div class="clabel"><b>retracted</b></div>' : '') +
       (style.label || style.hint ? `<div class="clabel">${style.label ? `<b>${esc(style.label)}</b>` : ''}${style.hint ? `<span class="hint">${esc(style.hint)}</span>` : ''}</div>` : '') +
+      (src ? `<button type="button" class="pic" data-pic aria-label="Enlarge picture: ${esc(alt)}" title="Enlarge"><img src="${esc(src)}" alt="${esc(alt)}"></button>` : '') +
       (main ? name(main[0]) ? field(main) : longText('main', `${key}-main`, val(main[1]), expanded, rich(main[0])) : '') +
-      fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label ? '<div class="none">no fields</div>' : '') + '</div>';
+      fields.filter(f => f !== main).map(field).join('') + (!fields.length && !style.label && !src ? '<div class="none">no fields</div>' : '') + '</div>';
   };
   // An entity's components: one section per type, one box per component, both in their styles' order.
   // A section starts open when it holds something in the attention tone, else as its style says, else

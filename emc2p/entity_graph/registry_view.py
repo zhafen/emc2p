@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 from . import registry_to_tree
-from .source_links import add_source_urls
+from .source_links import add_images, add_source_urls
 
 _YAML = ("*.yaml", "*.yml")
 
@@ -75,7 +75,8 @@ def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict
     files = save_sources(save)
     builtins = Path(builtins) if builtins else save.resolve().parent.parent / "manifest" / "builtins.yaml"
     registry = Registrar.from_manifest(([str(builtins)] if builtins.exists() else []) + [str(f) for f in files]).registry
-    tree = add_source_urls(registry, registry_to_tree(registry, root=top_level_keys(files), child_noun="node"))
+    tree = registry_to_tree(registry, root=top_level_keys(files), child_noun="node")
+    tree = add_images(registry, add_source_urls(registry, tree))
     nodes, root = tree["nodes"], tree["root"]
     if root != "__tree_root__":  # one top-level entity: still give the save its own root
         nodes["__tree_root__"] = dict(nodes[root], name="", children=[root], components={}, open_questions=0,

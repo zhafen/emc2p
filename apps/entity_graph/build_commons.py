@@ -78,7 +78,7 @@ def read_tree(tab: dict, out: Path) -> dict:
 def build_commons(config: dict, out_dir: Path, reuse=()) -> str:
     """Build every tab of `config` into `out_dir`, except the names in `reuse`, and return the page.
 
-    Raises RuntimeError naming every tab that failed.
+    Raises RuntimeError naming every tab that failed, or a bookmark whose node isn't there.
 
     Components
     ----------
@@ -103,7 +103,11 @@ def build_commons(config: dict, out_dir: Path, reuse=()) -> str:
             failed.append(f"{name}: {type(e).__name__}: {e}")
     if failed:
         raise RuntimeError("\n\n".join(failed))
-    page = render_trees_html(list(trees.items()), config["title"], [(t["name"], t["page"]) for t in tabs if "page" in t])
+    try:
+        page = render_trees_html(list(trees.items()), config["title"], [(t["name"], t["page"]) for t in tabs if "page" in t],
+                                 [(b["tab"], b["node"]) for b in config.get("bookmarks", [])])
+    except ValueError as e:
+        raise RuntimeError(str(e)) from None
     return page.replace("</title>", f'</title>\n<meta name="claude:search" content="{html.escape(config["search"])}">', 1)
 
 
