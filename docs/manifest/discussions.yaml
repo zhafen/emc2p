@@ -4286,6 +4286,10 @@ viewer:
               subagent is adding the bars to the World Viewer's scene: the player's binding and
               offense (store) bottom left, the selected target's bottom right (only the values
               it has; hidden if none). Both follow the timeline.
+    - topic:
+          prompt: '"Make the viewer part of the scene significantly bigger, at least vertically."'
+          prompt_time: '2026-12-26T04:04:00Z'
+          response: The scene panel is now 88% of the window's height (at least 520 px), up from 62% capped at 640 px (story-simulator template.html). World Viewer updated.
 write_log:
     - topic_state:
           value: in progress
