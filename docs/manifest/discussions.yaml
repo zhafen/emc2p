@@ -4405,7 +4405,8 @@ write_log:
     - question:
           value: "Should retracted rows still show, greyed, in world_history/ and the World Viewer?"
           suggestion: "Yes in world_history/ (marked); hidden in the viewer by default."
-          status: open
+          answer: '"No, actually grayed out. Grayed out is better. Gray them out, but make them still visible within the world viewer."'
+          status: answered
     - question:
           value: "Should the registrar's existing whole-table replace be logged as well?"
           suggestion: "Yes."
