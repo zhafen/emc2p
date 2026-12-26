@@ -511,6 +511,66 @@ god_design:
               don't read tags (a goat). Instes: the great tablet chipped her trowel; "built to last" (a smug
               fence); people who call things finished (a beaver). Problem found: the write-log work's
               uncommitted pin bump broke Postgres writes (a null-typed column); sent back to that subagent.
+    - question:
+          value: "Approve Owzek's scenery grudge (in the live save as a quirk row, t=322.4958): the reading ground, which \"borrowed\" 30 m of floor from the Towers path a thousand years ago and never acknowledged the loan; Owzek keeps a ledger page open for it?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Owzek's phrase grudge (in the live save as a quirk row, t=322.4958): \"let's call it even\": the last one to say it was a cloud, which then rained on the wrong side of the mountain and called that even too?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Owzek's personality grudge (in the live save as a quirk row, t=322.4958): breezy round-it-down types who wave off small debts; a pebble owed since the first morning proves a nothing grows interest?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Anhes's scenery grudge (in the live save as a quirk row, t=322.4958): the commons table, whose corners point away from each other like relatives not on speaking terms; its north-east corner snagged his thread on purpose?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Anhes's phrase grudge (in the live save as a quirk row, t=322.4958): \"it is what it is\": a smug pebble said it at the start of everything and refused to elaborate, so he distrusts pebbles as a category?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Anhes's personality grudge (in the live save as a quirk row, t=322.4958): people who settle a tangle by cutting it; one once \"resolved\" his favourite knot with scissors, then went for a walk?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Dolris's scenery grudge (in the live save as a quirk row, t=322.4958): the path to the Towers: 501 steps going north, 500 coming back, and it has never refunded the extra step?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Dolris's phrase grudge (in the live save as a quirk row, t=322.4958): \"priceless\": a seagull called a stale crust priceless, then refused to sell it?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Dolris's personality grudge (in the live save as a quirk row, t=322.4958): grab-it-and-go types who take a thing without reading its tag; a goat once ate one of her tags unread?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Instes's scenery grudge (in the live save as a quirk row, t=322.4958): the great tablet, for being completely inedible: she tried a corner, it chipped her trowel, and it never apologised?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Instes's phrase grudge (in the live save as a quirk row, t=322.4958): \"built to last\": the last thing built to last was a fence so smug about it that she still takes it personally?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
+    - question:
+          value: "Approve Instes's personality grudge (in the live save as a quirk row, t=322.4958): tidy completionists who declare a thing done; a beaver did it to a dam she was still improving?"
+          suggestion: Approve, or say what to change; a rejected one gets a retraction once the write log reaches the save.
+          answer: null
+          status: open
 naming:
     - topic_state:
           value: complete
@@ -5948,3 +6008,54 @@ name_candidate_typrcept:
     - name_source:
           word: intercept
           language: English
+handoffs:
+    - description: Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".
+    - topic:
+          prompt: 'Handoff: relere'
+          prompt_time: '2026-12-26T13:30:00Z'
+          response: |
+              Continue the Relere playthrough in story-simulator's Illacc world, as orchestrator (the world soul in-world).
+
+              WHERE THE SCENE IS
+              - Save: story-simulator data/illacc (open it with start_world save_dir=data/illacc, no scenario_dir). Postgres schema
+                save_02a0070ea446dee926cef81e on localhost:5432 (run `service postgresql start` if it is down; if the container is fresh and
+                the schema is gone, start_world reloads from data/illacc/world_history/).
+              - World time 322.4958, paused before player_check_in_61. Sparring bout 2, the player against Anhes, set up but NOT started:
+                player at (0, 37) facing north, steel cane (0.33 m, 3 cm, 1.83 kg, right hand) and steel shield (0.6 m, 3.3 kg, left arm);
+                Anhes at (0, 43) facing south, his own manifested rawhide cord (2.74 m, 0.274 kg, knot end in right fist). Owzek witnesses at
+                the bench (0.5, 31.1); Dolris (-2.5, 32) and Instes (-3.5, 32) watch. Stores full (300 J). Anhes: "I hold until the player moves."
+              - Next: ask the player for their first action. Combat: propose each step and get the user's approval before applying it.
+              - After the bout: the player asked Dolris and Instes for one more volunteer, who gains the power to make many weak
+                creatures or people for a multi-enemy combat demo. Neither has volunteered yet.
+
+              RULES IN FORCE (docs/combat/rules.md, applied by hand, never as functions)
+              - Event simulation, not turns: actions are events with start and duration; the 0.2 s poll is reaction time (new input
+                reaches a combatant at its next poll at the earliest).
+              - Strike: constant force from rest; D = reach = arm 0.75 m + weapon past the grip; moving mass = arm 3.75 kg + weapon;
+                v = sqrt(2E/m), T = 2D/v; swings and thrusts take the same time. Cane: D 1.035 m, T 0.1996 s at 300 J. Cord full swing ~0.56 s.
+              - Spring-model collisions (body e 0.3, k 5e4; steel 0.85, 5e6); weapon shape and sharpness don't matter.
+              - Energy blast magic: notes only (docs/combat/design_notes.md section 6), not implemented.
+
+              GODS
+              - Owzek (they/them), Anhes (he), Dolris (she), Instes (she): "the Pantheon". DeepSeek via litellm, one tool-less call per
+                check-in: pass model_characters=["owzek","anhes","dolris","instes"] to advance_simulation/advance_until.
+              - A god's model is called only on new input: speech heard (not chatter in an exchange it already answered), collision,
+                sight change, arrival, or a requested continue. Cap: 8 god-to-god wakes per advance.
+              - Speech types: chat (strict 20 m), whisper (to named hearers within 20 m), shout (100 m).
+              - Each god has three grudges (quirk component). These are pending the user's approval (open questions under god_design).
+              - Never give anyone a mouth; nothing about how characters are drawn; gods' secret numbers stay out of the registry until
+                spoken; hold gods' simultaneous choices until the player's choice for the same instant arrives; narration starts `> narrator:`.
+
+              IN-FLIGHT WORK
+              - Write log, retraction and rewind: emc2p 048c74c and a6e0693 (registry/registrar/mcp_server retract and rewind). NOT yet done:
+                bump story-simulator's emc2p pin (currently 0868d23) after a real Postgres write works, and grey out retracted rows in the
+                World Viewer (scripts/build_world_viewer.py, apps/world_viewer/template.html). That subagent stopped at a usage limit.
+              - A new-input subagent's test run used `-m ""` and may have run live tests; one live parking trial failed. Not yet investigated.
+
+              STANDING RULES
+              - Never merge a PR without the user's explicit go-ahead; no PRs unless asked. Commit and push each change; branch
+                claude/friendly-babbage-ntkgya in all three repos. Rows are never deleted (retract instead). Minimal components; define a
+                schema in manifest/builtins.yaml before use. Say artifacts were "updated", never "published". The user's email is private.
+                The user works by voice: keep replies short; VoiceCallRecord is background only.
+              - Artifacts: Commons (slug e2cd4875-2ef5-4787-ac40-7b9fb0b7c979) and World Viewer (slug dc28fb29-a8d1-443e-ae26-4faace64d574;
+                build with scripts/build_world_viewer.py data/illacc OUT).

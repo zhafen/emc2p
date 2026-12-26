@@ -134,3 +134,11 @@ Then:
 Summarise feature changes by their place in the how graph, using the Changes
 view: which how questions gained, lost or changed answers, rather than which
 files changed.
+
+## 6. Continuing from a handoff
+
+When the arguments are `continue <name>` (e.g. `/orchestrate continue relere`),
+read `emc2p/docs/manifest/discussions.yaml`'s `handoffs` subject. Take the latest
+topic row whose prompt starts `Handoff: <name>`, follow its response as the
+session's starting state, then tell the user in two or three lines where things
+stand and what is next. To write a handoff, append such a row there.
