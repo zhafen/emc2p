@@ -3671,6 +3671,21 @@ event_simulation:
               A subagent is fixing the plan step's missing export (every registry write path will
               export like update_registry does, test first), and declaring spatial_configuration if
               it's legitimate and cheap. Rows are still never deleted.
+    - topic:
+          prompt: >
+              "That should definitely not be happening. I thought we had a skip-ahead thing." Then:
+              "Only call a god's model when something new reaches them, and give them the opportunity
+              to decide. If they decide to walk to the grounds, keep that going, and only call their
+              model later on."
+          prompt_time: '2026-12-26T02:00:00Z'
+          response: >
+              The walk was slow because every character still polled every ~0.2 s, the combat
+              reaction time, with a DeepSeek call per god poll. The recorder now treats walks as one
+              action that ends in a check-in at arrival, and skips ahead. A subagent is changing the
+              loop so that a god's model is called only when something new reaches them (speech,
+              contact, someone entering or leaving sight, their action finishing, or a wake-up they
+              asked for); long actions schedule one check-in at their end; and `continue: <who> in N s`
+              lets a god wake without new input. State lives in the registry.
 viewer:
     - topic_state:
           value: in progress
