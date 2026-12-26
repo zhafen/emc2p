@@ -6142,8 +6142,8 @@ first_adventure:
           suggestion: >
               Yes: mass times a toughness set by the material, in the same place as the material's restitution
               and stiffness, so any new weapon gets one from its data.
-          answer: null
-          status: open
+          answer: "No: items are infinitely durable (story_sim_item_wear in the how graph)."
+          status: answered
     - topic:
           prompt: How are NPCs motivated, and what tasks and infrastructure does that call for?
           prompt_time: '2026-12-26T22:10:00Z'
@@ -6159,7 +6159,34 @@ first_adventure:
               Literature and repository reviews of map generation (including Chris Arsenault's work) and of
               orchestrating swarms of more than 25 agents (including Google's social simulation work).
           prompt_time: '2026-12-26T22:10:00Z'
-          response: null
+          response: >
+              Both written, in story-simulator docs/research (map_generation_review.md, agent_swarms_review.md);
+              papers were seen as search results only. Maps: start with a seeded polygon generator that keeps
+              recorded places fixed and writes its features out as entities; agents then propose structures and
+              code places them. The likely Chris Arsenault work is the GitHub account chris-arsenault's
+              the-canonry-game. Swarms: Google's project is very likely Concordia; first try NPCs whose tasks
+              run in code, calling a model only when a task ends, fails or is interrupted.
+    - question:
+          value: Is github.com/chris-arsenault (The Canonry Game) the Chris Arsenault you meant?
+          suggestion: Very likely, but the match rests on the name and the subject only.
+          answer: null
+          status: open
+    - topic:
+          prompt: >
+              No binding energy for items; add "How is item durability determined?" with binding energy
+              (unselected) and infinitely durable (selected).
+          prompt_time: '2026-12-26T22:20:00Z'
+          response: Added as story_sim_item_wear in the how graph, and to docs/combat/rules.md.
+    - topic:
+          prompt: >
+              "I keep coming into range, and prepare to swing at his side, but if I have a chance to poll again
+              when in range before swinging I'll take it."
+          prompt_time: '2026-12-26T22:20:00Z'
+          response: >
+              Anhes planted his feet at (0, 43.354) and swung again at 325.518, 460 J at the cane wrist, where
+              the shield already was. It landed at 325.974: no damage to the player, slowed from 2.1 to 1.26
+              m/s. The player looks again at 325.981, in cane range.
+
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
