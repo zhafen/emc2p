@@ -4426,7 +4426,8 @@ viewer:
           prompt_time: '2026-12-26T04:04:00Z'
           response: The scene panel is now 88% of the window's height (at least 520 px), up from 62% capped at 640 px (story-simulator template.html). World Viewer updated.
     - topic:
-          prompt: '"It looks like the viewer isn't updating?"'
+          prompt: >
+              "It looks like the viewer isn't updating?"
           prompt_time: '2026-12-26T15:36:00Z'
           response: >
               It had not been rebuilt this session. World Viewer updated to the current moment, and it will
