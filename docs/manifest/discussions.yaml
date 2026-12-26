@@ -6101,6 +6101,12 @@ first_adventure:
               story_sim_setting_creation), story_sim_builder_drives (under story_sim_character_drives),
               story_sim_spellcraft (under story_sim_function), and story_sim_fair_fights (under
               story_sim_physical_mechanics) with story_sim_ranged_limits below it.
+    - topic:
+          prompt: How do we build systems agnostic to the specific data, e.g. characters, enemies, gear?
+          prompt_time: '2026-12-26T21:25:00Z'
+          response: >
+              Added to the how graph as an open question: story_sim_general_rules, under story_sim_quality,
+              since it applies to every system rather than to one.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
