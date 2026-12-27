@@ -6573,6 +6573,16 @@ first_adventure:
           prompt: Does the penalty for freezing others hold for other magic too?
           prompt_time: '2026-12-27T03:34:00Z'
           response: Yes. Any magic applied directly to somebody else's body does five times the work of the energy spent, not ten.
+    - topic:
+          prompt: Can an opponent tell that a teleport is being charged?
+          prompt_time: '2026-12-27T03:40:00Z'
+          response: No, for now, and the same for everyone; it can change later.
+    - topic:
+          prompt: '"I am going to swing at his back with my full 600 joules."'
+          prompt_time: '2026-12-27T03:40:00Z'
+          response: >
+              Having waited until Anhes was ready, the player teleported 6.5 m to 1 m behind him and struck his back
+              before he could react: 503 J of damage, leaving him 997 of 1500 J, and pushing him south at 1.3 m/s.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
