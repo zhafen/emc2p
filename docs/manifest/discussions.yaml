@@ -6698,6 +6698,14 @@ ai_verbosity:
           status: answered
     - topic:
           prompt: >
+              Can the page zoom into a random spot at a few levels, with small lines on the surface showing which way gravity pulls?
+          prompt_time: '2026-12-27T15:27:00Z'
+          response: >
+              Added to "Dark matter surfaces": 8, 3 and 1 Mpc/h across around one random spot. Gravity comes from all the matter in the
+              box (Poisson's equation, checked against a known case to 0.2%). A line is gold where gravity holds one to the ground and
+              pink where it pulls one off.
+    - topic:
+          prompt: >
               Can surfaces of constant density, at the most common density, be the surfaces of the worlds, with open space between
               them, nodes as the worlds and filaments as the connections? First a 2D slice with the lines, then 3D.
           prompt_time: '2026-12-27T15:17:00Z'
@@ -6711,6 +6719,13 @@ ai_verbosity:
           suggestion: >
               About twice the average, near the highest density at which the halos still hang together: nodes come out as worlds,
               filaments as the ways between them, and most of space stays open.
+          answer: Twice the average.
+          status: answered
+    - question:
+          value: How large a piece of the box is the world, and what size does it have in play?
+          suggestion: >
+              A piece about 3 Mpc/h across. It has ground with a shape of its own, while below about 0.3 Mpc/h the simulation has no
+              detail left and the ground would need a generator.
           answer: null
           status: open
     - topic:
