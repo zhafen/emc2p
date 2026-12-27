@@ -6697,6 +6697,25 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Can the next zoom be the region where the most water collects, when drops are spread evenly through the whole box?
+          prompt_time: '2026-12-27T16:18:00Z'
+          response: >
+              "Dark matter surfaces" has a "Where water collects" view: 0.6 Mpc/h across, at the same orientation as One side, around
+              the pool that took 43% of the drops that stayed. It is one valley between peaks; 93% of its columns meet a single ground.
+    - topic:
+          prompt: Why doesn't teleporting show in the World Viewer?
+          prompt_time: '2026-12-27T16:18:30Z'
+          response: >
+              It drew a straight line between recorded positions, so a teleport looked like a glide. A body now holds still until the
+              instant it teleports.
+    - topic:
+          prompt: What are the terms of the player's bout with Instes?
+          prompt_time: '2026-12-27T16:14:00Z'
+          response: >
+              No penalties. The player starts with ten times their energy caps and power. Each time Instes's binding is drained she is
+              duplicated, both copies start again at the ground's edge, and all copies share one mind and one check-in. In
+              docs/combat/rules.md, "The bout of many".
+    - topic:
           prompt: Where does water collect if drops fall on the one-sided map, don't bounce, and roll?
           prompt_time: '2026-12-27T16:06:00Z'
           response: >
