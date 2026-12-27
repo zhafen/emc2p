@@ -6603,6 +6603,99 @@ first_adventure:
               again: that picture now goes on the queued turn, or the game draws the time if none is queued. A check on
               what the orchestrator writes refuses hand-timed turns and second ones.
 
+ai_verbosity:
+    - parent: event_simulation
+    - topic:
+          prompt: How do we handle AI characters' extreme verbosity?
+          prompt_time: '2026-12-27T04:55:00Z'
+          response: >
+              Open; one child per option. Measured on the Relere save at the world's own speaking rate (4.5 syllables
+              per second, about 3.7 words). The gods' 164 lines run to 42 words and 9.6 s in the median. In part one of the
+              bout they typed 3,586 words, 16 minutes of talk, in 128 s of world time. In part two Anhes sent
+              282 words in half a second. Of the 160 lines that followed an earlier line of the same god's, 120
+              started before that one could have been said. Why: a message takes no time and costs nothing, a god is
+              asked again within 0.2 s, and the prompt asks for "a few short sentences" whether at a table or mid-swing.
+    - question:
+          value: Which option handles the characters' verbosity?
+          suggestion: >
+              Option 1, with option 4 on top. Talking takes time: a line lasts as long as saying it would, nobody starts
+              another until theirs is done, the body stays free to move and fight, and a hit cuts the line off. The prompt
+              then says how little fits in the moment and that silence is normal. It needs no arbitrary number, it
+              scales by itself (terse in a fight, talkative at the table), and speech rows already have fields for
+              the duration and for the part heard. Replaying the same lines under it leaves 12 of 56 lines in part one
+              (940 of 3,586 words) and 1 of 5 in part two. It does undo the earlier decision that chat is instant.
+              Proposed details: listeners get the words when the line ends or is cut off, and the player follows the same rule.
+          answer: null
+          status: open
+
+ai_verbosity_speaking_time:
+    - parent: ai_verbosity
+    - description: 'Option 1: a line takes as long as saying it out loud, and the next one waits until it is done.'
+    - pro:
+        value: 'no arbitrary number: the limit comes from the world itself'
+    - pro:
+        value: terse in a fight and talkative at the table without separate rules
+    - pro:
+        value: fewer lines also means fewer gods waking each other, so fewer model calls
+    - pro:
+        value: interrupting somebody becomes possible, and speech rows already have fields for it
+    - con:
+        value: undoes the decision that chat is instant
+    - con:
+        value: 'one long line is still long: it only blocks the next, unless the prompt asks for brevity too'
+    - con:
+        value: needs a change to the event loop, and a rule for when listeners get the words
+
+ai_verbosity_word_cap:
+    - parent: ai_verbosity
+    - description: 'Option 2: a fixed cap on the words in a line.'
+    - pro:
+        value: simplest to build and to predict
+    - pro:
+        value: bounds every single line
+    - con:
+        value: the same number has to suit a duel and a council
+    - con:
+        value: a cut line reads broken, and asking again costs another model call
+    - con:
+        value: 'does nothing about how often they talk: Anhes could still send five lines in half a second'
+
+ai_verbosity_ignore:
+    - parent: ai_verbosity
+    - description: 'Option 3: leave it alone; the orchestrator already relays only what is directed at the player.'
+    - pro:
+        value: no work
+    - pro:
+        value: keeps their voices rich
+    - con:
+        value: the chat stays unreadable
+    - con:
+        value: the text fills every later prompt, and the gods copy their own long style
+    - con:
+        value: they talk where they could act
+
+ai_verbosity_ask_for_less:
+    - parent: ai_verbosity
+    - description: 'Option 4: change what the prompt asks for. Silence is the default, speak only when it matters, and
+        here is how many words fit in this moment.'
+    - pro:
+        value: 'treats a cause: the prompt asks for a few short sentences at every turn'
+    - pro:
+        value: a few lines of text to change, and easy to try
+    - con:
+        value: a model may drift back to long lines
+    - con:
+        value: nothing enforces it, so it is weak alone
+
+ai_verbosity_fold_in_viewer:
+    - parent: ai_verbosity
+    - description: 'Option 5: keep the full text in the data, and show the first sentence with the rest folded in the
+        viewer.'
+    - pro:
+        value: nothing is lost, and the page becomes readable at once
+    - con:
+        value: 'treats only what the reader sees: the gods still talk instead of acting, and the cost stays'
+
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
     - topic:
@@ -6699,7 +6792,8 @@ handoffs:
 
               OPEN
               - Does a held guard's energy fade, or count in full until its time is up? Unanswered.
-              - About 50 lines of the gods' banter from before the bout haven't been read out; offered, not answered.
+              - How to handle the characters' verbosity: options and a suggestion are in the topic ai_verbosity. Ask the user to pick
+                before playing on; then build it and add its how node. (The leftover banter is settled: don't read it out.)
               - Exciter's power needs its own look later.
               - After the bout: the player asked Dolris and Instes for one more volunteer, who gains the power to make many weak creatures or
                 people. Nobody has volunteered.
