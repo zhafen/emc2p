@@ -6697,6 +6697,16 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: How do rivers and water work?
+          prompt_time: '2026-12-27T16:04:00Z'
+          response: >
+              Now a how question under the density surfaces. The user has two solutions to propose. The first is recorded: water flows
+              outwards, in the direction opposite gravity.
+    - question:
+          value: What is the second solution for how rivers and water work, and which is selected?
+          answer: null
+          status: open
+    - topic:
           prompt: >
               The chosen 3 Mpc/h piece has two sides. Can it be cut in half, with one side as a box of its own to build the map on?
           prompt_time: '2026-12-27T15:49:00Z'
