@@ -2268,6 +2268,12 @@ sparring_bout:
               Not acted on here. Another session (story-simulator branch claude/busy-mayer-kes6v6, commits seconds before)
               is running the world and republished the World Viewer with the say box, so that session owns this line.
               Writing it from here too would race its writes to the same save.
+    - topic:
+          prompt: '(World Viewer say box, 2026-12-27) "Anhes, thank you for the duel. Dolris or Instes, one of you gets to duel now, and we''ll make a modification to your magic to allow combat where I face many enemies. Who is interested? And remind me what magic archetypes you chose."'
+          prompt_time: '2026-12-27T15:42:22Z'
+          response: >
+              Left to the session running the world (claude/busy-mayer-kes6v6), as before. Commons is not republished from this
+              branch, because that session keeps newer topic rows on its own branch and a republish here would drop them.
 combat_rules:
     - topic_state:
           value: in progress
