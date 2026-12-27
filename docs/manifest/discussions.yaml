@@ -6697,6 +6697,13 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: What is the general formula for an energy contest, also for outcomes with no rule of their own?
+          prompt_time: '2026-12-27T14:52:00Z'
+          response: >
+              P(1) = w1 E1 / (w1 E1 + w2 E2), the weights being unnormalized probabilities: how likely each outcome is at equal
+              energies. In a strike the weight is the material's stiffness, in a grab or a magic contest both are 1, and for an
+              outcome with no rule yet they are judged. The odds of existing rules are unchanged; contest.py now takes any weight.
+    - topic:
           prompt: Can the map generator use grid cells of a fixed size instead of regions with a random radius?
           prompt_time: '2026-12-27T14:22:00Z'
           response: >
