@@ -6363,7 +6363,9 @@ first_adventure:
           suggestion: >
               Multiply each side's energy by its material's stiffness, already used for damage. Steel shield against
               rawhide cord counts 25 times, so 50 J stops a 400 J swing 76% of the time. A bare arm against steel hardly helps.
-          answer: Approved as proposed; built into story_simulator/contest.py.
+          answer: >
+              Approved as proposed; built into story_simulator/contest.py. Only for guards against strikes: a grab or the
+              like is no collision, so it compares pure energy.
           status: answered
 
 handoffs:
