@@ -6932,7 +6932,8 @@ beam_timing:
               It hits with the energy spent on it, not ten times that, as in contests: 600 J of hardwood takes about 520 J from a
               body once the tip is at full speed, and less before. It stays, solid, until she takes it down.
           answer: >
-              With the energy it is moving with: about 4970 J to a body from a 600 J beam at its full 2 m. How long it stays was
+              With the energy it is moving with: about 4970 J to a body from a 600 J beam at its full 2 m. The player keeps the
+              tenfold in the hit, though four such hits would drain them. How long it stays was
               not said, so it stays until she takes it down, provisionally.
           status: answered
 ai_verbosity_litigation:
