@@ -6784,7 +6784,7 @@ handoffs:
               Continue the Relere playthrough in story-simulator's Illacc world, as orchestrator (the world soul in-world).
 
               WHERE THE SCENE IS
-              - Save: story-simulator data/illacc, on branch claude/sleepy-goldberg-nijyzg of all three repos (work and push only there, or on
+              - Save: story-simulator data/illacc, on branch claude/busy-mayer-kes6v6 of all three repos (work and push only there, or on
                 the branch the new session names, after merging this one into it). A fresh container reloads it from world_history/ by itself.
               - World 481.35 s, part two of the sparring bout (with magic), paused at the player's choice, player_check_in_92.
               - Player: (0, 43.5), feet planted, facing south at Anhes's back; store 490 J (full at 481.47), binding 1500 of 1500; cane in the
@@ -6822,8 +6822,11 @@ handoffs:
 
               OPEN
               - Does a held guard's energy fade, or count in full until its time is up? Unanswered.
-              - How to handle the characters' verbosity: options and a suggestion are in the topic ai_verbosity. Ask the user to pick
-                before playing on; then build it and add its how node. (The leftover banter is settled: don't read it out.)
+              - Verbosity is settled and built: talk takes time (story_simulator/speech.py; docs/combat/rules.md). Watch whether the gods
+                really get terser: one live answer still ran to about 50 words.
+              - The World Viewer has a chat box; a line from it arrives as a comment (scripts/playthrough/README.md). Not yet used for real.
+              - Failing before this work too: test_a_god_that_never_chose_still_gets_news_check_ins (tests/test_character.py). The test or the
+                rule is wrong: a god's own earlier unthreaded line counts as having answered a later one.
               - Exciter's power needs its own look later.
               - After the bout: the player asked Dolris and Instes for one more volunteer, who gains the power to make many weak creatures or
                 people. Nobody has volunteered.
