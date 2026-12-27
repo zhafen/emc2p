@@ -6697,6 +6697,13 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Should the World Viewer show another character's energy, now that offense is only judged by eye?
+          prompt_time: '2026-12-27T15:01:00Z'
+          response: >
+              Binding stays visible, offense is hidden (story-simulator scripts/world_viewer_timeline.py `without_offense`): the store,
+              the joules in the prose of others' check-ins, and any strike of theirs still under way, whose landing time would tell
+              its energy. The player's own numbers stay.
+    - topic:
           prompt: >
               When the AI population builds out the world, how is the underlying geography determined, how is what they build on
               it determined, and how is their work represented as infrastructure? What did the map literature and code review find?
