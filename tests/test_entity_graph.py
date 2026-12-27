@@ -1151,6 +1151,10 @@ def test_registry_tree_lists_every_entity_with_its_components(tmp_path):
     assert nodes[by_name["pen"]]["components"]["object"] == [{"type": "pen", "_index": 0}]
     # A made-up root is no entity, so it has no entity path, even over a single top-level one.
     assert nodes[by_name["pen"]]["path"].endswith(":desk.pen") and not root.get("path")
+    # Rows can be left out by component, or by a field's value; the rest of the entity stays.
+    fewer = b.world_tree(save, builtins, hide=("position", "object.type=pen", "object.type=nothing"))["nodes"]
+    assert not any("position" in n["components"] for n in fewer.values())
+    assert "object" not in fewer[by_name["pen"]]["components"] and fewer[by_name["rock"]]["description"] == "A grey rock."
     (save / "world" / "world.yaml").write_text("desk:\n  pen:\n  - object: {type: pen}\n")
     single = b.world_tree(save, builtins)
     assert single["root"] == "__tree_root__" and not single["nodes"]["__tree_root__"].get("path")

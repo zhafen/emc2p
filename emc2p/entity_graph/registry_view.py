@@ -56,13 +56,15 @@ def top_level_keys(files: list[Path]) -> list[str]:
     return keys
 
 
-def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict:
+def world_tree(save_dir: str | Path, builtins: str | Path | None = None, hide: tuple[str, ...] = ()) -> dict:
     """The save's entities as a drill-down tree under a root named after the save, marked for the component filter.
 
     Reads the save's current state (`save_sources`) with story-simulator's
     component schemas (`builtins`, default ``manifest/builtins.yaml`` next to
     the save's ``data/`` directory). Nested YAML keys (``parent`` rows) nest
-    below their parent.
+    below their parent. `hide` names component rows to leave out, such as
+    what a player mustn't read: a component type, or ``type.field=value``
+    for only its rows with that value.
 
     Components
     ----------
@@ -78,6 +80,13 @@ def world_tree(save_dir: str | Path, builtins: str | Path | None = None) -> dict
     tree = registry_to_tree(registry, root=top_level_keys(files), child_noun="node")
     tree = add_images(registry, add_source_urls(registry, tree))
     nodes, root = tree["nodes"], tree["root"]
+    for spec in hide:
+        component, _, test = spec.partition(".")
+        field, _, value = test.partition("=")
+        for comps in (n.get("components") or {} for n in nodes.values()):
+            kept = [r for r in comps.pop(component, []) if test and str(r.get(field)) != value]
+            if kept:
+                comps[component] = kept
     if root != "__tree_root__":  # one top-level entity: still give the save its own root
         nodes["__tree_root__"] = dict(nodes[root], name="", children=[root], components={}, open_questions=0,
                                       description=None, question=None, note=None, location=None, path=None,

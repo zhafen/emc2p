@@ -1,6 +1,6 @@
 """Build the drill-down tree of a story-simulator world save's entities, filterable by component.
 
-Usage: uv run python apps/entity_graph/build_registry_tree.py [--builtins FILE] OUT SAVE_DIR
+Usage: uv run python apps/entity_graph/build_registry_tree.py [--builtins FILE] [--hide ROWS]... OUT SAVE_DIR
 
 A thin command line over emc2p.entity_graph.registry_view.world_tree:
 the save's current state (``SAVE_DIR/world/``, else ``world_history/``,
@@ -9,7 +9,8 @@ else every YAML under SAVE_DIR) with story-simulator's component schemas
 ``data/`` directory), one node per entity under a root named after the
 save. An OUT ending in ``.json`` gets the tree itself, for build_commons.py
 (the topics page's World registry tab); any other OUT a page of its own.
-Either way the shared registry data viewer (data_viewer.js) draws it.
+``--hide pending_resolution`` or ``--hide speech.type=whisper`` leaves such
+rows out (world_tree's ``hide``). Either way the shared registry data viewer (data_viewer.js) draws it.
 
 Components
 ----------
@@ -30,8 +31,13 @@ if __name__ == "__main__":
         i = args.index("--builtins")
         builtins = args.pop(i + 1)
         args.pop(i)
+    hide = []
+    while "--hide" in args:
+        i = args.index("--hide")
+        hide.append(args.pop(i + 1))
+        args.pop(i)
     out, save_dir = args
-    tree = world_tree(save_dir, builtins)
+    tree = world_tree(save_dir, builtins, tuple(hide))
     Path(out).write_text(json.dumps(tree, default=str) if out.endswith(".json")
                          else render_tree_html(tree, f"{Path(save_dir).resolve().name} registry"))
     print(f"wrote {out} ({len(tree['nodes']) - 1} entities)")

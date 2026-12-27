@@ -31,7 +31,8 @@ tabs:
   - diff: .
     key: Changes
   - name: World registry  # the active story-simulator save
-    build: uv run python apps/entity_graph/build_registry_tree.py {out} ../story-simulator/data/illacc
+    # Left out, since the player reads this page: choices not yet played, and whispers.
+    build: uv run python apps/entity_graph/build_registry_tree.py --hide pending_resolution --hide speech.type=whisper {out} ../story-simulator/data/illacc
   - diff: claude/agents-of-glass-how-tree  # story-simulator: lessons from Agents of Glass
     key: Agents of Glass
   - name: Infrastructure tower
