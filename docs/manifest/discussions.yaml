@@ -6951,6 +6951,15 @@ minimal_enemies:
               an enemy. The gods, Instes included, move to the edge of the combat ground and take no turns. Their magic is
               drawn at random from the 25 archetypes: Mover. Three of them, the world soul's choice.
 
+reaction_time_by_energy:
+    - parent: event_simulation
+    - topic:
+          prompt: How fast does the player react at ten times the energy?
+          prompt_time: '2026-12-27T20:03:00Z'
+          response: >
+              By the usual square root of E over m: at the same mass, reaction time goes as the square root of the old energy cap
+              over the new. From 600 J to 6000 J, 0.15 to 0.25 s becomes 0.047 to 0.079 s. The enemies keep the usual one.
+
 turns_slow_and_many:
     - parent: event_simulation
     - topic:
