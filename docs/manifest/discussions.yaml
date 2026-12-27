@@ -6697,13 +6697,20 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Where does water collect if drops fall on the one-sided map, don't bounce, and roll?
+          prompt_time: '2026-12-27T16:06:00Z'
+          response: >
+              "Dark matter surfaces", One side, has a Drop water button. Most drops that stay gather in two main pools on the valley
+              floor, with two smaller ones on the left side, and run there in narrow streams. About a third leave the box, mostly
+              through the cut underneath and one side.
+    - topic:
           prompt: How do rivers and water work?
           prompt_time: '2026-12-27T16:04:00Z'
           response: >
-              Now a how question under the density surfaces. The user has two solutions to propose. The first is recorded: water flows
-              outwards, in the direction opposite gravity.
+              Now a how question under the density surfaces. Two solutions to explore: water flows outwards from inside the ground,
+              in the direction opposite gravity; or water condenses from the air and pools.
     - question:
-          value: What is the second solution for how rivers and water work, and which is selected?
+          value: Which solution for how rivers and water work is selected?
           answer: null
           status: open
     - topic:
