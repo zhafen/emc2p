@@ -6973,6 +6973,17 @@ casting_shows:
               Yes, by everyone in sight, enemies included: a glow about the caster from the start of the cast until it takes effect
               or breaks. It doesn't tell which spell, where to or how strong. A mover
               glows too, from the push until the thing gets where it was sent. The World Viewer draws it. Before this a charge was hidden.
+    - topic:
+          prompt: Why did the player get no second check-in after casting started, and what can a caster do meanwhile?
+          prompt_time: '2026-12-27T23:32:00Z'
+          response: >
+              It was skipped by mistake, since the teleport rule said the caster does nothing else. A caster now gets check-ins as
+              at any time. They can't act alongside the cast, but can break it off, losing the energy put in. The fight goes back to
+              the check-in missed, 0.26 s after the reference time.
+    - topic:
+          prompt: Do stray balls hit the gods watching the fight with the three enemies?
+          prompt_time: '2026-12-27T23:32:00Z'
+          response: No, they pass through them, in this scenario only, as the world soul's ruling. Times are told relative to the reference time.
 
 turns_slow_and_many:
     - parent: event_simulation
