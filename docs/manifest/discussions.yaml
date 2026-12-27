@@ -6367,6 +6367,16 @@ first_adventure:
               Approved as proposed; built into story_simulator/contest.py. Only for guards against strikes: a grab or the
               like is no collision, so it compares pure energy.
           status: answered
+    - topic:
+          prompt: No suggestions about what the player should do in combat; suggestions elsewhere are useful.
+          prompt_time: '2026-12-27T01:51:00Z'
+          response: Done, and written into story-simulator's CLAUDE.md for later sessions.
+    - topic:
+          prompt: '"I put no energy into stopping, raise my shield with 50 J to the right spot, and ready myself for whatever comes."'
+          prompt_time: '2026-12-27T01:52:00Z'
+          response: >
+              Anhes stops his slide and brings an open palm to meet the shield, offering to take the player's momentum
+              or to step apart and start again. Palm and shield meet at 327.613; the next move is the player's.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
