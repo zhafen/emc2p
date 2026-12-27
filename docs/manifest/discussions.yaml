@@ -6698,6 +6698,15 @@ ai_verbosity:
           status: answered
     - topic:
           prompt: >
+              Where could a civilization be? Take the dot product of gravity and the surface's normal, and find the region with the
+              most points where they line up.
+          prompt_time: '2026-12-27T15:38:00Z'
+          response: >
+              Found by sliding a 3 Mpc/h cube over the whole box: its centre is at (6.5, 13.1, 4.4) Mpc/h. About 27% of its ground is
+              level (dot product above 0.9), against 12% over the whole box. The best 1 Mpc/h patch in it is about 54% level. "Dark
+              matter surfaces" now zooms in there instead of on a random spot.
+    - topic:
+          prompt: >
               Can the page zoom into a random spot at a few levels, with small lines on the surface showing which way gravity pulls?
           prompt_time: '2026-12-27T15:27:00Z'
           response: >
