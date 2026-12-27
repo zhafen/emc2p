@@ -6672,6 +6672,20 @@ ai_verbosity:
               Yes; it was built the other way round (words arriving when the line ended) and is now changed. Hearers get the
               whole message the moment it is sent, its speaker can't send another for as long as saying it would take, and a
               hit no longer cuts a line off, since it has already arrived. The viewer shows lines whole at once too.
+    - topic:
+          prompt: Should a fighter know exactly when an incoming strike lands, or is that a perception parameter?
+          prompt_time: '2026-12-27T13:55:00Z'
+          response: null
+    - question:
+          value: What does a fighter know about an incoming strike?
+          suggestion: >
+              An estimate. They see at once that a strike has started, where it comes from and roughly what it aims at, but its
+              landing time comes with an error set by a perception parameter: a fraction of the time left, drawn once per strike
+              and observer, about 10% for everyone to start with (provisional, no source yet). The opponent's energy and store
+              aren't given as numbers. What one's own moves take stays exact. A sensor (Owzek) gets a tenth of the error, matching the
+              ten times of the other specialties. The same rule for the player and the gods, from the next strike on.
+          answer: null
+          status: open
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
