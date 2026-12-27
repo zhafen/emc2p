@@ -6552,9 +6552,15 @@ first_adventure:
               It does ten times the work of the energy put in, for whatever the specialty is; contests still count only
               the energy spent. A 6 m teleport at 600 J takes 0.98 s. In combat/rules.md with the teleporter rules.
               Exciter needs its own look later: 600 J would still warm a cubic metre of air by only about 5 degrees.
+    - topic:
+          prompt: How long does the preserver keep something frozen?
+          prompt_time: '2026-12-27T03:30:00Z'
+          response: >
+              t = sqrt(2E/m)/g with ten times the energy spent, m being the mass of whatever is frozen: 1.29 s for a 75 kg
+              body at 600 J. What would change it meanwhile faces an energy contest. In combat/rules.md.
     - question:
-          value: What are the preserver's rules in combat?
-          suggestion: The draft in story-simulator's docs/combat/design_notes.md, section 7.
+          value: Does the preserver have to touch what they freeze, directly or through something held, or is seeing it enough?
+          suggestion: Touch, a cord counting as touch; freezing on sight would leave little room to act against it.
           answer: null
           status: open
 
