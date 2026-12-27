@@ -6336,6 +6336,35 @@ first_adventure:
           response: >
               3.22 m/s from the touchdown at 327.082. Anhes stopped at y 45.688 with the cord slack, saying a shield
               turns a loop, and waits with open hands. At 327.232 the player is 1.42 m away; the next move is theirs.
+    - topic:
+          prompt: '"Swing at his feet."'
+          prompt_time: '2026-12-27T01:36:00Z'
+          response: >
+              224 J, landing at 327.463 before Anhes could react: 347 J off his binding (1052 to 706), and he slides back
+              at 1.10 m/s. The player is 0.68 m away with 167 J; the next move is theirs.
+    - topic:
+          prompt: >
+              Actions with no rule yet, like a grab or a push: a sharp cutoff if it doesn't get there in time, then a
+              probability of success that compares the energies put in.
+          prompt_time: '2026-12-27T01:37:00Z'
+          response: >
+              Built (story_simulator/contest.py) and selected in the how graph as story_sim_in_time_then_energy: too late
+              always fails; in time, the chance is E / (E + E_opposing), drawn from the world's seed. Nothing has used it yet.
+    - topic:
+          prompt: >
+              The same rule should be the basis for blocks, parries and dodges: more energy makes a block, less a parry,
+              and a dodge is only whether you get out of the way in time.
+          prompt_time: '2026-12-27T01:41:00Z'
+          response: >
+              Selected in the how graph as story_sim_guard_in_time_then_energy, and in docs/combat/rules.md. It holds from
+              the next strike on; blocks before 327.46 s stand.
+    - question:
+          value: How should materials count when a guard meets a weapon?
+          suggestion: >
+              Multiply each side's energy by its material's stiffness, already used for damage. Steel shield against
+              rawhide cord counts 25 times, so 50 J stops a 400 J swing 76% of the time. A bare arm against steel hardly helps.
+          answer: null
+          status: open
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
