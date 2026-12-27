@@ -6929,7 +6929,7 @@ ai_verbosity_litigation:
               bookkeeping for something the story cares about. Telling them the difference in the system prompt is what
               held: dropped, it came back in 4 of 9 beats; restored, the next run of 21 turns had none (one run, with other
               fixes at the same time). A list of physical verbs instead over-corrected. Also useful: a settled matter is not reopened
-              under a new name (B4, B5), a turn may be a short pass (a plan), and a character makes a social move
+              under a new name (B4, B5), a turn may be a short pass (in its code), and a character makes a social move
               before a work one (an untested idea). Our prompt adds to it: it says to answer any question before anything else.
     - question:
           value: Which of the Agents of Glass fixes go into the gods' prompt?
