@@ -6583,6 +6583,12 @@ first_adventure:
           response: >
               Having waited until Anhes was ready, the player teleported 6.5 m to 1 m behind him and struck his back
               before he could react: 503 J of damage, leaving him 997 of 1500 J, and pushing him south at 1.3 m/s.
+    - topic:
+          prompt: '"I plant my feet and use 50 joules to raise my shield."'
+          prompt_time: '2026-12-27T03:44:00Z'
+          response: >
+              Done; the 50 J back the shield until world 481.33 s. Anhes brakes to a stop 1.08 m away, still facing south,
+              where the player stood before teleporting.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
