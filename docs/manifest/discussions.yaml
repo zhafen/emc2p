@@ -6697,6 +6697,20 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Does water drop off the zooms because nothing exists beyond them, and can it be dropped in the full box instead?
+          prompt_time: '2026-12-27T17:04:00Z'
+          response: >
+              Yes: each view only ran its own cube. Now 200,000 drops run in the whole repeating box and the views show the result. 91%
+              ends up in seas, mostly around the clumps where filaments meet. The pool found before was partly an artifact of the small
+              box; the zooms now centre on the sea 1.7 Mpc/h from the most level ground.
+    - topic:
+          prompt: Is gravity taken from the periodic box?
+          prompt_time: '2026-12-27T17:04:30Z'
+          response: >
+              Yes, from Poisson's equation over the whole repeating box. Particles in the emptiest regions move at 1.03 times the speed it
+              predicts. The potential stored in the simulation follows it there (correlation 0.996) but about 11 times weaker, for a reason
+              not found, so it isn't used.
+    - topic:
           prompt: Can the water particles collide with each other, to show what becomes a sea?
           prompt_time: '2026-12-27T16:38:00Z'
           response: >
