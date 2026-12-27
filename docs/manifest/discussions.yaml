@@ -6401,8 +6401,8 @@ first_adventure:
     - question:
           value: Does the energy behind a held guard fade along the way, or count in full until its time is up?
           suggestion: null
-          answer: null
-          status: open
+          answer: It counts in full until its time is up. The game already worked this way.
+          status: answered
     - topic:
           prompt: '"I maintain my shield at the fixed location with the 50 J", then "I wait and see for another polling time."'
           prompt_time: '2026-12-27T02:07:00Z'
