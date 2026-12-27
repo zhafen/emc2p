@@ -6697,6 +6697,12 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Can all the zooms be centred on where the water collects, with only its general location shown?
+          prompt_time: '2026-12-27T16:35:00Z'
+          response: >
+              Yes. Every zoom is centred on the pool, which a ring marks in each view, and the separate 0.6 Mpc/h box is gone. Water
+              dropped again in the re-centred box pools within 0.01 Mpc/h of the same place.
+    - topic:
           prompt: Can the next zoom be the region where the most water collects, when drops are spread evenly through the whole box?
           prompt_time: '2026-12-27T16:18:00Z'
           response: >
