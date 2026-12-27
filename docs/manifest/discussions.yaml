@@ -6511,8 +6511,7 @@ first_adventure:
           prompt: Which archetype does each character pick?
           prompt_time: '2026-12-27T02:59:00Z'
           response: >
-              Anhes preserver, Instes constructor, Dolris gambler. Owzek means to take sensor, but first asks the player
-              whether four are enough or five. The player has not picked yet.
+              Anhes preserver, Instes constructor, Dolris gambler, Owzek sensor, and the player teleporter.
     - topic:
           prompt: Can the pages update by themselves after each step, or read from a database behind them?
           prompt_time: '2026-12-27T03:06:00Z'
@@ -6522,7 +6521,10 @@ first_adventure:
               through a GitHub connector would need no such call.
     - question:
           value: Should the World Viewer read the world from GitHub by itself?
-          suggestion: Yes, once a GitHub connector is on the user's claude.ai account; none was found there.
+          suggestion: >
+              No. The GitHub link on the user's account serves Claude Code sessions and a page can't call it; a custom
+              connector is untested. Saving and rebuilding run by themselves, and Claude puts the new version online
+              alongside each step.
           answer: null
           status: open
 
