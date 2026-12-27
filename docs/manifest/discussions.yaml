@@ -6377,6 +6377,46 @@ first_adventure:
           response: >
               Anhes stops his slide and brings an open palm to meet the shield, offering to take the player's momentum
               or to step apart and start again. Palm and shield meet at 327.613; the next move is the player's.
+    - topic:
+          prompt: Can more time go into optimizing the simulation's speed?
+          prompt_time: '2026-12-27T01:55:00Z'
+          response: >
+              Yes. On a copy of the Relere save, writing it out fell from 6.6 to 2.0 s and a single write from 2.4 to 1.5 s,
+              with byte-identical world files. Exports now use the C YAML writer and no per-row objects, and a write leaves
+              tables alone that gain nothing.
+    - topic:
+          prompt: How long does the energy put into holding a guard still last?
+          prompt_time: '2026-12-27T02:03:00Z'
+          response: >
+              The time scale comes from gravity: t = sqrt(2E/m) / g. 50 J lasts 0.46 s for 5 kg, and 0.38 s for the shield
+              with its arm (7.05 kg). All of it counts until then, none after (story_sim_guard_hold_time).
+    - question:
+          value: Does the energy behind a held guard fade along the way, or count in full until its time is up?
+          suggestion: null
+          answer: null
+          status: open
+    - topic:
+          prompt: '"I maintain my shield at the fixed location with the 50 J", then "I wait and see for another polling time."'
+          prompt_time: '2026-12-27T02:07:00Z'
+          response: >
+              Anhes's palm caught the shield (50 J against 57 J, draw 0.95 against a 0.47 chance), but the rest of the
+              player's weight went into him: 124 J. He slides toward the edge, braking, and reaches for the player's cane
+              wrist with the loop. The next move is the player's.
+    - topic:
+          prompt: Is the parking test an old failure?
+          prompt_time: '2026-12-27T02:12:00Z'
+          response: >
+              No, it came from the first version of the speed-up. A write that skips unchanged tables left some for a later
+              write to reorder, and a second open connection then misread their columns. New tables now get their final
+              column order at once, and the test passes.
+    - question:
+          value: How is a grab settled when the wrist grabbed is already swinging a weapon?
+          suggestion: >
+              Not as a collision, so no damage and no materials. The grab's energy against the energy the swing has built up
+              when the hand arrives, E (t/T)^2. If the grab wins, it holds the wrist and the swing stops; if not, the hand
+              slips off and the swing goes on.
+          answer: null
+          status: open
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
