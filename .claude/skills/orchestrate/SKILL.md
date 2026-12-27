@@ -85,10 +85,18 @@ When woken by a comment notification, or when asked:
 4. Resolve it only once addressed; leave it open while awaiting the user.
 5. Record it as a topic (section 2) if it raised one.
 
+A comment on the World Viewer reading 'The player says in the world (...)' is a
+line from its chat box: handle it as story-simulator's
+`scripts/playthrough/README.md` says.
+
 ## 4. Delegating to subagents
 
-Delegate when the user asks for a subagent or the task is a sizeable
-implementation. Spawn a background general-purpose agent with a
+Distribute work among agents by default, without waiting to be asked. Before
+starting a request, split it into parts that don't depend on each other
+(implementation, tests and review, UI checks, research) and give each sizeable
+one to its own agent, in parallel. Keep for yourself the conversation, the
+design, the topics, publishing, playing the world, and anything quicker to do
+than to explain. Spawn a background general-purpose agent with a
 self-contained prompt that states:
 
 - Repo path and branch; read that repo's CLAUDE.md first.

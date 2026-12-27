@@ -4886,6 +4886,14 @@ workflow:
               live smoke test passed first try: Anhes, "You have read what lies before us... what
               thread did you follow, and where did it lead you?", 1365 tokens, $0.0005, 1 s. The
               scene recorder now uses it for the gods.
+    - topic:
+          prompt: Add a prompt to orchestrate encouraging distributing work among agents, if not yet present.
+          prompt_time: '2026-12-27T12:20:00Z'
+          response: >
+              It only said to delegate when asked or when a task was sizeable. The skill now says to split a request into
+              independent parts and give each sizeable one to its own agent in parallel by default, keeping the conversation,
+              design, topics, publishing and play with the orchestrator.
+
 commons_page:
     - topic_state:
           value: in progress
