@@ -6415,8 +6415,18 @@ first_adventure:
               Not as a collision, so no damage and no materials. The grab's energy against the energy the swing has built up
               when the hand arrives, E (t/T)^2. If the grab wins, it holds the wrist and the swing stops; if not, the hand
               slips off and the swing goes on.
-          answer: null
-          status: open
+          answer: The user had reached the same conclusion.
+          status: answered
+    - topic:
+          prompt: '"I strike towards his reaching hand with my cane", with all available energy.'
+          prompt_time: '2026-12-27T02:20:00Z'
+          response: >
+              Anhes's grab slipped off (20 J against 99 J built up in the swing, a 0.17 chance, draw 0.91), and the cane hit
+              his right hand for 71 J. He slides on toward the edge. The next move is the player's.
+    - topic:
+          prompt: How big is the player's shield?
+          prompt_time: '2026-12-27T02:22:00Z'
+          response: A round steel plate 0.6 m across, 1.5 mm thick, 3.3 kg.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
