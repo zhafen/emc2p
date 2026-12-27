@@ -6874,6 +6874,7 @@ ai_verbosity:
               grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 cosmic_web_cities:
+- parent: event_simulation
 - topic:
     prompt: Can miniature cities on a few promising spots show what a length scale means, with a slider?
     prompt_time: '2026-12-27T17:40:00Z'
@@ -6881,6 +6882,7 @@ cosmic_web_cities:
       bump is an average mountain, 10 km wide: 1 Mpc/h is 40 km. What is in view follows the slider, so that a city
       keeps its size on screen.'
 cosmic_web_smaller_drops:
+- parent: event_simulation
 - topic:
     prompt: Can the water be run again with smaller drops, for the cities?
     prompt_time: '2026-12-27T18:16:00Z'
@@ -6888,6 +6890,7 @@ cosmic_web_smaller_drops:
       again: about 507,000 drops. They make a flat lake, drawn as a smooth surface. The far views keep the bigger
       drops.'
 world_light_source:
+- parent: event_simulation
 - topic:
     prompt: Where does light come from in the worlds?
     prompt_time: '2026-12-27T18:05:00Z'
@@ -6900,6 +6903,7 @@ world_light_source:
     answer: null
     status: open
 world_render_tool:
+- parent: event_simulation
 - topic:
     prompt: What could render the ground and its light, with gravity in every direction?
     prompt_time: '2026-12-27T18:05:00Z'
