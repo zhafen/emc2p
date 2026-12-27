@@ -6917,6 +6917,28 @@ world_render_tool:
     answer: null
     status: open
 
+ai_verbosity_litigation:
+    - parent: ai_verbosity
+    - topic:
+          prompt: >
+              The gods spend a lot of time litigating details and asking for definitions. Does Agents of Glass, which had
+              the same trouble, have anything to reuse to make them stop?
+          prompt_time: '2026-12-27T18:45:00Z'
+          response: >
+              Yes. Its prompt-guard-ledger.md (A1) calls it procedural-legitimacy drift: agents take the system's
+              bookkeeping for something the story cares about. Telling them the difference in the system prompt is what
+              held: dropped, it came back in 4 of 9 beats; restored, the next run of 21 turns had none (one run, with other
+              fixes at the same time). A list of physical verbs instead over-corrected. Also useful: a settled matter is not reopened
+              under a new name (B4, B5), a turn may be a short pass (a plan), and a character makes a social move
+              before a work one (an untested idea). Our prompt adds to it: it says to answer any question before anything else.
+    - question:
+          value: Which of the Agents of Glass fixes go into the gods' prompt?
+          suggestion: >
+              Three lines. The rules and counts are kept by the world, so nobody needs them defined, priced or written
+              down before acting. What the player has said is settled: accept it and react, as a person would. Ask a question only if
+              you can't act without the answer, and never one already asked.
+          answer: null
+          status: open
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
     - description: 'Option 1: a line takes as long as saying it out loud, and the next one waits until it is done.'
