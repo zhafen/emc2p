@@ -6917,6 +6917,22 @@ world_render_tool:
     answer: null
     status: open
 
+beam_timing:
+    - parent: event_simulation
+    - topic:
+          prompt: How long does one of Instes's beams take to appear and to grow?
+          prompt_time: '2026-12-27T19:08:00Z'
+          response: >
+              As the player set it, borrowed from movement: it comes out of the ground after the time a teleport of Instes to that
+              spot would take, then its tip takes as long again to reach the greatest speed the same energy gives, and it
+              grows without limit. In story-simulator docs/combat/rules.md, under Magic.
+    - question:
+          value: How hard does a beam hit, and how long does it stay?
+          suggestion: >
+              It hits with the energy spent on it, not ten times that, as in contests: 600 J of hardwood takes about 520 J from a
+              body once the tip is at full speed, and less before. It stays, solid, until she takes it down.
+          answer: null
+          status: open
 ai_verbosity_litigation:
     - parent: ai_verbosity
     - topic:
