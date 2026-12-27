@@ -6697,6 +6697,15 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: >
+              When the AI population builds out the world, how is the underlying geography determined, how is what they build on
+              it determined, and how is their work represented as infrastructure? What did the map literature and code review find?
+          prompt_time: '2026-12-27T14:58:00Z'
+          response: >
+              Three open how questions added under "Tasks that build out the world" (story_sim_agenda_world):
+              story_sim_build_ground, story_sim_build_choice, story_sim_work_as_infrastructure. The review already existed
+              (story-simulator docs/research/map_generation_review.md) and was summarized for the user.
+    - topic:
           prompt: How are unresolved events resolved?
           prompt_time: '2026-12-27T14:54:00Z'
           response: >
