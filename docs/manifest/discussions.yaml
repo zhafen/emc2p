@@ -6482,6 +6482,31 @@ first_adventure:
               - warrior: Enhances their own body.
               - water sculptor: Warps flows of water into long-lasting shapes. Works by connecting to the node soul.
               - world warper: Manipulates not just space and time, but truly the story and world itself.
+    - topic:
+          prompt: 'Is the bout finished?'
+          prompt_time: '2026-12-27T02:50:00Z'
+          response: >
+              Paused: its first part is finished, and the second follows once everyone has a form of magic. The world soul is to reset health a little before it, and it will probably be shorter.
+    - topic:
+          prompt: "What of the characters' chat reaches the player?"
+          prompt_time: '2026-12-27T02:50:00Z'
+          response: >
+              Whatever is directed at the player is relayed after each step; the talk among themselves is left out. A standing rule in story-simulator's CLAUDE.md.
+    - topic:
+          prompt: 'Where do the gods read the archetypes?'
+          prompt_time: '2026-12-27T02:50:00Z'
+          response: >
+              On the Open Slate at the Commons, as a seventh column of 25 slates, one per archetype, each with a blank tag for the name of whoever takes it up.
+    - topic:
+          prompt: 'What wakes a god that has already answered an exchange?'
+          prompt_time: '2026-12-27T02:50:00Z'
+          response: >
+              A question or request, a line to everyone, a shout, a whisper or the player. Being named no longer does: Anhes and Instes kept each other talking that way.
+    - topic:
+          prompt: 'What have the gods been saying to each other?'
+          prompt_time: '2026-12-27T02:50:00Z'
+          response: >
+              Everything said since the invitation to watch the bout was read out as an audio file, with a different voice for each god.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
