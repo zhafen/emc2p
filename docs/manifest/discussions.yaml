@@ -6527,6 +6527,23 @@ first_adventure:
               alongside each step.
           answer: No; Claude puts each new version online alongside the step.
           status: answered
+    - topic:
+          prompt: How much health is restored before the second part of the bout?
+          prompt_time: '2026-12-27T03:15:00Z'
+          response: All of it. The player, Anhes and Owzek are back to 1500 J binding energy and full 600 J stores.
+    - topic:
+          prompt: What can the teleporter and preserver archetypes do in combat?
+          prompt_time: '2026-12-27T03:15:00Z'
+          response: >
+              Drafted in story-simulator's docs/combat/design_notes.md, section 7, from the existing time, contest and hold
+              rules. Teleporter: you or one thing you touch goes to a spot you can see, after T = D * sqrt(2m/E). Preserver:
+              your body or one thing you touch is kept unharmed and in place for sqrt(2E/m)/g, against anything that
+              loses a pure-energy contest with it.
+    - question:
+          value: Are the draft teleporter and preserver rules right for the second part of the bout?
+          suggestion: Yes, as drafted; they add no new constants, so they stay in balance with strikes, hops and guards.
+          answer: null
+          status: open
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
