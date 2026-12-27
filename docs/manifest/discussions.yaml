@@ -6665,6 +6665,13 @@ ai_verbosity:
               had answered: Anhes kept being asked to answer Owzek's "I walk with the shelf". Now a line stops waiting once the god
               has spoken. One choice Anhes made from the faulty prompt was voided. The old lines stay among what was heard for 120 s, so
               the shelf can still be mentioned for a while.
+    - topic:
+          prompt: Should messages be delivered at once, with only the speaker's next one blocked until the first is done?
+          prompt_time: '2026-12-27T13:40:00Z'
+          response: >
+              Yes; it was built the other way round (words arriving when the line ended) and is now changed. Hearers get the
+              whole message the moment it is sent, its speaker can't send another for as long as saying it would take, and a
+              hit no longer cuts a line off, since it has already arrived. The viewer shows lines whole at once too.
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
