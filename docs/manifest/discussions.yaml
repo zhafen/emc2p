@@ -6539,9 +6539,22 @@ first_adventure:
               rules. Teleporter: you or one thing you touch goes to a spot you can see, after T = D * sqrt(2m/E). Preserver:
               your body or one thing you touch is kept unharmed and in place for sqrt(2E/m)/g, against anything that
               loses a pure-energy contest with it.
+    - topic:
+          prompt: How long does a 6 m teleport take to charge at 600 J, and would another force shape be faster?
+          prompt_time: '2026-12-27T03:20:00Z'
+          response: >
+              3.1 s with constant force. A force growing with time takes longer (4.65 s), and no shape beats 1.55 s, so
+              the magic itself has to be more powerful.
+    - topic:
+          prompt: How powerful is a character's own specialty?
+          prompt_time: '2026-12-27T03:23:00Z'
+          response: >
+              It does ten times the work of the energy put in, for whatever the specialty is; contests still count only
+              the energy spent. A 6 m teleport at 600 J takes 0.98 s. In combat/rules.md with the teleporter rules.
+              Exciter needs its own look later: 600 J would still warm a cubic metre of air by only about 5 degrees.
     - question:
-          value: Are the draft teleporter and preserver rules right for the second part of the bout?
-          suggestion: Yes, as drafted; they add no new constants, so they stay in balance with strikes, hops and guards.
+          value: What are the preserver's rules in combat?
+          suggestion: The draft in story-simulator's docs/combat/design_notes.md, section 7.
           answer: null
           status: open
 
