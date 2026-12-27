@@ -6724,7 +6724,7 @@ player_chat:
               2 is selected and built: a box at the bottom of the World Viewer's Chat tab. Sending wakes the orchestrator's
               session, which writes the line into the world and updates the page. 3 isn't feasible as things are: a published
               page can't reach the registry in the session's container, and nothing there can read what the page stores. It would need
-              the simulation hosted as a public server. In the how graph as story_sim_player_chat, with all three as candidates.
+              the simulation hosted as a public server. In the how graph as story_sim_player_voice, with all three as candidates.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
