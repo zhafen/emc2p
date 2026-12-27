@@ -6277,7 +6277,9 @@ first_adventure:
               Add a World Viewer tab that is a simple debug log of the simulation: state at a time, and time per step,
               agent answer and function call.
           prompt_time: '2026-12-26T23:03:00Z'
-          response: null
+          response: >
+              Done: a Debug tab in the World Viewer, from a debug_log.jsonl kept with the save. About 60% of a step's
+              39 s goes to re-exporting the whole save four times (5.8 s each); the gods' model is only 1-2 s.
     - topic:
           prompt: '"I stay in place and charge to max, blocking with 50 J anything I see incoming."'
           prompt_time: '2026-12-26T22:50:00Z'
@@ -6304,6 +6306,25 @@ first_adventure:
           response: >
               Done on claude/agents-of-glass-how-tree: the lessons node is gone, five groups and the guard ledger sit
               under existing questions, and all 22 carry a citation, whose address opens the project. Pushed.
+    - topic:
+          prompt: Why does Anhes keep aiming at exactly where the player's shield is?
+          prompt_time: '2026-12-26T23:50:00Z'
+          response: >
+              Two causes, tested by replaying his real prompt. He was never told his blows hit the shield and did 0 J,
+              and he copied his own past lines ("loop flies for the cane wrist"): shown six of them he named the wrist
+              in 17 of 48 answers, shown one in 0 of 48. Now a character sees its contacts on others, only its latest
+              line, and is asked to change what failed; check-ins also name the open spots.
+    - topic:
+          prompt: '"I chase with all 600 J at max speed."'
+          prompt_time: '2026-12-26T23:45:00Z'
+          response: >
+              3.93 m/s from 326.782. Anhes put his last 208 J into braking to 0.81 m/s; his 559 J swing met the shield
+              at 327.031 for no damage and slowed the player to 2.96 m/s, 1.9 m apart. The player's move is next.
+    - question:
+          value: Export the save once per event-loop step instead of after each of its four writes?
+          suggestion: Yes; it saves about 17 s of a 39 s step. Postgres holds every write in between.
+          answer: null
+          status: open
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
