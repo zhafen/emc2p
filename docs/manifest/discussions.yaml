@@ -6697,6 +6697,12 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Should the map use the gravity stored in the simulation instead?
+          prompt_time: '2026-12-27T18:02:00Z'
+          response: >
+              No. Its slope was fitted from the potential stored with the particles, and it is bumpy at small scales: near the ground it
+              turns by about 21 degrees between fits to 32 and to 64 particles. The smooth gravity solved over the repeating box stays.
+    - topic:
           prompt: Can the bodies stay for 5 seconds after defeat in the bout with Instes?
           prompt_time: '2026-12-27T18:01:00Z'
           response: >
