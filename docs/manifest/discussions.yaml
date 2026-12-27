@@ -6655,6 +6655,16 @@ ai_verbosity:
           response: >
               Yes. The setting is deepseek/deepseek-chat, and DeepSeek reports deepseek-flash as the model that answered, in every
               model call the save's debug log records one for.
+    - topic:
+          prompt: Why do the gods still talk about walking to the slate?
+          prompt_time: '2026-12-27T13:10:00Z'
+          response: >
+              Two causes, both fixed. The bout's pause, the walk to the Open Slate, the picks and the walk back were only written on the
+              player's own check-ins, which the gods don't see; they are now events in the story every god is told, and the domain
+              model has a rule for it. And a god's prompt always called the last line it heard "not yet answered by you", even after it
+              had answered: Anhes kept being asked to answer Owzek's "I walk with the shelf". Now a line stops waiting once the god
+              has spoken. One choice Anhes made from the faulty prompt was voided. The old lines stay among what was heard for 120 s, so
+              the shelf can still be mentioned for a while.
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
