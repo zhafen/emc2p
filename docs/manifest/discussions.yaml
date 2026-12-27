@@ -6697,6 +6697,15 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: >
+              Can the world be built on the distribution from a cosmological simulation? Get a small open snapshot (Millennium,
+              Illustris or similar, dark matter is enough) and plot it at redshift 0; converting it into worlds comes next.
+          prompt_time: '2026-12-27T15:08:00Z'
+          response: >
+              Plotted (story-simulator docs/images/cosmic_web_z0.png, scripts/plot_cosmic_web.py) from OWLS snapshot_033, 269 MB,
+              from the yt project's sample data: 25 Mpc/h across, 2,097,152 dark matter particles, redshift 0. The run also has
+              gas and stars, left out. Illustris needs an account key, and no small Millennium snapshot was found.
+    - topic:
           prompt: Should the World Viewer show another character's energy, now that offense is only judged by eye?
           prompt_time: '2026-12-27T15:01:00Z'
           response: >
