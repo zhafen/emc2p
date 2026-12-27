@@ -6507,6 +6507,24 @@ first_adventure:
           prompt_time: '2026-12-27T02:50:00Z'
           response: >
               Everything said since the invitation to watch the bout was read out as an audio file, with a different voice for each god.
+    - topic:
+          prompt: Which archetype does each character pick?
+          prompt_time: '2026-12-27T02:59:00Z'
+          response: >
+              Anhes preserver, Instes constructor, Dolris gambler. Owzek means to take sensor, but first asks the player
+              whether four are enough or five. The player has not picked yet.
+    - topic:
+          prompt: Can the pages update by themselves after each step, or read from a database behind them?
+          prompt_time: '2026-12-27T03:06:00Z'
+          response: >
+              Partly. A script now saves, pushes and rebuilds the World Viewer after every step. Putting a new version
+              online, or writing to an artifact's database, still takes a call by Claude. A viewer that reads the pushed world itself
+              through a GitHub connector would need no such call.
+    - question:
+          value: Should the World Viewer read the world from GitHub by itself?
+          suggestion: Yes, once a GitHub connector is on the user's claude.ai account; none was found there.
+          answer: null
+          status: open
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
