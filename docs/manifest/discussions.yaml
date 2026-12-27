@@ -6643,6 +6643,18 @@ ai_verbosity:
               ends; a line started while its speaker is still talking is refused; damage to the speaker cuts it off at the words
               said by then. The prompt says silence is normal and how few words a fight has time for. The player follows
               the same rule. Lines said before this stay instant.
+    - topic:
+          prompt: Should calling a god by name always wake them, even if they spoke earlier?
+          prompt_time: '2026-12-27T12:40:00Z'
+          response: >
+              Yes for a speaker's first line to them, not mid-conversation: a line naming a god wakes it when nothing that speaker
+              said has woken it in the last 120 s. Otherwise two gods using each other's names could go on endlessly.
+    - topic:
+          prompt: Are the gods run on DeepSeek?
+          prompt_time: '2026-12-27T12:45:00Z'
+          response: >
+              Yes. The setting is deepseek/deepseek-chat, and DeepSeek reports deepseek-flash as the model that answered, in every
+              model call the save's debug log records one for.
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
@@ -6825,8 +6837,6 @@ handoffs:
               - Verbosity is settled and built: talk takes time (story_simulator/speech.py; docs/combat/rules.md). Watch whether the gods
                 really get terser: one live answer still ran to about 50 words.
               - The World Viewer has a chat box; a line from it arrives as a comment (scripts/playthrough/README.md). Not yet used for real.
-              - Failing before this work too: test_a_god_that_never_chose_still_gets_news_check_ins (tests/test_character.py). The test or the
-                rule is wrong: a god's own earlier unthreaded line counts as having answered a later one.
               - Exciter's power needs its own look later.
               - After the bout: the player asked Dolris and Instes for one more volunteer, who gains the power to make many weak creatures or
                 people. Nobody has volunteered.
