@@ -1259,7 +1259,7 @@ def test_commons_config_lists_every_tab_with_valid_rules():
     config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
     assert config["title"] == "Commons"  # the key of every reader's saved marks
     assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
-        "Conversation topics", "How graph", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
+        "Conversation topics", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
     assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:
         check_styles([], t.get("rules", []))

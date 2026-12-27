@@ -4,7 +4,7 @@ Usage: uv run python apps/entity_graph/build_commons.py OUT_DIR [--only TAB ...]
 
 Writes OUT_DIR/index.html and the pages its tabs open (tower.html), to
 publish together, and keeps each tree tab's JSON there. Tabs are built in
-parallel. ``--reuse "How graph"`` takes a tab's file from the last build
+parallel. ``--reuse "World registry"`` takes a tab's file from the last build
 in OUT_DIR instead of building it, and ``--only "Conversation topics"``
 builds just that tab and reuses the rest. ``diffs`` there stands for every
 branch diff, whose tabs are named after their branches. ``--branch`` names

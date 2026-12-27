@@ -61,9 +61,9 @@ once the page is 10 minutes stale, and the user says when typing resumes):
 3. Rebuild, from `emc2p/`, with one command (keep the same directory all
    session, so tabs can be reused):
    ```bash
-   uv run python apps/entity_graph/build_commons.py $SP/commons --reuse "How graph" --reuse diffs
+   uv run python apps/entity_graph/build_commons.py $SP/commons --reuse diffs
    ```
-   Drop the two `--reuse` on the first build, and when how data (docstrings,
+   Drop the `--reuse` on the first build, and when how data (docstrings,
    how_graph manifests) changed. `diffs` are the tabs showing what a branch
    changed, each named after its branch. The tabs, their sources (the active world
    save among them) and their emphasis and filters are listed in

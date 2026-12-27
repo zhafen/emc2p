@@ -59,12 +59,12 @@ discussed (``topic`` rows: prompt, prompt_time, response; open decisions
 as ``question`` rows). At the end of every turn that raises a topic or
 answers a question, add or update its rows there, rebuild the page, and
 republish the Commons artifact (formerly "How Graph & Conversation Topics"). The page also holds
-the joined how graph and other views behind a view switch. One command
+the how graph of each branch in development and other views behind a view switch. One command
 builds all of it:
 
 ```bash
 uv run python apps/entity_graph/build_commons.py OUT_DIR \
-  --reuse "How graph" --reuse diffs   # only when no how data changed
+  --reuse diffs   # only when no how data changed
 ```
 
 Its tabs, in order, with what each is built from and what it emphasises

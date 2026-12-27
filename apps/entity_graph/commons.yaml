@@ -11,23 +11,21 @@
 #
 # Names, and the order of the trees, are part of saved links, bookmarks and viewed marks: add new trees last.
 #
-# `bookmarks` (optional) lists nodes, each by its `tab` and `node` name, that the page adds to each viewer's
+# `bookmarks` (optional) lists nodes, each by its `tab` (its key, if it has one) and `node` name, that the page adds to each viewer's
 # own bookmarks once: one they remove stays removed.
 title: Commons
 search: >-
   A drill-down tree of conversation topics and open questions, with other views on tabs: the how graph of
-  three code repositories, what each branch changed in it (lessons from Agents of Glass among them), a world
+  three code repositories on each branch in development, with its changes marked (lessons from Agents of Glass among them), a world
   registry and an infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
 bookmarks:
-  - {tab: How graph, node: _run_event_loop}  # the event loop, with its diagram
+  - {tab: Changes, node: _run_event_loop}  # the event loop, with its diagram
 tabs:
   - name: Conversation topics
     build: uv run python apps/entity_graph/build_tree.py --subtitle topic --noun subtopic {out} - docs/manifest/discussions.yaml
     rules:
       - {type: question, when: {status: [open, null]}, emphasise: open question}
       - {type: topic_state, when: {value: complete, _past: null}, label: Ready to close, filter: only, tone: good}
-  - name: How graph
-    build: bash ../story-simulator/scripts/build_how_graph.sh {out}
   - diff: .
     key: Changes
   - name: World registry  # the active story-simulator save
