@@ -2261,6 +2261,13 @@ sparring_bout:
               waiting..." The bout has not started (world 322.4958). 3 calls, $0.0026. Two more code gaps
               (no-call resolves don't mark input as seen; arrival wakes are skipped after a mid-walk choice)
               were sent to the new-input subagent.
+    - topic:
+          prompt: '(World Viewer say box, 2026-12-27) The player says in chat: "Anhes, all, looks like there''s a lot of confusion going on. This bout should be no holds barred, not a regulated exchange of blows. That creates false exchanges."'
+          prompt_time: '2026-12-27T13:08:39Z'
+          response: >
+              Not acted on here. Another session (story-simulator branch claude/busy-mayer-kes6v6, commits seconds before)
+              is running the world and republished the World Viewer with the say box, so that session owns this line.
+              Writing it from here too would race its writes to the same save.
 combat_rules:
     - topic_state:
           value: in progress
