@@ -6437,6 +6437,12 @@ first_adventure:
           response: >
               Anhes brakes with 123 J to stop at the lip of the ground, and offers to begin again if the player steps back a
               pace. The next move is the player's.
+    - topic:
+          prompt: '"I put everything I can into skidding to a stop, and moving in the opposite direction."'
+          prompt_time: '2026-12-27T02:29:00Z'
+          response: >
+              288 J: 53 to stop, 20 for the hop, and the rest sends the player south at 2.39 m/s. Anhes holds his ground at
+              the lip. The next move is the player's.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
