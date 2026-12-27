@@ -6569,6 +6569,10 @@ first_adventure:
           response: >
               No, there is a penalty: freezing another person, or what they hold, does five times the work of the energy
               spent, not ten. An 80 kg opponent stays frozen 0.88 s at 600 J. To be tried out in the bout.
+    - topic:
+          prompt: Does the penalty for freezing others hold for other magic too?
+          prompt_time: '2026-12-27T03:34:00Z'
+          response: Yes. Any magic applied directly to somebody else's body does five times the work of the energy spent, not ten.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
