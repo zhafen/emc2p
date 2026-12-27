@@ -6675,13 +6675,16 @@ ai_verbosity:
     - topic:
           prompt: Should a fighter know exactly when an incoming strike lands, or is that a perception parameter?
           prompt_time: '2026-12-27T13:55:00Z'
-          response: null
+          response: An estimate, not the exact time; built as in the topic below.
     - topic:
           prompt: >
               Perception as a function of the perceiver's total energy (binding cap plus offense cap) against the energy of the
               action; which distributions for the estimated time and energy, and how to parameterize them?
           prompt_time: '2026-12-27T14:00:00Z'
-          response: null
+          response: >
+              A lognormal, rather than a chi-squared: the error is a factor, as likely too high as too low, with a spread set apart
+              from the size, while a chi-squared's spread is tied to its mean and it is lopsided. Implemented as
+              story_simulator/contest.py `estimate`, tested, and written in docs/combat/rules.md; used from the next strike on.
     - question:
           value: How is an estimate of an incoming strike drawn?
           suggestion: >
@@ -6691,8 +6694,15 @@ ai_verbosity:
               T goes as 1/sqrt(E), so a strike read as stronger is also read as sooner. For a 2100 J fighter s is 0.125 at 300 J and
               0.22 at 600 J. A sensor's E_p counts ten times. The spread shown to the perceiver is worked out from the estimate,
               so it doesn't give the truth away. Assumes a stronger action is harder to read, not easier to notice.
-          answer: null
-          status: open
+          answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
+          status: answered
+    - topic:
+          prompt: Can the map generator use grid cells of a fixed size instead of regions with a random radius?
+          prompt_time: '2026-12-27T14:22:00Z'
+          response: >
+              Yes, now the default (story-simulator, apps/map_generator, brought over from claude/map-generator-homebrew); round
+              regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
+              grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
