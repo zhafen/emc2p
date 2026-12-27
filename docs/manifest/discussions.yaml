@@ -6697,6 +6697,12 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Can the bodies stay for 5 seconds after defeat in the bout with Instes?
+          prompt_time: '2026-12-27T18:01:00Z'
+          response: >
+              Yes. A drained body lies where it fell for 5 s, solid but doing nothing, then vanishes. The new copies still come in at
+              once. In docs/combat/rules.md, "The bout of many".
+    - topic:
           prompt: Does water drop off the zooms because nothing exists beyond them, and can it be dropped in the full box instead?
           prompt_time: '2026-12-27T17:04:00Z'
           response: >
