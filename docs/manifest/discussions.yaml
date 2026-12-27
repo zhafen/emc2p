@@ -6427,6 +6427,16 @@ first_adventure:
           prompt: How big is the player's shield?
           prompt_time: '2026-12-27T02:22:00Z'
           response: A round steel plate 0.6 m across, 1.5 mm thick, 3.3 kg.
+    - topic:
+          prompt: Does the order of a component's fields need to stay fixed?
+          prompt_time: '2026-12-27T02:27:00Z'
+          response: No. Any order is fine, whichever is easiest; the one test that checked it no longer does.
+    - topic:
+          prompt: '"I allow myself to keep moving, and save up my energy as much as possible."'
+          prompt_time: '2026-12-27T02:27:00Z'
+          response: >
+              Anhes brakes with 123 J to stop at the lip of the ground, and offers to begin again if the player steps back a
+              pace. The next move is the player's.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
