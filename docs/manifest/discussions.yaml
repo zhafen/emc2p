@@ -6896,10 +6896,15 @@ world_light_source:
     prompt_time: '2026-12-27T18:05:00Z'
     response: 'Three solutions are recorded, which can be blended: from the voids, from exposed ground, or only
       where someone places it. All three were rendered.'
+- topic:
+    prompt: Can light come from random spots of the ground, under water too?
+    prompt_time: '2026-12-27T19:37:00Z'
+    response: 'Added as a solution, to be rendered in three patterns: a few very bright spots, many broad dim ones, and one
+      in between. Each gives off the same total light as the voids do, so they differ only in pattern. Light that only
+      people place is not selected for now.'
 - question:
     value: Which way of lighting the worlds is selected?
-    suggestion: 'A blend: dim light from the voids so that people can see, with placed light on top. Bare ground
-      that glows is best kept for special places.'
+    suggestion: Pick after seeing the three spot patterns beside the light from the voids.
     answer: null
     status: open
 world_render_tool:
