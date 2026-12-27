@@ -6625,8 +6625,16 @@ ai_verbosity:
               the duration and for the part heard. Replaying the same lines under it leaves 12 of 56 lines in part one
               (940 of 3,586 words) and 1 of 5 in part two. It does undo the earlier decision that chat is instant.
               Proposed details: listeners get the words when the line ends or is cut off, and the player follows the same rule.
-          answer: null
-          status: open
+          answer: The suggested option, 1 with 4 on top.
+          status: answered
+    - topic:
+          prompt: Implement the suggested option for verbosity.
+          prompt_time: '2026-12-27T12:00:00Z'
+          response: >
+              Done (story-simulator, story_simulator/speech.py). Every new line gets the time saying it takes; hearers get it when it
+              ends; a line started while its speaker is still talking is refused; damage to the speaker cuts it off at the words
+              said by then. The prompt says silence is normal and how few words a fight has time for. The player follows
+              the same rule. Lines said before this stay instant.
 
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
@@ -6695,6 +6703,20 @@ ai_verbosity_fold_in_viewer:
         value: nothing is lost, and the page becomes readable at once
     - con:
         value: 'treats only what the reader sees: the gods still talk instead of acting, and the cost stays'
+
+player_chat:
+    - description: How the player's own words reach the people of the world.
+    - topic:
+          prompt: >
+              New how: how does the player chat with the NPCs? (1) Tell the orchestrator, which adds the words; (2) a chat box in
+              the viewer, with the orchestrator adding them to the world data; (3) a chat box whose lines are added automatically.
+              Keep 1, and evaluate and select one of 2 and 3.
+          prompt_time: '2026-12-27T12:00:00Z'
+          response: >
+              2 is selected and built: a box at the bottom of the World Viewer's Chat tab. Sending wakes the orchestrator's
+              session, which writes the line into the world and updates the page. 3 isn't feasible as things are: a published
+              page can't reach the registry in the session's container, and nothing there can read what the page stores. It would need
+              the simulation hosted as a public server. In the how graph as story_sim_player_chat, with all three as candidates.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
