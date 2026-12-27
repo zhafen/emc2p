@@ -6950,6 +6950,12 @@ minimal_enemies:
               A set of minimal enemies: no personality, no history, only that the player character is in front of them and is
               an enemy. The gods, Instes included, move to the edge of the combat ground and take no turns. Their magic is
               drawn at random from the 25 archetypes: Mover. Three of them, the world soul's choice.
+    - topic:
+          prompt: What happens to an enemy's ball that hits nothing?
+          prompt_time: '2026-12-27T20:06:00Z'
+          response: >
+              It flies on, straight, with the energy it has. Stopping it costs as much energy as brought it to that speed; sending
+              it back is a stop and a new push. Each enemy has two steel balls of 1 kg, and is told who is on its side.
 
 reaction_time_by_energy:
     - parent: event_simulation
