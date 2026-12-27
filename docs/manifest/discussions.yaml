@@ -6955,7 +6955,8 @@ minimal_enemies:
           prompt_time: '2026-12-27T20:06:00Z'
           response: >
               It flies on, straight, with the energy it has. Stopping it costs as much energy as brought it to that speed; sending
-              it back is a stop and a new push. Each enemy has two steel balls of 1 kg, and is told who is on its side.
+              it back is a stop and a new push. It doesn't fall: projectile motion under gravity is
+              recorded as the other option, not selected. Each enemy has two steel balls of 1 kg, and is told who is on its side.
 
 reaction_time_by_energy:
     - parent: event_simulation
