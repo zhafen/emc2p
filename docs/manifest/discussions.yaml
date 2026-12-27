@@ -6873,6 +6873,46 @@ ai_verbosity:
               the user wants); round regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
               grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
+cosmic_web_cities:
+- topic:
+    prompt: Can miniature cities on a few promising spots show what a length scale means, with a slider?
+    prompt_time: '2026-12-27T17:40:00Z'
+    response: 'Three cities stand near the water, on the plain and on the heights. The slider starts where the finest
+      bump is an average mountain, 10 km wide: 1 Mpc/h is 40 km. What is in view follows the slider, so that a city
+      keeps its size on screen.'
+cosmic_web_smaller_drops:
+- topic:
+    prompt: Can the water be run again with smaller drops, for the cities?
+    prompt_time: '2026-12-27T18:16:00Z'
+    response: 'Near the water each drop was split into 64, a quarter as wide with the same total water, and settled
+      again: about 507,000 drops. They make a flat lake, drawn as a smooth surface. The far views keep the bigger
+      drops.'
+world_light_source:
+- topic:
+    prompt: Where does light come from in the worlds?
+    prompt_time: '2026-12-27T18:05:00Z'
+    response: 'Three solutions are recorded, which can be blended: from the voids, from exposed ground, or only
+      where someone places it. All three were rendered.'
+- question:
+    value: Which way of lighting the worlds is selected?
+    suggestion: 'A blend: dim light from the voids so that people can see, with placed light on top. Bare ground
+      that glows is best kept for special places.'
+    answer: null
+    status: open
+world_render_tool:
+- topic:
+    prompt: What could render the ground and its light, with gravity in every direction?
+    prompt_time: '2026-12-27T18:05:00Z'
+    response: Four options are recorded. Mitsuba was tried on the real ground and water, and makes stills with true
+      light. Godot with Voxel Tools, Unreal with Voxel Plugin and our own page can each be walked around in. Whether
+      the last three light this ground well was not tested.
+- question:
+    value: Which tool renders the worlds?
+    suggestion: 'Mitsuba for stills now, and Godot with Voxel Tools when the worlds are to be walked in: it is free
+      and lets each area pull its own way.'
+    answer: null
+    status: open
+
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
     - description: 'Option 1: a line takes as long as saying it out loud, and the next one waits until it is done.'
