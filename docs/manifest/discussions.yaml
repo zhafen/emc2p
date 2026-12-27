@@ -2274,6 +2274,10 @@ sparring_bout:
           response: >
               Left to the session running the world (claude/busy-mayer-kes6v6), as before. Commons is not republished from this
               branch, because that session keeps newer topic rows on its own branch and a republish here would drop them.
+    - topic:
+          prompt: '(World Viewer say box, 2026-12-27) The player sets up a multi-enemy bout with Instes: each time her binding energy is drained she is duplicated and teleported to the sparring ground''s edge (copies share one consciousness and poll time); the player starts with 10x energy caps and power; no penalties for losing or winning.'
+          prompt_time: '2026-12-27T16:14:32Z'
+          response: Left to the session running the world (claude/busy-mayer-kes6v6), as before.
 combat_rules:
     - topic_state:
           value: in progress
