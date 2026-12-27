@@ -6595,6 +6595,13 @@ first_adventure:
           response: >
               Done. Anhes stays put with his back turned and asks the player, twice: end the bout, or come round where he
               can see them.
+    - topic:
+          prompt: Why did Anhes speak twice within 0.02 s, and should turns ever be added by hand?
+          prompt_time: '2026-12-27T03:54:00Z'
+          response: >
+              The orchestrator had added a turn by hand, to tell him what he knows, next to the one the game queued. Never
+              again: that picture now goes on the queued turn, or the game draws the time if none is queued. A check on
+              what the orchestrator writes refuses hand-timed turns and second ones.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
