@@ -2282,6 +2282,10 @@ sparring_bout:
           prompt: '(World Viewer say box, 2026-12-27) The player answers the gods: it doesn''t matter if two are struck in the same breath; there is no limit, one body defeated means more copies; "Instes, I''m fighting you, not beams. Your copies are welcome to use the magic beams, but they are not the frame themselves."'
           prompt_time: '2026-12-27T18:24:52Z'
           response: Left to the session running the world (claude/busy-mayer-kes6v6), as before.
+    - topic:
+          prompt: '(World Viewer say box, 2026-12-27) "Instes, before we start, summarize your understanding of the scenario so I can confirm it''s accurate."'
+          prompt_time: '2026-12-27T18:25:47Z'
+          response: Left to the session running the world (claude/busy-mayer-kes6v6), as before.
 combat_rules:
     - topic_state:
           value: in progress
