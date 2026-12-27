@@ -6698,6 +6698,23 @@ ai_verbosity:
           status: answered
     - topic:
           prompt: >
+              Can surfaces of constant density, at the most common density, be the surfaces of the worlds, with open space between
+              them, nodes as the worlds and filaments as the connections? First a 2D slice with the lines, then 3D.
+          prompt_time: '2026-12-27T15:17:00Z'
+          response: >
+              Both drawn: docs/images/density_lines_z0.png in story-simulator, and the "Dark matter surfaces" artifact
+              (apps/cosmic_web). The most common density by volume is 0.15 times the average (0.15 to 0.2 depending on the method).
+              Its surface joins everything but holds 66% of space, so it outlines the voids. At twice the average it holds 5% and
+              still joins 98% of the densest halo regions, so it outlines the web.
+    - question:
+          value: Which density is the surface of the worlds?
+          suggestion: >
+              About twice the average, near the highest density at which the halos still hang together: nodes come out as worlds,
+              filaments as the ways between them, and most of space stays open.
+          answer: null
+          status: open
+    - topic:
+          prompt: >
               Can the world be built on the distribution from a cosmological simulation? Get a small open snapshot (Millennium,
               Illustris or similar, dark matter is enough) and plot it at redshift 0; converting it into worlds comes next.
           prompt_time: '2026-12-27T15:08:00Z'
