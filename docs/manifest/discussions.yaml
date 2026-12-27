@@ -6698,6 +6698,14 @@ ai_verbosity:
           status: answered
     - topic:
           prompt: >
+              The chosen 3 Mpc/h piece has two sides. Can it be cut in half, with one side as a box of its own to build the map on?
+          prompt_time: '2026-12-27T15:49:00Z'
+          response: >
+              Added to "Dark matter surfaces" as "One side": 2 Mpc/h across, cut through the middle of the filament and turned so the
+              side with more level ground faces up. 18% of its ground is level. Gravity now shows as thin lines standing out of the
+              ground, straight up where it is level and leaning where it slopes.
+    - topic:
+          prompt: >
               Where could a civilization be? Take the dot product of gravity and the surface's normal, and find the region with the
               most points where they line up.
           prompt_time: '2026-12-27T15:38:00Z'
