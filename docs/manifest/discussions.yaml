@@ -6697,6 +6697,12 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: How is the length scale of the simulation turned into that of the virtual world?
+          prompt_time: '2026-12-27T18:06:00Z'
+          response: >
+              Now a how question with three solutions, none selected: a fixed scale set from the finest detail (the box is 1000 km), a
+              fixed scale set from an Earth-sized world (40,000 km), or two scales, with true-size towns and a shrunken land between.
+    - topic:
           prompt: Should the map use the gravity stored in the simulation instead?
           prompt_time: '2026-12-27T18:02:00Z'
           response: >
@@ -6814,10 +6820,10 @@ ai_verbosity:
           answer: Twice the average.
           status: answered
     - question:
-          value: How large a piece of the box is the world, and what size does it have in play?
+          value: Which solution for the length scale of the world is selected?
           suggestion: >
-              A piece about 3 Mpc/h across. It has ground with a shape of its own, while below about 0.3 Mpc/h the simulation has no
-              detail left and the ground would need a generator.
+              One fixed scale set from the detail: 0.25 Mpc/h becomes 10 km. The land people walk is then the simulation's own, and
+              distances agree everywhere, which the world's single clock and physics need.
           answer: null
           status: open
     - topic:
