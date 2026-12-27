@@ -6356,7 +6356,7 @@ first_adventure:
               probability of success that compares the energies put in.
           prompt_time: '2026-12-27T01:37:00Z'
           response: >
-              Built (story_simulator/contest.py) and selected in the how graph as story_sim_in_time_then_energy: too late
+              Built (story_simulator/contest.py) and selected in the how graph as story_sim_weighted_energy_contest: too late
               always fails; in time, the chance is E / (E + E_opposing), drawn from the world's seed. Nothing has used it yet.
     - topic:
           prompt: >
@@ -6696,6 +6696,13 @@ ai_verbosity:
               so it doesn't give the truth away. Assumes a stronger action is harder to read, not easier to notice.
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
+    - topic:
+          prompt: How are unresolved events resolved?
+          prompt_time: '2026-12-27T14:54:00Z'
+          response: >
+              Noted in the how graph as a how question (story_sim_uncoded_action_outcome) with two options: a straight energy
+              contest, and a probabilistically weighted one, which is selected. A pro of the weighted one is the shield: blocking
+              should be easier with it than with something else, and a larger weight can say so. No such extra weight is set yet.
     - topic:
           prompt: What is the general formula for an energy contest, also for outcomes with no rule of their own?
           prompt_time: '2026-12-27T14:52:00Z'
