@@ -6974,7 +6974,8 @@ casting_shows:
           prompt_time: '2026-12-27T20:14:00Z'
           response: >
               Yes, by everyone in sight, enemies included: a glow about the caster from the start of the cast until it takes effect
-              or breaks. It doesn't tell which spell, where to or how strong. The World Viewer draws it. Before this a charge was hidden.
+              or breaks. It doesn't tell which spell, where to or how strong. A mover
+              glows too, from the push until the thing gets where it was sent. The World Viewer draws it. Before this a charge was hidden.
 
 turns_slow_and_many:
     - parent: event_simulation
