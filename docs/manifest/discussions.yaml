@@ -6589,6 +6589,12 @@ first_adventure:
           response: >
               Done; the 50 J back the shield until world 481.33 s. Anhes brakes to a stop 1.08 m away, still facing south,
               where the player stood before teleporting.
+    - topic:
+          prompt: '"I keep planting my feet and stay where I am for the moment."'
+          prompt_time: '2026-12-27T03:49:00Z'
+          response: >
+              Done. Anhes stays put with his back turned and asks the player, twice: end the bout, or come round where he
+              can see them.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
