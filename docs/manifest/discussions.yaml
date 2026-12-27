@@ -6936,6 +6936,16 @@ beam_timing:
               tenfold in the hit, though four such hits would drain them. How long it stays was
               not said, so it stays until she takes it down, provisionally.
           status: answered
+turns_slow_and_many:
+    - parent: event_simulation
+    - topic:
+          prompt: Why does each turn take 40 s, and why did "Confirmed." wake every god?
+          prompt_time: '2026-12-27T19:25:00Z'
+          response: >
+              A god's turn is two advances and a write, each saving the whole world once, about 4 s each, and about eight small
+              writes of 1.7 s; the model takes 1 s. The first line anyone says wakes everyone in earshot. To be changed: one
+              save a turn, fewer writes, and a line wakes only those it is relevant to.
+
 ai_verbosity_litigation:
     - parent: ai_verbosity
     - topic:
