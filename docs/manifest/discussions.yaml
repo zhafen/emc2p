@@ -6936,6 +6936,16 @@ beam_timing:
               tenfold in the hit, though four such hits would drain them. How long it stays was
               not said, so it stays until she takes it down, provisionally.
           status: answered
+minimal_enemies:
+    - parent: event_simulation
+    - topic:
+          prompt: Who does the player fight, now that the gods bog combat down?
+          prompt_time: '2026-12-27T19:36:00Z'
+          response: >
+              A set of minimal enemies: no personality, no history, only that the player character is in front of them and is
+              an enemy. The gods, Instes included, move to the edge of the combat ground and take no turns. Their magic is
+              drawn at random from the 25 archetypes: Mover. Three of them, the world soul's choice.
+
 turns_slow_and_many:
     - parent: event_simulation
     - topic:
