@@ -471,6 +471,10 @@ class Registry:
             else:
                 if seq_col:
                     incoming_table = self._with_initial_sequence(incoming_table, seq_col)
+                # Columns sorted, as a later merge writes them: a table whose
+                # column order changes is misread by any other open
+                # connection, which selects by position.
+                incoming_table = incoming_table.select(sorted(incoming_table.columns))
                 self.update({comp_type: incoming_table.to_pyarrow()})
 
         # Carry forward any of other's declared-but-dataless schemas (see

@@ -46,3 +46,11 @@ def test_write_order_hands_out_each_entitys_own_slots():
     out = _in_write_order(df)
     assert list(zip(out["entity_id"], out["component_index"], out["value"])) == [
         ("b", 1, "b2"), ("b", 3, "b3"), ("b", 4, "none"), ("a", 0, "a1"), ("a", 2, "a2")]
+
+
+def test_a_later_merge_keeps_the_column_order():
+    held = _registry([{"entity_id": "z", "component_index": 0, "value": "x"}])
+    held.merge(Registry.from_component_rows({"tag": pd.DataFrame([{"entity_id": "a", "component_index": 0, "b": 1}])}))
+    before = held.get("tag").columns
+    held.merge(Registry.from_component_rows({"tag": pd.DataFrame([{"entity_id": "a", "component_index": 1, "b": 2}])}))
+    assert held.get("tag").columns == before
