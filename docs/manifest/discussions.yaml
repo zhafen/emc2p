@@ -6937,8 +6937,8 @@ ai_verbosity_litigation:
               Three lines. The rules and counts are kept by the world, so nobody needs them defined, priced or written
               down before acting. What the player has said is settled: accept it and react, as a person would. Ask a question only if
               you can't act without the answer, and never one already asked.
-          answer: null
-          status: open
+          answer: The suggested three lines, from the next turns on, to see if they work.
+          status: answered
 ai_verbosity_speaking_time:
     - parent: ai_verbosity
     - description: 'Option 1: a line takes as long as saying it out loud, and the next one waits until it is done.'
