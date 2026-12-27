@@ -6697,6 +6697,12 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
+          prompt: Can the water particles collide with each other, to show what becomes a sea?
+          prompt_time: '2026-12-27T16:38:00Z'
+          response: >
+              Yes. Drops now have a size and push each other apart, so they fill the valley into a sea with a river running into it.
+              Over half the water runs off the open edges of the view.
+    - topic:
           prompt: Can all the zooms be centred on where the water collects, with only its general location shown?
           prompt_time: '2026-12-27T16:35:00Z'
           response: >
