@@ -6697,7 +6697,7 @@ ai_verbosity:
           answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
           status: answered
     - topic:
-          prompt: How is the length scale of the simulation turned into that of the virtual world?
+          prompt: How do lengths in the simulation become lengths in the virtual world?
           prompt_time: '2026-12-27T18:06:00Z'
           response: >
               Now a how question with three solutions, none selected: a fixed scale set from the finest detail (the box is 1000 km), a
