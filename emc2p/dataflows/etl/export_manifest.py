@@ -54,6 +54,7 @@ import yaml
 from hamilton.function_modifiers import extract_fields
 import ibis
 import ibis.expr.types as ir
+import numpy as np
 import pandas as pd
 
 from ...registry import Registry
@@ -62,6 +63,9 @@ from .load_manifest import builtins_tags
 
 
 INPUT_COMPONENT_TYPES = ["entity_id", "parent"]
+
+# libyaml's writer where installed: the same text, several times faster.
+_DUMPER = getattr(yaml, "CDumper", yaml.Dumper)
 
 
 def _exportable_mask(filepath: pd.Series) -> pd.Series:
@@ -412,15 +416,14 @@ def _in_write_order(df: pd.DataFrame) -> pd.DataFrame:
     if not seq_cols or df.empty:
         return df
     seq_col = seq_cols[0]
-    parts = []
-    for _, group in df.groupby("entity_id", sort=False):
-        slots = sorted(group["component_index"].astype("int64"))
-        ordered = group.sort_values(
-            [seq_col, "component_index"], na_position="last", kind="stable"
-        ).copy()
-        ordered["component_index"] = slots
-        parts.append(ordered)
-    return pd.concat(parts)
+    # Two sorts of the whole table, both entity by entity (in order of first
+    # appearance), so row n of one takes slot n of the other.
+    entity = pd.factorize(df["entity_id"])[0]
+    index = df["component_index"].to_numpy(dtype="int64")
+    seq = df[seq_col].to_numpy(dtype="float64", na_value=float("nan"))  # lexsort puts nan last
+    ordered = df.iloc[np.lexsort((index, seq, entity))].copy()
+    ordered["component_index"] = index[np.lexsort((index, entity))]
+    return ordered
 
 
 def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
@@ -470,22 +473,22 @@ def entity_first_data(components_for_export: dict, entity_id: ir.Table) -> dict:
             continue
         df = _in_write_order(df)
 
-        for _, row in df.iterrows():
-            eid = row["entity_id"]
-            cidx = int(row["component_index"])
-            if eid not in user_entity_ids:
-                continue
+        # Cells and their null checks, column by column: a row Series per
+        # stored row costs seconds on a long history.
+        field_cols = [
+            c for c in df.columns
+            if c not in _METADATA_COLS and not c.endswith("_eid") and not c.startswith("_seq_")
+        ]
+        df = df[df["entity_id"].isin(user_entity_ids)]
+        cells = [(c, df[c].astype(object).tolist(), df[c].notna().tolist()) for c in field_cols]
+        modifiers = df["modifier"].tolist() if "modifier" in df.columns else [None] * len(df)
 
-            modifier = row.get("modifier")
+        for i, (eid, cidx, modifier) in enumerate(zip(df["entity_id"], df["component_index"], modifiers)):
+            cidx = int(cidx)
+
             key = f"{comp_type} {modifier}" if pd.notna(modifier) and modifier else comp_type
 
-            fields = {
-                k: v for k, v in row.items()
-                if k not in _METADATA_COLS
-                and not k.endswith("_eid")
-                and not k.startswith("_seq_")
-                and pd.notna(v)
-            }
+            fields = {c: values[i] for c, values, present in cells if present[i]}
 
             if not fields or (len(fields) == 1 and fields.get("value") == ""):
                 entry = key
@@ -694,7 +697,7 @@ def exported_manifest_filepaths(hierarchical_entity_first_data: dict, output_dir
             dest = Path(source_filepath)
             dest.parent.mkdir(parents=True, exist_ok=True)
         with open(dest, "w", encoding="utf-8") as f:
-            yaml.dump(entities, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+            yaml.dump(entities, f, Dumper=_DUMPER, default_flow_style=False, allow_unicode=True, sort_keys=False)
         saved.append(str(dest))
     return sorted(saved)
 

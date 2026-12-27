@@ -847,7 +847,7 @@ def registry(
     ----------
     - how: How are the tables assembled into one queryable store?
     """
-    conn = ibis.duckdb.connect()
+    conn = ibis.duckdb.connect(threads=1)  # a load's tables are too small for threads to pay
     conn.create_table("entity_id", entity_id_table.to_pyarrow(), overwrite=True)
     conn.create_table("component_type", component_type_table.to_pyarrow(), overwrite=True)
     components = {

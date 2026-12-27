@@ -305,6 +305,7 @@ class Registry:
         self._component_instances_cache: ibis.Table | None = None
         self._retracted_cache: dict[str, set[str]] | None = None
         self._live_cache: dict[str, ibis.Table] = {}
+        self._time_fields_cache: dict[str, list[str]] | None = None
 
     def update(self, components: dict) -> None:
         """Add or overwrite component tables in the registry.
@@ -322,12 +323,15 @@ class Registry:
                 table = ibis.memtable(table)
             table = self._resolve_null_typed_columns(comp_type, table)
             self._con.create_table(comp_type, table, overwrite=True)
-            self._components[comp_type] = self._con.table(comp_type)
-            self._schemas[comp_type] = self._con.table(comp_type).schema()
+            stored = self._con.table(comp_type)
+            self._components[comp_type] = stored
+            self._schemas[comp_type] = stored.schema()
             if comp_type not in self._component_types and comp_type != "schema":
                 self._component_types.append(comp_type)
         self._component_instances_cache = None
         self._live_cache = {}
+        if "field" in components or "entity_id" in components:
+            self._time_fields_cache = None
 
     def _resolve_null_typed_columns(self, comp_type: str, table: ibis.Table) -> ibis.Table:
         """Give a concrete type to any column DuckDB would otherwise reject.
@@ -400,7 +404,8 @@ class Registry:
         time_dimension history the tables themselves keep.
 
         Existing component types are unioned and deduplicated; new component
-        types are added directly.
+        types are added directly. A table whose incoming rows are all held
+        already (the builtins, carried by every load) is left as it is.
 
         For any component type with a time_dimension field (see
         ``_time_dimension_field``), also maintains a ``_seq_{field}`` write-order
@@ -427,6 +432,8 @@ class Registry:
             incoming_table = other.get(comp_type)
             if comp_type in self._component_types:
                 arrow_data = incoming_table.to_pyarrow()
+                if self._holds_all(comp_type, arrow_data, seq_col):
+                    continue
                 tmp = f"_merge_{comp_type}"
                 self._con.create_table(tmp, arrow_data, overwrite=True)
                 existing = self.get(comp_type)
@@ -477,6 +484,29 @@ class Registry:
             tables=[ct for ct, keys in added.items() if keys],
             rows=[("add", ct, k, None) for ct, keys in added.items() for k in dict.fromkeys(keys)],
         )
+
+    def _holds_all(self, component_type: str, incoming: pa.Table, seq_col: str | None) -> bool:
+        """True if merging ``incoming`` into ``component_type``'s table would change nothing.
+
+        That is, every incoming row is stored already, compared on every
+        column but ``seq_col``, and no column is new to the table.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_merging
+        """
+        existing = self.get(component_type)
+        if not set(incoming.column_names) <= set(existing.columns):
+            return False
+        if seq_col and seq_col not in existing.columns:
+            return False
+
+        def contents(table: pa.Table) -> set[str]:
+            cols = sorted(c for c in table.column_names if c != seq_col)
+            return {repr([(c, v) for c, v in zip(cols, map(_key_value, row)) if v is not None])
+                    for row in zip(*(table[c].to_pylist() for c in cols))}
+
+        return contents(incoming) <= contents(existing.to_pyarrow())
 
     def _seq_column(self, component_type: str, other: "Registry") -> str | None:
         """Return `component_type`'s ``_seq_{field}`` write-order column name, if any.
@@ -1538,25 +1568,37 @@ class Registry:
         ----------
         - how_parent: emc2p_registry_current_values
         """
-        df_field = self._components["field"].execute()
-        if "time_dimension" not in df_field.columns:
-            return None
-
-        df_entity = self._components["entity_id"].execute()
-        def_eids = df_entity.loc[df_entity["display_key"] == component_type, "value"]
-
-        matches = df_field[df_field["entity_id"].isin(def_eids)]
-        fields = sorted({
-            str(row["value"])
-            for _, row in matches.iterrows()
-            if row["time_dimension"]
-        })
+        if self._time_fields_cache is None:
+            self._time_fields_cache = self._time_fields()
+        fields = self._time_fields_cache.get(component_type, [])
         if len(fields) > 1:
             raise ValueError(
                 f"Component type {component_type!r} has multiple time_dimension "
                 f"fields {fields}; only one is allowed."
             )
         return fields[0] if fields else None
+
+    def _time_fields(self) -> dict[str, list[str]]:
+        """Every component type with a field flagged ``time_dimension: true`` -> those fields' names.
+
+        Components
+        ----------
+        - how_parent: emc2p_registry_current_values
+        """
+        df_field = self._components["field"].execute()
+        if "time_dimension" not in df_field.columns:
+            return {}
+        flagged = df_field[df_field["time_dimension"].fillna(False).astype(bool)]
+        if flagged.empty:
+            return {}
+        df_entity = self._components["entity_id"].execute()
+        df_entity = df_entity[df_entity["value"].isin(flagged["entity_id"])]
+        types = df_entity.groupby("value")["display_key"].apply(set).to_dict()
+        fields: dict[str, set[str]] = {}
+        for eid, name in zip(flagged["entity_id"], flagged["value"]):
+            for component_type in types.get(eid, ()):
+                fields.setdefault(component_type, set()).add(str(name))
+        return {component_type: sorted(names) for component_type, names in fields.items()}
 
     def summarize_components(self, limit: int = 20) -> str:
         """Markdown report of every component type currently holding data, one

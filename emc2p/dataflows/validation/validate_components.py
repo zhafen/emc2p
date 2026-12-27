@@ -226,16 +226,19 @@ def _build_component_schemas(
     # Map display_key -> entity_id for entities that have field definitions
     field_entity_ids = set(df_field["entity_id"].dropna().astype(str))
     key_to_eids: dict[str, list[str]] = {}
-    for _, row in df_entity[["value", "display_key"]].dropna().drop_duplicates().iterrows():
-        eid, ekey = str(row["value"]), str(row["display_key"])
+    keyed = df_entity[["value", "display_key"]].dropna().drop_duplicates()
+    for eid, ekey in zip(keyed["value"].astype(str), keyed["display_key"].astype(str)):
         if eid in field_entity_ids:
             key_to_eids.setdefault(ekey, []).append(eid)
+    fields_of: dict[str, list[dict]] = {}
+    for row in df_field.astype(object).to_dict("records"):
+        fields_of.setdefault(row["entity_id"], []).append(row)
 
     component_schemas: dict[str, dict] = {}
     for ctype in ctypes:
         schema: dict[str, dict] = {}
         for eid in key_to_eids.get(ctype, []):
-            for _, row in df_field[df_field["entity_id"] == eid].iterrows():
+            for row in fields_of.get(eid, []):
                 fname = row.get("value")
                 if _isnull(fname) or str(fname) in schema:
                     continue
