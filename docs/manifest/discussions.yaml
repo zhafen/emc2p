@@ -6443,6 +6443,45 @@ first_adventure:
           response: >
               288 J: 53 to stop, 20 for the hop, and the rest sends the player south at 2.39 m/s. Anhes holds his ground at
               the lip. The next move is the player's.
+    - topic:
+          prompt: '"I cruise south until I am 3 m south of the centre", then an invitation to add magic to the bout.'
+          prompt_time: '2026-12-27T02:35:00Z'
+          response: >
+              On arriving the player says: "Thank you for your combat so far. Let's add in magic. So let's go down south to
+              the Commons and let's take a look at the archetypes and pick one out for each of us."
+              All four gods agree, and want to read every archetype before choosing. The bout's result is still open: it
+              waits on the player's word, and so does the cord.
+    - topic:
+          prompt: Which magic archetypes are there to pick from?
+          prompt_time: '2026-12-27T02:35:00Z'
+          response: |
+              The 25 imported from Allsides, all entities in Illacc already (allsides_archetype_*):
+
+              - bomber: Creates explosions or bombs.
+              - booster: Manipulates momentum.
+              - constructor: Manipulates material to create structures.
+              - curver: Manipulates space-time.
+              - elementalist: Controls elements in a classic way.
+              - enchanter: Enchants items to boost their power.
+              - exciter: Manipulates temperature.
+              - gambler: Manipulates probability.
+              - grower: Manipulates living, but not-intelligent, things (e.g. plants).
+              - hatcher: Creates autonomous creatures.
+              - healer: Heals organic matter.
+              - hefter: Manipulates inertia.
+              - mover: Floats objects (also called telekinesis).
+              - oscillator: Creates and manipulates waves.
+              - preserver: Keeps things as they are.
+              - puppeteer: Creates precisly controlled golems/puppets.
+              - sensor: Enhanced "seeing" of surroundings.
+              - strike master: Mastery over specific moves, for example an incredibly powerful slash.
+              - tamer: Tames existing creatures.
+              - teleporter: Vanishes things from one position to the next.
+              - transformer: Changes their own body.
+              - twister: Manipulates others magic to throw them off.
+              - warrior: Enhances their own body.
+              - water sculptor: Warps flows of water into long-lasting shapes. Works by connecting to the node soul.
+              - world warper: Manipulates not just space and time, but truly the story and world itself.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
