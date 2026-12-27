@@ -6701,8 +6701,9 @@ ai_verbosity:
               The chosen 3 Mpc/h piece has two sides. Can it be cut in half, with one side as a box of its own to build the map on?
           prompt_time: '2026-12-27T15:49:00Z'
           response: >
-              Added to "Dark matter surfaces" as "One side": 2 Mpc/h across, cut through the middle of the filament and turned so the
-              side with more level ground faces up. 18% of its ground is level. Gravity now shows as thin lines standing out of the
+              Added to "Dark matter surfaces" as "One side": 2 Mpc/h across, cut through the middle of the filament, keeping the
+              side with more level ground. Up is straight against the average gravity on that ground (within 5 degrees after the turn),
+              as the user asked. 16% of its ground is level. Gravity now shows as thin lines standing out of the
               ground, straight up where it is level and leaning where it slopes.
     - topic:
           prompt: >
