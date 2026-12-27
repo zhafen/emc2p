@@ -6654,3 +6654,54 @@ handoffs:
                 The user works by voice: keep replies short; VoiceCallRecord is background only.
               - Artifacts: Commons (slug e2cd4875-2ef5-4787-ac40-7b9fb0b7c979) and World Viewer (slug dc28fb29-a8d1-443e-ae26-4faace64d574;
                 build with scripts/build_world_viewer.py data/illacc OUT).
+    - topic:
+          prompt: 'Handoff: relere'
+          prompt_time: '2026-12-27T04:00:00Z'
+          response: |
+              Continue the Relere playthrough in story-simulator's Illacc world, as orchestrator (the world soul in-world).
+
+              WHERE THE SCENE IS
+              - Save: story-simulator data/illacc, on branch claude/sleepy-goldberg-nijyzg of all three repos (work and push only there, or on
+                the branch the new session names, after merging this one into it). A fresh container reloads it from world_history/ by itself.
+              - World 481.35 s, part two of the sparring bout (with magic), paused at the player's choice, player_check_in_92.
+              - Player: (0, 43.5), feet planted, facing south at Anhes's back; store 490 J (full at 481.47), binding 1500 of 1500; cane in the
+                right hand (reach 1.035 m), shield up on the left arm, no energy behind it (the 50 J ran out at 481.33).
+              - Anhes: (0, 42.42), 1.08 m away, planted, back to the player; store 600 J, binding 997 of 1500; whole cord, looped ready
+                (reach 3.4 m). He asked the player twice: "If you mean to end this bout, name it ended; if not, come round where I can see you."
+              - So far in part two: the player teleported 6.5 m behind him and struck his back with 600 J (503 J damage), then raised the shield
+                and held still. Instes (-3.5, 32), Dolris (-2.5, 32) and Owzek (0.5, 31.1) watch.
+              - Next: ask what the player does and answers. Then Anhes chooses, in anhes_check_in_100 (already described). His next queued
+                check-in, 101, still has the generic description: put his picture on it when resolving 100.
+
+              HOW TO RUN IT
+              - story-simulator scripts/playthrough/README.md: up.sh, turn.sh, say.sh, c.py. The gods answer through DeepSeek (DEEPSEEK_API_KEY).
+              - Build the Commons first (all tabs, about 35 s, no --reuse in a fresh container), then the viewer. After each step update both
+                artifacts: Commons (slug e2cd4875-2ef5-4787-ac40-7b9fb0b7c979; index.html and tower.html) and World Viewer (slug
+                dc28fb29-a8d1-443e-ae26-4faace64d574; index.html). Say "updated", never "published".
+              - Check-ins: put what a god knows on the check-in the game queued (story-simulator CLAUDE.md); never time one by hand. Tell a god
+                honestly: positions, stores, what the opponent's shield covers, reach, time needed, the magic rules. Neutral descriptions
+                for hidden actions under way, since gods read every event that has begun.
+              - Every contact writes a collision row on both bodies. An answer's "continue: <who> in N s" goes on its own line.
+
+              RULES IN FORCE
+              - docs/combat/rules.md: energy, strikes, contests (too late fails; in time, stiffness-weighted energy odds; grabs and magic
+                contests by energy alone), and magic (specialty 10 times the work, 5 times on somebody else's body; teleporter is the player,
+                preserver is Anhes, constructor Instes, gambler Dolris, sensor Owzek). A teleport charge is hidden from everyone, for now.
+              - Never suggest gameplay moves to the player; give the state and ask. Relay what characters direct at the player.
+              - Never give anyone a mouth, say nothing about how characters are drawn, keep the gods' secret numbers out until spoken, hold
+                simultaneous choices until the player's has arrived, start narration with "> narrator:".
+              - Anhes is he; Instes and Dolris are she; Owzek is they.
+
+              STANDING RULES
+              - Never merge a PR without the user's explicit go-ahead; no PRs unless asked. Commit and push each change. Rows are never deleted
+                (retract instead). The user's email is private. The user works by voice: keep replies short; the voice call record is background
+                only. The user likes gods' lines as text with names, no audio files.
+
+              OPEN
+              - Does a held guard's energy fade, or count in full until its time is up? Unanswered.
+              - About 50 lines of the gods' banter from before the bout haven't been read out; offered, not answered.
+              - Exciter's power needs its own look later.
+              - After the bout: the player asked Dolris and Instes for one more volunteer, who gains the power to make many weak creatures or
+                people. Nobody has volunteered.
+              - Known and not fixed: the emc2p test test_emc2p_how_graph_passes_audit (too many children on one entity); a failed live parking
+                trial, not investigated.
