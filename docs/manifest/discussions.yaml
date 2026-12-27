@@ -6824,8 +6824,8 @@ ai_verbosity:
           suggestion: >
               One fixed scale set from the detail: 0.25 Mpc/h becomes 10 km. The land people walk is then the simulation's own, and
               distances agree everywhere, which the world's single clock and physics need.
-          answer: null
-          status: open
+          answer: One fixed scale, 1 Mpc/h to 5 km, picked with the slider on 2026-12-27. The finest bumps are then 1.25 km wide.
+          status: answered
     - topic:
           prompt: >
               Can the world be built on the distribution from a cosmological simulation? Get a small open snapshot (Millennium,
