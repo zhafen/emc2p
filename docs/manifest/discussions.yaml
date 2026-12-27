@@ -6700,8 +6700,8 @@ ai_verbosity:
           prompt: Can the map generator use grid cells of a fixed size instead of regions with a random radius?
           prompt_time: '2026-12-27T14:22:00Z'
           response: >
-              Yes, now the default (story-simulator, apps/map_generator, brought over from claude/map-generator-homebrew); round
-              regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
+              Yes, now the default (story-simulator, apps/map_generator, kept only on the branch claude/map-generator-homebrew, as
+              the user wants); round regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
               grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 ai_verbosity_speaking_time:
