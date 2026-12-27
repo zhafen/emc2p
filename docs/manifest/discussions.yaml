@@ -943,6 +943,13 @@ world_model:
               the backup schema kept as ..._pre_pisloop_removal. The clock and check-ins are
               intact, and 109 tests pass. The domain rule mortals_live_beyond_relere was kept and
               reworded to point at the record.
+    - topic:
+          prompt: Can the map generator use grid cells of a fixed size instead of regions with a random radius?
+          prompt_time: '2026-12-27T14:22:00Z'
+          response: >
+              Yes, now the default (story-simulator, apps/map_generator, kept only on the branch claude/map-generator-homebrew, as
+              the user wants); round regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
+              grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 relere_playthrough:
     - topic_state:
@@ -2296,6 +2303,19 @@ sparring_bout:
               Anhes swings at world 324.5708: 400 J at the player's cane wrist, landing at 325.0595, with a
               half-pace step to his left (east). Paused at player_check_in_65 (324.6907), 2.93 m apart, for
               the player's defence.
+    - topic:
+          prompt: Can the bodies stay for 5 seconds after defeat in the bout with Instes?
+          prompt_time: '2026-12-27T18:01:00Z'
+          response: >
+              Yes. A drained body lies where it fell for 5 s, solid but doing nothing, then vanishes. The new copies still come in at
+              once. In docs/combat/rules.md, "The bout of many".
+    - topic:
+          prompt: What are the terms of the player's bout with Instes?
+          prompt_time: '2026-12-27T16:14:00Z'
+          response: >
+              No penalties. The player starts with ten times their energy caps and power. Each time Instes's binding is drained she is
+              duplicated, both copies start again at the ground's edge, and all copies share one mind and one check-in. In
+              docs/combat/rules.md, "The bout of many".
 combat_rules:
     - topic_state:
           value: in progress
@@ -2805,6 +2825,37 @@ combat_rules:
           suggestion: Same D; a thrust moves less of the arm (forearm and hand only).
           answer: '"That''s what I want. That works." Same time for a thrust and a swing.'
           status: answered
+    - topic:
+          prompt: Should a fighter know exactly when an incoming strike lands, or is that a perception parameter?
+          prompt_time: '2026-12-27T13:55:00Z'
+          response: An estimate, not the exact time; built as in the topic below.
+    - topic:
+          prompt: >
+              Perception as a function of the perceiver's total energy (binding cap plus offense cap) against the energy of the
+              action; which distributions for the estimated time and energy, and how to parameterize them?
+          prompt_time: '2026-12-27T14:00:00Z'
+          response: >
+              A lognormal, rather than a chi-squared: the error is a factor, as likely too high as too low, with a spread set apart
+              from the size, while a chi-squared's spread is tied to its mean and it is lopsided. Implemented as
+              story_simulator/contest.py `estimate`, tested, and written in docs/combat/rules.md; used from the next strike on.
+    - question:
+          value: How is an estimate of an incoming strike drawn?
+          suggestion: >
+              Lognormal, centred (median) on the truth: never negative, and errors are by a factor. Spread s = E_a / (E_a + E_p),
+              E_a the action's energy and E_p the perceiver's binding cap plus offense cap: the contest rule, with no new
+              constant. One draw z per strike and observer gives both: energy E_a*exp(s*z), time left t*exp(-s*z/2), since
+              T goes as 1/sqrt(E), so a strike read as stronger is also read as sooner. For a 2100 J fighter s is 0.125 at 300 J and
+              0.22 at 600 J. A sensor's E_p counts ten times. The spread shown to the perceiver is worked out from the estimate,
+              so it doesn't give the truth away. Assumes a stronger action is harder to read, not easier to notice.
+          answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
+          status: answered
+    - topic:
+          prompt: What is the general formula for an energy contest, also for outcomes with no rule of their own?
+          prompt_time: '2026-12-27T14:52:00Z'
+          response: >
+              P(1) = w1 E1 / (w1 E1 + w2 E2), the weights being unnormalized probabilities: how likely each outcome is at equal
+              energies. In a strike the weight is the material's stiffness, in a grab or a magic contest both are 1, and for any
+              other event they are at the world soul's discretion, to reflect what is likely, set before the draw. The odds of existing rules are unchanged; contest.py now takes any weight.
 movement_physics:
     - topic_state:
           value: in progress
@@ -4046,6 +4097,35 @@ event_simulation:
               A god's prompt listed positions but no motion. It now shows where a moving character is by now,
               its speed and whether it is coming closer. Owzek's missing arrival row at the bench was added
               too. Anhes's answer stood, and he was asked again 0.2 s later with the motion visible.
+    - topic:
+          prompt: How are unresolved events resolved?
+          prompt_time: '2026-12-27T14:54:00Z'
+          response: >
+              Noted in the how graph as a how question (story_sim_uncoded_action_outcome) with two options: a straight energy
+              contest, and a probabilistically weighted one, which is selected. A pro of the weighted one is the shield: blocking
+              should be easier with it than with something else, and a larger weight can say so. No such extra weight is set yet.
+    - topic:
+          prompt: Should calling a god by name always wake them, even if they spoke earlier?
+          prompt_time: '2026-12-27T12:40:00Z'
+          response: >
+              Yes for a speaker's first line to them, not mid-conversation: a line naming a god wakes it when nothing that speaker
+              said has woken it in the last 120 s. Otherwise two gods using each other's names could go on endlessly.
+    - topic:
+          prompt: Are the gods run on DeepSeek?
+          prompt_time: '2026-12-27T12:45:00Z'
+          response: >
+              Yes. The setting is deepseek/deepseek-chat, and DeepSeek reports deepseek-flash as the model that answered, in every
+              model call the save's debug log records one for.
+    - topic:
+          prompt: Why do the gods still talk about walking to the slate?
+          prompt_time: '2026-12-27T13:10:00Z'
+          response: >
+              Two causes, both fixed. The bout's pause, the walk to the Open Slate, the picks and the walk back were only written on the
+              player's own check-ins, which the gods don't see; they are now events in the story every god is told, and the domain
+              model has a rule for it. And a god's prompt always called the last line it heard "not yet answered by you", even after it
+              had answered: Anhes kept being asked to answer Owzek's "I walk with the shelf". Now a line stops waiting once the god
+              has spoken. One choice Anhes made from the faulty prompt was voided. The old lines stay among what was heard for 120 s, so
+              the shelf can still be mentioned for a while.
 viewer:
     - topic_state:
           value: in progress
@@ -4443,6 +4523,19 @@ viewer:
           response: >
               It had not been rebuilt this session. World Viewer updated to the current moment, and it will
               be updated after every step of the bout.
+    - topic:
+          prompt: Why doesn't teleporting show in the World Viewer?
+          prompt_time: '2026-12-27T16:18:30Z'
+          response: >
+              It drew a straight line between recorded positions, so a teleport looked like a glide. A body now holds still until the
+              instant it teleports.
+    - topic:
+          prompt: Should the World Viewer show another character's energy, now that offense is only judged by eye?
+          prompt_time: '2026-12-27T15:01:00Z'
+          response: >
+              Binding stays visible, offense is hidden (story-simulator scripts/world_viewer_timeline.py `without_offense`): the store,
+              the joules in the prose of others' check-ins, and any strike of theirs still under way, whose landing time would tell
+              its energy. The player's own numbers stay.
 write_log:
     - topic_state:
           value: in progress
@@ -6643,59 +6736,10 @@ ai_verbosity:
               ends; a line started while its speaker is still talking is refused; damage to the speaker cuts it off at the words
               said by then. The prompt says silence is normal and how few words a fight has time for. The player follows
               the same rule. Lines said before this stay instant.
-    - topic:
-          prompt: Should calling a god by name always wake them, even if they spoke earlier?
-          prompt_time: '2026-12-27T12:40:00Z'
-          response: >
-              Yes for a speaker's first line to them, not mid-conversation: a line naming a god wakes it when nothing that speaker
-              said has woken it in the last 120 s. Otherwise two gods using each other's names could go on endlessly.
-    - topic:
-          prompt: Are the gods run on DeepSeek?
-          prompt_time: '2026-12-27T12:45:00Z'
-          response: >
-              Yes. The setting is deepseek/deepseek-chat, and DeepSeek reports deepseek-flash as the model that answered, in every
-              model call the save's debug log records one for.
-    - topic:
-          prompt: Why do the gods still talk about walking to the slate?
-          prompt_time: '2026-12-27T13:10:00Z'
-          response: >
-              Two causes, both fixed. The bout's pause, the walk to the Open Slate, the picks and the walk back were only written on the
-              player's own check-ins, which the gods don't see; they are now events in the story every god is told, and the domain
-              model has a rule for it. And a god's prompt always called the last line it heard "not yet answered by you", even after it
-              had answered: Anhes kept being asked to answer Owzek's "I walk with the shelf". Now a line stops waiting once the god
-              has spoken. One choice Anhes made from the faulty prompt was voided. The old lines stay among what was heard for 120 s, so
-              the shelf can still be mentioned for a while.
-    - topic:
-          prompt: Should messages be delivered at once, with only the speaker's next one blocked until the first is done?
-          prompt_time: '2026-12-27T13:40:00Z'
-          response: >
-              Yes; it was built the other way round (words arriving when the line ended) and is now changed. Hearers get the
-              whole message the moment it is sent, its speaker can't send another for as long as saying it would take, and a
-              hit no longer cuts a line off, since it has already arrived. The viewer shows lines whole at once too.
-    - topic:
-          prompt: Should a fighter know exactly when an incoming strike lands, or is that a perception parameter?
-          prompt_time: '2026-12-27T13:55:00Z'
-          response: An estimate, not the exact time; built as in the topic below.
-    - topic:
-          prompt: >
-              Perception as a function of the perceiver's total energy (binding cap plus offense cap) against the energy of the
-              action; which distributions for the estimated time and energy, and how to parameterize them?
-          prompt_time: '2026-12-27T14:00:00Z'
-          response: >
-              A lognormal, rather than a chi-squared: the error is a factor, as likely too high as too low, with a spread set apart
-              from the size, while a chi-squared's spread is tied to its mean and it is lopsided. Implemented as
-              story_simulator/contest.py `estimate`, tested, and written in docs/combat/rules.md; used from the next strike on.
-    - question:
-          value: How is an estimate of an incoming strike drawn?
-          suggestion: >
-              Lognormal, centred (median) on the truth: never negative, and errors are by a factor. Spread s = E_a / (E_a + E_p),
-              E_a the action's energy and E_p the perceiver's binding cap plus offense cap: the contest rule, with no new
-              constant. One draw z per strike and observer gives both: energy E_a*exp(s*z), time left t*exp(-s*z/2), since
-              T goes as 1/sqrt(E), so a strike read as stronger is also read as sooner. For a 2100 J fighter s is 0.125 at 300 J and
-              0.22 at 600 J. A sensor's E_p counts ten times. The spread shown to the perceiver is worked out from the estimate,
-              so it doesn't give the truth away. Assumes a stronger action is harder to read, not easier to notice.
-          answer: The suggested way, lognormal with s = E_a / (E_a + E_p).
-          status: answered
+
+worlds_from_cosmic_web:
+    - parent: world_model
+    - description: Worlds made from a cosmological simulation - their ground, gravity, water, cities, light and rendering.
     - topic:
           prompt: How do lengths in the simulation become lengths in the virtual world?
           prompt_time: '2026-12-27T18:06:00Z'
@@ -6708,12 +6752,6 @@ ai_verbosity:
           response: >
               No. Its slope was fitted from the potential stored with the particles, and it is bumpy at small scales: near the ground it
               turns by about 21 degrees between fits to 32 and to 64 particles. The smooth gravity solved over the repeating box stays.
-    - topic:
-          prompt: Can the bodies stay for 5 seconds after defeat in the bout with Instes?
-          prompt_time: '2026-12-27T18:01:00Z'
-          response: >
-              Yes. A drained body lies where it fell for 5 s, solid but doing nothing, then vanishes. The new copies still come in at
-              once. In docs/combat/rules.md, "The bout of many".
     - topic:
           prompt: Does water drop off the zooms because nothing exists beyond them, and can it be dropped in the full box instead?
           prompt_time: '2026-12-27T17:04:00Z'
@@ -6747,19 +6785,6 @@ ai_verbosity:
               "Dark matter surfaces" has a "Where water collects" view: 0.6 Mpc/h across, at the same orientation as One side, around
               the pool that took 43% of the drops that stayed. It is one valley between peaks; 93% of its columns meet a single ground.
     - topic:
-          prompt: Why doesn't teleporting show in the World Viewer?
-          prompt_time: '2026-12-27T16:18:30Z'
-          response: >
-              It drew a straight line between recorded positions, so a teleport looked like a glide. A body now holds still until the
-              instant it teleports.
-    - topic:
-          prompt: What are the terms of the player's bout with Instes?
-          prompt_time: '2026-12-27T16:14:00Z'
-          response: >
-              No penalties. The player starts with ten times their energy caps and power. Each time Instes's binding is drained she is
-              duplicated, both copies start again at the ground's edge, and all copies share one mind and one check-in. In
-              docs/combat/rules.md, "The bout of many".
-    - topic:
           prompt: Where does water collect if drops fall on the one-sided map, don't bounce, and roll?
           prompt_time: '2026-12-27T16:06:00Z'
           response: >
@@ -6774,8 +6799,8 @@ ai_verbosity:
               in the direction opposite gravity; or water condenses from the air and pools.
     - question:
           value: Which solution for how rivers and water work is selected?
-          answer: null
-          status: open
+          answer: Water condenses from the air and pools.
+          status: answered
     - topic:
           prompt: >
               The chosen 3 Mpc/h piece has two sides. Can it be cut in half, with one side as a box of its own to build the map on?
@@ -6836,13 +6861,6 @@ ai_verbosity:
               from the yt project's sample data: 25 Mpc/h across, 2,097,152 dark matter particles, redshift 0. The run also has
               gas and stars, left out. Illustris needs an account key, and no small Millennium snapshot was found.
     - topic:
-          prompt: Should the World Viewer show another character's energy, now that offense is only judged by eye?
-          prompt_time: '2026-12-27T15:01:00Z'
-          response: >
-              Binding stays visible, offense is hidden (story-simulator scripts/world_viewer_timeline.py `without_offense`): the store,
-              the joules in the prose of others' check-ins, and any strike of theirs still under way, whose landing time would tell
-              its energy. The player's own numbers stay.
-    - topic:
           prompt: >
               When the AI population builds out the world, how is the underlying geography determined, how is what they build on
               it determined, and how is their work represented as infrastructure? What did the map literature and code review find?
@@ -6851,30 +6869,9 @@ ai_verbosity:
               Three open how questions added under "Tasks that build out the world" (story_sim_agenda_world):
               story_sim_build_ground, story_sim_build_choice, story_sim_work_as_infrastructure. The review already existed
               (story-simulator docs/research/map_generation_review.md) and was summarized for the user.
-    - topic:
-          prompt: How are unresolved events resolved?
-          prompt_time: '2026-12-27T14:54:00Z'
-          response: >
-              Noted in the how graph as a how question (story_sim_uncoded_action_outcome) with two options: a straight energy
-              contest, and a probabilistically weighted one, which is selected. A pro of the weighted one is the shield: blocking
-              should be easier with it than with something else, and a larger weight can say so. No such extra weight is set yet.
-    - topic:
-          prompt: What is the general formula for an energy contest, also for outcomes with no rule of their own?
-          prompt_time: '2026-12-27T14:52:00Z'
-          response: >
-              P(1) = w1 E1 / (w1 E1 + w2 E2), the weights being unnormalized probabilities: how likely each outcome is at equal
-              energies. In a strike the weight is the material's stiffness, in a grab or a magic contest both are 1, and for any
-              other event they are at the world soul's discretion, to reflect what is likely, set before the draw. The odds of existing rules are unchanged; contest.py now takes any weight.
-    - topic:
-          prompt: Can the map generator use grid cells of a fixed size instead of regions with a random radius?
-          prompt_time: '2026-12-27T14:22:00Z'
-          response: >
-              Yes, now the default (story-simulator, apps/map_generator, kept only on the branch claude/map-generator-homebrew, as
-              the user wants); round regions stay as an option. Each step fills one equal cell until the map is full. The old settings gave noise on a
-              grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 cosmic_web_cities:
-- parent: event_simulation
+- parent: worlds_from_cosmic_web
 - topic:
     prompt: Can miniature cities on a few promising spots show what a length scale means, with a slider?
     prompt_time: '2026-12-27T17:40:00Z'
@@ -6882,7 +6879,7 @@ cosmic_web_cities:
       bump is an average mountain, 10 km wide: 1 Mpc/h is 40 km. What is in view follows the slider, so that a city
       keeps its size on screen.'
 cosmic_web_smaller_drops:
-- parent: event_simulation
+- parent: worlds_from_cosmic_web
 - topic:
     prompt: Can the water be run again with smaller drops, for the cities?
     prompt_time: '2026-12-27T18:16:00Z'
@@ -6890,7 +6887,7 @@ cosmic_web_smaller_drops:
       again: about 507,000 drops. They make a flat lake, drawn as a smooth surface. The far views keep the bigger
       drops.'
 world_light_source:
-- parent: event_simulation
+- parent: worlds_from_cosmic_web
 - topic:
     prompt: Where does light come from in the worlds?
     prompt_time: '2026-12-27T18:05:00Z'
@@ -6908,7 +6905,7 @@ world_light_source:
     answer: null
     status: open
 world_render_tool:
-- parent: event_simulation
+- parent: worlds_from_cosmic_web
 - topic:
     prompt: What could render the ground and its light, with gravity in every direction?
     prompt_time: '2026-12-27T18:05:00Z'
@@ -6919,8 +6916,8 @@ world_render_tool:
     value: Which tool renders the worlds?
     suggestion: 'Mitsuba for stills now, and Godot with Voxel Tools when the worlds are to be walked in: it is free
       and lets each area pull its own way.'
-    answer: null
-    status: open
+    answer: Approved as suggested.
+    status: answered
 
 beam_timing:
     - parent: event_simulation
@@ -7090,6 +7087,13 @@ player_chat:
               session, which writes the line into the world and updates the page. 3 isn't feasible as things are: a published
               page can't reach the registry in the session's container, and nothing there can read what the page stores. It would need
               the simulation hosted as a public server. In the how graph as story_sim_player_voice, with all three as candidates.
+    - topic:
+          prompt: Should messages be delivered at once, with only the speaker's next one blocked until the first is done?
+          prompt_time: '2026-12-27T13:40:00Z'
+          response: >
+              Yes; it was built the other way round (words arriving when the line ended) and is now changed. Hearers get the
+              whole message the moment it is sent, its speaker can't send another for as long as saying it would take, and a
+              hit no longer cuts a line off, since it has already arrived. The viewer shows lines whole at once too.
 
 handoffs:
     - description: 'Handoff notes for a fresh session. `/orchestrate continue <name>` reads the latest row here whose prompt starts "Handoff: <name>".'
