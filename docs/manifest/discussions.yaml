@@ -4716,7 +4716,10 @@ viewer:
     - topic:
           prompt: Merge our work into the emc2p integration branch and make it the source of the Commons diff view.
           prompt_time: '2026-12-28T15:04:00Z'
-          response: null
+          response: >
+              Done. The first diff tab shows integration-2026-12-23 since main, with the working branch in
+              the repositories that have no such branch. emc2p work shows there once it is pushed to
+              integration; the tab needs renaming when a new integration branch starts.
     - topic:
           prompt: Add the running narration to the World Viewer as a tab of its own, reading like a book, with chat reading like instant messages.
           prompt_time: '2026-12-28T15:09:00Z'
