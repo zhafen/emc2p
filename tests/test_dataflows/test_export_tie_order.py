@@ -4,6 +4,10 @@ Rows written in separate ``Registry.merge`` calls each restart their own
 ``component_index`` at 0, so ``component_index`` alone can't say which of
 two rows sharing the same time_dimension value was written last. The
 ``_seq_{field}`` write-order column can, and the export must agree with it.
+
+Components
+----------
+- how_parent: TestExportKeepsWriteOrderForTimeTies
 """
 
 import ibis

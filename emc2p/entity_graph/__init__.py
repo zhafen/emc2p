@@ -155,6 +155,7 @@ def math_assets_html() -> str:
     ----------
     - how: How does a page show math as typeset math, offline?
     - how_parent: render_tree_html
+    - source_file: emc2p/entity_graph/math
     """
     font = base64.b64encode((MATH_DIR / "STIXTwoMath-subset.woff2").read_bytes()).decode()
     css = (MATH_DIR / "temml-stix2.css").read_text().replace("/*__MATH_FONT__*/", f"data:font/woff2;base64,{font}")
@@ -225,6 +226,10 @@ def _root_ids(info: dict, root) -> list:
 
     A key can be missing on purpose, e.g. when building an older version
     that predates one project's root; raises if none is found.
+
+    Components
+    ----------
+    - how_parent: __init__.registry_to_tree
     """
     keys = [root] if isinstance(root, str) else list(root)
     by_key = {d["key"]: i for i, d in info.items()}
@@ -375,7 +380,7 @@ def _attach_components(registry, nodes: dict, in_fields=()) -> None:
 
     Components
     ----------
-    - how_parent: registry_to_tree
+    - how_parent: __init__.registry_to_tree
     """
     for n in nodes.values():
         n.setdefault("components", {})
@@ -543,7 +548,7 @@ def _mark_current_state(node: dict) -> None:
     Components
     ----------
     - how: How does a topic's card show whether the topic is ready to close?
-    - how_parent: registry_to_tree
+    - how_parent: __init__.registry_to_tree
     """
     for t in STATE_TYPES:
         rows = node["components"].get(t)
@@ -852,7 +857,7 @@ def _diff_value(node: dict, field: str):
 
     Components
     ----------
-    - how_parent: diff_trees
+    - how_parent: __init__.diff_trees
     """
     if field != "components":
         return node.get(field) or None
@@ -941,6 +946,10 @@ def _diff_rows(root: str, base: str, head: str, path: str) -> list[tuple[str, in
 
     `kind` is ``" "``, ``"+"`` or ``"-"``; a removed line's new_line is the new
     line it sits before, and an added line's old_line the old line it sits before.
+
+    Components
+    ----------
+    - how_parent: __init__.add_inline_diffs
     """
     import subprocess
 
@@ -1031,6 +1040,10 @@ def _how_lines_only(rows: list) -> bool:
     A one-line docstring opened up for a Components section shows as its
     line removed and re-added without the closing quotes, plus a lone
     closing ``\"\"\"``; those pairs and quote-only lines don't count.
+
+    Components
+    ----------
+    - how_parent: __init__.mark_how_only
     """
     norm = lambda t: t.replace('"""', "").strip()
     added = [norm(r[2]) for r in rows if r[0] == "+"]

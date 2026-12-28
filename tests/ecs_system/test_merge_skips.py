@@ -1,4 +1,10 @@
-"""A merge leaves a table alone when it gains nothing, and still writes when it does."""
+"""A merge leaves a table alone when it gains nothing, and still writes when it does.
+
+Components
+----------
+- how: How are needless rewrites of a table caught?
+- how_parent: emc2p_storage_tests
+"""
 import pandas as pd
 import pytest
 
