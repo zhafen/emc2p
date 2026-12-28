@@ -2872,6 +2872,13 @@ combat_rules:
           suggestion: Keep it as it is, since the rule says any hit and the odds already follow the energy of the bump.
           answer: Keep it; "Interrupted it is."
           status: answered
+    - question:
+          value: Should the game also read a "continue" that a character writes at the end of a sentence?
+          suggestion: >
+              Yes. It only reads one on a line of its own, so enemy 3's was missed, nobody had a check-in queued, and the clock jumped
+              1.9 s ahead. That was taken back in the log and enemy 3's turn queued by the game's own draw.
+          answer: null
+          status: open
 movement_physics:
     - topic_state:
           value: in progress
