@@ -4550,6 +4550,13 @@ viewer:
               Binding stays visible, offense is hidden (story-simulator scripts/world_viewer_timeline.py `without_offense`): the store,
               the joules in the prose of others' check-ins, and any strike of theirs still under way, whose landing time would tell
               its energy. The player's own numbers stay.
+    - topic:
+          prompt: Where did the enemies' balls go, and can the hit star be much smaller?
+          prompt_time: '2026-12-28T04:30:00Z'
+          response: >
+              The balls are drawn, but all six are 25 to 65 m from the player, outside the followed view, and only 6 cm across. The star is
+              now sized for tenfold energies (radius 10 map px at 1000 J instead of 100 J): today's strikes look as strikes did before
+              magic, and the earlier ones are smaller by the same factor of about three.
 write_log:
     - topic_state:
           value: in progress
