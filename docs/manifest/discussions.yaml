@@ -7164,6 +7164,20 @@ world_light_source:
     suggestion: Pick after seeing the three spot patterns beside the light from the voids.
     answer: The mixture, with half the light from a few very bright spots and half from many smaller, dimmer ones.
     status: answered
+world_constitution:
+    - parent: worlds_from_cosmic_web
+    - topic:
+          prompt: Rerender the light pictures with the city's windows lit and the ground in the colour of its rock, starting with what the worlds are made of.
+          prompt_time: '2026-12-28T17:58:00Z'
+          response: >
+              Added story_sim_world_constitution with limestone, basalt, granite and sandstone as candidates, two openly licensed photos each.
+              No rerender yet, as asked. Once started, it will use the picked rock's colour and light the windows.
+    - question:
+          value: Which rock are the worlds made of?
+          suggestion: Limestone, as water carves it into arches and pillars like the ones the ground already has, and it is pale enough to pass light on.
+          answer: null
+          status: open
+
 world_render_tool:
 - parent: worlds_from_cosmic_web
 - topic:
