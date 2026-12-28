@@ -4662,6 +4662,26 @@ viewer:
               already close can't be stopped at once however cheap the stop is.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              The duel is over. World soul, clear away the enemies and balls, and make a table, chairs
+              and refreshments near the how tree, with a chair and an avatar for yourself.
+          prompt_time: '2026-12-28T14:37:00Z'
+          response: >
+              Done in the world. The world soul (Claude) now has a body: clay-red hair like a small sun,
+              a white coat with a sunburst, ink-blue cuffs. The viewer now keeps cleared things on show
+              up to the moment they went.
+    - topic:
+          prompt: Does rewind require story-sim and a world time to make sense?
+          prompt_time: '2026-12-28T14:45:12Z'
+          response: >
+              No. It goes back to a numbered write-log entry in any emc2p registry; a world time is an
+              optional label.
+    - question:
+          value: Should rewind's how question say "registry" instead of "world"?
+          suggestion: Yes, since rewind works on any registry.
+          answer: null
+          status: open
 
 write_log:
     - topic_state:
