@@ -2870,8 +2870,8 @@ combat_rules:
     - question:
           value: Should running into something limp be able to break a spell, or only a hit that somebody puts energy into?
           suggestion: Keep it as it is, since the rule says any hit and the odds already follow the energy of the bump.
-          answer: null
-          status: open
+          answer: Keep it; "Interrupted it is."
+          status: answered
 movement_physics:
     - topic_state:
           value: in progress
