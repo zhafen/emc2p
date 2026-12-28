@@ -100,7 +100,7 @@ solution:
                   When the selection decision on this candidate (selected,
                   not selected, superseded, rejected) was made, as an ISO
                   8601 date. Null when no decision has been recorded.
-              type: str
+              type: timestamp
               nullable: true
           note:
               description: >
@@ -236,7 +236,7 @@ topic:
               type: str
           prompt_time:
               description: When the prompt was made, as an ISO 8601 timestamp.
-              type: str
+              type: timestamp
           response:
               description: The response to the prompt, once given. Null until then.
               type: str

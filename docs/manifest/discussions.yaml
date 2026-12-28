@@ -4773,7 +4773,13 @@ viewer:
           prompt_time: '2026-12-28T17:13:56Z'
           response: >
               Yes, it is now a timestamp. Values stay ISO 8601 strings, and the type isn't checked at load yet. topic.prompt_time and
-              solution.date are still str.
+              solution.date were changed to timestamp too, right after.
+    - topic:
+          prompt: Wasn't there a work_state or progress_state component type?
+          prompt_time: '2026-12-28T17:20:00Z'
+          response: >
+              Yes, work_state, defined in iacs (new, in progress, in review, blocked, done, removed). The Commons has no iacs tab,
+              so it can't be found there. task.execution_state in iacs and topic_state in emc2p are similar.
 
 write_log:
     - topic_state:
