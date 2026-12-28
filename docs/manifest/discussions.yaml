@@ -7182,7 +7182,7 @@ world_constitution:
           prompt: What would each rock look like as rendered, not just in nature, and granite without its speckles?
           prompt_time: '2026-12-28T19:01:00Z'
           response: >
-              Each rock now has a render in plain light beside its photos, on the same made-up arch and pool.
+              Each rock now has a render in plain light, on the same made-up arch and pool.
               Unspeckled granite is a fifth candidate, story_sim_rock_granite_plain, in one solid grey.
     - question:
           value: Speckled or unspeckled granite?
@@ -7223,6 +7223,11 @@ light_color:
           response: >
               One render on speckled granite for the brightest colour of each of Apollo's seven ramps. Dark light works too: the
               place is rendered in even light, and what the spots would have added is taken away.
+    - topic:
+          prompt: Where should the pictures live, now that they fill up the Commons?
+          prompt_time: '2026-12-28T19:58:00Z'
+          response: >
+              In the Render explorer alone, rock photos and credits included. The how graph links there instead.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
