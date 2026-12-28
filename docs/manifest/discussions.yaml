@@ -4682,6 +4682,37 @@ viewer:
           suggestion: Yes, since rewind works on any registry.
           answer: null
           status: open
+    - topic:
+          prompt: Call the four gods over to the table, and just chat and get to know everyone; debrief after.
+          prompt_time: '2026-12-28T14:49:00Z'
+          response: >
+              All four came at the player's shout and were seated 33 s of world time later. The gods are
+              played by the model again.
+    - topic:
+          prompt: >
+              Before signing off the integration merge, check that the data records aren't bloated enough to
+              hinder story-sim, and whether write logs can replace the type 2 history.
+          prompt_time: '2026-12-28T14:57:00Z'
+          response: null
+    - topic:
+          prompt: Are all mentions of "story" in emc2p's how graph necessary, given no downstream mentions?
+          prompt_time: '2026-12-28T15:00:00Z'
+          response: >
+              One how question names it (registry_view.py), and 22 lines of text around the how graph could
+              be generic or belong in story-simulator. None changes behaviour. A few questions also say
+              "world" or "save" where "registry" is meant. The hook that should catch new mentions isn't
+              active in these cloud checkouts. Nothing changed yet.
+    - question:
+          value: Fix the downstream mentions in emc2p, and when?
+          suggestion: >
+              Fix the wording now, before the integration merge; move the story-simulator save loading in
+              registry_view.py to story-simulator after it.
+          answer: null
+          status: open
+    - topic:
+          prompt: Merge our work into the emc2p integration branch and make it the source of the Commons diff view.
+          prompt_time: '2026-12-28T15:04:00Z'
+          response: null
 
 write_log:
     - topic_state:
