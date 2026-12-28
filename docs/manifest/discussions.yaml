@@ -4786,7 +4786,8 @@ viewer:
           response: >
               Its own component, with an optional time: every use says how far along an entity is, and values are checked. It replaces
               topic_state now: complete became in review, closed became done, interrupted would be blocked. iacs drops its own
-              definition once this is merged and iacs uses the newer emc2p.
+              definition once this is merged and iacs uses the newer emc2p. Our branch was merged into
+              integration-2026-12-23 (3f9f9d4).
 
 write_log:
     - work_state:
