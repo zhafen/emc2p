@@ -7247,6 +7247,11 @@ light_color:
           prompt_time: '2026-12-28T19:58:00Z'
           response: >
               In the Render explorer alone, rock photos and credits included. The how graph links there instead.
+    - topic:
+          prompt: Can the other rocks be rendered in Apollo's brightest colours too?
+          prompt_time: '2026-12-28T20:12:00Z'
+          response: >
+              Yes, all seven colours on unspeckled granite, limestone, basalt and sandstone, in the Render explorer.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
