@@ -4788,6 +4788,13 @@ viewer:
               topic_state now: complete became in review, closed became done, interrupted would be blocked. iacs drops its own
               definition once this is merged and iacs uses the newer emc2p. Our branch was merged into
               integration-2026-12-23 (3f9f9d4).
+    - topic:
+          prompt: Why does a how graph build sometimes drop an inherited field?
+          prompt_time: '2026-12-28T17:55:00Z'
+          response: >
+              Left for later. Two of four builds of the emc2p tab at integration 3f9f9d4 lacked requirement_priority's conversion field,
+              inherited from iacs's impact, so it wrongly showed as changed. Nine direct loads of nearly the same files were right.
+              Cause unknown, and whether main has it too; two entities sharing the name impact is ruled out.
 
 write_log:
     - work_state:
