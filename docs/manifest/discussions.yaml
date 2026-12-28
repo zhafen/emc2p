@@ -7290,7 +7290,10 @@ light_color:
     - topic:
           prompt: How does Shore city look when the strength of gravity at the ground decides where it glows, above a threshold in one version and below one in the other?
           prompt_time: '2026-12-28T22:45:00Z'
-          response: null
+          response: >
+              Rendered both, each lighting 5% of the whole box's ground, in the Render explorer. Shore city sits where gravity is
+              stronger than on 92% of the ground: with strong gravity glowing, a sixth of the ground near it is lit, lake bed included;
+              with weak gravity glowing, the nearest light is 24 km off and the windows are almost the only light.
     - topic:
           prompt: Can the settler's tablet be simpler, one flat limestone colour without a cap, and stop looking like nuclear waste?
           prompt_time: '2026-12-28T22:45:00Z'
