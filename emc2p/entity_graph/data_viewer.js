@@ -89,7 +89,7 @@ const DataViewer = (() => {
     filters.filter(r => r.hits.size || ON.has(r.label) || (r.filter === 'hide' && r.some))
       .map(r => `<button class="chip" data-filter="${esc(r.label)}" aria-pressed="${ON.has(r.label)}"${r.tone ? ` data-tone="${r.tone}"` : ''} title="${plural(r.hits.size, 'node')}">${esc(r.label)}<b>${r.hits.size}</b></button>`).join('') +
     (ON.size ? '<button class="fclear" data-fclear>Clear</button>' : '') +
-    (MATCH ? `<span class="fstat" aria-live="polite">Showing ${MATCH.size} of ${ids.length} with ${filters.filter(r => r.filter === 'only' && ON.has(r.label)).map(r => esc(r.label)).join(' AND ')}${SHOWN.size - (SHOWN.has(ROOT) ? 1 : 0) > MATCH.size ? ' (plus the nodes above them)' : ''}</span>`
+    (MATCH ? `<span class="fstat" aria-live="polite">Showing ${MATCH.size} of ${ids.length} with ${filters.filter(r => r.filter === 'only' && ON.has(r.label)).map(r => esc(r.label)).join(' AND ')}${!filters.some(r => r.flat && ON.has(r.label)) && SHOWN.size - (SHOWN.has(ROOT) ? 1 : 0) > MATCH.size ? ' (plus the nodes above them)' : ''}</span>`
       : any ? `<span class="fstat" aria-live="polite">${ids.length} nodes · select components to show only nodes with all of them (AND)</span>` : '');
   // A click on the filter bar: a chip toggles its filter, Clear drops them all. True if the selection changed.
   function filterClick(e, ON) {

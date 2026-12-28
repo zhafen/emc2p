@@ -382,7 +382,7 @@ const DATA = JSON.parse(document.getElementById('data').textContent);
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
 const PAGES = DATA.pages || [];  // sibling pages (e.g. the infrastructure tower) shown as tabs that open them
 const SELECTED = VIEWS.map(w => new Set((w.tree.rules || []).filter(r => r.on).map(r => r.label)));  // per view, its selected filters
-let ON, SHOWN, FOUND, MATCH, BOLD;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes above a match of a bold rule
+let ON, SHOWN, FOUND, MATCH, BOLD, LIST;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes above a match of a bold rule, and with a flat filter on, the nodes to list directly
 // What a view's saved marks are kept under: its key, for a tab whose name changes, else its name.
 const viewName = v => VIEWS[v].key ?? VIEWS[v].label ?? '';
 let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, dmemo = {}, ALL, VKEY, VIEWED = {};
@@ -575,7 +575,7 @@ const ruleRows = (id, type) => type === 'change' ? (N[id].change ? [{ value: N[i
   : type === 'definition' ? (N[id].defines ? [{ value: N[id].defines }] : []) : DataViewer.rowsOf(N[id], type);
 function applyFilter() {
   const rules = VIEWS[V].tree.rules || [], st = DataViewer.filterState(N, ROOT, rules, ON, pathTo, ruleRows);
-  SHOWN = st.SHOWN; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change')); dmemo = {};
+  SHOWN = st.SHOWN; LIST = rules.some(r => r.flat && ON.has(r.label)) ? st.MATCH : null; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change')); dmemo = {};
   const bold = id => rules.some(r => r.bold && ruleRows(id, r.type).some(row => DataViewer.meets(row, r.when)));
   BOLD = new Set(Object.keys(N).filter(bold).flatMap(id => pathTo(id).slice(0, -1)));
   filterBar.innerHTML = DataViewer.filterBarHtml(st, ON, ROOT); filterBar.hidden = !filterBar.innerHTML;
@@ -585,9 +585,11 @@ filterBar.addEventListener('click', e => {
   const key = e.target.closest('[data-filter]')?.dataset.filter;
   if (!DataViewer.filterClick(e, ON)) return;
   applyFilter();
+  // A flat filter just turned on lists all it matches, from the top.
+  if (ON.has(key) && VIEWS[V].tree.rules.some(r => r.flat && r.label === key) && path.length > 1) { backStack.push(path); go([ROOT]); }
   // A node the filters leave out isn't a place to be: go up to the nearest one they keep.
-  const at = path.findIndex((id, d) => d && !shown(id));
-  if (at > 0) go(path.slice(0, at)); else render();
+  else { const at = path.findIndex((id, d) => d && !shown(id));
+  if (at > 0) go(path.slice(0, at)); else render(); }
   [...filterBar.querySelectorAll('.chip')].find(c => c.dataset.filter === key)?.focus({ preventScroll: true });
 });
 // What needs someone in a whole tree (for each view's tab).
@@ -779,8 +781,8 @@ function render() {
       q: n.question && !(isCur && listed(n, n.question)) ? n.question : null, detail: metaHtml(n),
       inside: isCur ? `${wasHtml(n)}${inlineDiffHtml(n)}${DataViewer.descHtml(id, n, expanded)}${compsHtml(id)}${testsHtml(id)}` : '' });
   }).join('');
-  const kids = KIDS[cur].filter(shown), d = path.length;
-  document.getElementById('kidsLabel').textContent = kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
+  const kids = LIST ? [...LIST].filter(id => id !== cur && pathTo(id).includes(cur)).sort((a, b) => ORDER[a] - ORDER[b]) : KIDS[cur].filter(shown), d = path.length;
+  document.getElementById('kidsLabel').textContent = LIST && kids.length ? `${kids.length} below · ${[...ON].join(' + ')}` : kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
   document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
     const k = N[id], hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
     return DataViewer.kidHtml({ id, depth: d, wrapCls: actCls(id) + viewCls(id), cls: chgCls(id), attrs: toneAttr(id), q: k.question, miss: !!MATCH && !MATCH.has(id),
@@ -790,7 +792,7 @@ function render() {
   }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
     : `Nothing below this node is left by the filters: ${[...ON].map(esc).join(', ')}.`}</div>`;
   // Children that live elsewhere: a link card that jumps to their home (with a way back).
-  const links = LINKS[cur].filter(shown);
+  const links = LIST ? [] : LINKS[cur].filter(shown);
   document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
     const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
     return `<div class="kwrap${actCls(id)}"><button class="kid linkcard"${toneAttr(id)} style="--c:${color(path.length)}" data-link="${id}">
@@ -821,7 +823,7 @@ document.addEventListener('click', e => {
   }
   const l = e.target.closest('[data-link]'); if (l) { backStack.push(path); return go(pathTo(l.dataset.link)); }
   if (e.target.closest('#back')) { const p = backStack.pop(); if (p) go(p); return; }
-  const k = e.target.closest('[data-id]'); if (k) return go([...path, k.dataset.id]);
+  const k = e.target.closest('[data-id]'); if (k) { if (LIST) backStack.push(path); return go(LIST ? pathTo(k.dataset.id) : [...path, k.dataset.id]); }
   const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
   const j = e.target.closest('[data-jump]'); if (j) return N[j.dataset.jump] && go(pathTo(j.dataset.jump));
   const m = e.target.closest('[data-more]'); if (m) DataViewer.toggleMore(m, expanded);  // in place, so opened sections stay open

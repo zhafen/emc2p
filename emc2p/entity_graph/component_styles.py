@@ -36,6 +36,7 @@ tree's ``rules`` key, else `DEFAULT_RULES`. A rule matches by ``type`` and
 - ``filter``: a switch named ``label``. ``only`` keeps the matching nodes
   and those above them; ``hide`` drops a node once every component of the
   type, there and below, matches. ``on`` starts the switch on, and ``tone`` colors it.
+- ``flat``: an ``only`` filter lists its matches directly, without the nodes above them.
 - ``emphasise``: the singular noun matches are counted by, in the
   ``attention`` tone: on their node, every node above, the view's tab, and
   a banner that steps through them.
@@ -85,13 +86,13 @@ DEFAULT_STYLES = [
     {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
 ]
 
-_RULE_KEYS = {"type", "when", "label", "filter", "on", "tone", "emphasise", "bold"}
+_RULE_KEYS = {"type", "when", "label", "filter", "on", "tone", "emphasise", "bold", "flat"}
 # A rule whose type a tree doesn't hold does nothing, so one list serves every view.
 DEFAULT_RULES = [
     {"type": "change", "label": "Changes only", "filter": "only"},
     {"type": "change", "when": {"viewed": True}, "label": "Hide viewed", "filter": "hide"},
     {"type": "change", "when": {"viewed": False}, "bold": True},
-    {"type": "definition", "label": "Component types", "filter": "only"},
+    {"type": "definition", "label": "Component types", "filter": "only", "flat": True},
     {"type": "topic_state", "when": {"value": "complete", "_past": None}, "label": "Ready to close", "filter": "only", "tone": "good"},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
 ]
@@ -143,6 +144,8 @@ def check_styles(rules: list[dict], view_rules: list[dict] = ()) -> None:
             raise ValueError(f"unknown filter or tone in view rule {rule}")
         if rule.get("filter") and rule["type"] != "*" and not rule.get("label"):
             raise ValueError(f"a filter needs a label in view rule {rule}")
+        if rule.get("flat") and rule.get("filter") != "only":
+            raise ValueError(f"only an `only` filter can be flat, in view rule {rule}")
         if rule.get("emphasise") and rule["type"] in ("change", "definition", "*"):
             raise ValueError(f"only components can be emphasised, in view rule {rule}")
 

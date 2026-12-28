@@ -1479,3 +1479,11 @@ def test_component_types_filter_covers_only_the_tabs_own_repository(monkeypatch,
                                                       "a": node("app", defines="x"), "b": node("lib", defines="y")}}))
     marked = lambda tab: [k for k, n in b.read_tree(tab, out)["nodes"].items() if "defines" in n]
     assert marked({"repo": "app"}) == ["a"] and marked({}) == ["a", "b"]
+
+
+def test_only_an_only_filter_can_be_flat():
+    from emc2p.entity_graph.component_styles import check_styles
+
+    check_styles([], [{"type": "ticket", "label": "Tickets", "filter": "only", "flat": True}])
+    with pytest.raises(ValueError, match="flat"):
+        check_styles([], [{"type": "ticket", "label": "Tickets", "filter": "hide", "flat": True}])
