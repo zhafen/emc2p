@@ -7178,6 +7178,17 @@ world_constitution:
           answer: Granite.
           status: answered
 
+    - topic:
+          prompt: What would each rock look like as rendered, not just in nature, and granite without its speckles?
+          prompt_time: '2026-12-28T19:01:00Z'
+          response: >
+              Each rock now has a render in plain light beside its photos, on the same made-up arch and pool.
+              Unspeckled granite is a fifth candidate, story_sim_rock_granite_plain, in one solid grey.
+    - question:
+          value: Speckled or unspeckled granite?
+          suggestion: Unspeckled, with grains only in close-ups, as nobody could see them across a landscape.
+          answer: null
+          status: open
 light_color:
     - parent: worlds_from_cosmic_web
     - topic:
@@ -7185,7 +7196,7 @@ light_color:
           prompt_time: '2026-12-28T18:46:00Z'
           response: >
               Added story_sim_light_color with golden, daylight, classic lamp and rainbow as candidates,
-              each rendered on the same made-up granite arch and pool with apps/cosmic_web/light_colors.py.
+              each rendered small on the same made-up arch and pool of speckled granite, with apps/cosmic_web/light_colors.py.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp or golden for most spots, with rare ones in other colours as landmarks.
