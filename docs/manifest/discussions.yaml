@@ -7232,6 +7232,10 @@ first_world_allsides:
               Eidolon, for the world and everyone in it. Allsides is an eidolon of our universe, several eidolons removed from what
               seems to be reality: its structure comes from a simulation that tries to be exact, much of its intelligence from AI,
               an eidolon of human intelligence. Recorded in story_sim_origin_story. Who in Allsides knows is left for later.
+    - topic:
+          prompt: How much water gives Allsides an ocean as deep on average as the Pacific?
+          prompt_time: '2026-12-28T23:08:00Z'
+          response: null
 
 light_color:
     - parent: worlds_from_cosmic_web
