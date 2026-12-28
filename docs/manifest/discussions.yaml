@@ -6516,6 +6516,13 @@ first_adventure:
               motivates them. Under it, open: how is a home defined, and how does an AI define one? The meaning is partly up to
               the AI, which is also responsible for coming up with an identity.
     - topic:
+          prompt: Can making a home be Allsides' own chosen answer, given to the first settler by a tablet?
+          prompt_time: '2026-12-28T20:50:00Z'
+          response: >
+              Yes. It moved under story_sim_allsides as the selected answer to how the first world's settlers are motivated. In
+              Shore, shore_tablet stands near the settler: granite hewn out of the rock, with letters glowing a soft green that say
+              "Build homes." and nothing else. Only the data is added; the sim has not run.
+    - topic:
           prompt: How are NPCs motivated, and what tasks and infrastructure does that call for?
           prompt_time: '2026-12-26T22:10:00Z'
           response: >
