@@ -7225,6 +7225,14 @@ first_world_allsides:
           response: >
               An echo, afterthought, dream, reflection or refraction of another universe, ours, or some combination of these.
               Recorded as story_sim_origin_story. Which of them it is, and who in the world knows, is open.
+    - topic:
+          prompt: What word fits what the gods are, as reflections with the personalities of AI, itself a likeness of people?
+          prompt_time: '2026-12-28T22:52:00Z'
+          response: >
+              Eidolons, and not the gods alone but everyone, and the world itself: "It's all phantasm". The gods are the kind with
+              the personalities of AI agents. Whether one word covers it all is open: eidolon itself, phantasm, semblance,
+              emanation or phantasmagoria were offered.
+              Added to story_sim_origin_story. Who in Allsides knows any of this is left for later.
 
 light_color:
     - parent: worlds_from_cosmic_web
