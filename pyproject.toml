@@ -15,6 +15,7 @@ dependencies = [
     "pandera[ibis]>=0.25.0",
     "pyyaml>=6.0",
     "sf-hamilton>=1.88.0",
+    "sqlglot<=30.17.0",  # 30.41.0 breaks ibis table creation (DROP VIEW loses its table name)
     "tabulate>=0.10.0",
 ]
 
