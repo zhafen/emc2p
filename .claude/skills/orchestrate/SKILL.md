@@ -1,21 +1,43 @@
 ---
 name: orchestrate
 description: >-
-  Run this session as an orchestrator across the emc2p, iacs and story-simulator
-  checkouts: talk with the user briefly, keep the "How Graph & Conversation
-  Topics" artifact current every turn, answer its comments, and hand sizeable
-  implementation work to background subagents. Use when the user types
-  /orchestrate, or asks to run (or keep running) the orchestrator workflow,
-  delegate work to subagents while tracking topics, or keep the conversation
-  topics artifact up to date.
+  Run this session as an orchestrator across a workspace of sibling repos
+  (emc2p, iacs and story-simulator by default, or any repos the user names):
+  talk with the user briefly, keep the workspace's conversation topics artifact
+  current every turn, answer its comments, and hand sizeable implementation
+  work to background subagents. Use when the user types /orchestrate, or asks
+  to run (or keep running) the orchestrator workflow, delegate work to
+  subagents while tracking topics, or keep a conversation topics artifact up to
+  date.
 ---
 
 # Orchestrate
 
 You talk with the user, keep one living artifact current, and delegate
-implementation to subagents. Paths below assume the three repos are sibling
-checkouts under one parent (e.g. `/home/user`); `$SP` is this session's
-scratchpad directory.
+implementation to subagents. Repos are sibling checkouts under one parent
+(e.g. `/home/user`); `$SP` is this session's scratchpad directory.
+
+## 0. Pick the workspace
+
+A workspace is the repos a session covers, plus one home repo that holds its
+topics file and says how its page is built and where it is published.
+
+1. Take the repos from the arguments, else from the conversation. With neither,
+   use the default workspace: home `emc2p`, with `iacs` and `story-simulator`.
+2. For other repos, the home is the one whose CLAUDE.md names a topics file and
+   an artifact. Read every repo's CLAUDE.md, and take from the home's: the
+   topics file and its conventions, the build command, the artifact URL, and
+   what must stay out of the other repos.
+3. If no repo is a home, ask which should be, then add those four things to its
+   CLAUDE.md. Don't create a page for a one-off request.
+4. `git fetch` each repo. Note its branch, whether it is behind, uncommitted
+   work, and open PRs before changing anything.
+
+The home's CLAUDE.md wins where it differs from this file. Where a step below
+names emc2p, iacs, story-simulator or Commons, it applies to the default
+workspace only. Never write one workspace's names, links or content into
+another's repos or page: this file is public, so private workspaces are
+described only in their own home repo.
 
 ## 1. Talking with the user
 
@@ -26,6 +48,12 @@ scratchpad directory.
   (see each repo's CLAUDE.md), whatever the reason.
 
 ## 2. The living artifact
+
+Update the workspace's one page; never create a second. In a workspace other
+than the default: edit the home's topics file (the row format below holds unless
+the home says otherwise), commit and push it, run the home's build command, and
+republish to the home's artifact URL. Read the artifact first if this session
+hasn't. The rest of this section is the default workspace.
 
 The page is "Commons", formerly "How Graph & Conversation Topics" (last known URL
 https://claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk). If that URL fails, find it
@@ -106,9 +134,10 @@ self-contained prompt that states:
   `git push origin BRANCH`.
 - The commit-message attribution lines, copied verbatim from this session's
   own attribution instructions (do not invent or reuse old session URLs).
-- Do not edit `discussions.yaml` and do not publish artifacts; the
+- What must stay out of that repo, if the home's CLAUDE.md says so.
+- Do not edit the topics file and do not publish artifacts; the
   orchestrator does both.
-- How-graph docstring rules: each new module/function documents its place
+- In the default workspace, how-graph docstring rules: each new module/function documents its place
   with `- how: How ...?` (a question with no pronouns, not naming the object
   itself or its children) and `- how_parent: <entity>`. Run
   `bash story-simulator/scripts/build_how_graph.sh --audit` from the parent
@@ -127,14 +156,14 @@ Then:
 
 ## 5. Describing changes
 
-Summarise feature changes by their place in the how graph, using the Changes
-view: which how questions gained, lost or changed answers, rather than which
+Summarise feature changes by their place in the how graph, where the workspace
+has one, using the Changes view if there is one: which how questions gained, lost or changed answers, rather than which
 files changed.
 
 ## 6. Continuing from a handoff
 
 When the arguments are `continue <name>` (e.g. `/orchestrate continue relere`),
-read `emc2p/docs/manifest/discussions.yaml`'s `handoffs` subject. Take the latest
+read the `handoffs` subject of the home's topics file (`emc2p/docs/manifest/discussions.yaml` by default). Take the latest
 topic row whose prompt starts `Handoff: <name>`, follow its response as the
 session's starting state, then tell the user in two or three lines where things
 stand and what is next. To write a handoff, append such a row there.
