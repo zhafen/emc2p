@@ -79,11 +79,17 @@ Publish ``OUT_DIR/index.html`` with ``OUT_DIR/tower.html`` alongside it
 rather than a page of its own that gets forgotten.
 
 Each ``diff`` tab is the how graph with one branch's changes overlaid
-(``diff_trees.py``), named after the branch. ``diff: .`` is the working
-branch (its name comes from git; pass ``--branch NAME`` in a detached
-checkout), with uncommitted work, since each repository's ``origin/main``
-(the joined build's ``--changes`` mode). Any other is a branch on origin,
-since it left the working branch (``--branch NAME`` there): add one to see
-what another branch changed. ``--reuse diffs`` reuses them all, and
+(``diff_trees.py``), named after the branch. It is a branch on origin,
+since it left the working branch (``build_how_graph.sh --branch NAME``):
+add one to see what another branch changed. With ``since: main`` it shows
+everything the branch changed since it left main, and a repository that
+lacks the branch shows its checked-out branch's commits since main
+instead. The first tab is the integration branch, shown that way, so
+emc2p work appears there once it is merged into that branch and pushed;
+name the new one there when integration moves on. ``diff: .`` is the
+working branch (its name comes from git; pass ``--branch NAME`` in a
+detached checkout), with uncommitted work, since each repository's
+``origin/main`` (the joined build's ``--changes`` mode).
+``--reuse diffs`` reuses them all, and
 ``--since WHEN`` compares to any other point. It's the view for "what
 changed": anchored in the how graph rather than in files.

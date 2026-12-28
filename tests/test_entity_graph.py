@@ -1243,6 +1243,9 @@ def test_commons_diff_tabs_are_named_after_their_branch(monkeypatch, tmp_path):
     assert now["name"] == "claude/now" and now["build"].endswith(" --changes {out}") and now["key"] == "Changes"
     assert other["name"] == "claude/other" and other["build"].endswith(" --branch claude/other {out}")
     assert [t["name"] for t in b.name_diffs(diffs, "claude/other")["tabs"]] == ["claude/other"]  # one tab per branch
+    since = {"tabs": [{"diff": "claude/now", "since": "main", "key": "Changes"}]}
+    [tab] = b.name_diffs(since, "claude/now")["tabs"]  # kept when it is checked out: no `diff: .` tab shows it
+    assert tab["name"] == "claude/now" and tab["build"].endswith(" --branch claude/now {out} main")
     subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--detach", sha], check=True)
     with pytest.raises(RuntimeError, match="--branch"):
         b.name_diffs(diffs)
@@ -1260,6 +1263,7 @@ def test_commons_config_lists_every_tab_with_valid_rules():
     assert config["title"] == "Commons"  # the key of every reader's saved marks
     assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
         "Conversation topics", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
+    assert all(t.get("since", "main") == "main" for t in config["tabs"])  # the only other start build_how_graph.sh takes
     assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:
         check_styles([], t.get("rules", []))

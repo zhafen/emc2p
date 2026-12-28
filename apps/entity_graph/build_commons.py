@@ -48,16 +48,20 @@ def name_diffs(config: dict, branch: str | None = None) -> dict:
 
     ``diff: .`` is the branch checked out here (`branch`, when given): what
     it and the uncommitted work changed since origin/main. Any other is a
-    branch on origin, and is left out when it is the one checked out, so
-    no branch has two tabs. Raises RuntimeError when no branch is checked
-    out and none is given.
+    branch on origin, compared with where it left the working branch or,
+    with ``since: main``, with where it left main. It is left out when
+    ``diff: .`` already shows it, so no branch has two tabs. Raises
+    RuntimeError when ``diff: .`` is listed but no branch is checked out
+    and none is given.
 
     Components
     ----------
     - how: How does one kind of tab show what any branch changed?
     """
     tabs, script = [], "bash ../story-simulator/scripts/build_how_graph.sh"
-    if any(t.get("diff") == "." for t in config["tabs"]) and not branch:
+    if not any(t.get("diff") == "." for t in config["tabs"]):
+        branch = None  # no tab shows the working branch
+    elif not branch:
         branch = subprocess.run(["git", "-C", str(REPO), "branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
         if not branch:
             raise RuntimeError(f"no branch is checked out in {REPO}: name the working branch with --branch")
@@ -67,7 +71,7 @@ def name_diffs(config: dict, branch: str | None = None) -> dict:
         elif "diff" in tab:
             if tab["diff"] == branch:
                 continue
-            tab = {**tab, "name": tab["diff"], "build": f"{script} --branch {shlex.quote(tab['diff'])} {{out}}"}
+            tab = {**tab, "name": tab["diff"], "build": f"{script} --branch {shlex.quote(tab['diff'])} {{out}} {tab.get('since', '')}".rstrip()}
         tabs.append(tab)
     return {**config, "tabs": tabs}
 
