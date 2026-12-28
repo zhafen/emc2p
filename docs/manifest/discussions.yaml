@@ -4634,6 +4634,13 @@ viewer:
               Our emc2p branch already held all of integration-2026-12-23, so merging our work into
               it is a fast-forward. The how-graph audit failed first, since six helper functions sat
               under the viewer module instead of the function each serves; they are placed now.
+    - topic:
+          prompt: How did a 2000 J swing become 1456 J of damage? Is that the elastic part of the collision?
+          prompt_time: '2026-12-28T14:32:00Z'
+          response: >
+              Partly. Of the 544 J that did no damage, 264 J went because the player was gliding away
+              faster than enemy 3 followed, 120 J stays as the cane and body moving on together,
+              155 J is the elastic rebound and 4.5 J went into the steel.
 
 write_log:
     - topic_state:
