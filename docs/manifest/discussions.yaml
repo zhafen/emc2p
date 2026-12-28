@@ -2654,7 +2654,7 @@ combat_rules:
     - topic:
           prompt: Does reach count to the body's surface or its middle, and does turning around take time?
           prompt_time: '2026-12-28T00:28:00Z'
-          response: To the surface, the nearest point of the box the body's dimensions give. Turning is free.
+          response: To the middle, from the striker's middle. Turning is free.
 
     - topic:
           prompt: >
