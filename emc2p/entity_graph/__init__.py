@@ -108,8 +108,8 @@ DATA_VIEWER_PLACEHOLDER = "/*__DATA_VIEWER__*/"
 def data_viewer_js() -> str:
     """The registry data viewer's script (data_viewer.js: logic and markup, no style), safe to inline in a ``<script>``.
 
-    how_tree.html builds on it, and other pages (story-simulator's world
-    viewer) inline it to show a registry the same way under their own style.
+    how_tree.html builds on it, and other projects' pages
+    inline it to show a registry the same way under their own style.
 
     Components
     ----------

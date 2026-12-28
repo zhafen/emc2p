@@ -6,7 +6,7 @@ The resolution itself -- explicit `request.param` wins, else the given
 environment variable, else the given default -- is the same for any
 downstream project driving `HeadlessSession`/`McpClientSession`-based live
 tests, regardless of what the resolved string actually means in that
-project's own domain (story-simulator's "host"/"subagent"/"keyed_subagent"
+project's own domain ("host"/"subagent"/"keyed_subagent"
 is just one such vocabulary). Only the env var name and default are
 project-specific, so those are the factory's own parameters, not baked in
 here.
@@ -32,7 +32,7 @@ def make_responder_fixture(
 
     Usage in a downstream project's own conftest.py::
 
-        responder = make_responder_fixture("STORY_SIM_LIVE_TEST_RESPONDER", "keyed_subagent")
+        responder = make_responder_fixture("MY_PROJECT_LIVE_TEST_RESPONDER", "keyed_subagent")
 
     Parametrize per-test with
     ``@pytest.mark.parametrize("responder", ["host"], indirect=True)``

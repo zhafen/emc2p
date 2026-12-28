@@ -172,8 +172,8 @@ async def run_tool_calling_loop(
     since it's what actually framed everything this call went on to do,
     not just incidental setup. Without it, a reader has no way to see
     what this call was actually asked to do short of separately hunting
-    it down (e.g. story-simulator's own diagnostic
-    `.write_call_trace.jsonl`, which each caller may or may not have).
+    it down in a caller's own diagnostic trace, which each caller may or
+    may not have.
 
     `trace_origin`, if given, is stamped onto every event this call
     writes too (an `"origin"` key, alongside `"actor"`) -- a caller-

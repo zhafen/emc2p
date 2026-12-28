@@ -45,7 +45,7 @@ def schema_exists(dsn: str, schema: str) -> bool:
 
     Components
     ----------
-    - how: How is a save's database namespace checked?
+    - how: How is a registry's database namespace checked?
     """
     con = ibis.connect(dsn)
     return schema in con.list_databases()

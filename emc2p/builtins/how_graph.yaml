@@ -14,8 +14,8 @@ file_info:
 how:
     - description: >
           The need this entity meets, phrased as a "how" question from its
-          ((how_parent))'s point of view, e.g. "How is the world
-          remembered consistently?". The entity is the answer to it.
+          ((how_parent))'s point of view, e.g. "How is stored
+          data kept consistent?". The entity is the answer to it.
     - parent: value
     - field:
           value:

@@ -59,9 +59,9 @@ themselves.
 - `DataViewer.mount(el, tree)` puts the whole viewer into any element.
   A tree from `DataViewer.treeFromRows(rows, {collapse})` (rows
   `[entity, type, time or null, fields]`) follows `setTime(t)`: rows
-  recorded by then, a current-value type cut to its latest row (like a
-  save's collapsed `world/` export), or every row with `setAll(true)`.
-  story-simulator's world viewer uses this for its Data tab.
+  recorded by then, a current-value type cut to its latest row only,
+  or every row with `setAll(true)`.
+  A downstream project's own viewer page can use this.
 
 ## Headless MCP test sessions (Claude + Copilot)
 
