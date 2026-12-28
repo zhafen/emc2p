@@ -4641,6 +4641,27 @@ viewer:
               Partly. Of the 544 J that did no damage, 264 J went because the player was gliding away
               faster than enemy 3 followed, 120 J stays as the cane and body moving on together,
               155 J is the elastic rebound and 4.5 J went into the steel.
+    - topic:
+          prompt: If I throw my cane at them with 1750 J, would it catch up?
+          prompt_time: '2026-12-28T14:30:00Z'
+          response: >
+              Yes. New rule: a throw is a normal swing let go at the end of the reach, and only the
+              weapon's own mass arrives. Enemy 3 tried to turn the cane back with magic, too late,
+              and was defeated by it.
+    - topic:
+          prompt: How did you get 415 m/s² for how fast magic slows a flying thing?
+          prompt_time: '2026-12-28T14:34:00Z'
+          response: >
+              It is the push of enemy 3's opening shot: 300 J, counted tenfold, over 7.22 m on a 1 kg
+              ball. The host reused it for every stop since; the rules give a stop's cost but not
+              its rate.
+    - question:
+          value: How fast can magic stop something that is flying?
+          suggestion: >
+              Write the 415 m/s² used so far into the rules as the most a stop can do, so a thing
+              already close can't be stopped at once however cheap the stop is.
+          answer: null
+          status: open
 
 write_log:
     - topic_state:
