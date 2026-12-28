@@ -7233,10 +7233,10 @@ shore_world:
     - question:
           value: Does the settlement stay at the Shore city's spot, with the nearest water about 800 m away and 400 m lower?
           suggestion: Move it to the water, since a first settlement needs water and this is meant to be the shore.
-          answer: null
-          status: open
+          answer: No, it moves right to the water's edge.
+          status: answered
     - question:
           value: Is the settlement's ground level, or does it follow the real slope of about 8 degrees?
           suggestion: Level for now, since the simulation shows nothing finer than about 1 km.
-          answer: null
-          status: open
+          answer: Level for now.
+          status: answered
