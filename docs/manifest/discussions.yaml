@@ -7241,6 +7241,86 @@ handoffs:
                 people. Nobody has volunteered.
               - Known and not fixed: the emc2p test test_emc2p_how_graph_passes_audit (too many children on one entity); a failed live parking
                 trial, not investigated.
+    - topic:
+          prompt: 'Handoff: relere'
+          prompt_time: '2026-12-28T01:08:00Z'
+          response: |
+              Continue the fight of the player against three minimal enemies in Illacc (story-simulator data/illacc), as the world soul.
+              For the second world, use "Handoff: shore" in a session of its own.
+
+              WHERE THE FIGHT IS
+              - Paused, unanswered, at player_check_in_130, +1.2654 s (world 639.0209; reference time 637.7555). ASKED: keep casting, or break off?
+              - Player: (2.89, 42.96), gliding west-south-west at 5.64 m/s, velocity (-4.963, -2.680). Casting a teleport to (1.00, 44.03), due
+                +1.3529 s, velocity kept. Store 1135 J (about 1922 J on arrival), binding 14,790 of 15,000 J.
+              - Enemy 1 is defeated: limp, sliding south-west at 7 m/s, stays until +6.0686 s (its removal is not scheduled yet; whether it should
+                ever slow down is open, there is no friction).
+              - Enemy 2: (-0.03, 43.05), drifting north-west at 0.61 m/s and speeding up. Enemy 3: (-4, 43), still. Both glow.
+              - By eye, if enemy 2 keeps its course: 1.40 m apart on arrival, cane reach +1.418 s, bodies touching about +1.53 s.
+              - What the player doesn't know (stores, aims, next check-ins, ball arrivals) is only in the registry and Debug tab. Don't tell them.
+
+              HOW TO PLAY A TURN
+              - story-simulator scripts/playthrough/README.md: export SP, write $SP/F, up.sh (starts Postgres and the server; a fresh container loads
+                data/illacc/world_history), then turn.sh. Use QUIET=0 in this fight. Rules: docs/combat/rules.md and jumping_movement.md.
+              - Enemies are answered by DeepSeek (played_by: model), the gods by nobody. Enemy prompts give stop costs of their balls themselves
+                (enemy.py _stopping); keep those, and any "can't", out of check-in texts.
+              - Write positions only up to the next check-in: rows dated ahead show in the prompts as "now". One enemy chose on such a wrong
+                position; the user was told and it stands unless they say otherwise. A guard in the code would be better (not built).
+              - Never time a check-in by hand or add a second one. A caster gets check-ins too and may break off, losing the energy put in.
+              - Stray balls pass through the gods in this scenario only. Reach counts middle to middle. Turning around is free.
+              - Player: 80 kg with gear, store 6000 J, 9000 W, cane reach 1.035 m with 5.58 kg moving. Enemies: 75 kg, 600 J, 900 W, 1500 J.
+              - Usual teleport: T = (2 m D^2/(10 P))^(1/3), E = P T; with less in the store, all of it, T = D sqrt(2m/(10 E)).
+              - Narrate with "> narrator:", relay what is said to the player, never suggest a move, never give anyone a mouth.
+              - Then update the World Viewer page from $SP/viewer.html.
+
+              ELSEWHERE
+              - Settled: the light of the worlds is the mixture of few and middle spots (pictures in docs/images/city_light).
+              - Open: viewer chat threads from before (225a4969, 05bf86ac, 531522ad unresolved); test_emc2p_how_graph_passes_audit fails.
+
+              WORKING WAY
+              - The user mostly talks by voice: short replies, options written so they can be read aloud, times relative to the reference time.
+              - Commit and push at once, on the session's own branch (continue from claude/busy-mayer-kes6v6 of all three repositories). No PRs
+                unless asked, never merge one without the user's own go-ahead.
+              - To save usage (measured 2026-12-28, topic session_usage): one session per subject, a fresh subagent per fight turn or build with a
+                short brief, the Commons rebuilt once per stretch, cheaper models for routine work if the user agrees.
+              - Pages, all private to the user (get the live version first, then update the same one): World Viewer
+                claude.ai/artifact/UBojTGMvrh6sz2EsWruaLs, Shore World Viewer claude.ai/artifact/RBNdn94kTBWWd3rQcZtTWs, Settler: Pick a Look
+                claude.ai/artifact/55uYnbR33DBmzRXhoZ5jsr, Commons claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk. Commons build: emc2p CLAUDE.md
+                (needs a full build in a fresh container; after that --reuse claude/agents-of-glass-how-tree).
+    - topic:
+          prompt: 'Handoff: shore'
+          prompt_time: '2026-12-28T01:08:00Z'
+          response: |
+              Continue Shore (story-simulator data/shore), a second world to see how building a civilization plays out: one NPC and one building,
+              both designed together with the user. Nothing has happened in it yet: clock 0, no events, played_by nobody.
+
+              WHERE IT IS
+              - Site: at the water's edge, sea to one side, 80 by 80 m level ground, the settler 8 m from the water. Assumed: level ground, straight
+                shoreline, 3 m deep water, no waves.
+              - Settler: enthusiastic, tasteful, melodramatic (hostile was dropped by the user); formal wear whenever they can get it, mostly they
+                can't, so rags; goes through self-improvement phases. Use they. The picture is still the blank template.
+              - ASKED, name: Bisauf (suggested; bishop + darauf), Wertura and Leiken (werken + leitura), Darhop (bishop + darauf), Beschamos
+                (beschrieben + dejamos), Superities (superheroes + priorities), or a new draw with name_entity. Keep the source words as name_source.
+              - ASKED, look: the page "Settler: Pick a Look". The user gives a number of the first six looks, a mix, or a pasted code.
+                Codes to sprites: python -m story_simulator.appearance 'CODE' rags|formal; put the height into the existing dimensions row, and the mass.
+                Parts are in data/appearance/parts.yaml.
+              - Next: write name and look into the save, then design the one building, then let the settler act (played_by: model).
+
+              HOW TO CHANGE IT
+              - Until the first event, the seed scenario.yaml and both exports (world/, world_history/) were edited together, all three alike.
+                STORY_SAVE=data/shore picks port 8798 and $SP/shore_viewer.html for scripts/playthrough (README there; view.sh rebuilds the page).
+              - Personality draws: story_simulator/personality.py over data/allsides/personality_traits.yaml and quirks.yaml, by the creative
+                process that names use too.
+
+              WORKING WAY
+              - The user mostly talks by voice: short replies, options written so they can be read aloud, times relative to the reference time.
+              - Commit and push at once, on the session's own branch (continue from claude/busy-mayer-kes6v6 of all three repositories). No PRs
+                unless asked, never merge one without the user's own go-ahead.
+              - To save usage (measured 2026-12-28, topic session_usage): one session per subject, a fresh subagent per fight turn or build with a
+                short brief, the Commons rebuilt once per stretch, cheaper models for routine work if the user agrees.
+              - Pages, all private to the user (get the live version first, then update the same one): World Viewer
+                claude.ai/artifact/UBojTGMvrh6sz2EsWruaLs, Shore World Viewer claude.ai/artifact/RBNdn94kTBWWd3rQcZtTWs, Settler: Pick a Look
+                claude.ai/artifact/55uYnbR33DBmzRXhoZ5jsr, Commons claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk. Commons build: emc2p CLAUDE.md
+                (needs a full build in a fresh container; after that --reuse claude/agents-of-glass-how-tree).
 
 shore_world:
     - parent: world_model
@@ -7280,7 +7360,7 @@ shore_world:
           prompt_time: '2026-12-28T00:53:00Z'
           response: >
               Yes, as one more creative process, with a page of its own to draw looks, keep the parts that fit and pick one.
-              It is being built.
+              It is built: the page "Settler: Pick a Look", with six looks per draw.
     - question:
           value: What is the settler's name?
           suggestion: Bisauf, from bishop and "darauf" (upon it), for somebody who longs for formal wear.
