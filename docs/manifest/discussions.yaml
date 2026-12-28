@@ -7271,5 +7271,7 @@ shore_world:
     - question:
           value: Which personality does the settler get?
           suggestion: Pick one of the drawn sets, or mix them.
-          answer: null
-          status: open
+          answer: >
+              The first set without its hostile side. Enthusiastic, tasteful and melodramatic; dresses in either formal wear or rags;
+              goes through self-improvement phases.
+          status: answered
