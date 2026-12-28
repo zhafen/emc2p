@@ -7186,10 +7186,15 @@ world_constitution:
           response: >
               Added story_sim_world_constitution with limestone, basalt, granite and sandstone as candidates, two openly licensed photos each.
               No rerender yet, as asked. Once started, it will use the picked rock's colour and light the windows.
+    - topic:
+          prompt: Which rock won in the Render explorer?
+          prompt_time: '2026-12-28T22:10:00Z'
+          response: >
+              Limestone, for the moment. The settler's tablet in Shore is now limestone too, as it is hewn from the ground's rock.
     - question:
           value: Which rock are the worlds made of?
           suggestion: Limestone, as water carves it into arches and pillars like the ones the ground already has, and it is pale enough to pass light on.
-          answer: Granite.
+          answer: Limestone, for the moment (granite was picked first).
           status: answered
 
     - topic:
@@ -7259,11 +7264,17 @@ light_color:
           prompt_time: '2026-12-28T20:12:00Z'
           response: >
               Yes, all seven colours on unspeckled granite, limestone, basalt and sandstone, in the Render explorer.
+    - topic:
+          prompt: How does Shore city look in limestone, with cream spots nearby, other World Viewer colours further off, and lit windows?
+          prompt_time: '2026-12-28T22:10:00Z'
+          response: >
+              Rendered in three views, in the Render explorer under Shore city. All spots within 32 km of the city are cream; further
+              out each region of about 72 km (a first guess) has its own colour. The windows are a warmer yellow than the spots.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
-          answer: null
-          status: open
+          answer: The World Viewer's colours, one for each large region, with cream around Shore city.
+          status: answered
 world_render_tool:
 - parent: worlds_from_cosmic_web
 - topic:
