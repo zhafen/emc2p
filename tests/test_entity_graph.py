@@ -309,7 +309,7 @@ def test_audit_how_flags_a_how_on_an_option_unless_allowed(tmp_path):
             - solution:
                   value: need
                   selected: true
-            - option_how_allowed: true
+            - asks_own_how: true
         option_silent:
             - how_parent: need
             - solution: need

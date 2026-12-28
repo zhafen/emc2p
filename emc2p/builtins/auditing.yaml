@@ -111,9 +111,9 @@ solution:
               type: str
               nullable: true
 
-option_how_allowed:
+asks_own_how:
     - description: >
-          Allows a ((how)) question on an entity that is one option among
+          Marks an option that asks a ((how)) question of its own: one among
           candidates, i.e. the source of a relation carrying a ``selected``
           field (((solution)), ((requirement))). Only matters on an entity
           with both a ((how)) and such a relation; anywhere else it does
@@ -125,7 +125,7 @@ option_how_allowed:
     - parent: value
     - field:
           value:
-              description: True to allow the how question on this option.
+              description: True if this option asks a how question of its own.
               type: bool
               default: true
 

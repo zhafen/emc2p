@@ -4762,6 +4762,12 @@ viewer:
               placed now hang under what they are nested in or their file, and each side of a comparison
               loads its own emc2p's built-in types, so changes to those show. emc2p has 42 types, 3 added and 3
               changed since main; story-simulator 35, 17 added and 4 changed.
+    - topic:
+          prompt: The name option_how_allowed is confusing; can it have a better one?
+          prompt_time: '2026-12-28T17:12:58Z'
+          response: >
+              Renamed asks_own_how: it marks an option, one candidate among several, that asks a how question
+              of its own. Done on the working branch; the emc2p tab shows it once merged into integration.
 
 write_log:
     - topic_state:

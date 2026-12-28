@@ -734,7 +734,7 @@ def _option_hows(registry, nodes: dict) -> list[dict]:
     or another entity holds the same relation to the same target. A sole
     implementation with no selection recorded is not an option. Candidates are
     different answers to their target's one need, so an option asks no how
-    of its own unless it also has an ``option_how_allowed`` component set
+    of its own unless it also has an ``asks_own_how`` component set
     true, for an option that opens a need of its own. ``detail`` names the
     relation type.
 
@@ -747,12 +747,12 @@ def _option_hows(registry, nodes: dict) -> list[dict]:
     asked = {r["entity_id"]: _clean(r.get("value")) for r in registry.get("how").to_pandas().to_dict("records")
              if _clean(r.get("value"))}
     allowed = set()
-    if "option_how_allowed" in registry.component_types:
-        flags = registry.get("option_how_allowed").to_pandas()
+    if "asks_own_how" in registry.component_types:
+        flags = registry.get("asks_own_how").to_pandas()
         allowed = set(flags[flags["value"].fillna(True).astype(bool)]["entity_id"])
     out, seen = [], set()
     for t in sorted(registry.component_types):
-        if t in ("how", "option_how_allowed"):
+        if t in ("how", "asks_own_how"):
             continue
         df = registry.get(t).to_pandas()
         if "selected" not in df.columns or "entity_id" not in df.columns:
@@ -784,7 +784,7 @@ def audit_how(registry, root=None) -> tuple[dict, list[dict]]:
     question to its neighbours come from `audit_how_tree`. ``option_how``:
     an option among candidates (the source of a relation whose type carries
     a ``selected`` field, e.g. ``solution``) asks no how of its own, unless
-    it has an ``option_how_allowed`` component (see `_option_hows`). `root` is as for
+    it has an ``asks_own_how`` component (see `_option_hows`). `root` is as for
     `registry_to_how_tree`. Violations are dicts as `audit_how_tree` returns.
     The sibling limit is the registry's ``max_children`` config row on the
     ``how`` component type: a project's own row when there is one, else the
