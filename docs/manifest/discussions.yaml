@@ -6916,8 +6916,8 @@ world_light_source:
 - question:
     value: Which way of lighting the worlds is selected?
     suggestion: Pick after seeing the three spot patterns beside the light from the voids.
-    answer: null
-    status: open
+    answer: The mixture, with half the light from a few very bright spots and half from many smaller, dimmer ones.
+    status: answered
 world_render_tool:
 - parent: worlds_from_cosmic_web
 - topic:
@@ -7286,3 +7286,11 @@ shore_world:
           suggestion: Bisauf, from bishop and "darauf" (upon it), for somebody who longs for formal wear.
           answer: null
           status: open
+session_usage:
+    - parent: ai_verbosity
+    - topic:
+          prompt: What did most of this session's usage go to?
+          prompt_time: '2026-12-28T01:00:00Z'
+          response: >
+              Rereading. About 60 percent of the weighted usage is the conversation being read again at every step, some 250,000 tokens
+              each time, over 1280 steps. By subject, the fight took about 44 percent, renders and the map 14, and the Commons 10.
