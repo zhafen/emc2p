@@ -7209,9 +7209,23 @@ light_color:
           response: >
               Yes. story_sim_look_explorers holds the dark matter explorer and the render explorer, each with its link.
               The how graph now reads story-simulator's apps folder, so the code of such pages gets a place there.
+    - topic:
+          prompt: Can every rock be rendered in every light colour, with the frequency of the mixed spots?
+          prompt_time: '2026-12-28T19:23:00Z'
+          response: >
+              The first pictures had seven hand-placed spots, not the mixed pattern. All five rocks were redone in daylight,
+              classic lamp and rainbow with one very bright spot and two dim ones: mixed's contrast, though still more spots than
+              a view this small would really have. Golden was dropped.
+              A fourth light takes its colours from Apollo, the World Viewer's palette: apricot for the very bright spot, sky blue and pink for the dim ones.
+    - topic:
+          prompt: What does each of Apollo's brightest colours look like as light, and can a light make things darker?
+          prompt_time: '2026-12-28T19:42:00Z'
+          response: >
+              One render on speckled granite for the brightest colour of each of Apollo's seven ramps. Dark light works too: the
+              place is rendered in even light, and what the spots would have added is taken away.
     - question:
           value: Which colour is the light?
-          suggestion: Classic lamp or golden for most spots, with rare ones in other colours as landmarks.
+          suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
           answer: null
           status: open
 world_render_tool:
