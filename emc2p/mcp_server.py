@@ -285,7 +285,7 @@ class RegistrarSessions:
             confirm_token: A token from a prior `preview=True` call --
                 merges that exact previously-previewed write now.
                 `yaml_string` is not needed (and ignored) in this call.
-            author: Who is writing (e.g. "world_soul" or "player"), kept in
+            author: Who is writing (e.g. "importer" or "alice"), kept in
                 the write log (see view_write_log).
         """
         __iacs__ = {
@@ -373,7 +373,7 @@ class RegistrarSessions:
         Args:
             rows: Rows as `component:row_key` strings, from view_write_log.
             entries: Write log entry ids to retract whole.
-            author: Who is retracting, e.g. "world_soul" or "player".
+            author: Who is retracting, e.g. "importer" or "alice".
             note: Why, in a few words.
         """
         __iacs__ = {
@@ -394,11 +394,11 @@ class RegistrarSessions:
 
         Args:
             to_entry: The last entry to keep (see view_write_log).
-            author: Who is rewinding, e.g. "world_soul" or "player".
+            author: Who is rewinding, e.g. "importer" or "alice".
             note: Why, in a few words.
         """
         __iacs__ = {
-            "how": "How does a client wind the world back?",
+            "how": "How does a client return the registry to an earlier write?",
             "how_parent": "emc2p_session_write_log",
         }
         registrar = self.get_registrar(session)

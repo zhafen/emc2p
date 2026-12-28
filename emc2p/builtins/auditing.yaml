@@ -4,8 +4,7 @@ file_info:
           requirement/solution architecture and scoring, not just
           infrastructure-as-code specifically -- so they live here in
           emc2p rather than in iacs. This lets a project that depends on
-          emc2p directly without also depending on iacs (e.g.
-          story-simulator's own docs/manifest/story-simulator.yaml) get a
+          emc2p directly without also depending on iacs get a
           real, validated schema for them instead of relying on emc2p's
           schema-optional duck-typing.
 
@@ -250,9 +249,8 @@ topic_state:
           time_dimension'd "current value", not an accumulating log: a
           change of state is a new row with a later ``time``, the one with
           the highest ``time`` is current, and the earlier rows stay as its
-          history. Uses the same vocabulary as iacs's
-          ``task.execution_state`` and story-simulator's ``event_state``
-          (not started, planned, in progress, interrupted, complete), plus
+          history. The states are not started, planned, in progress,
+          interrupted, complete and
           ``closed``: ``complete`` means the topic is ready to close and
           awaits the user's review, and ``closed`` that the user has
           reviewed it and closed it out. The topics page colours each

@@ -5,7 +5,7 @@ data viewer (data_viewer.js) inside how_tree.html.
 
 Components
 ----------
-- how: How do a story's current entities become browsable one by one, filterable by component?
+- how: How do a registry's current entities become browsable one by one, filterable by component?
 - how_parent: emc2p_multi_view_pages
 """
 

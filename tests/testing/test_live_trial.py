@@ -107,7 +107,7 @@ class TestRepeatedTrials:
 
     def test_a_write_accuracy_misfire_records_passed_false(self, pytester: pytest.Pytester):
         """A write-accuracy misfire: the model writes a plausible-looking
-        but wrong spot (see story-simulator#55)."""
+        but wrong spot."""
         pytester.makeconftest(_INNER_CONFTEST)
         pytester.makepyfile(
             f"""

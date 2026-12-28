@@ -102,7 +102,7 @@ class Registrar:
                 that ``view_current`` can pick the most recent version of a
                 slowly changing dimension. Only null values in the newly
                 loaded components are filled; existing data is untouched.
-            author: Who is writing, e.g. ``"world_soul"`` or ``"player"``,
+            author: Who is writing, e.g. ``"importer"`` or ``"alice"``,
                 recorded in the write log with ``time`` as the world time.
             **inputs: Additional inputs forwarded to ``base_etl``, e.g.
                 ``yaml_strings={"key": "raw yaml text"}`` or
@@ -155,7 +155,7 @@ class Registrar:
 
         Components
         ----------
-        - how: How is the world wound back through one object?
+        - how: How is a registry returned to an earlier write through one object?
         - how_parent: emc2p_registrar_writes
         """
         return self._registry.rewind(to_entry, author=author, world_time=time, note=note)

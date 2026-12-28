@@ -6,7 +6,7 @@
 // entities holding every selected type. how_tree.html builds its views on
 // these pieces (the World registry tab of the topics page is one), and
 // mount() puts the same viewer into any element of another page, such as
-// story-simulator's world viewer, whose own CSS styles the class names used
+// a downstream project's, whose own CSS styles the class names used
 // here: step, depth, body, name, q, meta, loc, desc, more, clamp, kwrap,
 // kid, count, fnote, filterbar, flabel, chip, fclear, fstat, label, empty,
 // searchbox, search, results, res, crumb, hist, stat, copy, copied, byhand;

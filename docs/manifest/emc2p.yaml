@@ -1,8 +1,8 @@
 file_info:
     - description: >
           Architecture/backlog notes for emc2p itself, following the same
-          requirement/solution convention as iacs's and story-simulator's
-          own project manifests. Kept under docs/, not this package's own
+          requirement/solution convention as downstream projects'
+          own manifests. Kept under docs/, not this package's own
           builtins/ (which every registry.update() call merges in as
           schema) or manifest/ -- this directory is for architecture
           review, not merged into every registry. History that isn't
@@ -300,8 +300,8 @@ getter_api_design:
                 rides on the pre-existing component_type dotted "table.field"
                 string convention.
 
-                Breaking change, fixed in the same pass across emc2p, iacs, and
-                story-simulator: view_df, view_entity_df, and get_current_value
+                Breaking change, fixed in the same pass across emc2p and its
+                downstream projects: view_df, view_entity_df, and get_current_value
                 are removed (not deprecated); view/view_current/safe_view/
                 safe_view_current keep their names but change their second
                 parameter (aliases -> entity) and return type (now GetterResult,

@@ -1,6 +1,6 @@
 """Exercises emc2p's own generic dataflows through the shared
 load-example-manifest / compare-to-expected.py framework
-(`emc2p.testing.expected_fixtures`), the same way iacs and story-simulator
+(`emc2p.testing.expected_fixtures`), the same way downstream projects
 each plug their own examples/expected fixtures into it.
 
 Only a light-touch check compared to iacs's own test_human_validated.py

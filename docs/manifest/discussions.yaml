@@ -4707,8 +4707,8 @@ viewer:
           suggestion: >
               Fix the wording now, before the integration merge; move the story-simulator save loading in
               registry_view.py to story-simulator after it.
-          answer: null
-          status: open
+          answer: Fix the wording now. Done; the move of registry_view.py's save loading is left for after the merge.
+          status: answered
     - topic:
           prompt: Merge our work into the emc2p integration branch and make it the source of the Commons diff view.
           prompt_time: '2026-12-28T15:04:00Z'

@@ -13,8 +13,8 @@ file can mix both):
   passes through verbatim (`driver="claude"`/`"copilot"`) -- a `tool_use`
   block's result arrives in a *later* event, correlated by `tool_use_id`.
 
-Any base64-encoded-JSON tool-call argument (e.g. story-simulator's own
-`resume_token`) is decoded and shown alongside the raw call -- generic,
+Any base64-encoded-JSON tool-call argument (e.g. an opaque
+resume token) is decoded and shown alongside the raw call -- generic,
 not keyed to any one project's token format.
 
 CLI: `uv run python -m emc2p.testing.render_trace trace.jsonl -o report.html`
@@ -301,7 +301,7 @@ def _attach_subagent_subtrace(event: dict[str, Any], tool_calls_by_id: dict[str,
     """A `task_notification` event names the `tool_use_id` that spawned a
     native subagent (the connected CLI's own "Agent" tool) and an
     `output_file` holding that subagent's own isSidechain-tagged turns --
-    confirmed by tests/test_native_subagent_sidechain.py (story-simulator).
+    confirmed against a real CLI trace.
     Attach the parsed result onto the matching
     ToolCall's own `subtrace`, so a renderer can show it nested exactly
     the way a keyed_subagent call's own subtrace would be.

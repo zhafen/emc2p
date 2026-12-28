@@ -29,8 +29,8 @@ groups from a flat pile of pairwise edges by hand.
 
 Similarity math is plain numpy (already an effective dependency via
 pandas/ibis, so this doesn't add a new one) rather than a vector-database/
-ANN library: candidate counts here are architecture-manifest-sized (an
-emc2p/iacs/story-simulator project's own entities, not a general text
+ANN library: candidate counts here are architecture-manifest-sized (one
+project's own entities, not a general text
 corpus), so an in-memory brute-force comparison is the right-sized tool
 -- an ANN index earns its cost at a scale this module never sees.
 

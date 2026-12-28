@@ -358,7 +358,7 @@ class TestIterToolCalls:
     exactly where a keyed_subagent-style responder's own calls live once
     they're nested under their pending host call (see
     TestActorNestedUnderPendingToolCall). A real regression: a
-    story-simulator test asserting "keyed_subagent's own update_registry
+    downstream test asserting "keyed_subagent's own update_registry
     call converged into the trace" false-negatived after nesting shipped,
     because it flattened that way."""
 
@@ -469,8 +469,8 @@ class TestBase64PayloadDecoding:
 class TestNativeSubagentSubtrace:
     """render_trace_follows_task_notification: a task_notification event
     naming an output_file gets that file's own isSidechain-tagged turns
-    attached onto the matching ToolCall's subtrace -- confirmed real by
-    tests/test_native_subagent_sidechain.py (story-simulator); this is the
+    attached onto the matching ToolCall's subtrace -- confirmed
+    against a real CLI trace; this is the
     parsing/rendering side of that finding.
     """
 

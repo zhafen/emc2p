@@ -11,7 +11,7 @@ factory-returns-a-fixture pattern) -- wire it into a project's own root
     live_trial, pytest_generate_tests = make_live_trial_fixture(
         results_dir=REPO_ROOT / ".live_trial_results",
         repo_root=REPO_ROOT,
-        env_var="STORY_SIM_LIVE_TRIALS",
+        env_var="MY_PROJECT_LIVE_TRIALS",
     )
 
 A test taking ``live_trial`` as a parameter reruns ``env_var``-many

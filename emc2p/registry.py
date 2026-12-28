@@ -398,7 +398,7 @@ class Registry:
 
         Every merge is a write, appended to the write log (see
         ``write_log``): when (wall clock, and ``world_time`` if given), who
-        (``author``, e.g. ``"world_soul"`` or ``"player"``), which component
+        (``author``, e.g. ``"importer"`` or ``"alice"``), which component
         tables it touched and the key (see ``row_key``) of every row it
         carried (builtins aside, see ``_loggable_keys``). Returns the new entry's id. This is in addition to the
         time_dimension history the tables themselves keep.
@@ -791,7 +791,7 @@ class Registry:
         Args:
             rows: ``(component_type, row_key)`` pairs; see ``rows`` for keys.
             entries: Earlier entry ids to retract whole (see ``write_log``).
-            author: Who is retracting, e.g. ``"player"`` or ``"world_soul"``.
+            author: Who is retracting, e.g. ``"alice"`` or ``"importer"``.
             world_time: The world time of the retraction, if any.
             note: Why, in a few words.
 
@@ -833,7 +833,7 @@ class Registry:
 
         Components
         ----------
-        - how: How is the world wound back to an earlier write?
+        - how: How is a registry returned to an earlier write?
         - how_parent: emc2p_write_log_retraction
         """
         log, _ = self._log_frames()
