@@ -2895,6 +2895,20 @@ combat_rules:
               Yes, both. A steady glide stops counting as news; only a change of speed or direction does. The prompt gives the player's
               velocity, where each ball under way is going and when it arrives, that a new aim starts it over, and how
               long a led shot takes now. Numbers only, no advice.
+          answer: "Fix both, and rewind to before they were affected."
+          status: answered
+    - topic:
+          prompt: Can moving things have friction after all, perhaps as a decay timescale for their energy?
+          prompt_time: '2026-12-28T14:10:00Z'
+          response: >
+              To address later, not built yet (the player's wish). The endless gliding is a problem, and looks weird for the limp bodies.
+              With a timescale tau, energy falls as exp(-t/tau) and speed as exp(-t/(2 tau)), so a glide at speed v covers
+              2 tau v in all: at tau = 0.25 s a body sent off at 4.7 m/s stops after about 2.4 m.
+    - question:
+          value: What timescale should the energy of a moving thing decay with, and does it apply in the air too?
+          suggestion: >
+              About 0.25 s for whatever slides on the ground, limp bodies and gliding fighters alike, and none for what flies,
+              or the movers' balls would fall short.
           answer: null
           status: open
 movement_physics:
