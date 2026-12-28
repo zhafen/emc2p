@@ -4754,6 +4754,14 @@ viewer:
               Yes, on the evidence there is: it holds all of main, so it merges without conflicts, and the full
               suite passes on Python 3.10, 3.11 and 3.12. CI itself has not run on it, since that needs a pull
               request. The merge waits for the owner's go-ahead.
+    - topic:
+          prompt: A button in the how graph that shows only component type definitions, each graph with its own repository's, so changes to them can be reviewed.
+          prompt_time: '2026-12-28T16:40:00Z'
+          response: >
+              Done, as a "Component types" filter that combines with "Changes only". Definitions nobody had
+              placed now hang under what they are nested in or their file, and each side of a comparison
+              loads its own emc2p's built-in types, so changes to those show. emc2p has 42 types, 3 added and 3
+              changed since main; story-simulator 35, 17 added and 4 changed.
 
 write_log:
     - topic_state:

@@ -565,10 +565,12 @@ function load(v) {
   ON = SELECTED[v]; applyFilter();
 }
 // The view's rules (tree.rules): which filters it has, and what is bold. A change reads as a component of type
-// "change" with its value and whether it is viewed, so rules match it like any other. Search and bookmarks
+// "change" with its value and whether it is viewed, and the component type it defines as one of type "definition",
+// so rules match them like any other. Search and bookmarks
 // reach every node whatever change filter is on, and only the other filters mark the nodes above a match.
 const filterBar = document.getElementById('filterbar');
-const ruleRows = (id, type) => type !== 'change' ? DataViewer.rowsOf(N[id], type) : N[id].change ? [{ value: N[id].change, viewed: isViewed(id) }] : [];
+const ruleRows = (id, type) => type === 'change' ? (N[id].change ? [{ value: N[id].change, viewed: isViewed(id) }] : [])
+  : type === 'definition' ? (N[id].defines ? [{ value: N[id].defines }] : []) : DataViewer.rowsOf(N[id], type);
 function applyFilter() {
   const rules = VIEWS[V].tree.rules || [], st = DataViewer.filterState(N, ROOT, rules, ON, pathTo, ruleRows);
   SHOWN = st.SHOWN; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change'));

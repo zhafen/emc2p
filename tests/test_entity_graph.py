@@ -1447,3 +1447,35 @@ def test_commons_config_can_give_bookmarks(monkeypatch, tmp_path):
         config["bookmarks"] = [bad]
         with pytest.raises(RuntimeError, match="names 0 nodes"):
             b.build_commons(config, out)
+
+
+def test_how_tree_places_every_component_type_definition(tmp_path):
+    """A definition nobody placed hangs under what it is nested in, or its file's stand-in, and is marked as one."""
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    (tmp_path / "schema").mkdir()
+    (tmp_path / "schema" / "types.yaml").write_text(
+        "group:\n    data:\n        - how: How are kinds kept together?\n        - how_parent: app_schema\n"
+        "    nested:\n        - component_type\n        - field:\n            value:\n                type: str\n"
+        "loose:\n    - component_type\n    - field:\n        value:\n            type: str\n")
+    (tmp_path / "how.yaml").write_text(
+        "app_mission:\n    - description: The app.\n"
+        "app_schema:\n    - source_file: schema/types.yaml\n    - how: How are facts defined?\n    - how_parent: app_mission\n")
+    registry = Registrar.from_manifest([str(tmp_path / "how.yaml"), str(tmp_path / "schema" / "types.yaml")]).registry
+    nodes = {n["name"]: n for n in registry_to_how_tree(registry, root="app_mission")["nodes"].values()}
+    ids = {n["path"]: n["name"] for n in nodes.values()}
+    assert len(ids) == len(nodes)
+    assert {n: x.get("defines") for n, x in nodes.items()} == {
+        "app_mission": None, "app_schema": None, "group": None, "group.nested": "nested", "loose": "loose"}
+    assert len(nodes["app_schema"]["children"]) == 2 and len(nodes["group"]["children"]) == 1
+
+
+def test_component_types_filter_covers_only_the_tabs_own_repository(monkeypatch, tmp_path):
+    b, _, _ = _commons(monkeypatch, tmp_path)
+    node = lambda repo, **more: {"name": repo, "children": [], "source_url": f"https://github.com/acme/{repo}/blob/abc/t.yaml#L1", **more}
+    out = tmp_path / "tree.json"
+    out.write_text(json.dumps({"root": "r", "nodes": {"r": {"name": "r", "children": ["a", "b"]},
+                                                      "a": node("app", defines="x"), "b": node("lib", defines="y")}}))
+    marked = lambda tab: [k for k, n in b.read_tree(tab, out)["nodes"].items() if "defines" in n]
+    assert marked({"repo": "app"}) == ["a"] and marked({}) == ["a", "b"]

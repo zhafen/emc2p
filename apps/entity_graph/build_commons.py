@@ -89,8 +89,15 @@ def build_tab(tab: dict, out: Path) -> None:
 
 
 def read_tree(tab: dict, out: Path) -> dict:
-    """The tree in `out`, from `tab`'s ``root`` node down when it names one, with `tab`'s rules; an error if it holds nothing but its root."""
+    """The tree in `out`, from `tab`'s ``root`` node down when it names one, with `tab`'s rules; an error if it holds nothing but its root.
+
+    When the tab names its ``repo``, only that repository's own component types count as definitions there.
+    """
     tree = json.loads(out.read_text())
+    if "repo" in tab:
+        for n in tree["nodes"].values():
+            if f"/{tab['repo']}/blob/" not in (n.get("source_url") or ""):
+                n.pop("defines", None)
     if "root" in tab:
         nodes, keep = tree["nodes"], {}
         todo = [k for k, n in nodes.items() if n["name"] == tab["root"]]

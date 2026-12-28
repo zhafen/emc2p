@@ -221,6 +221,51 @@ def _how_kind(key: str, filepath: str, comps: dict) -> str:
     return "class" if key.rsplit(".", 1)[-1][:1].isupper() else "function"
 
 
+def _definitions(registry, info: dict) -> set:
+    """The entities of `info` that define a component type: written in a data file, with a ``component_type`` or ``field`` component.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
+    out = set()
+    for t in ("component_type", "field"):
+        if t in registry.component_types:
+            out |= {i for i in registry.get(t).to_pandas()["entity_id"] if i in info and info[i]["file"] and not info[i]["file"].endswith(".py")}
+    return out
+
+
+def _place_definitions(definitions: set, info: dict, comps: dict, parent_of: dict) -> None:
+    """Give each of `definitions` with no parent one in `parent_of`: the nearest placed entity it is nested in, else its file's stand-in.
+
+    A file's stand-in is the entity naming that file, or a folder holding
+    it, with ``source_file``: the closest match, preferring the
+    definition's own project.
+
+    Components
+    ----------
+    - how_parent: emc2p_how_node_details
+    """
+    from ..dataflows.etl.load_manifest import _BUILTINS_DIRS
+
+    dirs = {tag: Path(d).resolve() for tag, d in _BUILTINS_DIRS}
+    by_key = {(d["file"], d["key"]): i for i, d in info.items()}
+    stand_ins = [(loc.strip("/"), i) for i, c in comps.items() if i in info and i in parent_of
+                 for r in c.get("source_file", []) if (loc := _clean(r.get("value"))) and "::" not in loc]
+    for i in sorted(definitions - set(parent_of), key=lambda i: (info[i]["key"].count("."), info[i]["path"])):
+        file, parts = info[i]["file"], info[i]["key"].split(".")
+        above = [by_key.get((file, ".".join(parts[:n]))) for n in range(len(parts) - 1, 0, -1)]
+        holder = next((p for p in above if p in parent_of), None)
+        if holder is None:
+            tag, _, stem = file.partition(".")
+            path = str(dirs[tag] / f"{stem}.yaml") if tag in dirs else os.path.abspath(file)
+            near = [(len(loc), len(os.path.commonprefix([path, os.path.abspath(info[s]["file"])])), s)
+                    for loc, s in stand_ins if f"/{loc}/" in f"{path}/"]
+            holder = max(near)[2] if near else None
+        if holder is not None:
+            parent_of[i] = [(holder, None)]
+
+
 def _root_ids(info: dict, root) -> list:
     """Ids of the root keys in `root` (one key or a list), skipping keys no entity has.
 
@@ -248,7 +293,9 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     ``same_as``), making the graph a DAG. A Python entity (class,
     function) with no ``how_parent`` falls back to the module or class
     that contains it, as does a stand-in for a Python variable (one whose
-    ``source_file`` is ``path.py::Name``). Children keep registry row order. ``test``
+    ``source_file`` is ``path.py::Name``). The definition of a component
+    type falls back to what it is nested in, or its file's stand-in, and
+    names its type under ``defines``. Children keep registry row order. ``test``
     components (``source`` = a test, ``value`` = what it tests) and
     ``tests`` components (owned by the test, ``value`` = what it tests;
     hand-written) become each node's ``tests`` list; the hand-written ones
@@ -306,6 +353,8 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
             own = info[i]["file"]
             best = max(cands, key=lambda j: len(os.path.commonprefix([own, info[j]["file"]])))
             parent_of[i] = [(best, None)]
+    definitions = _definitions(registry, info)
+    _place_definitions(definitions, info, comps, parent_of)
     # Validation links: inferred ``test`` rows (source = test) and hand-written
     # ``tests`` components owned by the test itself (e.g. from its docstring).
     tests_of: dict = {}
@@ -355,6 +404,8 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
                         kind=kind, description=_clean(desc), question=q, note=(parent_of.get(n) or [(None, None)])[0][1],
                         location=loc, path=d["path"], children=children.get(n, []), tests=tests_of.get(n, []),
                         hand_tests=hand_of.get(n, []), validated=_is_validated_location(loc))
+        if n in definitions:
+            nodes[n]["defines"] = d["key"].rsplit(".", 1)[-1]
         stack.extend(reversed(children.get(n, [])))
     _attach_components(registry, nodes, in_fields=_HOW_TREE_FIELDS)
     return dict(root=root_id, nodes=nodes, child_noun="how")

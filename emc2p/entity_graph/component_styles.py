@@ -42,7 +42,8 @@ tree's ``rules`` key, else `DEFAULT_RULES`. A rule matches by ``type`` and
 - ``bold``: the names on the way down to a match are bold.
 
 Type ``change`` is a node's change in a change view, with a ``value``
-(added, removed, changed) and whether it is ``viewed``; type ``*``, for a
+(added, removed, changed) and whether it is ``viewed``; type ``definition``
+is the component type a node ``defines``, as its ``value``; type ``*``, for a
 filter, stands for one rule per component type.
 
 Components
@@ -90,6 +91,7 @@ DEFAULT_RULES = [
     {"type": "change", "label": "Changes only", "filter": "only"},
     {"type": "change", "when": {"viewed": True}, "label": "Hide viewed", "filter": "hide"},
     {"type": "change", "when": {"viewed": False}, "bold": True},
+    {"type": "definition", "label": "Component types", "filter": "only"},
     {"type": "topic_state", "when": {"value": "complete", "_past": None}, "label": "Ready to close", "filter": "only", "tone": "good"},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
 ]
@@ -141,7 +143,7 @@ def check_styles(rules: list[dict], view_rules: list[dict] = ()) -> None:
             raise ValueError(f"unknown filter or tone in view rule {rule}")
         if rule.get("filter") and rule["type"] != "*" and not rule.get("label"):
             raise ValueError(f"a filter needs a label in view rule {rule}")
-        if rule.get("emphasise") and rule["type"] in ("change", "*"):
+        if rule.get("emphasise") and rule["type"] in ("change", "definition", "*"):
             raise ValueError(f"only components can be emphasised, in view rule {rule}")
 
 

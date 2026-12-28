@@ -1,11 +1,13 @@
 """Build the drill-down how-chain viewer from a registry's how/how_parent components.
 
-Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html ROOTS MANIFEST_DIR [MANIFEST_DIR ...]
+Usage: uv run python apps/entity_graph/build_how_tree.py OUT.html [--builtins DIR] ROOTS MANIFEST_DIR [MANIFEST_DIR ...]
 
 ROOTS is one root entity key, several joined by commas, or ``-`` for every
 parentless entity with children. Pass every project's manifest/code
 directories together to get one joined graph. An OUT ending in ``.json``
-gets the tree itself, for build_commons.py. Each node links to its source
+gets the tree itself, for build_commons.py. ``--builtins`` names the
+builtins directory to load instead of this checkout's own, for the graph of
+another version of emc2p. Each node links to its source
 on GitHub at the commit each repository's checkout is at.
 
 Components
@@ -17,6 +19,7 @@ import json
 import sys
 from pathlib import Path
 
+from emc2p.dataflows.etl import load_manifest
 from emc2p.entity_graph import registry_to_how_tree, render_how_tree_html
 from emc2p.entity_graph.source_links import add_images, add_source_urls
 from emc2p.registrar import Registrar
@@ -38,7 +41,12 @@ def expand(args: list[str]) -> list[str]:
 
 
 if __name__ == "__main__":
-    out, root, manifests = sys.argv[1], sys.argv[2], expand(sys.argv[3:])
+    args = sys.argv[1:]
+    if "--builtins" in args:
+        i = args.index("--builtins")
+        load_manifest._BUILTINS_DIRS[0] = ("builtins", Path(args[i + 1]).resolve(strict=True))
+        del args[i:i + 2]
+    out, root, manifests = args[0], args[1], expand(args[2:])
     registry = Registrar.from_manifest(manifests).registry
     tree = registry_to_how_tree(registry, root=None if root == "-" else root.split(","))
     tree = add_images(registry, add_source_urls(registry, tree))

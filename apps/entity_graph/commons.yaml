@@ -6,7 +6,7 @@
 # uncommitted work, since origin/main, and any other is a branch on origin, since it left the working branch
 # (or main, when that is later). With `since: main` that is everything the branch changed since it left main, and
 # a repository without the branch shows its checked-out branch's commits since main instead.
-# A `repo` goes before the branch's name in the tab's name, and a `root` shows only what is under that node.
+# A `repo` goes before the branch's name in the tab's name and says whose component types its filter lists, and a `root` shows only what is under that node.
 # A `key` is what readers' saved marks are kept under when the name changes. A tab with a `page` opens that page,
 # published beside index.html; any other is a tree. `rules` says what the tab emphasises and which
 # filters it has; left out, it is what the builder set, else DEFAULT_RULES (emc2p/entity_graph/component_styles.py,
@@ -37,7 +37,8 @@ tabs:
   - name: World registry  # the active story-simulator save
     # Left out, since the player reads this page: choices not yet played, and whispers.
     build: uv run python apps/entity_graph/build_registry_tree.py --hide pending_resolution --hide speech.type=whisper {out} ../story-simulator/data/illacc
-  - diff: claude/agents-of-glass-how-tree  # story-simulator: lessons from Agents of Glass
+  - diff: claude/agents-of-glass-how-tree  # lessons from Agents of Glass
+    repo: story-simulator
     key: Agents of Glass
   - diff: .
     repo: story-simulator
