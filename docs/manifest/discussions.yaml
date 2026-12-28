@@ -7175,9 +7175,22 @@ world_constitution:
     - question:
           value: Which rock are the worlds made of?
           suggestion: Limestone, as water carves it into arches and pillars like the ones the ground already has, and it is pale enough to pass light on.
+          answer: Granite.
+          status: answered
+
+light_color:
+    - parent: worlds_from_cosmic_web
+    - topic:
+          prompt: What colour is the light, tried on a small, simple place of granite and water?
+          prompt_time: '2026-12-28T18:46:00Z'
+          response: >
+              Added story_sim_light_color with golden, daylight, classic lamp and rainbow as candidates,
+              each rendered on the same made-up granite arch and pool with apps/cosmic_web/light_colors.py.
+    - question:
+          value: Which colour is the light?
+          suggestion: Classic lamp or golden for most spots, with rare ones in other colours as landmarks.
           answer: null
           status: open
-
 world_render_tool:
 - parent: worlds_from_cosmic_web
 - topic:
