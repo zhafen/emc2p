@@ -4693,7 +4693,11 @@ viewer:
               Before signing off the integration merge, check that the data records aren't bloated enough to
               hinder story-sim, and whether write logs can replace the type 2 history.
           prompt_time: '2026-12-28T14:57:00Z'
-          response: null
+          response: >
+              No harmful bloat: integration writes and exports faster than main. About 4 to 5 s of a 10.5 s
+              turn grows with the save, mostly the full export after every step; trouble is expected at about
+              twice today's log. Type 2 history stays: the log holds row keys, not values, and write order
+              isn't world time. The log adds write order, author and undo. Nothing needed before the merge.
     - topic:
           prompt: Are all mentions of "story" in emc2p's how graph necessary, given no downstream mentions?
           prompt_time: '2026-12-28T15:00:00Z'
@@ -4713,6 +4717,19 @@ viewer:
           prompt: Merge our work into the emc2p integration branch and make it the source of the Commons diff view.
           prompt_time: '2026-12-28T15:04:00Z'
           response: null
+    - topic:
+          prompt: Add the running narration to the World Viewer as a tab of its own, reading like a book, with chat reading like instant messages.
+          prompt_time: '2026-12-28T15:09:00Z'
+          response: >
+              Done: the Story tab, from new narration rows on the world soul; earlier passages were added
+              except those rewound. Chat groups a speaker's lines like a messaging app.
+    - question:
+          value: Which data-growth savings should be built after the merge?
+          suggestion: >
+              Write world/ only on demand, append to write_log.jsonl instead of rewriting it, and stop
+              re-logging story-simulator's schema at each start: about 2 s off each step now.
+          answer: null
+          status: open
 
 write_log:
     - topic_state:
