@@ -2862,7 +2862,7 @@ combat_rules:
               other event they are at the world soul's discretion, to reflect what is likely, set before the draw. The odds of existing rules are unchanged; contest.py now takes any weight.
     - topic:
           prompt: What happens to a teleport when its caster runs into a limp body while casting?
-          prompt_time: '2026-12-28T05:05:00Z'
+          prompt_time: '2026-12-28T04:59:00Z'
           response: >
               By the rule "hit while still leaving", a contest of the energy put into the teleport against the hit's. The player ran into
               enemy 2's limp body with 126 J while casting with 1140 J: a chance of 0.90 to hold, drew 0.919, so the spell broke and
