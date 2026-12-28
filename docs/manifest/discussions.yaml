@@ -7277,7 +7277,9 @@ light_color:
     - topic:
           prompt: Can the settler's tablet be simpler, one flat limestone colour without a cap, and stop looking like nuclear waste?
           prompt_time: '2026-12-28T22:45:00Z'
-          response: null
+          response: >
+              Yes. The cap is gone and the stone is one flat colour. Four versions were drawn (A to D); A, pale limestone with thin
+              muted green letters and no halo, is in Shore for now. B, darker stone with a faint halo, glows more. The user picks.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
