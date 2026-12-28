@@ -4614,6 +4614,12 @@ viewer:
           response: >
               Yes, by rule: whoever's binding energy is used up is drawn grey, without a glow, from that moment on. The player said
               enemy 3, but the one defeated is enemy 1, so that is the one that turned grey; enemy 3 still fights.
+    - topic:
+          prompt: The energy box in the World Viewer is slightly too small for its text.
+          prompt_time: '2026-12-28T14:08:07Z'
+          response: >
+              Widened. With two boxes side by side on a phone, a long value drops to its own line.
+
 write_log:
     - topic_state:
           value: in progress
