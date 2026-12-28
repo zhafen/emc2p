@@ -52,7 +52,7 @@ def name_diffs(config: dict, branch: str | None = None) -> dict:
     with ``since: main``, with where it left main. It is left out when
     ``diff: .`` already shows it, so no branch has two tabs. Raises
     RuntimeError when ``diff: .`` is listed but no branch is checked out
-    and none is given.
+    and none is given. A tab's ``repo`` goes before the branch in its name.
 
     Components
     ----------
@@ -72,6 +72,8 @@ def name_diffs(config: dict, branch: str | None = None) -> dict:
             if tab["diff"] == branch:
                 continue
             tab = {**tab, "name": tab["diff"], "build": f"{script} --branch {shlex.quote(tab['diff'])} {{out}} {tab.get('since', '')}".rstrip()}
+        if "diff" in tab and "repo" in tab:
+            tab["name"] = f"{tab['repo']}: {tab['name']}"
         tabs.append(tab)
     return {**config, "tabs": tabs}
 
@@ -87,8 +89,20 @@ def build_tab(tab: dict, out: Path) -> None:
 
 
 def read_tree(tab: dict, out: Path) -> dict:
-    """The tree in `out`, with `tab`'s rules; an error if it holds nothing but its root."""
+    """The tree in `out`, from `tab`'s ``root`` node down when it names one, with `tab`'s rules; an error if it holds nothing but its root."""
     tree = json.loads(out.read_text())
+    if "root" in tab:
+        nodes, keep = tree["nodes"], {}
+        todo = [k for k, n in nodes.items() if n["name"] == tab["root"]]
+        if len(todo) != 1:
+            raise RuntimeError(f"{out} has {len(todo)} nodes named {tab['root']}")
+        tree["root"] = todo[0]
+        while todo:
+            key = todo.pop()
+            if key not in keep:
+                keep[key] = nodes[key]
+                todo += nodes[key]["children"]
+        tree["nodes"] = {k: n for k, n in nodes.items() if k in keep}
     if len(tree["nodes"]) < 2:
         raise RuntimeError(f"{out} has no nodes below its root")
     return {**tree, "rules": tab["rules"]} if "rules" in tab else tree

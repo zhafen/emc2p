@@ -4660,8 +4660,8 @@ viewer:
           suggestion: >
               Write the 415 m/s² used so far into the rules as the most a stop can do, so a thing
               already close can't be stopped at once however cheap the stop is.
-          answer: null
-          status: open
+          answer: Closed for now, to be worked out later.
+          status: closed
     - topic:
           prompt: >
               The duel is over. World soul, clear away the enemies and balls, and make a table, chairs
@@ -4680,8 +4680,8 @@ viewer:
     - question:
           value: Should rewind's how question say "registry" instead of "world"?
           suggestion: Yes, since rewind works on any registry.
-          answer: null
-          status: open
+          answer: Approved. The wording was already changed, and is on the integration branch.
+          status: answered
     - topic:
           prompt: Call the four gods over to the table, and just chat and get to know everyone; debrief after.
           prompt_time: '2026-12-28T14:49:00Z'
@@ -4731,8 +4731,8 @@ viewer:
           suggestion: >
               Write world/ only on demand, append to write_log.jsonl instead of rewriting it, and stop
               re-logging story-simulator's schema at each start: about 2 s off each step now.
-          answer: null
-          status: open
+          answer: Approved, all three. To be built once integration is merged into main.
+          status: answered
     - topic:
           prompt: Make the story a living document that quotes characters when relevant, with the original narration and quotes kept in the registry.
           prompt_time: '2026-12-28T15:15:00Z'
@@ -4740,6 +4740,17 @@ viewer:
               An edit is a new narration row with the next revision; the Story tab shows the last one and the
               earlier wordings stay. The gods' arrival is retold with their lines, right after the world
               soul's "No ledgers and no scores for a while".
+    - topic:
+          prompt: One how graph diff tab per repository in the Commons, with story-simulator's back.
+          prompt_time: '2026-12-28T16:02:00Z'
+          response: >
+              Each diff tab can name its repository and show only what is under its mission. emc2p's shows the
+              integration branch and story-simulator's the working branch, both since main. iacs's
+              how graph hasn't changed since main, so it has no tab.
+    - topic:
+          prompt: Is emc2p's integration branch ready to merge into main?
+          prompt_time: '2026-12-28T16:00:00Z'
+          response: null
 
 write_log:
     - topic_state:

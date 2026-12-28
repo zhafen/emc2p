@@ -84,9 +84,11 @@ since it left the working branch (``build_how_graph.sh --branch NAME``):
 add one to see what another branch changed. With ``since: main`` it shows
 everything the branch changed since it left main, and a repository that
 lacks the branch shows its checked-out branch's commits since main
-instead. The first tab is the integration branch, shown that way, so
-emc2p work appears there once it is merged into that branch and pushed;
-name the new one there when integration moves on. ``diff: .`` is the
+instead. There is one diff tab per repository with changes, named after it
+(``repo``) and showing only what is under its mission (``root``). emc2p's
+shows the integration branch, so emc2p work appears there once it is merged
+into that branch and pushed; name the new one there when integration moves
+on. story-simulator's shows the working branch. ``diff: .`` is the
 working branch (its name comes from git; pass ``--branch NAME`` in a
 detached checkout), with uncommitted work, since each repository's
 ``origin/main`` (the joined build's ``--changes`` mode).

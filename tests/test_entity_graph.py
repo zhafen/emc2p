@@ -1243,6 +1243,8 @@ def test_commons_diff_tabs_are_named_after_their_branch(monkeypatch, tmp_path):
     assert now["name"] == "claude/now" and now["build"].endswith(" --changes {out}") and now["key"] == "Changes"
     assert other["name"] == "claude/other" and other["build"].endswith(" --branch claude/other {out}")
     assert [t["name"] for t in b.name_diffs(diffs, "claude/other")["tabs"]] == ["claude/other"]  # one tab per branch
+    assert [t["name"] for t in b.name_diffs({"tabs": [{"diff": ".", "repo": "app"}, {"diff": "claude/other", "repo": "lib"}]})["tabs"]] == [
+        "app: claude/now", "lib: claude/other"]
     since = {"tabs": [{"diff": "claude/now", "since": "main", "key": "Changes"}]}
     [tab] = b.name_diffs(since, "claude/now")["tabs"]  # kept when it is checked out: no `diff: .` tab shows it
     assert tab["name"] == "claude/now" and tab["build"].endswith(" --branch claude/now {out} main")
@@ -1255,6 +1257,17 @@ def test_commons_diff_tabs_are_named_after_their_branch(monkeypatch, tmp_path):
     assert (data["views"][0]["label"], data["views"][0]["key"]) == ("claude/now", "Changes") and (out / "claude_now.json").exists()
 
 
+def test_commons_tab_shows_only_what_is_under_its_root(monkeypatch, tmp_path):
+    b, _, _ = _commons(monkeypatch, tmp_path)
+    nodes = {k: {"name": k.upper(), "children": c} for k, c in {"top": ["a", "b"], "a": ["shared"], "b": ["shared"], "shared": ["a"]}.items()}
+    out = tmp_path / "tree.json"
+    out.write_text(json.dumps({"root": "top", "nodes": nodes, "diff": True}))
+    got = b.read_tree({"root": "A"}, out)
+    assert got["root"] == "a" and list(got["nodes"]) == ["a", "shared"] and got["diff"]
+    with pytest.raises(RuntimeError, match="0 nodes named GONE"):
+        b.read_tree({"root": "GONE"}, out)
+
+
 def test_commons_config_lists_every_tab_with_valid_rules():
     import yaml
     from emc2p.entity_graph.component_styles import check_styles
@@ -1262,7 +1275,7 @@ def test_commons_config_lists_every_tab_with_valid_rules():
     config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
     assert config["title"] == "Commons"  # the key of every reader's saved marks
     assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
-        "Conversation topics", "Changes", "World registry", "Agents of Glass", "Infrastructure tower"]
+        "Conversation topics", "Integration", "World registry", "Agents of Glass", "Changes", "Infrastructure tower"]
     assert all(t.get("since", "main") == "main" for t in config["tabs"])  # the only other start build_how_graph.sh takes
     assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:

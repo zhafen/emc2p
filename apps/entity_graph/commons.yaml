@@ -6,6 +6,7 @@
 # uncommitted work, since origin/main, and any other is a branch on origin, since it left the working branch
 # (or main, when that is later). With `since: main` that is everything the branch changed since it left main, and
 # a repository without the branch shows its checked-out branch's commits since main instead.
+# A `repo` goes before the branch's name in the tab's name, and a `root` shows only what is under that node.
 # A `key` is what readers' saved marks are kept under when the name changes. A tab with a `page` opens that page,
 # published beside index.html; any other is a tree. `rules` says what the tab emphasises and which
 # filters it has; left out, it is what the builder set, else DEFAULT_RULES (emc2p/entity_graph/component_styles.py,
@@ -18,7 +19,7 @@
 title: Commons
 search: >-
   A drill-down tree of conversation topics and open questions, with other views on tabs: the how graph of
-  three code repositories on each branch in development, with its changes marked (lessons from Agents of Glass among them), a world
+  each code repository on each branch in development, with its changes marked (lessons from Agents of Glass among them), a world
   registry and an infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
 bookmarks:
   - {tab: Changes, node: _run_event_loop}  # the event loop, with its diagram
@@ -28,14 +29,20 @@ tabs:
     rules:
       - {type: question, when: {status: [open, null]}, emphasise: open question}
       - {type: topic_state, when: {value: complete, _past: null}, label: Ready to close, filter: only, tone: good}
-  - diff: integration-2026-12-23  # a branch of this repository only: the others show their working branch
+  - diff: integration-2026-12-23
     since: main
-    key: Changes
+    repo: emc2p
+    root: emc2p_mission
+    key: Integration
   - name: World registry  # the active story-simulator save
     # Left out, since the player reads this page: choices not yet played, and whispers.
     build: uv run python apps/entity_graph/build_registry_tree.py --hide pending_resolution --hide speech.type=whisper {out} ../story-simulator/data/illacc
   - diff: claude/agents-of-glass-how-tree  # story-simulator: lessons from Agents of Glass
     key: Agents of Glass
+  - diff: .
+    repo: story-simulator
+    root: story_sim_mission
+    key: Changes
   - name: Infrastructure tower
     page: tower.html
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
