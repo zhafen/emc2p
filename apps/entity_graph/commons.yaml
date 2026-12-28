@@ -36,7 +36,7 @@ tabs:
     key: Integration
   - name: World registry  # the active story-simulator save
     # Left out, since the player reads this page: choices not yet played, and whispers.
-    build: uv run python apps/entity_graph/build_registry_tree.py --hide pending_resolution --hide speech.type=whisper {out} ../story-simulator/data/illacc
+    build: uv run python apps/entity_graph/build_registry_tree.py --hide pending_resolution --hide speech.type=whisper {out} ../story-simulator/data/allsides
   - diff: claude/agents-of-glass-how-tree  # lessons from Agents of Glass
     repo: story-simulator
     key: Agents of Glass

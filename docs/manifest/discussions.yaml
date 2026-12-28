@@ -7189,6 +7189,18 @@ world_constitution:
           suggestion: Unspeckled, with grains only in close-ups, as nobody could see them across a landscape.
           answer: null
           status: open
+first_world_allsides:
+    - description: Keeping the first world apart from the general parts, under its own name.
+    - parent: worlds_from_cosmic_web
+    - topic:
+          prompt: Can everything about the first world sit under one how-graph node, named Allsides instead of Illacc?
+          prompt_time: '2026-12-28T20:05:00Z'
+          response: >
+              Yes: story_sim_allsides, right under the mission, in its own file (docs/how_graph/allsides.yaml). It holds the
+              land, the gods, their home, their magic and the saves. The save is now data/allsides, with the original
+              Allsides tables inside it; traits and quirks, which any world can use, moved to data/personality. No separate
+              repository for now. Some general code still knows this world, listed on that node.
+
 light_color:
     - parent: worlds_from_cosmic_web
     - topic:
