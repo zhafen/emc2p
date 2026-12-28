@@ -28,7 +28,7 @@ tabs:
     rules:
       - {type: question, when: {status: [open, null]}, emphasise: open question}
       - {type: topic_state, when: {value: complete, _past: null}, label: Ready to close, filter: only, tone: good}
-  - diff: integration-2026-12-23  # only emc2p has it: iacs and story-simulator show their working branch
+  - diff: integration-2026-12-23  # a branch of this repository only: the others show their working branch
     since: main
     key: Changes
   - name: World registry  # the active story-simulator save
