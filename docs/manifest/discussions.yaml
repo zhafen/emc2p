@@ -7197,6 +7197,12 @@ light_color:
           response: >
               Added story_sim_light_color with golden, daylight, classic lamp and rainbow as candidates,
               each rendered small on the same made-up arch and pool of speckled granite, with apps/cosmic_web/light_colors.py.
+    - topic:
+          prompt: Can the render choices be mixed and matched in one place, with an empty space where no render exists?
+          prompt_time: '2026-12-28T19:15:00Z'
+          response: >
+              Added the Render explorer tab (story-simulator/apps/cosmic_web/build_explorer.py). It never renders:
+              a comment on an empty space asks for that mix.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp or golden for most spots, with rare ones in other colours as landmarks.
