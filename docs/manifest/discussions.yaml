@@ -7275,3 +7275,14 @@ shore_world:
               The first set without its hostile side. Enthusiastic, tasteful and melodramatic; wears formal wear when it can be had, else rags;
               goes through self-improvement phases.
           status: answered
+    - topic:
+          prompt: Can the settler's look be drawn at random and picked, like their personality?
+          prompt_time: '2026-12-28T00:53:00Z'
+          response: >
+              Yes, as one more creative process, with a page of its own to draw looks, keep the parts that fit and pick one.
+              It is being built.
+    - question:
+          value: What is the settler's name?
+          suggestion: Bisauf, from bishop and "darauf" (upon it), for somebody who longs for formal wear.
+          answer: null
+          status: open
