@@ -7224,15 +7224,14 @@ first_world_allsides:
           prompt_time: '2026-12-28T22:49:00Z'
           response: >
               An echo, afterthought, dream, reflection or refraction of another universe, ours, or some combination of these.
-              Recorded as story_sim_origin_story. Which of them it is, and who in the world knows, is open.
+              Recorded as story_sim_origin_story. Settled as an eidolon, below.
     - topic:
           prompt: What word fits what the gods are, as reflections with the personalities of AI, itself a likeness of people?
           prompt_time: '2026-12-28T22:52:00Z'
           response: >
-              Eidolons, and not the gods alone but everyone, and the world itself: "It's all phantasm". The gods are the kind with
-              the personalities of AI agents. Whether one word covers it all is open: eidolon itself, phantasm, semblance,
-              emanation or phantasmagoria were offered.
-              Added to story_sim_origin_story. Who in Allsides knows any of this is left for later.
+              Eidolon, for the world and everyone in it. Allsides is an eidolon of our universe, several eidolons removed from what
+              seems to be reality: its structure comes from a simulation that tries to be exact, much of its intelligence from AI,
+              an eidolon of human intelligence. Recorded in story_sim_origin_story. Who in Allsides knows is left for later.
 
 light_color:
     - parent: worlds_from_cosmic_web
