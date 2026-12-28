@@ -4430,7 +4430,7 @@ viewer:
           prompt: Should anything be removed from the Debug tab?
           prompt_time: '2026-12-28T00:10:00Z'
           response: >
-              No, it holds every row, what the player doesn't see folded under each event. The other tabs leave out the enemies'
+              No, it holds every row, also what the player doesn't see, in one plain list. The other tabs leave out the enemies'
               energy and intents.
 
     - topic:
