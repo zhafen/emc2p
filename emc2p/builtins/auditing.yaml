@@ -275,6 +275,6 @@ topic_state:
                   time_dimension so the row with the highest time is the
                   topic's current state. Nullable for hand-authored rows
                   that leave it out.
-              type: str
+              type: timestamp
               nullable: true
               time_dimension: true

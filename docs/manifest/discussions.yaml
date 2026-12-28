@@ -4768,6 +4768,12 @@ viewer:
           response: >
               Renamed asks_own_how: it marks an option, one candidate among several, that asks a how question
               of its own. Done on the working branch; the emc2p tab shows it once merged into integration.
+    - topic:
+          prompt: Should topic_state's time use one of the time data types instead of str?
+          prompt_time: '2026-12-28T17:13:56Z'
+          response: >
+              Yes, it is now a timestamp. Values stay ISO 8601 strings, and the type isn't checked at load yet. topic.prompt_time and
+              solution.date are still str.
 
 write_log:
     - topic_state:
