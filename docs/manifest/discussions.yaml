@@ -2877,8 +2877,8 @@ combat_rules:
           suggestion: >
               Yes. It only reads one on a line of its own, so enemy 3's was missed, nobody had a check-in queued, and the clock jumped
               1.9 s ahead. That was taken back in the log and enemy 3's turn queued by the game's own draw.
-          answer: null
-          status: open
+          answer: Approved and built. It is read at the end of a line, right after a full sentence.
+          status: answered
     - topic:
           prompt: Why did enemy 3 never get a ball to the player?
           prompt_time: '2026-12-28T13:50:00Z'
@@ -4750,7 +4750,10 @@ viewer:
     - topic:
           prompt: Is emc2p's integration branch ready to merge into main?
           prompt_time: '2026-12-28T16:00:00Z'
-          response: null
+          response: >
+              Yes, on the evidence there is: it holds all of main, so it merges without conflicts, and the full
+              suite passes on Python 3.10, 3.11 and 3.12. CI itself has not run on it, since that needs a pull
+              request. The merge waits for the owner's go-ahead.
 
 write_log:
     - topic_state:
