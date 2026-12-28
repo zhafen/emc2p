@@ -7228,5 +7228,15 @@ shore_world:
           prompt: Can a second world run in parallel, at the shoreline city, with its own World Viewer, one NPC and one building?
           prompt_time: '2026-12-28T00:12:00Z'
           response: >
-              Started. First only the viewer, the empty ground and a stand-in for the NPC, drawn with the blank template. The NPC and
-              the building are designed together after that.
+              Yes. Its viewer shows the empty ground, 80 by 80 m at the Shore city's spot, and a stand-in for the NPC drawn with the
+              blank template. The NPC and the building are designed together next.
+    - question:
+          value: Does the settlement stay at the Shore city's spot, with the nearest water about 800 m away and 400 m lower?
+          suggestion: Move it to the water, since a first settlement needs water and this is meant to be the shore.
+          answer: null
+          status: open
+    - question:
+          value: Is the settlement's ground level, or does it follow the real slope of about 8 degrees?
+          suggestion: Level for now, since the simulation shows nothing finer than about 1 km.
+          answer: null
+          status: open
