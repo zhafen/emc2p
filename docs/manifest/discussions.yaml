@@ -7270,6 +7270,14 @@ light_color:
           response: >
               Rendered in three views, in the Render explorer under Shore city. All spots within 32 km of the city are cream; further
               out each region of about 72 km (a first guess) has its own colour. The windows are a warmer yellow than the spots.
+    - topic:
+          prompt: How does Shore city look when the strength of gravity at the ground decides where it glows, above a threshold in one version and below one in the other?
+          prompt_time: '2026-12-28T22:45:00Z'
+          response: null
+    - topic:
+          prompt: Can the settler's tablet be simpler, one flat limestone colour without a cap, and stop looking like nuclear waste?
+          prompt_time: '2026-12-28T22:45:00Z'
+          response: null
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
