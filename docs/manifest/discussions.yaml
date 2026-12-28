@@ -4422,6 +4422,16 @@ viewer:
           response: >
               Both viewer-server questions closed. Next: add the write log in emc2p (generic,
               with a pin bump) or only in story-simulator?
+    - topic:
+          prompt: Can the viewer show only what comes after a reference time, set to when the enemies and the player are lined up?
+          prompt_time: '2026-12-27T23:20:00Z'
+          response: Yes, each save's viewer.yaml has a reference_time. Times are told from it. It is world 637.7555 s for the fight.
+    - topic:
+          prompt: Should anything be removed from the Debug tab?
+          prompt_time: '2026-12-28T00:10:00Z'
+          response: >
+              No, it holds every row, what the player doesn't see folded under each event. The other tabs leave out the enemies'
+              energy and intents.
 
     - topic:
           prompt: >
@@ -7210,3 +7220,13 @@ handoffs:
                 people. Nobody has volunteered.
               - Known and not fixed: the emc2p test test_emc2p_how_graph_passes_audit (too many children on one entity); a failed live parking
                 trial, not investigated.
+
+shore_world:
+    - parent: world_model
+    - description: A second world, played beside the first, to see how building a civilization plays out.
+    - topic:
+          prompt: Can a second world run in parallel, at the shoreline city, with its own World Viewer, one NPC and one building?
+          prompt_time: '2026-12-28T00:12:00Z'
+          response: >
+              Started. First only the viewer, the empty ground and a stand-in for the NPC, drawn with the blank template. The NPC and
+              the building are designed together after that.
