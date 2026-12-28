@@ -6983,8 +6983,8 @@ minimal_enemies:
     - question:
           value: Are enemies told from now on what is missing to stop a ball, and how soon they will have it?
           suggestion: Yes, for every ball they own, as plain numbers. What enemy 1 did in the fight stands.
-          answer: null
-          status: open
+          answer: Yes, and what enemy 1 did stands.
+          status: answered
 
 reaction_time_by_energy:
     - parent: event_simulation
