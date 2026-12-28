@@ -6968,6 +6968,23 @@ minimal_enemies:
               It flies on, straight, with the energy it has. Stopping it costs as much energy as brought it to that speed; sending
               it back is a stop and a new push. It doesn't fall: projectile motion under gravity is
               recorded as the other option, not selected. Each enemy has two steel balls of 1 kg, and is told who is on its side.
+    - topic:
+          prompt: Was it a coincidence that one enemy moved away while the other two stayed?
+          prompt_time: '2026-12-28T00:32:00Z'
+          response: >
+              Yes. None was told where the player was going, only that they were still casting. The one that moved had been told
+              it couldn't stop either of its balls, whose energy was more than it had just then.
+    - topic:
+          prompt: Would an enemy still give up on its balls if told that stopping one takes more than one action?
+          prompt_time: '2026-12-28T00:34:00Z'
+          response: >
+              Mostly not. Asked 12 times each way, outside the game, 6 answers used the balls with the wording from the fight, 9 when
+              told that it can be done over several actions, and 12 when also told how much is missing and how soon the store has it.
+    - question:
+          value: Are enemies told from now on what is missing to stop a ball, and how soon they will have it?
+          suggestion: Yes, for every ball they own, as plain numbers. What enemy 1 did in the fight stands.
+          answer: null
+          status: open
 
 reaction_time_by_energy:
     - parent: event_simulation
@@ -7244,3 +7261,15 @@ shore_world:
           suggestion: Level for now, since the simulation shows nothing finer than about 1 km.
           answer: Level for now.
           status: answered
+    - topic:
+          prompt: Can the settler's personality come from the old list of traits, drawn by the creative process we already have?
+          prompt_time: '2026-12-28T00:34:00Z'
+          response: >
+              Yes. The 340 traits and 68 quirks from the 2018-2019 spreadsheets are back as Allsides tables, and the old generator
+              stays out. PersonalityEntity goes through the same draw, rate and select steps as names, with 2 good traits,
+              2 bad ones and 2 quirks per set.
+    - question:
+          value: Which personality does the settler get?
+          suggestion: Pick one of the drawn sets, or mix them.
+          answer: null
+          status: open
