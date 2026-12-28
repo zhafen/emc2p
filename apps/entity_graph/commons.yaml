@@ -47,6 +47,3 @@ tabs:
   - name: Infrastructure tower
     page: tower.html
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
-  - name: Render explorer  # existing test renders by rock, light and view; it never renders
-    page: renders.html
-    build: python3 ../story-simulator/apps/cosmic_web/build_explorer.py {out} --back Commons=index.html

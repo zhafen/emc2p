@@ -7201,8 +7201,14 @@ light_color:
           prompt: Can the render choices be mixed and matched in one place, with an empty space where no render exists?
           prompt_time: '2026-12-28T19:15:00Z'
           response: >
-              Added the Render explorer tab (story-simulator/apps/cosmic_web/build_explorer.py). It never renders:
+              Made the Render explorer, a page of its own (story-simulator/apps/cosmic_web/build_explorer.py). It never renders:
               a comment on an empty space asks for that mix.
+    - topic:
+          prompt: Can one-off pages stay out of the Commons but be recorded in the how graph, the dark matter explorer included?
+          prompt_time: '2026-12-28T19:18:00Z'
+          response: >
+              Yes. story_sim_look_explorers holds the dark matter explorer and the render explorer, each with its link.
+              The how graph now reads story-simulator's apps folder, so the code of such pages gets a place there.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp or golden for most spots, with rare ones in other colours as landmarks.

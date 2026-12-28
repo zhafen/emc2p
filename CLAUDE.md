@@ -74,11 +74,9 @@ can't be built fails the build. ``--only TAB`` builds one tab and reuses
 the others from ``OUT_DIR``. The World registry tab names the active
 story-simulator save there; rebuild it whenever the world changed.
 
-Publish ``OUT_DIR/index.html`` with ``OUT_DIR/tower.html`` and
-``OUT_DIR/renders.html`` alongside it (the Artifact tool's ``files``), so
-each is a tab of the topics page rather than a page of its own that gets
-forgotten. The Render explorer shows existing test renders only: a comment
-on one of its empty spaces is a request for that render.
+Publish ``OUT_DIR/index.html`` with ``OUT_DIR/tower.html`` alongside it
+(the Artifact tool's ``files``), so the tower is a tab of the topics page
+rather than a page of its own that gets forgotten.
 
 Each ``diff`` tab is the how graph with one branch's changes overlaid
 (``diff_trees.py``), named after the branch. It is a branch on origin,
