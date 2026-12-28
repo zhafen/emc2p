@@ -4733,6 +4733,13 @@ viewer:
               re-logging story-simulator's schema at each start: about 2 s off each step now.
           answer: null
           status: open
+    - topic:
+          prompt: Make the story a living document that quotes characters when relevant, with the original narration and quotes kept in the registry.
+          prompt_time: '2026-12-28T15:15:00Z'
+          response: >
+              An edit is a new narration row with the next revision; the Story tab shows the last one and the
+              earlier wordings stay. The gods' arrival is retold with their lines, right after the world
+              soul's "No ledgers and no scores for a while".
 
 write_log:
     - topic_state:
