@@ -7235,7 +7235,15 @@ first_world_allsides:
     - topic:
           prompt: How much water gives Allsides an ocean as deep on average as the Pacific?
           prompt_time: '2026-12-28T23:08:00Z'
-          response: null
+          response: >
+              About 95,000 cubic km, 35 times the water so far. It gives a mean depth of 4.3 km (the Pacific's is 4,280 m) over 20% of
+              the ground. Coarse drops were let fall, then the seas were made level and laid out in finer drops, as falling fine
+              drops squash under their weight. All three city sites are drowned, and three new shore spots are proposed.
+    - question:
+          value: Which shore spot does the new Shore city get?
+          suggestion: Spot 1, on a large landmass, 0.7 km from water, with the gentlest slope.
+          answer: null
+          status: open
 
 light_color:
     - parent: worlds_from_cosmic_web
