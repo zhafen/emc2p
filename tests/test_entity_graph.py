@@ -1328,21 +1328,21 @@ def test_rich_text_typesets_math_with_temml_and_the_page_inlines_it_only_when_ne
     assert '"rich": ["prompt", "response"]' in rich
 
 
-def test_topic_state_schema_extends_execution_state_with_closed():
+def test_work_state_schema_keeps_a_history():
     import yaml
     from pathlib import Path
 
     import emc2p
 
-    spec = yaml.safe_load((Path(emc2p.__file__).parent / "builtins" / "auditing.yaml").read_text())["topic_state"]
+    spec = yaml.safe_load((Path(emc2p.__file__).parent / "builtins" / "auditing.yaml").read_text())["work_state"]
     assert "component_type" in spec
     fields = next(c["field"] for c in spec if isinstance(c, dict) and "field" in c)
-    assert fields["value"]["range"] == ["not started", "planned", "in progress", "interrupted", "complete", "closed"]
+    assert fields["value"]["range"] == ["new", "in progress", "in review", "blocked", "done", "removed"]
     assert fields["time"]["time_dimension"] is True and fields["time"]["nullable"] is True
 
 
 @pytest.mark.slow
-def test_registry_to_tree_takes_a_topics_latest_topic_state_as_its_state(tmp_path):
+def test_registry_to_tree_takes_a_topics_latest_work_state_as_its_state(tmp_path):
     from emc2p.entity_graph import registry_to_tree
     from emc2p.registrar import Registrar
 
@@ -1352,11 +1352,11 @@ def test_registry_to_tree_takes_a_topics_latest_topic_state_as_its_state(tmp_pat
                   prompt: Pick a name.
                   prompt_time: "2026-12-20T00:00:00Z"
                   response: Illacc.
-            - topic_state:
-                  value: closed
+            - work_state:
+                  value: done
                   time: "2026-12-26T00:00:00Z"
-            - topic_state:
-                  value: complete
+            - work_state:
+                  value: in review
                   time: "2026-12-25T00:00:00Z"
         viewer:
             - topic:
@@ -1367,33 +1367,33 @@ def test_registry_to_tree_takes_a_topics_latest_topic_state_as_its_state(tmp_pat
     nodes = registry_to_tree(reg, subtitle="topic")["nodes"]
     naming = next(n for n in nodes.values() if n["name"] == "naming")
     viewer = next(n for n in nodes.values() if n["name"] == "viewer")
-    assert naming["state"] == "closed" and "state" not in viewer
-    rows = naming["components"]["topic_state"]
-    assert [r["value"] for r in rows] == ["complete", "closed"] and rows[0]["_past"] and "_past" not in rows[1]
+    assert naming["state"] == "done" and "state" not in viewer
+    rows = naming["components"]["work_state"]
+    assert [r["value"] for r in rows] == ["in review", "done"] and rows[0]["_past"] and "_past" not in rows[1]
 
 
-def test_topic_state_styles_colour_by_current_state_only():
+def test_work_state_styles_colour_by_current_state_only():
     from emc2p.entity_graph import render_tree_html
     from emc2p.entity_graph.component_styles import DEFAULT_STYLES, resolve_style, styled_tree
 
-    style = lambda **row: resolve_style(DEFAULT_STYLES, "topic_state", row)
-    assert style(value="complete")["tone"] == "good" and style(value="complete")["badge"] == "ready to close"
-    assert style(value="closed")["tone"] == "quiet" and style(value="interrupted")["tone"] == "pending"
+    style = lambda **row: resolve_style(DEFAULT_STYLES, "work_state", row)
+    assert style(value="in review")["tone"] == "good" and style(value="in review")["badge"] == "in review"
+    assert style(value="done")["tone"] == "quiet" and style(value="blocked")["tone"] == "pending"
     assert "tone" not in style(value="in progress") and "badge" not in style(value="in progress")
     # An earlier row is history: it keeps its box but no longer colours or badges the topic.
-    past = style(value="complete", _past=True)
+    past = style(value="in review", _past=True)
     assert "tone" not in past and "badge" not in past and past["label"] == "Earlier state"
     node = lambda *rows: dict(name="t", question=None, children=[], state=rows[-1]["value"],
-                              components={"topic_state": list(rows)})
-    tree = {"root": "r", "nodes": {"r": node({"value": "complete", "_past": True}, {"value": "closed"}),
-                                   "a": node({"value": "complete"})}}
+                              components={"work_state": list(rows)})
+    tree = {"root": "r", "nodes": {"r": node({"value": "in review", "_past": True}, {"value": "done"}),
+                                   "a": node({"value": "in review"})}}
     out = styled_tree(tree)["nodes"]
-    assert out["r"]["tone"] == "quiet" and [b["text"] for b in out["r"]["badges"]] == ["closed"]
-    assert out["a"]["badges"] == [dict(text="ready to close", tone="good", count=1)]
+    assert out["r"]["tone"] == "quiet" and [b["text"] for b in out["r"]["badges"]] == ["done"]
+    assert out["a"]["badges"] == [dict(text="in review", tone="good", count=1)]
     html = render_tree_html(tree, "T")
     # Cards and path rows carry their state, which has its own colours, a filled pill, and a filter with a count.
-    assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="complete"] { --s: var(--ok)' in html
-    assert 'data-state-badge="complete"' in html and '"label": "Ready to close"' in html
+    assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="in review"] { --s: var(--ok)' in html
+    assert 'data-state-badge="in review"' in html and '"label": "In review"' in html
 
 
 def test_image_rows_carry_their_file_as_a_data_uri(tmp_path):

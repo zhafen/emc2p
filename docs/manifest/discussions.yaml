@@ -17,11 +17,11 @@ file_info:
 # emc2p commit c158cb2 for them.
 
 god_design:
-    - topic_state:
-          value: complete
+    - work_state:
+          value: in review
           time: '2026-12-25T21:50:00Z'
-    - topic_state:
-          value: closed
+    - work_state:
+          value: done
           time: '2026-12-26T00:58:00Z'
     - description: 'The four gods themselves: personas, personalities, demographics, appearance, sprites and their rooms.'
     - topic:
@@ -575,11 +575,11 @@ god_design:
           answer: "Rejected: it refers to a history that doesn't exist yet. Grudges are added as history is built."
           status: answered
 naming:
-    - topic_state:
-          value: complete
+    - work_state:
+          value: in review
           time: '2026-12-25T21:50:00Z'
-    - topic_state:
-          value: closed
+    - work_state:
+          value: done
           time: '2026-12-26T00:58:00Z'
     - description: Drawing, rating and settling names for the gods, the world (Illacc) and the gods' home (Relere).
     - topic:
@@ -782,11 +782,11 @@ naming:
               4. Topctifs -1 (toplant "meeting" + objectifs "objectives").
 
 world_model:
-    - topic_state:
-          value: complete
+    - work_state:
+          value: in review
           time: '2026-12-25T21:50:00Z'
-    - topic_state:
-          value: closed
+    - work_state:
+          value: done
           time: '2026-12-26T00:58:00Z'
     - description: 'How world state is modeled and recorded: the domain model, world rules, agentic workflows and imported data.'
     - topic:
@@ -952,7 +952,7 @@ world_model:
               grid, so cells start with shorter moves, a narrower look around and a stronger pull of like to like.
 
 relere_playthrough:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'In-world scenes in Relere: the gods'' first turn, the communal layout and Towers, and the sparring-ground council.'
@@ -1625,7 +1625,7 @@ relere_playthrough:
               Slate, and Anhes is about to spar (his gold-thread roots run under the How Tree). Dolris and
               Instes have built but not sparred.
 sparring_bout:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: The player's sparring bout with Owzek, move by move.
@@ -2317,7 +2317,7 @@ sparring_bout:
               duplicated, both copies start again at the ground's edge, and all copies share one mind and one check-in. In
               docs/combat/rules.md, "The bout of many".
 combat_rules:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'Combat rules: one attack, defence, damage, restitution per body part, randomness and energy budgets.'
@@ -2912,7 +2912,7 @@ combat_rules:
           answer: null
           status: open
 movement_physics:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'Jump-based movement: launch angles, energy bookkeeping, landing and the Jump explorer.'
@@ -3403,7 +3403,7 @@ movement_physics:
           status: answered
 
 cairn_adventure:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The Cairn playtest: a party of agents playing a published adventure with an open ruleset.'
@@ -3547,7 +3547,7 @@ cairn_adventure:
               last result; no repeats.
 
 event_simulation:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The event-based simulation: polls and check-ins, proximity chat, advance_simulation/advance_until and its audit.'
@@ -4182,7 +4182,7 @@ event_simulation:
               has spoken. One choice Anhes made from the faulty prompt was voided. The old lines stay among what was heard for 120 s, so
               the shelf can still be mentioned for a while.
 viewer:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The world viewer: scene, time slider, energy bars, events, chat and data views.'
@@ -4780,9 +4780,16 @@ viewer:
           response: >
               Yes, work_state, defined in iacs (new, in progress, in review, blocked, done, removed). The Commons has no iacs tab,
               so it can't be found there. task.execution_state in iacs and topic_state in emc2p are similar.
+    - topic:
+          prompt: Define work_state in emc2p, as its own component or a base data type, and move topic_state onto it.
+          prompt_time: '2026-12-28T17:30:00Z'
+          response: >
+              Its own component, with an optional time: every use says how far along an entity is, and values are checked. It replaces
+              topic_state now: complete became in review, closed became done, interrupted would be blocked. iacs drops its own
+              definition once this is merged and iacs uses the newer emc2p.
 
 write_log:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The write log and data integrity: what each registry write keeps, and export bugs.'
@@ -4941,7 +4948,7 @@ write_log:
               writes are one baseline entry, so a rewind can't go back past it. First use: the 300 J store
               rows superseded by the player's 600 J were retracted.
 workflow:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'Session workflow: recording turns, subagents, hooks, usage limits and git branches.'
@@ -5233,7 +5240,7 @@ workflow:
               design, topics, publishing and play with the orchestrator.
 
 commons_page:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The Commons page itself: tabs, topics, the topic auditor and its name.'
@@ -5422,7 +5429,7 @@ commons_page:
               row deletion in emc2p (hard delete, a soft retraction mark, rewind-to-time, or the status
               quo plus a documented restore), prompted by the restore-based rewind of the gods' turns.
 how_graph:
-    - topic_state:
+    - work_state:
           value: in progress
           time: '2026-12-25T21:50:00Z'
     - description: 'The how graph: its audits, the agents-of-glass tree and placing open questions on it.'
@@ -5542,11 +5549,11 @@ how_graph:
               energy and power budgets -> story_sim_jump_power (story-simulator).
 
 llm_research:
-    - topic_state:
-          value: complete
+    - work_state:
+          value: in review
           time: '2026-12-25T21:50:00Z'
-    - topic_state:
-          value: closed
+    - work_state:
+          value: done
           time: '2026-12-26T00:58:00Z'
     - description: LLM reasoning, acting models and image generation.
     - topic:

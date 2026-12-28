@@ -73,15 +73,16 @@ DEFAULT_STYLES = [
     {"type": "topic", "when": {"response": None}, "tone": "pending", "label": "No response yet"},
     {"type": "solution", "when": {"selected": [False, None]}, "tone": "quiet", "label": "Not selected", "badge": "not selected"},
     {"type": "solution", "when": {"selected": True}, "tone": "good", "label": "✓ Selected", "badge": "✓ selected"},
-    # A topic's state (time_dimension'd, so only its latest row is current; older ones are marked _past).
-    {"type": "topic_state", "order": -60, "labels": {"value": "state"}},
-    {"type": "topic_state", "when": {"value": "complete"}, "tone": "good", "label": "✓ Ready to close",
-     "badge": "ready to close", "hint": "Awaiting review: add a closed row to close it out."},
-    {"type": "topic_state", "when": {"value": "closed"}, "tone": "quiet", "label": "Closed", "badge": "closed"},
-    {"type": "topic_state", "when": {"value": "interrupted"}, "tone": "pending", "label": "Interrupted",
-     "badge": "interrupted"},
-    {"type": "topic_state", "when": {"value": "in progress"}, "label": "In progress"},
-    {"type": "topic_state", "when": {"_past": True}, "tone": None, "badge": None, "hint": None,
+    # How far along something is (time_dimension'd, so only its latest row is current; older ones are marked _past).
+    {"type": "work_state", "order": -60, "labels": {"value": "state"}},
+    {"type": "work_state", "when": {"value": "in review"}, "tone": "good", "label": "✓ In review",
+     "badge": "in review", "hint": "Awaiting review: add a done row to close it out."},
+    {"type": "work_state", "when": {"value": "done"}, "tone": "quiet", "label": "Done", "badge": "done"},
+    {"type": "work_state", "when": {"value": "removed"}, "tone": "quiet", "label": "Removed", "badge": "removed"},
+    {"type": "work_state", "when": {"value": "blocked"}, "tone": "pending", "label": "Blocked", "badge": "blocked"},
+    {"type": "work_state", "when": {"value": "in progress"}, "label": "In progress"},
+    {"type": "work_state", "when": {"value": "new"}, "label": "New"},
+    {"type": "work_state", "when": {"_past": True}, "tone": None, "badge": None, "hint": None,
      "label": "Earlier state", "order": -55},
     {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
 ]
@@ -93,7 +94,7 @@ DEFAULT_RULES = [
     {"type": "change", "when": {"viewed": True}, "label": "Hide viewed", "filter": "hide"},
     {"type": "change", "when": {"viewed": False}, "bold": True},
     {"type": "definition", "label": "Component types", "filter": "only", "flat": True},
-    {"type": "topic_state", "when": {"value": "complete", "_past": None}, "label": "Ready to close", "filter": "only", "tone": "good"},
+    {"type": "work_state", "when": {"value": "in review", "_past": None}, "label": "In review", "filter": "only", "tone": "good"},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
 ]
 

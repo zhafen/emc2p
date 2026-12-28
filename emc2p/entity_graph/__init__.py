@@ -585,7 +585,7 @@ def registry_to_tree(registry, relation: str = "parent", root=None, subtitle: st
     return dict(root=root_id, nodes=nodes, child_noun=child_noun)
 
 
-STATE_TYPES = ("topic_state",)
+STATE_TYPES = ("work_state",)
 
 
 def _mark_current_state(node: dict) -> None:
@@ -598,7 +598,7 @@ def _mark_current_state(node: dict) -> None:
 
     Components
     ----------
-    - how: How does a topic's card show whether the topic is ready to close?
+    - how: How does a topic's card show whether the topic awaits review?
     - how_parent: __init__.registry_to_tree
     """
     for t in STATE_TYPES:

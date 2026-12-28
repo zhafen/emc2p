@@ -330,17 +330,17 @@ button.bmgo:hover { background: var(--accent-soft); }
 #qnav:hover { filter: brightness(1.06); }
 #qnav .qtxt { flex: 1; min-width: 0; }
 #qnav .qgo { font: 600 12px var(--font-mono); white-space: nowrap; }
-/* A topic's state (topic_state, its latest row): ready to close stands out in green, interrupted in amber, closed is muted.
+/* A topic's state (work_state, its latest row): in review stands out in green, blocked in amber, done is muted.
    The state's badge beside the name says it in words too, so colour is never the only cue. */
-[data-state="complete"] { --s: var(--ok); --s-soft: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
-[data-state="interrupted"] { --s: var(--hv); --s-soft: var(--hv-soft); }
-[data-state="closed"] { --s: var(--muted); --s-soft: color-mix(in srgb, var(--line) 35%, var(--surface)); }
-:is(.kid, .step):is([data-state="complete"], [data-state="interrupted"], [data-state="closed"]):not(.added, .removed, .changed) {
+[data-state="in review"] { --s: var(--ok); --s-soft: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+[data-state="blocked"] { --s: var(--hv); --s-soft: var(--hv-soft); }
+[data-state="done"] { --s: var(--muted); --s-soft: color-mix(in srgb, var(--line) 35%, var(--surface)); }
+:is(.kid, .step):is([data-state="in review"], [data-state="blocked"], [data-state="done"]):not(.added, .removed, .changed) {
   border-left: 6px solid var(--s); background: linear-gradient(90deg, var(--s-soft), var(--surface) 70%); }
-.step:is([data-state="complete"], [data-state="interrupted"], [data-state="closed"]) .depth { background: var(--s); }
-.kid[data-state="closed"] .name, .step[data-state="closed"] .name { color: var(--muted); }
-.kid[data-state="closed"] .q, .step[data-state="closed"] .q { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
-.badge[data-state-badge="complete"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.step:is([data-state="in review"], [data-state="blocked"], [data-state="done"]) .depth { background: var(--s); }
+.kid[data-state="done"] .name, .step[data-state="done"] .name { color: var(--muted); }
+.kid[data-state="done"] .q, .step[data-state="done"] .q { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.badge[data-state-badge="in review"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 .tab .tabq { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--q-fill); color: var(--q-on);
   font: 600 11px/18px var(--font-mono); text-align: center; }
 </style>
@@ -445,7 +445,7 @@ const sum = c => Object.values(c).reduce((t, k) => t + k, 0);
 const say = c => Object.entries(c).map(([w, k]) => plural(k, w)).join(', ');
 const badgesHtml = id => {
   const n = N[id], below = callsBelow(id), more = sum(below), own = (n.badges || []);
-  return own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}"${b.text === 'ready to close' ? ' data-state-badge="complete"' : ''}>${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
+  return own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}"${b.text === 'in review' ? ' data-state-badge="in review"' : ''}>${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
       `${more && !i && b.tone === 'attention' ? `<span class="sub" title="${esc(say(below))} below"> · ${more} below</span>` : ''}</span>`).join('') +
     (more && !sum(calls(n)) ? `<span class="badge" data-below="attention">${esc(say(below))} below</span>` : '');
 };
