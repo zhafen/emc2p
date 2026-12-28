@@ -4619,6 +4619,21 @@ viewer:
           prompt_time: '2026-12-28T14:08:07Z'
           response: >
               Widened. With two boxes side by side on a phone, a long value drops to its own line.
+    - topic:
+          prompt: I wanted the teleport to leave me within cane distance; what happened?
+          prompt_time: '2026-12-28T14:16:00Z'
+          response: >
+              It arrived exactly at reach (1.035 m), but a teleport keeps the caster's speed, so the
+              glide carried the player out of reach before the next check-in. Rewound to before the
+              teleport and placed 0.68 m behind enemy 3 for the same 5000 J. The 2000 J swing then
+              landed.
+    - topic:
+          prompt: Is the how graph up to date with the integration branch, and can our work go into it?
+          prompt_time: '2026-12-28T14:18:00Z'
+          response: >
+              Our emc2p branch already held all of integration-2026-12-23, so merging our work into
+              it is a fast-forward. The how-graph audit failed first, since six helper functions sat
+              under the viewer module instead of the function each serves; they are placed now.
 
 write_log:
     - topic_state:
