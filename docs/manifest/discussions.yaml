@@ -2879,6 +2879,24 @@ combat_rules:
               1.9 s ahead. That was taken back in the log and enemy 3's turn queued by the game's own draw.
           answer: null
           status: open
+    - topic:
+          prompt: Why did enemy 3 never get a ball to the player?
+          prompt_time: '2026-12-28T13:50:00Z'
+          response: >
+              It tried, but started the ball over each turn. A new aim stops the ball and pushes it again from rest; that flight takes
+              about 0.7 to 1 s, and enemy 3 got a turn every 0.07 to 0.2 s. It was woken that often because every recorded
+              player position counts as "the player moved" (enemy.py, seen_news), even on a steady glide, and the host records one
+              each step. It also misjudged flight times (0.22 s for what takes 2.06 s) and aimed where the player was or had been: its
+              prompt gives the player's speed but no direction, and no flight times. One well-led shot at +2.00 s with its 194 J
+              would have arrived in 0.67 s.
+    - question:
+          value: Fix what wakes an enemy and what it is told about its shots?
+          suggestion: >
+              Yes, both. A steady glide stops counting as news; only a change of speed or direction does. The prompt gives the player's
+              velocity, where each ball under way is going and when it arrives, that a new aim starts it over, and how
+              long a led shot takes now. Numbers only, no advice.
+          answer: null
+          status: open
 movement_physics:
     - topic_state:
           value: in progress
