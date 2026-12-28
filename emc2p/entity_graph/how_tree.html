@@ -385,7 +385,7 @@ const SELECTED = VIEWS.map(w => new Set((w.tree.rules || []).filter(r => r.on).m
 let ON, SHOWN, FOUND, MATCH, BOLD;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes above a match of a bold rule
 // What a view's saved marks are kept under: its key, for a tab whose name changes, else its name.
 const viewName = v => VIEWS[v].key ?? VIEWS[v].label ?? '';
-let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, ALL, VKEY, VIEWED = {};
+let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, dmemo = {}, ALL, VKEY, VIEWED = {};
 // The registry data viewer's shared logic and markup (data_viewer.js): component boxes, the filter, the
 // path and cards, search, copying a path. This page adds questions' badges, tests, diffs and bookmarks to it.
 const { esc, color, plural, reflow, firstPara, val } = DataViewer;
@@ -462,12 +462,14 @@ const ixIn = v => IX[v] ??= DataViewer.index(VIEWS[v].tree.nodes, VIEWS[v].tree.
 const parentsIn = v => ixIn(v).parent;
 const climb = (id, up) => { const p = [id]; while (up[p[0]]) p.unshift(up[p[0]]); return p; };
 document.getElementById('title').textContent = document.title;
-// Diff views: the added/removed/changed nodes below each node (each counted once).
+// Diff views: the added/removed/changed nodes below each node (each counted once), of those the filters other than
+// the change ones leave (MATCH), so the counts and their jumps stay within what is filtered to.
+const counted = id => !!N[id].change && (!MATCH || MATCH.has(id));
 const CHG = ['added', 'removed', 'changed'];
-const changesBelow = id => memo['d' + id] ??= (() => {
+const changesBelow = id => dmemo[id] ??= (() => {
   const out = { added: new Set(), removed: new Set(), changed: new Set() };
   for (const c of KIDS[id]) {
-    if (N[c].change) out[N[c].change].add(c);
+    if (counted(c)) out[N[c].change].add(c);
     const b = changesBelow(c); CHG.forEach(k => b[k].forEach(x => out[k].add(x)));
   }
   return out;
@@ -506,7 +508,7 @@ const viewBox = id => {
 const viewCls = id => !N[id].change ? '' : ' hasview' + (isViewed(id) ? ' isviewed' : '');
 function renderProg() {
   const prog = document.getElementById('viewprog');
-  const ids = Object.keys(N).filter(id => N[id].change), m = ids.length, n = ids.filter(isViewed).length;
+  const ids = Object.keys(N).filter(counted), m = ids.length, n = ids.filter(isViewed).length;
   prog.classList.toggle('done', !!m && n === m);
   prog.innerHTML = m ? `<span class="bar" aria-hidden="true"><i style="width:${(100 * n / m).toFixed(1)}%"></i></span>${n} of ${m} change${m === 1 ? '' : 's'} viewed` : '';
 }
@@ -573,7 +575,7 @@ const ruleRows = (id, type) => type === 'change' ? (N[id].change ? [{ value: N[i
   : type === 'definition' ? (N[id].defines ? [{ value: N[id].defines }] : []) : DataViewer.rowsOf(N[id], type);
 function applyFilter() {
   const rules = VIEWS[V].tree.rules || [], st = DataViewer.filterState(N, ROOT, rules, ON, pathTo, ruleRows);
-  SHOWN = st.SHOWN; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change'));
+  SHOWN = st.SHOWN; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change')); dmemo = {};
   const bold = id => rules.some(r => r.bold && ruleRows(id, r.type).some(row => DataViewer.meets(row, r.when)));
   BOLD = new Set(Object.keys(N).filter(bold).flatMap(id => pathTo(id).slice(0, -1)));
   filterBar.innerHTML = DataViewer.filterBarHtml(st, ON, ROOT); filterBar.hidden = !filterBar.innerHTML;
@@ -582,7 +584,10 @@ const shown = id => !SHOWN || SHOWN.has(id), found = id => !FOUND || FOUND.has(i
 filterBar.addEventListener('click', e => {
   const key = e.target.closest('[data-filter]')?.dataset.filter;
   if (!DataViewer.filterClick(e, ON)) return;
-  applyFilter(); render();
+  applyFilter();
+  // A node the filters leave out isn't a place to be: go up to the nearest one they keep.
+  const at = path.findIndex((id, d) => d && !shown(id));
+  if (at > 0) go(path.slice(0, at)); else render();
   [...filterBar.querySelectorAll('.chip')].find(c => c.dataset.filter === key)?.focus({ preventScroll: true });
 });
 // What needs someone in a whole tree (for each view's tab).
