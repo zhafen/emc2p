@@ -6509,6 +6509,13 @@ first_adventure:
           answer: "No: items are infinitely durable (story_sim_item_wear in the how graph)."
           status: answered
     - topic:
+          prompt: Could NPCs be motivated by the task of creating a home, for themselves and for a player character?
+          prompt_time: '2026-12-28T20:20:00Z'
+          response: >
+              Recorded as a fourth candidate for which tasks NPCs should complete (story_sim_agenda_home), since tasks are what
+              motivates them. Under it, open: how is a home defined, and how does an AI define one? The meaning is partly up to
+              the AI, which is also responsible for coming up with an identity.
+    - topic:
           prompt: How are NPCs motivated, and what tasks and infrastructure does that call for?
           prompt_time: '2026-12-26T22:10:00Z'
           response: >
