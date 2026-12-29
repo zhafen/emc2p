@@ -7342,6 +7342,12 @@ light_color:
           suggestion: A, murky, as it is the only one that lets light under the sea show.
           answer: B, deep. Light drops to about a third every 0.7 km of water (murky 2.5 km, solid 0.1 km).
           status: answered
+    - topic:
+          prompt: How does the new Shore city look in deep water, in full quality?
+          prompt_time: '2026-12-29T04:14:00Z'
+          response: >
+              Twelve pictures are in the Render explorer, three views each of cream spots, hot, fast and strong-gravity ground. Fast and
+              strong gravity are dark by design, and up to a tenth too dark from the limit on bright specks.
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
