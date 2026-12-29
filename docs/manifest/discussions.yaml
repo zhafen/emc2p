@@ -7330,7 +7330,11 @@ first_world_allsides:
     - topic:
           prompt: Can far land in the renders fade into haze, with the land past a certain point cut out?
           prompt_time: '2026-12-29T18:12:00Z'
-          response: null
+          response: >
+              Yes. Land fades to 2% at a set distance, 150 km by default, and nothing further is drawn. The land drawn
+              fell from 25 to 9 million faces and peak memory from 10.8 to 5.7 GB; the light at the city changed by under 2%. The haze
+              takes the colour of the light around it by default, or blue or dark. Which one to use is still open: the default
+              makes wide views very pale.
 
 light_color:
     - topic:
@@ -7982,4 +7986,6 @@ image_generation:
     - topic:
           prompt: Can Gemini and ChatGPT each make Gemini's rounded vector base a little thinner?
           prompt_time: '2026-12-29T19:13:00Z'
-          response: null
+          response: >
+              ChatGPT did as asked: body and legs 10 to 18% narrower, head 6%, all else the same. Gemini first changed almost nothing;
+              asked again, it gave two builds with longer legs, one with flared trousers and one much slimmer.
