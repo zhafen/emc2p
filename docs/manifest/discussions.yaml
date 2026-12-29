@@ -8027,3 +8027,13 @@ image_generation:
               Yes. ChatGPT's picture is kept as it was, with only the moon changed, in story-simulator's docs/images/characters/player.png.
               A traced version was tried and dropped. A handoff for the next session, the gods' table and then the settler, is in
               story-simulator's docs/handoff.md.
+
+gods_on_claude:
+    - topic:
+          prompt: Can the gods, and later the settler, answer through Claude instead of DeepSeek?
+          prompt_time: '2026-12-29T19:58:00Z'
+          response: >
+              Yes. A cloud session may not call the Claude API with the gods' own key, so each god is played by one of the session's
+              own Claude agents (GODS=session, scripts/playthrough/god.sh in story-simulator). The simulation is unchanged, and
+              DeepSeek stays the default to go back to. The settler gets the same when Shore starts.
+    - parent: session_usage
