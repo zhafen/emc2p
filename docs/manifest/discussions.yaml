@@ -7871,10 +7871,11 @@ image_generation:
           prompt_time: '2026-12-29T07:27:00Z'
           response: >
               The creative process has an optional picture step between drawing options and rating them, off unless an image maker is
-              given, with at most four pictures a call. The how graph lists ChatGPT and Gemini Nano Banana, neither selected. No
-              picture has been made yet, as there is no key, and story-simulator needs a newer emc2p before it can use the step.
+              given, with at most four pictures a call. The how graph lists ChatGPT and Gemini Nano Banana, neither selected. The
+              first picture, the settler in rags drawn from the base sprite, came from Gemini on 2026-12-29. story-simulator needs a
+              newer emc2p before it can use the step.
     - question:
           value: Which image model gets a key first?
           suggestion: Gemini Nano Banana, as it is best at keeping one character the same across pictures.
-          answer: Gemini. The key works, but its free tier allows no pictures, so billing has to be turned on first.
+          answer: Gemini. The key works, with billing on.
           status: answered
