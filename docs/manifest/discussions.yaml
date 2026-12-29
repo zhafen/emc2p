@@ -7951,3 +7951,15 @@ image_generation:
           suggestion: Gemini's figure with ChatGPT's pale cravat, redrawn on the sprite grid in Apollo colours.
           answer: Later; the sprites wait (user, 2026-12-29).
           status: open
+    - topic:
+          prompt: Can Nano Banana and ChatGPT each make a sprite of the player character from the template and a portrait, keeping roughly the same number of pixels?
+          prompt_time: '2026-12-29T18:26:00Z'
+          response: >
+              Both did, with front, side and back. Nano Banana's sits on one regular grid, 16 by 29 pixels against the template's
+              12 by 26, and reads back at that size without loss of shape. ChatGPT's hair and dress colours are closer to the
+              portrait, but its pixels are uneven, so it would have to be redrawn. The portrait is not kept in a repository.
+    - question:
+          value: Which sprite does the player character get?
+          suggestion: Nano Banana's, with ChatGPT's browner curls, darker dress and taller eyes, in Apollo colours.
+          answer: null
+          status: open
