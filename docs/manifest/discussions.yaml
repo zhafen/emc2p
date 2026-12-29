@@ -7333,8 +7333,8 @@ first_world_allsides:
           response: >
               Yes. Land fades to 2% at a set distance, 150 km by default, and nothing further is drawn. The land drawn
               fell from 25 to 9 million faces and peak memory from 10.8 to 5.7 GB; the light at the city changed by under 2%. The haze
-              takes the colour of the light around it by default, or blue or dark. Which one to use is still open: the default
-              makes wide views very pale.
+              takes the colour of the light around it by default, or blue or dark. The light's own colour made wide
+              views very pale, so blue is now the default.
 
 light_color:
     - topic:
@@ -7989,3 +7989,14 @@ image_generation:
           response: >
               ChatGPT did as asked: body and legs 10 to 18% narrower, head 6%, all else the same. Gemini first changed almost nothing;
               asked again, it gave two builds with longer legs, one with flared trousers and one much slimmer.
+    - topic:
+          prompt: Can ChatGPT and Gemini draw the player on ChatGPT's slightly thinner vector base, from the portrait?
+          prompt_time: '2026-12-29T19:28:00Z'
+          response: >
+              Both did, front, side and back. ChatGPT's has looser curls, colours close to the portrait and a longer dress with vines,
+              moon and star. Gemini's has rounder, redder hair, a brighter dress and a hanging braided belt, and adds a small nose from the side.
+    - question:
+          value: Which vector drawing does the player character use?
+          suggestion: ChatGPT's, with small fixes, then redrawn as real vector shapes.
+          answer: null
+          status: open
