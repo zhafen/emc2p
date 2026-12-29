@@ -7259,8 +7259,8 @@ first_world_allsides:
     - question:
           value: Does the Shore save move to the new coast? Its site is now about 7.8 km under water.
           suggestion: Yes, near the new Shore city, before its simulation is run.
-          answer: null
-          status: open
+          answer: Yes, to the shore at the official city place, before the player and the settler talk.
+          status: answered
     - topic:
           prompt: Can there be an interactive 3D viewer to play with scale, water depth, where the light is and where the city is, centred on the deepest sea?
           prompt_time: '2026-12-29T05:07:00Z'
