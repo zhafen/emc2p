@@ -7840,9 +7840,12 @@ image_generation:
     - topic:
           prompt: How are images generated, with ChatGPT or Gemini Nano Banana as solutions, and an image step in the creative process that uses an outside API key?
           prompt_time: '2026-12-29T07:27:00Z'
-          response: null
+          response: >
+              The creative process has an optional picture step between drawing options and rating them, off unless an image maker is
+              given, with at most four pictures a call. The how graph lists ChatGPT and Gemini Nano Banana, neither selected. No
+              picture has been made yet, as there is no key, and story-simulator needs a newer emc2p before it can use the step.
     - question:
           value: Which image model gets a key first?
           suggestion: Gemini Nano Banana, as it is best at keeping one character the same across pictures.
-          answer: null
+          answer: null  # user, 2026-12-29: not ready yet
           status: open
