@@ -7340,11 +7340,15 @@ light_color:
     - topic:
           prompt: Can the Allsides explorer show the lines for which way gravity pulls, as the dark matter explorer does, behind a switch in the View tab?
           prompt_time: '2026-12-29T18:06:00Z'
-          response: null
+          response: >
+              Yes: "Gravity lines", first in the View tab, or the G key; off by default. Gold is level ground, teal slopes, pink
+              falls off. Their direction is within 1.5 degrees of the full simulation's at half the places checked.
     - topic:
           prompt: Can the Allsides explorer show a person in place of the city, behind a switch?
           prompt_time: '2026-12-29T18:18:00Z'
-          response: null
+          response: >
+              Yes: City or Person, first in the City tab. The person is the base body in blocks, 1.8 m tall, about 220 m from
+              the city's middle. The ground at their feet is plain, as its finest real detail is about 156 m.
     - parent: worlds_from_cosmic_web
     - topic:
           prompt: What colour is the light, tried on a small, simple place of granite and water?
@@ -7966,11 +7970,8 @@ image_generation:
           value: Which sprite does the player character get?
           suggestion: Nano Banana's, with ChatGPT's browner curls, darker dress and taller eyes, in Apollo colours.
           answer: >
-              Try mixing them. After seeing the mix, the user liked ChatGPT's best so far. Sent back for cleaner
-              pixels, ChatGPT flattened the colours but kept uneven pixels, so its drawing was snapped onto one grid (28 pixels tall)
-              and tidied by hand. Then, asked for more detail, ChatGPT redrew it finer; snapped to 112 pixels tall it keeps the curls,
-              vines, moon and star. That draft is story-simulator's scripts/sprite_drafts/player_from_base.py, not yet in a save.
-          status: open
+              None of the pixel ones: ChatGPT's drawing in the vector style instead.
+          status: answered
     - topic:
           prompt: Can ChatGPT and Gemini redraw the base template as minimal vector art?
           prompt_time: '2026-12-29T19:06:00Z'
@@ -7981,8 +7982,10 @@ image_generation:
     - question:
           value: Do characters switch from pixel art to minimal vector art, and from which base?
           suggestion: Gemini's base, redrawn as real vector shapes so that hair, face and clothes can be swapped.
-          answer: "The user likes the rounded one from Gemini, a little thinner. Whether characters switch is still open."
-          status: open
+          answer: >
+              Yes, in the vector style but kept as pictures, not real vector shapes. The base is Gemini's rounded one, made a little
+              thinner by ChatGPT.
+          status: answered
     - topic:
           prompt: Can Gemini and ChatGPT each make Gemini's rounded vector base a little thinner?
           prompt_time: '2026-12-29T19:13:00Z'
@@ -8006,3 +8009,10 @@ image_generation:
           response: >
               Yes, redrawn by ChatGPT. Plants on the skirt branch like a version-control graph, with dots at the joints and a flower
               between curly braces. Each sleeve has a sprig between angle brackets, and the hem alternates leaves and dashes.
+    - topic:
+          prompt: Can the player's dress go back to the one with the moon, with a leaf in angle brackets in place of the moon, and be kept as a picture?
+          prompt_time: '2026-12-29T19:50:00Z'
+          response: >
+              Yes. ChatGPT's picture is kept as it was, with only the moon changed, in story-simulator's docs/images/characters/player.png.
+              A traced version was tried and dropped. A handoff for the next session, the gods' table and then the settler, is in
+              story-simulator's docs/handoff.md.
