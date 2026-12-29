@@ -7311,8 +7311,12 @@ first_world_allsides:
               route from the central sea to the one through the box's edges.
           status: answered
     - topic:
-          prompt: Where on the user's side of the land can Shore city's citizens watch the water route from the central sea to the one through the edges?
+          prompt: Where on the user's side of the land can Shore city's citizens watch the water route from the central sea to the one through the edges, as close to the water and as level as possible?
           prompt_time: '2026-12-29T17:00:00Z'
+          response: null
+    - topic:
+          prompt: Can the Allsides explorer cut away land close to the screen a little farther out, so that it blocks the view less?
+          prompt_time: '2026-12-29T17:06:00Z'
           response: null
 
 light_color:
