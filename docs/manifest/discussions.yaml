@@ -7379,7 +7379,11 @@ light_color:
     - topic:
           prompt: Can the light come from matter sliding along the surface, lit wherever the velocity is under 45 degrees from the surface, with a slider for that angle?
           prompt_time: '2026-12-29T13:24:00Z'
-          response: null
+          response: >
+              Yes, it is the chosen light, and the Allsides explorer opens with it at 45 degrees, which lights 77% of the ground,
+              brighter where matter slides faster. Level ground is mostly dark, as expected: 30% of dry ground sloping under 20
+              degrees is lit, and dimly, against 88% of dry ground over 45 degrees. Such level ground is 7% of the dry ground, and 22%
+              of it has bright ground within 3 km. Shore city's site is dark, with bright ground 0.7 km away.
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
