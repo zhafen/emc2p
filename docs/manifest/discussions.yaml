@@ -7998,5 +7998,11 @@ image_generation:
     - question:
           value: Which vector drawing does the player character use?
           suggestion: ChatGPT's, with small fixes, then redrawn as real vector shapes.
-          answer: null
-          status: open
+          answer: ChatGPT's.
+          status: answered
+    - topic:
+          prompt: Can the player's dress combine nature with elements from code, without the moon?
+          prompt_time: '2026-12-29T19:36:00Z'
+          response: >
+              Yes, redrawn by ChatGPT. Plants on the skirt branch like a version-control graph, with dots at the joints and a flower
+              between curly braces. Each sleeve has a sprig between angle brackets, and the hem alternates leaves and dashes.
