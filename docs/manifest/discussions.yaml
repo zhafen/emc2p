@@ -7964,5 +7964,6 @@ image_generation:
           answer: >
               Try mixing them. After seeing the mix, the user liked ChatGPT's best so far. Sent back for cleaner
               pixels, ChatGPT flattened the colours but kept uneven pixels, so its drawing was snapped onto one grid (28 pixels tall)
-              and tidied by hand. The draft is story-simulator's scripts/sprite_drafts/player_from_base.py, not yet in a save.
+              and tidied by hand. Then, asked for more detail, ChatGPT redrew it finer; snapped to 112 pixels tall it keeps the curls,
+              vines, moon and star. That draft is story-simulator's scripts/sprite_drafts/player_from_base.py, not yet in a save.
           status: open
