@@ -7268,6 +7268,17 @@ first_world_allsides:
               Yes, the Allsides explorer (https://claude.ai/artifact/Kzs3fJTtia5jYRugg2zQtA). It shows the whole box around the deepest
               sea, 20.9 km deep, with live scale, sea level, murkiness, light and city place, and settings to copy for a full render.
               Its light is approximate (no shadows), and its speed on a phone is not yet known.
+    - topic:
+          prompt: Who tells the settler to build, if not a tablet?
+          prompt_time: '2026-12-29T07:22:00Z'
+          response: >
+              A creator-player, who appears in the world, at least at this place, and works with the settler to guide and build. The
+              tablet is gone from the Shore save.
+    - question:
+          value: Who plays the creator-player?
+          suggestion: The user, as their own body in the world, apart from relere among the gods.
+          answer: null
+          status: open
 
 light_color:
     - parent: worlds_from_cosmic_web
