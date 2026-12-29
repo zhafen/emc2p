@@ -7264,7 +7264,10 @@ first_world_allsides:
     - topic:
           prompt: Can there be an interactive 3D viewer to play with scale, water depth, where the light is and where the city is, centred on the deepest sea?
           prompt_time: '2026-12-29T05:07:00Z'
-          response: null
+          response: >
+              Yes, the Allsides explorer (https://claude.ai/artifact/Kzs3fJTtia5jYRugg2zQtA). It shows the whole box around the deepest
+              sea, 20.9 km deep, with live scale, sea level, murkiness, light and city place, and settings to copy for a full render.
+              Its light is approximate (no shadows), and its speed on a phone is not yet known.
 
 light_color:
     - parent: worlds_from_cosmic_web
