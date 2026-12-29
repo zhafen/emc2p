@@ -7277,8 +7277,8 @@ first_world_allsides:
     - question:
           value: Who plays the creator-player?
           suggestion: The user, as their own body in the world, apart from relere among the gods.
-          answer: null
-          status: open
+          answer: The user. They stand beside the settler in the Shore save, as a stand-in body for now.
+          status: answered
 
 light_color:
     - parent: worlds_from_cosmic_web
