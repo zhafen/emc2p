@@ -7,6 +7,10 @@ Specific processes (e.g. `emc2p.workflows.naming.NameEntity`) subclass
 `CreativeProcess`, supplying how options are made, what fit means and
 what applying a choice does; the steps and their dispatch are reused.
 
+With an image maker (`emc2p.workflows.images`) a process gains an optional
+``picture`` step, which has an outside model draw chosen options, so they
+can be looked at before they are rated. It is off by default, as it costs money.
+
 Runs, options, ratings and selections go through a small `CreativeStore`
 interface; `InMemoryStore` is the default.
 
@@ -20,12 +24,15 @@ from __future__ import annotations
 
 import secrets
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import MISSING, dataclass, fields
+from pathlib import Path
 from typing import Any, ClassVar
 
 import numpy as np
 
 from emc2p.workflows.base import Step, WorkflowAction, arg
+from emc2p.workflows.images import ImageError, ImageMaker
 
 
 class CreativeStore(ABC):
@@ -112,6 +119,22 @@ class GenerateArgs:
 
 
 @dataclass(kw_only=True)
+class PictureArgs:
+    """Arguments of the ``picture`` step.
+
+    Components
+    ----------
+    - how: How are the candidates worth paying a picture for named?
+    - how_parent: CreativeProcess.picture
+    """
+
+    picture_ids: list = arg("Ids of the options to make a picture of, e.g. [o1, o4]. Each picture costs money.")
+    again: bool = arg("True to make a new picture of an option that has one; otherwise its picture is kept, for free.",
+                      False)
+    run_id: str | None = arg("The run the options came from; omit for the latest run.", None)
+
+
+@dataclass(kw_only=True)
 class RateArgs:
     """Arguments of the ``rate`` step.
 
@@ -148,6 +171,10 @@ class CreativeProcess(WorkflowAction, ABC):
     `apply_selection`, and may swap a step's arguments with
     ``Step.with_args`` (e.g. to require a target for ``select``).
 
+    ``image_maker`` and ``picture_dir`` (where the pictures are written) turn
+    on the ``picture`` step, between ``generate`` and ``rate``. Subclasses
+    say what a picture shows with `picture_prompt` and `picture_references`.
+
     Components
     ----------
     - how: How does an agent turn random combinations of concepts into one chosen result?
@@ -166,8 +193,19 @@ class CreativeProcess(WorkflowAction, ABC):
         Step("select", "Apply the chosen option.", SelectArgs, "select", "run_id, selection, next"),
     )
 
-    def __init__(self, store: CreativeStore | None = None) -> None:
+    picture_step: ClassVar[Step] = Step(
+        "picture", "Optional: have an image model draw chosen options, to look at them before rating.", PictureArgs,
+        "picture", "run_id, pictures (option id, path of the file, provider, model, prompt), next")
+    max_pictures: ClassVar[int] = 4  # per call, since each one is paid for
+
+    def __init__(self, store: CreativeStore | None = None, *, image_maker: ImageMaker | None = None,
+                 picture_dir: Path | str | None = None) -> None:
         self.store = store if store is not None else InMemoryStore()
+        if image_maker is not None and picture_dir is None:
+            raise ValueError("image_maker needs a picture_dir to write the pictures to")
+        self.image_maker, self.picture_dir = image_maker, picture_dir
+        if image_maker is not None:
+            self.steps = (self.steps[0], self.picture_step, *self.steps[1:])
 
     @abstractmethod
     def make_options(self, rng: np.random.Generator, args: Any) -> list[dict]:
@@ -199,6 +237,28 @@ class CreativeProcess(WorkflowAction, ABC):
         - how_parent: CreativeProcess.select
         """
 
+    def picture_prompt(self, option: dict, args: Any) -> str:
+        """Return what the image model is asked to draw for ``option``: its ``text`` unless a subclass says more.
+
+        Components
+        ----------
+        - how: How is a candidate put into words for the image model?
+        - how_parent: CreativeProcess.picture
+        """
+        if not option.get("text"):
+            raise ValueError(f"{type(self).__name__} must define picture_prompt: its options have no text")
+        return option["text"]
+
+    def picture_references(self, option: dict, args: Any) -> Sequence[Path | str]:
+        """Return picture files for the image model to follow (they are sent to the provider); none by default.
+
+        Components
+        ----------
+        - how: How is a picture kept in line with pictures that exist already?
+        - how_parent: CreativeProcess.picture
+        """
+        return ()
+
     def generate(self, args: GenerateArgs) -> dict:
         """Draw options with a seeded RNG, give each an id, store the run and return the options with guidelines.
 
@@ -221,12 +281,48 @@ class CreativeProcess(WorkflowAction, ABC):
         else:
             how = {"scale": {"min": lo, "max": hi, "higher_is_better": True}}
             form = f"{{option_id, score ({lo}-{hi}), rationale}}"
+        pictures = "" if self.image_maker is None else (
+            f" To look at some first, call with picture_ids=[...], at most {self.max_pictures} a call; each costs money.")
         return {
             "run_id": run["run_id"], "seed": seed, "options": options,
             "rating_guidelines": {**how, "criteria": self.rating_guidelines()},
             "next": (f"Rate every option against the criteria: call again with ratings=[{form}, ...] "
-                     f"(run_id={run['run_id']!r} optional)."),
+                     f"(run_id={run['run_id']!r} optional).{pictures}"),
         }
+
+    def picture(self, args: PictureArgs) -> dict:
+        """Have the image maker draw the named options, writing each file down on its option as soon as it is made.
+
+        A failure stops the step; pictures made before it are kept, so the
+        same call can be repeated without paying for them again.
+
+        Components
+        ----------
+        - how: How are candidates made visible before being judged?
+        """
+        run = self.store.get_run(args.run_id)
+        ids = list(dict.fromkeys(str(i) for i in args.picture_ids)) if isinstance(args.picture_ids, list) else []
+        if not 1 <= len(ids) <= self.max_pictures:
+            raise ValueError(f"picture_ids must list 1 to {self.max_pictures} option ids, got {args.picture_ids!r}")
+        options = {o["id"]: o for o in run["options"]}
+        if unknown := [i for i in ids if i not in options]:
+            raise ValueError(f"unknown option ids {unknown} in run {run['run_id']!r}")
+        todo = [i for i in ids if args.again is True or "picture" not in options[i]]
+        asks = {i: (self.picture_prompt(options[i], args), self.picture_references(options[i], args)) for i in todo}
+        for i, (prompt, references) in asks.items():
+            try:
+                made = self.image_maker.make(prompt, references)
+            except ImageError as e:
+                done = todo[:todo.index(i)]
+                raise ImageError(f"no picture of {i}: {e}. " + (f"Made and kept: {', '.join(done)}." if done else
+                                                                "None was made in this call.")) from None
+            path = made.save(self.picture_dir, f"{run['run_id']}_{i}")
+            options[i] = options[i] | {"picture": {"path": str(path), "provider": made.provider, "model": made.model,
+                                                   "prompt": made.prompt}}
+            run["options"] = list(options.values())
+            self.store.save_run(run)
+        return {"run_id": run["run_id"], "pictures": [{"option_id": i, **options[i]["picture"]} for i in ids],
+                "next": "Look at each file, then rate the options."}
 
     def rate(self, args: RateArgs) -> dict:
         """Check and store each rating, then return the run's options ranked by score.
