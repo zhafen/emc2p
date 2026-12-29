@@ -7362,6 +7362,10 @@ light_color:
               Both are in the Allsides explorer. Matter rises on only about 2% of the ground, so rising light is scattered patches
               on the filaments, the nearest 7.3 km from Shore city. The absolute value is 99% falling matter, and 97% of its light
               is under water. The rising pattern is mostly bulk flow rather than local motion. No light is chosen yet.
+    - topic:
+          prompt: How does Allsides look when the ground glows most where the velocity straight through the surface, in or out, is largest?
+          prompt_time: '2026-12-29T07:46:00Z'
+          response: null
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
