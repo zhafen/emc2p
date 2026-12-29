@@ -7345,7 +7345,7 @@ light_color:
               Tried small, in water A, each lighting 5% of the whole box's ground. Hot (above 428,000 K): the city stands on glowing
               land. Fast (above 205 km/s): a bright cliff behind the city and a glow far out at sea, dark land otherwise.
     - topic:
-          prompt: How does Allsides look when the ground glows most where velocity dotted with gravity is most negative?
+          prompt: How does Allsides look when the ground glows most where velocity dotted with gravity is most negative, and where its absolute value is largest?
           prompt_time: '2026-12-29T07:16:00Z'
           response: null
     - question:
