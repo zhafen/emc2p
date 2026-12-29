@@ -7369,6 +7369,10 @@ light_color:
               It is in the Allsides explorer, which opens with it. Shore city's own hill glows, as matter falls into it at 168 km/s,
               more than on 98.8% of the ground. The glow is patches and stripes along the strands; 66% of its area and 78% of its
               light are under water, and about three quarters of it is matter going in. No light is chosen yet.
+    - topic:
+          prompt: How does Allsides look when the ground glows most where matter slides fastest along the surface (velocity crossed with the normal)?
+          prompt_time: '2026-12-29T13:10:00Z'
+          response: null
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
