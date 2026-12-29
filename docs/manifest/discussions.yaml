@@ -7358,7 +7358,10 @@ light_color:
     - topic:
           prompt: How does Allsides look when the ground glows most where velocity dotted with gravity is most negative, and where its absolute value is largest?
           prompt_time: '2026-12-29T07:16:00Z'
-          response: null
+          response: >
+              Both are in the Allsides explorer. Matter rises on only about 2% of the ground, so rising light is scattered patches
+              on the filaments, the nearest 7.3 km from Shore city. The absolute value is 99% falling matter, and 97% of its light
+              is under water. The rising pattern is mostly bulk flow rather than local motion. No light is chosen yet.
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
@@ -7831,3 +7834,15 @@ session_usage:
           response: >
               Rereading. About 60 percent of the weighted usage is the conversation being read again at every step, some 250,000 tokens
               each time, over 1280 steps. By subject, the fight took about 44 percent, renders and the map 14, and the Commons 10.
+
+image_generation:
+    - description: Making pictures with an outside image model, as part of the creative process.
+    - topic:
+          prompt: How are images generated, with ChatGPT or Gemini Nano Banana as solutions, and an image step in the creative process that uses an outside API key?
+          prompt_time: '2026-12-29T07:27:00Z'
+          response: null
+    - question:
+          value: Which image model gets a key first?
+          suggestion: Gemini Nano Banana, as it is best at keeping one character the same across pictures.
+          answer: null
+          status: open
