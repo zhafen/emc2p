@@ -7328,6 +7328,10 @@ first_world_allsides:
               about 40% less of the screen; within 10 km there is no real change. The cut slider goes further.
 
 light_color:
+    - topic:
+          prompt: Can the Allsides explorer show the lines for which way gravity pulls, as the dark matter explorer does, behind a switch in the View tab?
+          prompt_time: '2026-12-29T18:06:00Z'
+          response: null
     - parent: worlds_from_cosmic_web
     - topic:
           prompt: What colour is the light, tried on a small, simple place of granite and water?
