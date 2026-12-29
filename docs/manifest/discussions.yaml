@@ -7344,6 +7344,10 @@ light_color:
               Yes: "Gravity lines", first in the View tab, or the G key; off by default. Gold is level ground, teal slopes, pink
               falls off. Their direction is within 1.5 degrees of the full simulation's at half the places checked.
     - topic:
+          prompt: Can the gravity lines stand on the water's surface instead of the ground under it?
+          prompt_time: '2026-12-29T20:02:00Z'
+          response: null
+    - topic:
           prompt: Can the Allsides explorer show a person in place of the city, behind a switch?
           prompt_time: '2026-12-29T18:18:00Z'
           response: >
