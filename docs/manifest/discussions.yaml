@@ -7961,5 +7961,6 @@ image_generation:
     - question:
           value: Which sprite does the player character get?
           suggestion: Nano Banana's, with ChatGPT's browner curls, darker dress and taller eyes, in Apollo colours.
-          answer: null
+          answer: >
+              Try mixing them. A first mix is drafted in story-simulator's scripts/sprite_drafts/player_from_base.py, not yet in a save.
           status: open
