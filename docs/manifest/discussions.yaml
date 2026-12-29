@@ -7387,7 +7387,10 @@ light_color:
     - topic:
           prompt: Can the average brightness be held at midday on Earth, as a toggle for any light, so that less lit ground means brighter lit ground?
           prompt_time: '2026-12-29T14:34:00Z'
-          response: null
+          response: >
+              Yes, a switch in the Allsides explorer for every light, on by default. All ground gives off 100,000 lux on average, and
+              the angle or share slider still sets how much is lit. For the sliding light, lit ground averages 136,000 lux at 45
+              degrees and 363,000 at 15. The exposure is fixed for daylight, so Shore city's windows no longer show.
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
@@ -7873,5 +7876,5 @@ image_generation:
     - question:
           value: Which image model gets a key first?
           suggestion: Gemini Nano Banana, as it is best at keeping one character the same across pictures.
-          answer: null  # user, 2026-12-29: not ready yet
-          status: open
+          answer: Gemini. The key works, but its free tier allows no pictures, so billing has to be turned on first.
+          status: answered
