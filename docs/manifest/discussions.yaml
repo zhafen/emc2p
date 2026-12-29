@@ -7325,6 +7325,10 @@ light_color:
           response: >
               Yes. The cap is gone and the stone is one flat colour. Four versions were drawn (A to D); A, pale limestone with thin
               muted green letters and no halo, is in Shore for now. B, darker stone with a faint halo, glows more. The user picks.
+    - topic:
+          prompt: Can the water in the renders be more opaque, so that it shows better at the new Shore city?
+          prompt_time: '2026-12-29T03:19:00Z'
+          response: null
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
