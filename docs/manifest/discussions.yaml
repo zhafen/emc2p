@@ -7967,3 +7967,15 @@ image_generation:
               and tidied by hand. Then, asked for more detail, ChatGPT redrew it finer; snapped to 112 pixels tall it keeps the curls,
               vines, moon and star. That draft is story-simulator's scripts/sprite_drafts/player_from_base.py, not yet in a save.
           status: open
+    - topic:
+          prompt: Can ChatGPT and Gemini redraw the base template as minimal vector art?
+          prompt_time: '2026-12-29T19:06:00Z'
+          response: >
+              Both did, front, side and back. Gemini's is smooth and simple, with hands and a neckline. ChatGPT's
+              rounds off the pixel steps of the template and leaves the hands out. Both are pictures, not yet real vector shapes.
+              Among the pixel sprites of the player, the user still likes ChatGPT's first one best.
+    - question:
+          value: Do characters switch from pixel art to minimal vector art, and from which base?
+          suggestion: Gemini's base, redrawn as real vector shapes so that hair, face and clothes can be swapped.
+          answer: null
+          status: open
