@@ -7372,7 +7372,10 @@ light_color:
     - topic:
           prompt: How does Allsides look when the ground glows most where matter slides fastest along the surface (velocity crossed with the normal)?
           prompt_time: '2026-12-29T13:10:00Z'
-          response: null
+          response: >
+              It is in the Allsides explorer, which opens with it. Shore city's hill stays dark, but a tall strand beside the city
+              glows. The glow is a few large patches around the big sea, 86% of it under water. It is close to plain speed (75% of
+              the same ground) and nearly the opposite of matter crossing the surface (12%). No light is chosen yet.
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
