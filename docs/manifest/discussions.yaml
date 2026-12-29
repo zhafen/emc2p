@@ -7877,5 +7877,17 @@ image_generation:
     - question:
           value: Which image model gets a key first?
           suggestion: Gemini Nano Banana, as it is best at keeping one character the same across pictures.
-          answer: Gemini. The key works, with billing on.
+          answer: Gemini. The key works, with billing on. An OpenAI key was added the same day.
           status: answered
+    - topic:
+          prompt: How do Gemini and ChatGPT compare on the settler in rags, from the same words and base sprite?
+          prompt_time: '2026-12-29T15:55:00Z'
+          response: >
+              ChatGPT (GPT Image 2.6 Flare) keeps the head and hair nearly as they are, grey skin included, but its pixels are uneven
+              and the cravat is almost painted. Gemini (Nano Banana 2.1) keeps a cleaner pixel grid and invents more, with its own
+              skin and hair colours. Both make the legs longer.
+    - question:
+          value: Which look does the settler get?
+          suggestion: Gemini's figure with ChatGPT's pale cravat, redrawn on the sprite grid in Apollo colours.
+          answer: null
+          status: open
