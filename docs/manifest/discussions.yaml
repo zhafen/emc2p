@@ -7261,6 +7261,10 @@ first_world_allsides:
           suggestion: Yes, near the new Shore city, before its simulation is run.
           answer: null
           status: open
+    - topic:
+          prompt: Can there be an interactive 3D viewer to play with scale, water depth, where the light is and where the city is, centred on the deepest sea?
+          prompt_time: '2026-12-29T05:07:00Z'
+          response: null
 
 light_color:
     - parent: worlds_from_cosmic_web
