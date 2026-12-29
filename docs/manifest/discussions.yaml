@@ -7977,5 +7977,9 @@ image_generation:
     - question:
           value: Do characters switch from pixel art to minimal vector art, and from which base?
           suggestion: Gemini's base, redrawn as real vector shapes so that hair, face and clothes can be swapped.
-          answer: null
+          answer: "The user likes the rounded one from Gemini, a little thinner. Whether characters switch is still open."
           status: open
+    - topic:
+          prompt: Can Gemini and ChatGPT each make Gemini's rounded vector base a little thinner?
+          prompt_time: '2026-12-29T19:13:00Z'
+          response: null
