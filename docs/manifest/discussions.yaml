@@ -7306,8 +7306,14 @@ first_world_allsides:
     - question:
           value: Does Shore city stay on the levelest ground, 4.3 km from the user's spot, or take the runner-up at 2.4 km?
           suggestion: The levelest ground, as it is about half as steep.
-          answer: null
-          status: open
+          answer: >
+              Neither. It goes back to the user's side of the land, even with less clear sky, so that its citizens can watch the water
+              route from the central sea to the one through the box's edges.
+          status: answered
+    - topic:
+          prompt: Where on the user's side of the land can Shore city's citizens watch the water route from the central sea to the one through the edges?
+          prompt_time: '2026-12-29T17:00:00Z'
+          response: null
 
 light_color:
     - parent: worlds_from_cosmic_web
