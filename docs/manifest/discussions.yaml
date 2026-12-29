@@ -7242,8 +7242,8 @@ first_world_allsides:
     - question:
           value: Which shore spot does the new Shore city get?
           suggestion: Spot 1, on a large landmass, 0.7 km from water, with the gentlest slope.
-          answer: null
-          status: open
+          answer: Spot 1, the big landmass.
+          status: answered
 
 light_color:
     - parent: worlds_from_cosmic_web
