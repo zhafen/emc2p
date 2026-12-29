@@ -7384,6 +7384,10 @@ light_color:
               brighter where matter slides faster. Level ground is mostly dark, as expected: 30% of dry ground sloping under 20
               degrees is lit, and dimly, against 88% of dry ground over 45 degrees. Such level ground is 7% of the dry ground, and 22%
               of it has bright ground within 3 km. Shore city's site is dark, with bright ground 0.7 km away.
+    - topic:
+          prompt: Can the average brightness be held at midday on Earth, as a toggle for any light, so that less lit ground means brighter lit ground?
+          prompt_time: '2026-12-29T14:34:00Z'
+          response: null
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
