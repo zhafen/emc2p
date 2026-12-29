@@ -8032,4 +8032,6 @@ image_generation:
     - topic:
           prompt: Can the World Viewer show characters as the pictures themselves, with the player's own and the base for the settler, on plainly drawn ground?
           prompt_time: '2026-12-29T20:20:00Z'
-          response: null
+          response: >
+              Yes. A `picture` row names a character's picture and where its views are; Shore shows the player and the settler that way.
+              Worlds can mix pictures and pixel sprites, so the gods look as before. On the map figures always face front.
