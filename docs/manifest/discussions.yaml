@@ -7244,6 +7244,23 @@ first_world_allsides:
           suggestion: Spot 1, on a large landmass, 0.7 km from water, with the gentlest slope.
           answer: Spot 1, the big landmass.
           status: answered
+    - topic:
+          prompt: How does the new Shore city look, with cream spots and with light where gravity is strong?
+          prompt_time: '2026-12-29T01:30:00Z'
+          response: >
+              Both are in the Render explorer, three views each. On finer ground spot 1 itself was about 200 m under water, so the city
+              stands 2.7 km away on the same landmass, 119 to 413 m above the sea and 590 m from it. About 90% of the ground that
+              glows with strong gravity is now under water. The water passes the same share of light at any depth, so it looks too clear.
+    - question:
+          value: Is the city's place, 2.7 km from the picked spot, all right?
+          suggestion: Yes, it is the nearest place on that coast that stays dry with some margin.
+          answer: null
+          status: open
+    - question:
+          value: Does the Shore save move to the new coast? Its site is now about 7.8 km under water.
+          suggestion: Yes, near the new Shore city, before its simulation is run.
+          answer: null
+          status: open
 
 light_color:
     - parent: worlds_from_cosmic_web
