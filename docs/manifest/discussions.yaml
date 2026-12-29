@@ -7329,6 +7329,10 @@ light_color:
           prompt: Can the water in the renders be more opaque, so that it shows better at the new Shore city?
           prompt_time: '2026-12-29T03:19:00Z'
           response: null
+    - topic:
+          prompt: How does the new Shore city look with light from areas of high temperature, or of high velocity?
+          prompt_time: '2026-12-29T03:19:00Z'
+          response: null
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
