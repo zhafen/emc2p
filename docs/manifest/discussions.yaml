@@ -8027,3 +8027,7 @@ image_generation:
               Yes. ChatGPT's picture is kept as it was, with only the moon changed, in story-simulator's docs/images/characters/player.png.
               A traced version was tried and dropped. A handoff for the next session, the gods' table and then the settler, is in
               story-simulator's docs/handoff.md.
+    - topic:
+          prompt: Can the World Viewer show characters as the pictures themselves, with the player's own and the base for the settler, on plainly drawn ground?
+          prompt_time: '2026-12-29T20:20:00Z'
+          response: null
