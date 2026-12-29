@@ -7291,7 +7291,11 @@ first_world_allsides:
     - topic:
           prompt: Which settings does Allsides start from, and where is good flat ground for Shore city near the user's new spot?
           prompt_time: '2026-12-29T16:20:00Z'
-          response: null
+          response: >
+              The Allsides explorer opens with the user's settings and view, the sliding light limited to 6 degrees. Shore city is on
+              ground tilting 4.5 degrees, 4.3 km from the user's spot, nearly all of it lower down, since the closer ground is steep;
+              the nearest water is 750 m from its edge and the nearest lit ground 450 m. A runner-up 2.4 km from the spot tilts 7 to 9
+              degrees. A Go to city button is in the view. The Render explorer's pictures still show the earlier place.
 
     - topic:
           prompt: How are the periodic box edges handled, by using them so things really are periodic, or by assuming the part beyond is out of reach?
@@ -7299,6 +7303,11 @@ first_world_allsides:
           response: >
               They are used, so Allsides really is periodic, selected by the user. Both options are in the how graph. Renders are to
               repeat past the edges; the explorer's view does not (user).
+    - question:
+          value: Does Shore city stay on the levelest ground, 4.3 km from the user's spot, or take the runner-up at 2.4 km?
+          suggestion: The levelest ground, as it is about half as steep.
+          answer: null
+          status: open
 
 light_color:
     - parent: worlds_from_cosmic_web
