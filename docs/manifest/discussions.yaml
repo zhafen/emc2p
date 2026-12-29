@@ -7342,6 +7342,10 @@ first_world_allsides:
               Done, in the how graph: Shore city at (12.49, 8.77, 3.91) Mpc/h, 1 Mpc/h as 5 km, the sea 1.57 lower in potential (4.05 km
               deep on average), light where matter slides within 6 degrees of the ground, and midday brightness on average. The light
               stays cream around the city, with other colours for far regions, as picked before.
+    - topic:
+          prompt: How does the area around the city look as a flat map, and which projection suits it?
+          prompt_time: '2026-12-29T21:05:00Z'
+          response: null
 
 light_color:
     - topic:
