@@ -7280,6 +7280,14 @@ first_world_allsides:
           answer: The user. They stand beside the settler in the Shore save, as a stand-in body for now.
           status: answered
 
+    - topic:
+          prompt: How do we decide the settler's and the player's names and looks, and how do we communicate with the Pantheon?
+          prompt_time: '2026-12-29T15:58:00Z'
+          response: >
+              All five are open questions in the how graph under the people of Allsides. None was an exact duplicate. The general
+              ways to name people and draw their looks existed already, and so did how the player chats with NPCs, so the new ones
+              point to those.
+
 light_color:
     - parent: worlds_from_cosmic_web
     - topic:
