@@ -7303,6 +7303,8 @@ first_world_allsides:
           response: >
               They are used, so Allsides really is periodic, selected by the user. Both options are in the how graph. Renders are to
               repeat past the edges; the explorer's view does not (user).
+              Built the same day: a render draws the box two more times each way, so it takes about four times as long per view and
+              10 to 12 GB of memory. Only tiny tests were made.
     - question:
           value: Does Shore city stay on the levelest ground, 4.3 km from the user's spot, or take the runner-up at 2.4 km?
           suggestion: The levelest ground, as it is about half as steep.
