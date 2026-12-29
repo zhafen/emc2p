@@ -7254,8 +7254,8 @@ first_world_allsides:
     - question:
           value: Is the city's place, 2.7 km from the picked spot, all right?
           suggestion: Yes, it is the nearest place on that coast that stays dry with some margin.
-          answer: null
-          status: open
+          answer: It has since moved to the most level shore on the other side of the land, which the user made official.
+          status: answered
     - question:
           value: Does the Shore save move to the new coast? Its site is now about 7.8 km under water.
           suggestion: Yes, near the new Shore city, before its simulation is run.
@@ -7335,6 +7335,13 @@ first_world_allsides:
               fell from 25 to 9 million faces and peak memory from 10.8 to 5.7 GB; the light at the city changed by under 2%. The haze
               takes the colour of the light around it by default, or blue or dark. The light's own colour made wide
               views very pale, and the user chose dark, now the default.
+    - topic:
+          prompt: Can the city's place and the settings in the Allsides explorer become the official solution?
+          prompt_time: '2026-12-29T20:10:00Z'
+          response: >
+              Done, in the how graph: Shore city at (12.49, 8.77, 3.91) Mpc/h, 1 Mpc/h as 5 km, the sea 1.57 lower in potential (4.05 km
+              deep on average), light where matter slides within 6 degrees of the ground, and midday brightness on average. The light
+              stays cream around the city, with other colours for far regions, as picked before.
 
 light_color:
     - topic:
