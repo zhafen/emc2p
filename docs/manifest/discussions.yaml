@@ -7288,6 +7288,11 @@ first_world_allsides:
               ways to name people and draw their looks existed already, and so did how the player chats with NPCs, so the new ones
               point to those.
 
+    - topic:
+          prompt: Which settings does Allsides start from, and where is good flat ground for Shore city near the user's new spot?
+          prompt_time: '2026-12-29T16:20:00Z'
+          response: null
+
 light_color:
     - parent: worlds_from_cosmic_web
     - topic:
@@ -7897,5 +7902,5 @@ image_generation:
     - question:
           value: Which look does the settler get?
           suggestion: Gemini's figure with ChatGPT's pale cravat, redrawn on the sprite grid in Apollo colours.
-          answer: null
+          answer: Later; the sprites wait (user, 2026-12-29).
           status: open
