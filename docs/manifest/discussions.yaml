@@ -7327,6 +7327,11 @@ first_world_allsides:
               Yes. The picture begins 35% of the way to what is looked at, easing to 15% close up. From far out, near land blocks
               about 40% less of the screen; within 10 km there is no real change. The cut slider goes further.
 
+    - topic:
+          prompt: Can far land in the renders fade into haze, with the land past a certain point cut out?
+          prompt_time: '2026-12-29T18:12:00Z'
+          response: null
+
 light_color:
     - topic:
           prompt: Can the Allsides explorer show the lines for which way gravity pulls, as the dark matter explorer does, behind a switch in the View tab?
