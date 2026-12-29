@@ -7347,13 +7347,20 @@ first_world_allsides:
           prompt_time: '2026-12-29T21:05:00Z'
           response: >
               A first map, 16 km around, is in story-simulator's docs/images/city_map.png. Laid out by travel distance over the surface it
-              keeps every place but squeezes far ones badly; from straight above only 42% of the surface shows. None is chosen yet.
+              keeps every place but squeezes far ones badly; from straight above only 42% of the surface shows. The user picked the walking map.
     - topic:
           prompt: Should ground steeper than some angle to gravity stay a cliff on the flat map, so that the map shows the ways around it?
           prompt_time: '2026-12-29T21:12:00Z'
           response: >
               Tried, with ground over 45 degrees as cliffs. Distances from the city go round them, directions are approximate. 73% of the
               ground within 15 km is that steep, and only 11% can be reached within 15 km, boats included.
+    - topic:
+          prompt: How does a place's local position connect to the whole box, and is a 3/4 view along gravity enough for scenes with characters?
+          prompt_time: '2026-12-29T21:50:00Z'
+          response: >
+              Mostly in place already. Scenes are a 3/4 view of 3D positions in metres, up being against gravity, and Shore records where its
+              origin and axes lie in the box. That record is only text so far; turning it into data that code can use is under way, with
+              the walking map as a tab of the Shore viewer.
 
 light_color:
     - topic:
