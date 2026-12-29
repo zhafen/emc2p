@@ -7376,6 +7376,10 @@ light_color:
               It is in the Allsides explorer, which opens with it. Shore city's hill stays dark, but a tall strand beside the city
               glows. The glow is a few large patches around the big sea, 86% of it under water. It is close to plain speed (75% of
               the same ground) and nearly the opposite of matter crossing the surface (12%). No light is chosen yet.
+    - topic:
+          prompt: Can the light come from matter sliding along the surface, lit wherever the velocity is under 45 degrees from the surface, with a slider for that angle?
+          prompt_time: '2026-12-29T13:24:00Z'
+          response: null
     - question:
           value: Which water strength do the full-quality renders get?
           suggestion: A, murky, as it is the only one that lets light under the sea show.
