@@ -7328,11 +7328,20 @@ light_color:
     - topic:
           prompt: Can the water in the renders be more opaque, so that it shows better at the new Shore city?
           prompt_time: '2026-12-29T03:19:00Z'
-          response: null
+          response: >
+              Yes. The water now takes light away with depth and its surface is more opaque and still. Three strengths were tried
+              small: A murky, B deep, C nearly solid.
     - topic:
           prompt: How does the new Shore city look with light from areas of high temperature, or of high velocity?
           prompt_time: '2026-12-29T03:19:00Z'
-          response: null
+          response: >
+              Tried small, in water A, each lighting 5% of the whole box's ground. Hot (above 428,000 K): the city stands on glowing
+              land. Fast (above 205 km/s): a bright cliff behind the city and a glow far out at sea, dark land otherwise.
+    - question:
+          value: Which water strength do the full-quality renders get?
+          suggestion: A, murky, as it is the only one that lets light under the sea show.
+          answer: null
+          status: open
     - question:
           value: Which colour is the light?
           suggestion: Classic lamp for most spots, with rare ones in other colours as landmarks.
