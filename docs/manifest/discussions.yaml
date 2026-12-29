@@ -7345,11 +7345,15 @@ first_world_allsides:
     - topic:
           prompt: How does the area around the city look as a flat map, and which projection suits it?
           prompt_time: '2026-12-29T21:05:00Z'
-          response: null
+          response: >
+              A first map, 16 km around, is in story-simulator's docs/images/city_map.png. Laid out by travel distance over the surface it
+              keeps every place but squeezes far ones badly; from straight above only 42% of the surface shows. None is chosen yet.
     - topic:
           prompt: Should ground steeper than some angle to gravity stay a cliff on the flat map, so that the map shows the ways around it?
           prompt_time: '2026-12-29T21:12:00Z'
-          response: null
+          response: >
+              Tried, with ground over 45 degrees as cliffs. Distances from the city go round them, directions are approximate. 73% of the
+              ground within 15 km is that steep, and only 11% can be reached within 15 km, boats included.
 
 light_color:
     - topic:
