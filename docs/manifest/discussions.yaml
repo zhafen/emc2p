@@ -7334,7 +7334,7 @@ first_world_allsides:
               Yes. Land fades to 2% at a set distance, 150 km by default, and nothing further is drawn. The land drawn
               fell from 25 to 9 million faces and peak memory from 10.8 to 5.7 GB; the light at the city changed by under 2%. The haze
               takes the colour of the light around it by default, or blue or dark. The light's own colour made wide
-              views very pale, so blue is now the default.
+              views very pale, and the user chose dark, now the default.
 
 light_color:
     - topic:
