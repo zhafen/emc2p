@@ -7313,11 +7313,17 @@ first_world_allsides:
     - topic:
           prompt: Where on the user's side of the land can Shore city's citizens watch the water route from the central sea to the one through the edges, as close to the water and as level as possible?
           prompt_time: '2026-12-29T17:00:00Z'
-          response: null
+          response: >
+              On a ledge 2.4 km from the user's spot, tilting about 7 degrees, with its nearest tower about 150 m from the water and
+              its lowest about 50 m above it. It sees about 20% of the route, as much as the user's spot would, including part of the
+              strait, about 1 km wide and 14 km away, that joins the central sea to the channel out through the edge. The Render
+              explorer's pictures still show an earlier place.
     - topic:
           prompt: Can the Allsides explorer cut away land close to the screen a little farther out, so that it blocks the view less?
           prompt_time: '2026-12-29T17:06:00Z'
-          response: null
+          response: >
+              Yes. The picture begins 35% of the way to what is looked at, easing to 15% close up. From far out, near land blocks
+              about 40% less of the screen; within 10 km there is no real change. The cut slider goes further.
 
 light_color:
     - parent: worlds_from_cosmic_web
