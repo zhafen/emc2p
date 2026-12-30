@@ -8154,7 +8154,11 @@ simulation_workflow_graph:
     - topic:
           prompt: Can Concordia replace the simulation core?
           prompt_time: '2026-12-30T01:54:00Z'
-          response: null
+          response: >
+              Yes, it has. Concordia picks what happens next, moves the clock and says who acts; our own event loop is gone. The
+              registry, perception, prompts and the host's judgement of every action stay ours (docs/concordia.md in
+              story-simulator). Whoever notices something gets a turn a reaction time later, the player included, and a stream of
+              things to notice can't put it off. Tried on a copy of Shore: the player is asked 0.17 s after the settler speaks.
     - parent: visible_simulation_workflow
 player_got_no_time_to_react:
     - topic:
