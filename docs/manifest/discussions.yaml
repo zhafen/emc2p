@@ -8236,3 +8236,32 @@ concordia_contributions:
           answer: null
           status: open
     - parent: concordia_fork
+gamified_review:
+    - work_state:
+          value: in progress
+          time: '2026-12-30T02:56:00Z'
+    - description: 'Making review of other people''s and agents'' code hold attention, as a game on the how graph and tower.'
+    - topic:
+          prompt: >
+              My eyes glaze over reviewing anyone's work, an agent's included. What exists in code, literature and
+              the web for gamified code review, especially of voluminous AI code, and how does it blend with what we have?
+          prompt_time: '2026-12-30T02:56:00Z'
+          response: >
+              Read from search extracts, not full papers (the paper hosts are blocked here). Points and badges raise how
+              much people review, but whether they improve quality is mixed (a 183-student study found no effect), and the
+              lift faded after about four weeks in another. Reviewers of agent code approve more and comment less over time
+              (arXiv 2606.22721). What changes the activity itself has better support: predicting before seeing (Tucker
+              2024), small batches (Cisco), risky files first (arXiv 2208.04259), and, by analogy with airport X-ray
+              screening, planted faults so there is something to find. Existing tools: pr-quiz (dkamm, tidewave-ai),
+              reviewgod and spot-the-bug; none found uses a map of the codebase. Proposed blend, not built: a Play mode
+              on the Changes tab. A run is a few changes under one how question, riskiest first; guess what
+              changed, see the diff, then call it sound or name the faulty line; some cards carry a planted
+              fault, only ever in the page's copy and always revealed. Viewed is earned by answering, and the tower lights
+              up where code is understood and dims when it changes. No leaderboard, streaks or points for volume.
+    - question:
+          value: Build the first version as a Play mode on the Changes tab, with planted faults?
+          suggestion: >
+              Yes, on one small part of emc2p, about five cards; play it once or twice before adding the tower
+              lights, since whether it holds the user's attention is the only thing worth learning first.
+          answer: null
+          status: open
