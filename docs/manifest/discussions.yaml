@@ -8219,4 +8219,20 @@ concordia_first_pull_request:
               Replies cut at another character's name. No issue, pull request or branch covers it; pull request 506 edits the same
               lines for another problem. The fix is on the fork's branch fix-truncated-replies, one file and a test. The user opens
               the pull request and signs Google's licence agreement.
+    - parent: concordia_contributions
+concordia_contributions:
+    - topic:
+          prompt: How far along is each change we want to give to Concordia?
+          prompt_time: '2026-12-30T02:41:00Z'
+          response: >
+              Three branches on the fork, each on top of the one before. (1) fix-truncated-replies, the small fix: ready; the pull
+              request is not opened yet. (2) whole-responses, the full fix: ready, waits for 1. (3) story-sim-support, seven larger
+              changes our simulation needs (a judge for actions, reaction times, who an event reaches, a clean end, pausing for an
+              outside answer): not to be offered as one pull request, and Concordia wants an issue first for changes like these.
+              When a lower branch changes, the ones above are redone on top of it.
+    - question:
+          value: Is the pull request for the small fix open, and Google's licence agreement signed?
+          suggestion: Open it from the link given in the conversation, then sign if the check asks for it.
+          answer: null
+          status: open
     - parent: concordia_fork
