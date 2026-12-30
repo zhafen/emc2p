@@ -953,6 +953,14 @@ def test_add_source_urls_links_each_kind_of_node(tmp_path):
             - source_file: lib:lib/core.py::helper
             - how: How is shared work reused?
             - how_parent: acme_mission
+        acme_engine:
+            - source_file:
+                value: https://github.com/other/engine/blob/abc123/src/run.py#L10-L40
+                kind: function
+            - how_parent: acme_mission
+        acme_manual:
+            - source_file: https://example.com/manual
+            - how_parent: acme_mission
         """))
     (app / "m.py").write_text(textwrap.dedent('''\
         """M.
@@ -978,6 +986,12 @@ def test_add_source_urls_links_each_kind_of_node(tmp_path):
     assert urls["acme_helper"] == f"https://github.com/acme/lib/blob/{lib_sha}/lib/core.py#L3"
     assert urls["m"] == f"{a}/m.py"
     assert urls["f"] == f"{a}/m.py#L10"
+    # A web address is the link itself; the node shows a file on GitHub by its short name.
+    assert urls["acme_engine"] == "https://github.com/other/engine/blob/abc123/src/run.py#L10-L40"
+    assert urls["acme_manual"] == "https://example.com/manual"
+    shown = {n["name"]: (n["kind"], n["location"]) for n in tree["nodes"].values()}
+    assert shown["acme_engine"] == ("function", "engine:src/run.py")
+    assert shown["acme_manual"][1] == "https://example.com/manual"
 
 
 def test_render_tree_html_has_a_source_link_that_does_not_navigate():
@@ -1275,7 +1289,7 @@ def test_commons_config_lists_every_tab_with_valid_rules():
     config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
     assert config["title"] == "Commons"  # the key of every reader's saved marks
     assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
-        "Conversation topics", "Integration", "World registry", "Agents of Glass", "Changes", "Infrastructure tower"]
+        "Conversation topics", "Integration", "World registry", "Agents of Glass", "Changes", "Infrastructure tower", "Concordia"]
     assert all(t.get("since", "main") == "main" for t in config["tabs"])  # the only other start build_how_graph.sh takes
     assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:
