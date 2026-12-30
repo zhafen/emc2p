@@ -8118,6 +8118,12 @@ gods_shrines:
           prompt_time: '2026-12-30T00:57:00Z'
           response: >
               Yes, all eight pictures are in story-simulator's docs/images/shrines. The World Viewer now draws things by a picture too.
+    - topic:
+          prompt: What is a god told when somebody calls at their shrine?
+          prompt_time: '2026-12-30T04:42:00Z'
+          response: >
+              Who is calling and who is with them, and nothing said before. Anhes didn't know Montague's name. His voice comes from the
+              shrine, and he hears what is said there from then on. The user is happy with it, so it is a rule now.
     - question:
           value: Which picture does each shrine use?
           suggestion: ChatGPT's for the post, the rock and the doorway, Gemini's for the ring, whose ground is left open. Those are in place now.
