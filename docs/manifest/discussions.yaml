@@ -8037,3 +8037,27 @@ gods_on_claude:
               own Claude agents (GODS=session, scripts/playthrough/god.sh in story-simulator). The simulation is unchanged, and
               DeepSeek stays the default to go back to. The settler gets the same when Shore starts.
     - parent: session_usage
+gods_saw_cleared_enemies:
+    - topic:
+          prompt: Why do the gods still list the three duel enemies as in sight?
+          prompt_time: '2026-12-30T00:24:00Z'
+          response: >
+              The world marks cleared things as gone, but only the enemies' own code checked that mark. Now nobody sees, or is
+              told about, what was cleared away.
+    - parent: gods_on_claude
+who_may_react_to_a_line:
+    - topic:
+          prompt: Can everyone who hears a message choose to react to it, unless it was whispered to one character?
+          prompt_time: '2026-12-30T00:36:00Z'
+          response: >
+              Yes. The game used to guess whom a line was meant for and prompt only them. That guess is gone: every hearer is
+              prompted, and only a whisper is private. Against endless loops, a god that has answered an exchange is not prompted
+              again by plain remarks in it, and at most 8 prompts between the player's turns may come from other gods' talk alone.
+              To be watched in play.
+    - parent: gods_on_claude
+visible_simulation_workflow:
+    - topic:
+          prompt: How can the user and the orchestrator see at any moment where the simulation is in its workflow, and check it afterwards?
+          prompt_time: '2026-12-30T00:38:00Z'
+          response: null
+    - parent: gods_on_claude
