@@ -8193,6 +8193,22 @@ clothes_in_the_data:
               keep building, they built all four in about twelve more days, each the way its god asked: Anhes's open and round,
               Owzek's plain, Dolris's with a sill for finds, Instes's six-sided, of offcuts. The gods will come to dinner at the
               player's table when the player is back. The world is paused on the next morning.
+    - topic:
+          prompt: Can the Max plan's API credits pay for the characters?
+          prompt_time: '2026-12-30T15:36:00Z'
+          response: >
+              Yes, with an API key from the Console organization linked to the plan; a cloud session's own login can't spend them.
+              The key saved in the environment was refused, as another organization's. Until there is a
+              new one, agents of the session play the characters.
+    - topic:
+          prompt: Which images does Shore use, which model made each, and can Gemini draw what no model has drawn yet?
+          prompt_time: '2026-12-30T15:38:00Z'
+          response: >
+              They are catalogued as EC data in story-simulator's data/assets/catalog.yaml, one entity per file, with a model_output
+              component for the model, its prompt and the pictures it was shown; scripts/assets.py lists them by model or by world.
+              Of Shore's things only the characters, homes and shrines had pictures. Gemini drew the others, 38 things
+              and four surfaces (ground, sea, oak boards, oak grain), and the World Viewer shows them. One is still to
+              be drawn, the homes' packed-earth floor: the prepaid Gemini credit ran out.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
