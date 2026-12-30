@@ -52,5 +52,5 @@ tabs:
   - diff: claude/optimistic-edison-dicai2  # how code is reviewed, and when not to
     since: main
     repo: iacs
-    root: iacs_mission
+    root: iacs_quality  # not the mission: emc2p's whole graph hangs under it, too big for the page
     key: iacs
