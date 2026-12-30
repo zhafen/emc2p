@@ -8153,6 +8153,16 @@ clothes_in_the_data:
           response: >
               Yes. Each piece is an entity of its own, of type clothing, with who wears it. Montague's and the player's in Shore,
               the gods' in Allsides. The player's are taken from their current picture (the olive-green dress).
+    - topic:
+          prompt: Can Gemini and ChatGPT draw Montague in the new clothes?
+          prompt_time: '2026-12-30T05:35:00Z'
+          response: >
+              Yes, two each, all from the base body with one prompt. They are in story-simulator's docs/images/characters.
+    - question:
+          value: Which picture does Montague get in the World Viewer?
+          suggestion: ChatGPT's second. The trousers match the coat, and the stripes and the tails show in all three views.
+          answer: null
+          status: open
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
