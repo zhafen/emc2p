@@ -8144,7 +8144,9 @@ simulation_workflow_graph:
     - topic:
           prompt: Can a tab of the World Viewer show the simulation's workflow as a graph, with the call history beneath it?
           prompt_time: '2026-12-30T01:44:00Z'
-          response: null
+          response: >
+              Yes, the Workflow tab. Choosing an event lights the path it took, step by step, with times and who was waited for.
+              The graph is hand-made for now, in story-simulator's workflow_graph.py; Concordia's is to replace it.
     - topic:
           prompt: Can the event-based simulation be rewritten with LangGraph?
           prompt_time: '2026-12-30T01:45:00Z'
@@ -8181,4 +8183,13 @@ concordia_how_graph:
           prompt: Can Concordia get a how graph of its own, to dig through and understand how it works?
           prompt_time: '2026-12-30T01:55:00Z'
           response: null
+    - parent: visible_simulation_workflow
+simulation_with_a_million_events:
+    - topic:
+          prompt: Do Concordia and DEVS bog down with a million mostly unrelated events?
+          prompt_time: '2026-12-30T01:57:00Z'
+          response: >
+              DEVS needn't, as an event only goes along its couplings. Concordia's queue is a list copied at every step. With a
+              million events waiting, that measured 30 ms per event, about 8 hours for them all; a heap took about 5 s. It also
+              checks every event against every character. A heap and sending events by area would fix it.
     - parent: visible_simulation_workflow
