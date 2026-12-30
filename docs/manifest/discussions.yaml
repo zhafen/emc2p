@@ -7259,8 +7259,8 @@ first_world_allsides:
     - question:
           value: Does the Shore save move to the new coast? Its site is now about 7.8 km under water.
           suggestion: Yes, near the new Shore city, before its simulation is run.
-          answer: null
-          status: open
+          answer: Yes. It now stands on the shore 740 m from the official city's middle, by the box's largest sea. The strait itself is out of sight from there.
+          status: answered
     - topic:
           prompt: Can there be an interactive 3D viewer to play with scale, water depth, where the light is and where the city is, centred on the deepest sea?
           prompt_time: '2026-12-29T05:07:00Z'
@@ -7342,6 +7342,26 @@ first_world_allsides:
               Done, in the how graph: Shore city at (12.49, 8.77, 3.91) Mpc/h, 1 Mpc/h as 5 km, the sea 1.57 lower in potential (4.05 km
               deep on average), light where matter slides within 6 degrees of the ground, and midday brightness on average. The light
               stays cream around the city, with other colours for far regions, as picked before.
+    - topic:
+          prompt: How does the area around the city look as a flat map, and which projection suits it?
+          prompt_time: '2026-12-29T21:05:00Z'
+          response: >
+              A first map, 16 km around, is in story-simulator's docs/images/city_map.png. Laid out by travel distance over the surface it
+              keeps every place but squeezes far ones badly; from straight above only 42% of the surface shows. The user picked the walking map.
+    - topic:
+          prompt: Should ground steeper than some angle to gravity stay a cliff on the flat map, so that the map shows the ways around it?
+          prompt_time: '2026-12-29T21:12:00Z'
+          response: >
+              Tried, with ground over 45 degrees as cliffs. Distances from the city go round them, directions are approximate. 73% of the
+              ground within 15 km is that steep, and only 11% can be reached within 15 km, boats included.
+    - topic:
+          prompt: How does a place's local position connect to the whole box, and is a 3/4 view along gravity enough for scenes with characters?
+          prompt_time: '2026-12-29T21:50:00Z'
+          response: >
+              Mostly in place already. Scenes are a 3/4 view of 3D positions in metres, up being against gravity, and Shore records where its
+              origin and axes lie in the box. The link is now
+              EC data as the user asked: a `local_frame` on the Shore site and a `flat_map` for each map, which the viewer's Map tab reads.
+              A scene suits a 3/4 view where up turns less than 5 degrees across it and no ground hides other ground.
 
 light_color:
     - topic:
@@ -7353,7 +7373,9 @@ light_color:
     - topic:
           prompt: Can the gravity lines stand on the water's surface instead of the ground under it?
           prompt_time: '2026-12-29T20:02:00Z'
-          response: null
+          response: >
+              Yes. Lines stand on the drawn water surface and follow the sea level, with none on the seabed. All 5,386 lines on the water
+              are gold today: the sea lies level everywhere.
     - topic:
           prompt: Can the Allsides explorer show a person in place of the city, behind a switch?
           prompt_time: '2026-12-29T18:18:00Z'
@@ -8027,6 +8049,12 @@ image_generation:
               Yes. ChatGPT's picture is kept as it was, with only the moon changed, in story-simulator's docs/images/characters/player.png.
               A traced version was tried and dropped. A handoff for the next session, the gods' table and then the settler, is in
               story-simulator's docs/handoff.md.
+    - topic:
+          prompt: Can the World Viewer show characters as the pictures themselves, with the player's own and the base for the settler, on plainly drawn ground?
+          prompt_time: '2026-12-29T20:20:00Z'
+          response: >
+              Yes. A `picture` row names a character's picture and where its views are; Shore shows the player and the settler that way.
+              Worlds can mix pictures and pixel sprites, so the gods look as before. On the map figures always face front.
 
 gods_on_claude:
     - topic:
