@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import _clean, _py_module, _repo_root
 
+_GITHUB_FILE = re.compile(r"https://github\.com/[^/]+/([^/]+)/blob/[^/]+/([^#?]+)")
 _PACKAGE_PREFIX = re.compile(r"^(\w[\w.-]*):(?!:)(.+)$")  # "emc2p:emc2p/x.py::Name"
 IMAGE_TYPES = {".svg": "svg+xml", ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".gif": "gif", ".webp": "webp"}
 _PARSED: dict = {}  # (path, mtime) -> (lines, ast or None)
@@ -164,7 +165,9 @@ def add_source_urls(registry, tree: dict, repos: dict | None = None) -> dict:
     entity with a ``source_file`` links to that path (relative to the
     repository holding the entity's own definition; a ``pkg:path`` prefix
     names a sibling checkout, or else an installed package, to resolve
-    it in), at the named definition when one follows ``::``; any other
+    it in), at the named definition when one follows ``::``; a
+    ``source_file`` that is a web address is the link itself, and one to a
+    file on GitHub shortens the node's ``location`` to ``repository:path``; any other
     entity links to the line of its key in the YAML file defining it.
     Builtins resolve to their builtins directory, in the checkout this
     build reads when one is named like the project holding them. Nodes
@@ -221,6 +224,11 @@ def add_source_urls(registry, tree: dict, repos: dict | None = None) -> dict:
         path, name = f, keys[i]
         if i in stand_in:
             loc = stand_in[i]
+            if loc.startswith("https://"):
+                n["source_url"] = loc
+                if m := _GITHUB_FILE.match(loc):
+                    n["location"] = f"{m[1]}:{m[2]}"
+                continue
             m = _PACKAGE_PREFIX.match(loc)
             base = _repo_root(os.path.abspath(f)) or os.path.dirname(os.path.abspath(f))
             if m:

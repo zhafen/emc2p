@@ -20,7 +20,7 @@ title: Commons
 search: >-
   A drill-down tree of conversation topics and open questions, with other views on tabs: the how graph of
   each code repository on each branch in development, with its changes marked (lessons from Agents of Glass among them), a world
-  registry and an infrastructure tower. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
+  registry, an infrastructure tower and how Concordia works. Pick a card to open its children. Formerly called How Graph & Conversation Topics.
 bookmarks:
   - {tab: Changes, node: _run_event_loop}  # the event loop, with its diagram
 tabs:
@@ -47,3 +47,5 @@ tabs:
   - name: Infrastructure tower
     page: tower.html
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
+  - name: Concordia  # how the simulation library works, linked to its code on GitHub
+    build: uv run python apps/entity_graph/build_how_tree.py {out} concordia_mission ../story-simulator/docs/how_graph_concordia

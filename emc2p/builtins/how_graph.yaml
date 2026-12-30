@@ -62,10 +62,11 @@ source_file:
           Repo-relative path (or ``path::name`` for one definition inside
           it) of a file a how-graph stand-in entity represents: something
           that isn't itself a loadable entity, like a shell hook or a data
-          file.
+          file. For something in a repository that isn't checked out, the web
+          address of its file at a commit (``https://...#L10-L40``).
     - field:
           value:
-              description: The path.
+              description: The path, or a web address.
               type: str
           kind:
               description: >
