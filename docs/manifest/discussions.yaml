@@ -8263,5 +8263,5 @@ gamified_review:
           suggestion: >
               Yes, on one small part of emc2p, about five cards; play it once or twice before adding the tower
               lights, since whether it holds the user's attention is the only thing worth learning first.
-          answer: null
-          status: open
+          answer: Not accepted for now; the user likes some of the ideas and asked for a new repository first.
+          status: answered
