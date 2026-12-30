@@ -8361,4 +8361,10 @@ gamified_review:
     - topic:
           prompt: Can you go ahead and implement my game?
           prompt_time: '2026-12-30T13:13:00Z'
-          response: null
+          response: >
+              A first version of the treehouse builder is in iacs (scripts/build_treehouse.py, static/treehouse.html;
+              c47ce5b), on a page of its own, Treehouse builder. The how tree is a trunk to climb by its questions; each
+              Python file is a blueprint drawn from its tower outline, six to a round, largest first. A right branch
+              builds the house and shows the file's own how question; a wrong one says how far off; after three
+              misses the spot can be shown. Counts first tries, later tries and shown ones; no points. 218 files across
+              the three repositories. Played by script only so far, not by the user.
