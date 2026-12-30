@@ -8203,3 +8203,11 @@ concordia_gaps_to_close_first:
               Judging actions stays, by the host and our rules. Replies must no longer be cut at a character's name. Both sit in the
               same step, so our own resolving step replaces Concordia's. Timer reasons leaking to others can wait.
     - parent: visible_simulation_workflow
+concordia_fork:
+    - topic:
+          prompt: Where does work on Concordia itself go, so that it can be contributed later?
+          prompt_time: '2026-12-30T02:19:00Z'
+          response: >
+              In a fork, one commit per change that Concordia could take, each with its tests. What knows our world stays in
+              story-simulator. The work is in a local clone until the fork exists on GitHub, which the user has to create.
+    - parent: visible_simulation_workflow
