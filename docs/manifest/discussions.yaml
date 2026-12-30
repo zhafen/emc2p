@@ -8157,9 +8157,18 @@ player_got_no_time_to_react:
           response: >
               Speech and other news wake the characters after a drawn reaction time, but the loop leaves players out. A player's turn
               comes only when the host asks for it, and the host had asked for one 8 s after the arrival.
+    - topic:
+          prompt: Do the wake-ups follow an event-based simulation?
+          prompt_time: '2026-12-30T01:47:00Z'
+          response: >
+              Partly. The queue and the clock do. The wake-ups are a sweep after each event, leave the player out, and never replace a
+              turn already scheduled. See one_rule_for_every_component and story_sim_is_partly_event_based in story-simulator's
+              docs/manifest/research.yaml.
     - question:
-          value: Should news wake the player too, after a reaction time of their own?
-          suggestion: Yes, by the same rule as for the characters.
+          value: Should one rule replace the wake-ups, for characters and player alike?
+          suggestion: >
+              Yes, once the LangGraph rewrite is in. Each has at most one turn scheduled; whatever they notice replaces it with a
+              turn after their reaction time.
           answer: null
           status: open
     - parent: visible_simulation_workflow
