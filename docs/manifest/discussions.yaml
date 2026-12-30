@@ -8240,3 +8240,56 @@ concordia_contributions:
           answer: null
           status: open
     - parent: concordia_fork
+gamified_review:
+    - work_state:
+          value: in progress
+          time: '2026-12-30T02:56:00Z'
+    - description: 'Making review of other people''s and agents'' code hold attention, as a game on the how graph and tower.'
+    - topic:
+          prompt: >
+              My eyes glaze over reviewing anyone's work, an agent's included. What exists in code, literature and
+              the web for gamified code review, especially of voluminous AI code, and how does it blend with what we have?
+          prompt_time: '2026-12-30T02:56:00Z'
+          response: >
+              Read from search extracts, not full papers (the paper hosts are blocked here). Points and badges raise how
+              much people review, but whether they improve quality is mixed (a 183-student study found no effect), and the
+              lift faded after about four weeks in another. Reviewers of agent code approve more and comment less over time
+              (arXiv 2606.22721). What changes the activity itself has better support: predicting before seeing (Tucker
+              2024), small batches (Cisco), risky files first (arXiv 2208.04259), and, by analogy with airport X-ray
+              screening, planted faults so there is something to find. Existing tools: pr-quiz (dkamm, tidewave-ai),
+              reviewgod and spot-the-bug; none found uses a map of the codebase. Proposed blend, not built: a Play mode
+              on the Changes tab. A run is a few changes under one how question, riskiest first; guess what
+              changed, see the diff, then call it sound or name the faulty line; some cards carry a planted
+              fault, only ever in the page's copy and always revealed. Viewed is earned by answering, and the tower lights
+              up where code is understood and dims when it changes. No leaderboard, streaks or points for volume.
+    - question:
+          value: Build the first version as a Play mode on the Changes tab, with planted faults?
+          suggestion: >
+              Yes, on one small part of emc2p, about five cards; play it once or twice before adding the tower
+              lights, since whether it holds the user's attention is the only thing worth learning first.
+          answer: Not accepted for now, though the user likes some of the ideas.
+          status: answered
+    - topic:
+          prompt: Put this on iacs, and stop creating new repositories for everything.
+          prompt_time: '2026-12-30T03:12:00Z'
+          response: >
+              No repository was created. The research and ideas went into iacs's how graph instead
+              (docs/how_graph/code_review.yaml), with an iacs tab on this page.
+    - topic:
+          prompt: >
+              Build out iacs's how graph from there: how is code review done effectively nowadays, and under that, how do
+              we avoid the trap of reviewing out of obligation rather than for a reason?
+          prompt_time: '2026-12-30T03:13:00Z'
+          response: >
+              Added iacs_second_look under iacs_quality, with five parts: whether to review at all (name a reason, skip
+              what use would check better, stop once the reason is met), what to read first, keeping review from being
+              dreary, grasping what a change means, and finding what should have changed but didn't.
+    - topic:
+          prompt: >
+              Make a game one of the solutions to dreary review: the one proposed, and a treehouse builder where the
+              player arranges the towers' blueprints of each file on the how tree.
+          prompt_time: '2026-12-30T03:15:00Z'
+          response: >
+              Both are candidates under iacs_review_attention: iacs_review_card_game and iacs_review_treehouse. Suggested
+              for the treehouse, not decided: judge a placement against the how_parent recorded in the code, and hand out
+              only the files that changed. Nothing is built.
