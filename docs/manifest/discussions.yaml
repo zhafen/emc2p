@@ -8222,6 +8222,12 @@ clothes_in_the_data:
           response: >
               To be addressed later. Three open how questions in story-simulator's domain model: story_sim_settler_supplies,
               story_sim_character_energy_supply and story_sim_exertion_check. "Settlers" is a working name for Montague's group.
+    - topic:
+          prompt: Can the combat rules be values and functions that can be called as tools?
+          prompt_time: '2026-12-30T16:44:00Z'
+          response: >
+              Under way with a separate agent, starting from what walking costs. In Shore, walking keeps its ordinary
+              set speed until a fight, as the exact physics doesn't matter before then.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
