@@ -8216,6 +8216,12 @@ clothes_in_the_data:
               Yes. More than 99% of the 25 days lies in stretches over ten minutes long in which Montague builds or sleeps and nothing
               else is recorded. The viewer's Play runs through them in real time, so a night takes half an hour
               even at 16x. That stays as it is until the user says otherwise.
+    - topic:
+          prompt: How are settlers supplied with building materials, how do characters get energy, and how is its use checked?
+          prompt_time: '2026-12-30T16:07:00Z'
+          response: >
+              To be addressed later. Three open how questions in story-simulator's domain model: story_sim_settler_supplies,
+              story_sim_character_energy_supply and story_sim_exertion_check. "Settlers" is a working name for Montague's group.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
