@@ -8106,3 +8106,21 @@ walking_map_walkability:
           answer: null
           status: open
     - parent: first_world_allsides
+gods_shrines:
+    - topic:
+          prompt: How do the player and the settler get in touch with the gods from the surface?
+          prompt_time: '2026-12-30T00:44:00Z'
+          response: >
+              Each god has a shrine in Shore, near the settler: Owzek a post with a brass chain, Anhes a ring of stones with a gold
+              thread, Dolris a rock with a bowl, Instes a doorway with a knocking stick. The gods make things only on request.
+    - topic:
+          prompt: Can ChatGPT and Gemini draw each shrine from a prompt written by its own god, in Shore's vector style?
+          prompt_time: '2026-12-30T00:57:00Z'
+          response: >
+              Yes, all eight pictures are in story-simulator's docs/images/shrines. The World Viewer now draws things by a picture too.
+    - question:
+          value: Which picture does each shrine use?
+          suggestion: ChatGPT's for the post, the rock and the doorway, Gemini's for the ring, whose ground is left open. Those are in place now.
+          answer: null
+          status: open
+    - parent: first_world_allsides
