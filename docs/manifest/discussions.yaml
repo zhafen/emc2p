@@ -8215,6 +8215,19 @@ concordia_fork:
               In a fork, one commit per change that Concordia could take, each with its tests. What knows our world stays in
               story-simulator. The work is in a local clone until the fork exists on GitHub, which the user has to create.
     - parent: visible_simulation_workflow
+speech_heard_as_it_is_said:
+    - topic:
+          prompt: With Concordia running the simulation, are lines still delivered whole at once, like chat messages?
+          prompt_time: '2026-12-30T03:56:00Z'
+          response: >
+              They were; Concordia replaced only the event loop. Now a line is heard as it is said. Hearers notice it, the player too,
+              and may react once it is over, and whoever acts before that knows only the words said so far.
+    - question:
+          value: In which order should the kiss, the bread and the talk of clothes happen in Shore?
+          suggestion: The kiss and Montague's half-swoon, then the facepalm and the bread, then the clothes.
+          answer: null
+          status: open
+    - parent: visible_simulation_workflow
 concordia_first_pull_request:
     - topic:
           prompt: What is a first small fix to offer Concordia, and is anybody else working on it?
