@@ -8226,8 +8226,8 @@ speech_heard_as_it_is_said:
     - question:
           value: In which order should the kiss, the bread and the talk of clothes happen in Shore?
           suggestion: The kiss and Montague's half-swoon, then the facepalm and the bread, then the clothes.
-          answer: null
-          status: open
+          answer: As suggested. Re-recorded with everyone's words unchanged and nobody asked again.
+          status: answered
     - parent: visible_simulation_workflow
 concordia_first_pull_request:
     - topic:
