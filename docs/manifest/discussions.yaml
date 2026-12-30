@@ -8171,8 +8171,8 @@ clothes_in_the_data:
     - question:
           value: Which of the silver-haired pictures does Montague get?
           suggestion: ChatGPT's second. Its hair and shoes read clearly at a small size, and the cuffs aren't too white.
-          answer: null
-          status: open
+          answer: ChatGPT's first. It is in place.
+          status: answered
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
