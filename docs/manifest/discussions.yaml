@@ -8222,6 +8222,7 @@ speech_heard_as_it_is_said:
           response: >
               They were; Concordia replaced only the event loop. Now a line is heard as it is said. Hearers notice it, the player too,
               and may react once it is over, and whoever acts before that knows only the words said so far.
+              Instant delivery stays as a setting (STORY_SIM_INSTANT_SPEECH, yes or no), off by default.
     - question:
           value: In which order should the kiss, the bread and the talk of clothes happen in Shore?
           suggestion: The kiss and Montague's half-swoon, then the facepalm and the bread, then the clothes.
