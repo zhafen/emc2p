@@ -8211,3 +8211,12 @@ concordia_fork:
               In a fork, one commit per change that Concordia could take, each with its tests. What knows our world stays in
               story-simulator. The work is in a local clone until the fork exists on GitHub, which the user has to create.
     - parent: visible_simulation_workflow
+concordia_first_pull_request:
+    - topic:
+          prompt: What is a first small fix to offer Concordia, and is anybody else working on it?
+          prompt_time: '2026-12-30T02:28:00Z'
+          response: >
+              Replies cut at another character's name. No issue, pull request or branch covers it; pull request 506 edits the same
+              lines for another problem. The fix is on the fork's branch fix-truncated-replies, one file and a test. The user opens
+              the pull request and signs Google's licence agreement.
+    - parent: concordia_fork
