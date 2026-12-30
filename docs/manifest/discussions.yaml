@@ -8209,6 +8209,13 @@ clothes_in_the_data:
               Of Shore's things only the characters, homes and shrines had pictures. Gemini drew the others, 38 things
               and four surfaces (ground, sea, oak boards, oak grain), and the World Viewer shows them. One is still to
               be drawn, the homes' packed-earth floor: the prepaid Gemini credit ran out.
+    - topic:
+          prompt: Are the long pauses in the Shore viewer real?
+          prompt_time: '2026-12-30T15:58:00Z'
+          response: >
+              Yes. More than 99% of the 25 days lies in stretches over ten minutes long in which Montague builds or sleeps and nothing
+              else is recorded. The viewer's Play runs through them in real time, so a night takes half an hour
+              even at 16x. A separate agent is making Play pass them quickly.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
