@@ -49,3 +49,8 @@ tabs:
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
   - name: Concordia  # how the simulation library works, linked to its code on GitHub
     build: uv run python apps/entity_graph/build_how_tree.py {out} concordia_mission ../story-simulator/docs/how_graph_concordia
+  - diff: claude/optimistic-edison-dicai2  # how code is reviewed, and when not to
+    since: main
+    repo: iacs
+    root: iacs_mission
+    key: iacs

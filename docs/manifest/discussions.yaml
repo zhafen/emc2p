@@ -8263,5 +8263,29 @@ gamified_review:
           suggestion: >
               Yes, on one small part of emc2p, about five cards; play it once or twice before adding the tower
               lights, since whether it holds the user's attention is the only thing worth learning first.
-          answer: Not accepted for now; the user likes some of the ideas and asked for a new repository first.
+          answer: Not accepted for now, though the user likes some of the ideas.
           status: answered
+    - topic:
+          prompt: Put this on iacs, and stop creating new repositories for everything.
+          prompt_time: '2026-12-30T03:12:00Z'
+          response: >
+              No repository was created. The research and ideas went into iacs's how graph instead
+              (docs/how_graph/code_review.yaml), with an iacs tab on this page.
+    - topic:
+          prompt: >
+              Build out iacs's how graph from there: how is code review done effectively nowadays, and under that, how do
+              we avoid the trap of reviewing out of obligation rather than for a reason?
+          prompt_time: '2026-12-30T03:13:00Z'
+          response: >
+              Added iacs_second_look under iacs_quality, with five parts: whether to review at all (name a reason, skip
+              what use would check better, stop once the reason is met), what to read first, keeping review from being
+              dreary, grasping what a change means, and finding what should have changed but didn't.
+    - topic:
+          prompt: >
+              Make a game one of the solutions to dreary review: the one proposed, and a treehouse builder where the
+              player arranges the towers' blueprints of each file on the how tree.
+          prompt_time: '2026-12-30T03:15:00Z'
+          response: >
+              Both are candidates under iacs_review_attention: iacs_review_card_game and iacs_review_treehouse. Suggested
+              for the treehouse, not decided: judge a placement against the how_parent recorded in the code, and hand out
+              only the files that changed. Nothing is built.
