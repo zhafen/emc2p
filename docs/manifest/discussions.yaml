@@ -8176,3 +8176,9 @@ player_got_no_time_to_react:
           answer: Yes, by making Concordia the simulation core, whose scheduler works that way.
           status: answered
     - parent: visible_simulation_workflow
+concordia_how_graph:
+    - topic:
+          prompt: Can Concordia get a how graph of its own, to dig through and understand how it works?
+          prompt_time: '2026-12-30T01:55:00Z'
+          response: null
+    - parent: visible_simulation_workflow
