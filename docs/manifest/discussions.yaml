@@ -8173,6 +8173,12 @@ clothes_in_the_data:
           suggestion: ChatGPT's second. Its hair and shoes read clearly at a small size, and the cuffs aren't too white.
           answer: ChatGPT's first. It is in place.
           status: answered
+    - topic:
+          prompt: Can the World Viewer show Montague's looks as they change, rather than the newest one all along?
+          prompt_time: '2026-12-30T10:40:00Z'
+          response: >
+              Yes. Each look is dated to when it changed, the page shows the one of the slider's time, and one fades into the next
+              over 2 s. There are four, from the first plain clothes to the silver hair.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
