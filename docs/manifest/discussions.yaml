@@ -8163,6 +8163,16 @@ clothes_in_the_data:
           suggestion: ChatGPT's second. The trousers match the coat, and the stripes and the tails show in all three views.
           answer: Gemini's second. It is in place, its white cuffs shaded a little so they show.
           status: answered
+    - topic:
+          prompt: Can Gemini and ChatGPT redraw Montague with the silver hair and new shoes?
+          prompt_time: '2026-12-30T05:58:00Z'
+          response: >
+              Yes, two each, from the picture in place, with only the hair, eyebrows and shoes changed.
+    - question:
+          value: Which of the silver-haired pictures does Montague get?
+          suggestion: ChatGPT's second. Its hair and shoes read clearly at a small size, and the cuffs aren't too white.
+          answer: null
+          status: open
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
