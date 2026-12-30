@@ -8146,6 +8146,14 @@ shore_first_scene:
               Through a door Instes made beside the table, which opens out of the doorway shrine in Shore. The two saves keep separate
               clocks. The settler is played by a Claude agent, like the gods.
     - parent: first_world_allsides
+clothes_in_the_data:
+    - topic:
+          prompt: Should what the player, Montague and the gods wear be in the data?
+          prompt_time: '2026-12-30T04:58:00Z'
+          response: >
+              Yes. Each piece is an entity of its own, of type clothing, with who wears it. Montague's and the player's in Shore,
+              the gods' in Allsides. The player's are taken from their current picture (the olive-green dress).
+    - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
           prompt: Can a tab of the World Viewer show the simulation's workflow as a graph, with the call history beneath it?
