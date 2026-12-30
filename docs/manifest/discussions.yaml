@@ -8140,3 +8140,26 @@ shore_first_scene:
               Through a door Instes made beside the table, which opens out of the doorway shrine in Shore. The two saves keep separate
               clocks. The settler is played by a Claude agent, like the gods.
     - parent: first_world_allsides
+simulation_workflow_graph:
+    - topic:
+          prompt: Can a tab of the World Viewer show the simulation's workflow as a graph, with the call history beneath it?
+          prompt_time: '2026-12-30T01:44:00Z'
+          response: null
+    - topic:
+          prompt: Can the event-based simulation be rewritten with LangGraph?
+          prompt_time: '2026-12-30T01:45:00Z'
+          response: null
+    - parent: visible_simulation_workflow
+player_got_no_time_to_react:
+    - topic:
+          prompt: Why did the settler greet and walk up to the player before the player got to react?
+          prompt_time: '2026-12-30T01:42:00Z'
+          response: >
+              Speech and other news wake the characters after a drawn reaction time, but the loop leaves players out. A player's turn
+              comes only when the host asks for it, and the host had asked for one 8 s after the arrival.
+    - question:
+          value: Should news wake the player too, after a reaction time of their own?
+          suggestion: Yes, by the same rule as for the characters.
+          answer: null
+          status: open
+    - parent: visible_simulation_workflow
