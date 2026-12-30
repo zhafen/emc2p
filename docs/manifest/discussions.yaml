@@ -8371,3 +8371,10 @@ gamified_review:
               builds the house and shows the file's own how question; a wrong one says how far off; after three
               misses the spot can be shown. Counts first tries, later tries and shown ones; no points. 218 files across
               the three repositories. Played by script only so far, not by the user.
+    - topic:
+          prompt: >
+              Try a different variant, a full tree builder: the player assembles the how tree from its branches. Start
+              with the mission and its first children in place; pick one, and all the branches below it appear as an
+              organized pile to build from.
+          prompt_time: '2026-12-30T13:46:00Z'
+          response: null
