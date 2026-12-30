@@ -8195,3 +8195,11 @@ simulation_with_a_million_events:
               million events waiting, that measured 30 ms per event, about 8 hours for them all; a heap took about 5 s. It also
               checks every event against every character. A heap and sending events by area would fix it.
     - parent: visible_simulation_workflow
+concordia_gaps_to_close_first:
+    - topic:
+          prompt: Which of Concordia's gaps matter most for the switch?
+          prompt_time: '2026-12-30T02:10:00Z'
+          response: >
+              Judging actions stays, by the host and our rules. Replies must no longer be cut at a character's name. Both sit in the
+              same step, so our own resolving step replaces Concordia's. Timer reasons leaking to others can wait.
+    - parent: visible_simulation_workflow
