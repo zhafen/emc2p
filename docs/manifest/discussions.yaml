@@ -8179,6 +8179,15 @@ clothes_in_the_data:
           response: >
               Yes. Each look is dated to when it changed, the page shows the one of the slider's time, and one fades into the next
               over 2 s. There are four, from the first plain clothes to the silver hair.
+    - topic:
+          prompt: What does Montague do with the mission to build homes while the player is away?
+          prompt_time: '2026-12-30T10:46:00Z'
+          response: >
+              They built their own first, in about four and a half days of world time: they met the other gods through Anhes, asked for oak and tools,
+              and raised one room, 5 by 4 m, with a pitched roof and double doors to the sea. Montague and the gods chose
+              everything themselves; the orchestrator only settled what came of it. In the World Viewer the house goes up as the
+              slider moves, part by part, and its drawn picture takes over when it is finished. The world is paused on the
+              next morning, with Montague asking Anhes what the player loves, to build the player's home.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
