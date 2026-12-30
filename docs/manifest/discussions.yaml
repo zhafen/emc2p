@@ -8226,8 +8226,10 @@ clothes_in_the_data:
           prompt: Can the combat rules be values and functions that can be called as tools?
           prompt_time: '2026-12-30T16:44:00Z'
           response: >
-              Under way with a separate agent, starting from what walking costs. In Shore, walking keeps its ordinary
-              set speed until a fight, as the exact physics doesn't matter before then.
+              Yes, six tools: plan_action, spend_energy, walk, settle_contest, resolve_collision and judge_by_eye. They
+              give the worked examples of the rules, and a made-up exchange agrees with hand calculations. In Shore,
+              walking keeps its ordinary set speed until a fight, as the exact physics doesn't matter before then. To fix
+              before a fight: somebody walking counts as already at their goal for the others.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
