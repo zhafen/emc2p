@@ -8358,3 +8358,13 @@ gamified_review:
               Both are candidates under iacs_review_attention: iacs_review_card_game and iacs_review_treehouse. Suggested
               for the treehouse, not decided: judge a placement against the how_parent recorded in the code, and hand out
               only the files that changed. Nothing is built.
+    - topic:
+          prompt: Can you go ahead and implement my game?
+          prompt_time: '2026-12-30T13:13:00Z'
+          response: >
+              A first version of the treehouse builder is in iacs (scripts/build_treehouse.py, static/treehouse.html;
+              c47ce5b), on a page of its own, Treehouse builder. The how tree is a trunk to climb by its questions; each
+              Python file is a blueprint drawn from its tower outline, six to a round, largest first. A right branch
+              builds the house and shows the file's own how question; a wrong one says how far off; after three
+              misses the spot can be shown. Counts first tries, later tries and shown ones; no points. 218 files across
+              the three repositories. Played by script only so far, not by the user.
