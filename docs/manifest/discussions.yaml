@@ -8148,6 +8148,10 @@ simulation_workflow_graph:
     - topic:
           prompt: Can the event-based simulation be rewritten with LangGraph?
           prompt_time: '2026-12-30T01:45:00Z'
+          response: Started, then dropped for Concordia. What there was is on story-simulator's branch claude/langgraph-event-loop.
+    - topic:
+          prompt: Can Concordia replace the simulation core?
+          prompt_time: '2026-12-30T01:54:00Z'
           response: null
     - parent: visible_simulation_workflow
 player_got_no_time_to_react:
@@ -8167,8 +8171,8 @@ player_got_no_time_to_react:
     - question:
           value: Should one rule replace the wake-ups, for characters and player alike?
           suggestion: >
-              Yes, once the LangGraph rewrite is in. Each has at most one turn scheduled; whatever they notice replaces it with a
+              Yes. Each has at most one turn scheduled; whatever they notice replaces it with a
               turn after their reaction time.
-          answer: null
-          status: open
+          answer: Yes, by making Concordia the simulation core, whose scheduler works that way.
+          status: answered
     - parent: visible_simulation_workflow
