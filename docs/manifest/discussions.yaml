@@ -8121,6 +8121,22 @@ gods_shrines:
     - question:
           value: Which picture does each shrine use?
           suggestion: ChatGPT's for the post, the rock and the doorway, Gemini's for the ring, whose ground is left open. Those are in place now.
-          answer: null
-          status: open
+          answer: These are good enough for the moment.
+          status: answered
+    - parent: first_world_allsides
+viewer_shows_facing:
+    - topic:
+          prompt: Can the World Viewer show which way a character faces, using the four sides of their picture?
+          prompt_time: '2026-12-30T01:00:00Z'
+          response: >
+              Yes. A figure faces the way it walks and stays so after stopping, unless a facing row says otherwise. In Allsides and
+              Shore alike, it follows the time on the slider.
+    - parent: first_world_allsides
+shore_first_scene:
+    - topic:
+          prompt: How does the player get from the gods' table to the settler in Shore?
+          prompt_time: '2026-12-30T01:23:00Z'
+          response: >
+              Through a door Instes made beside the table, which opens out of the doorway shrine in Shore. The two saves keep separate
+              clocks. The settler is played by a Claude agent, like the gods.
     - parent: first_world_allsides
