@@ -8087,7 +8087,11 @@ visible_simulation_workflow:
     - topic:
           prompt: How can the user and the orchestrator see at any moment where the simulation is in its workflow, and check it afterwards?
           prompt_time: '2026-12-30T00:38:00Z'
-          response: null
+          response: >
+              status.py in story-simulator's scripts/playthrough shows the current step, the running function, who it is for, for how
+              long and what it waits on, also while a turn runs, and warns when the wrong player answers or nobody listens.
+              turn_record.py builds a page of every turn and who really answered it, without anything hidden from the player.
+              The page is a snapshot, as new as its last update.
     - parent: gods_on_claude
 walking_map_walkability:
     - topic:
