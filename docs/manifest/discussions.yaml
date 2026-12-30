@@ -8089,3 +8089,16 @@ visible_simulation_workflow:
           prompt_time: '2026-12-30T00:38:00Z'
           response: null
     - parent: gods_on_claude
+walking_map_walkability:
+    - topic:
+          prompt: Does the walking map mark ground as walkable by its angle to the local direction of gravity, under 45 degrees?
+          prompt_time: '2026-12-30T00:47:00Z'
+          response: >
+              Yes. Gravity is taken at each spot, not once at the city. An independent calculation agrees on about 97% of dry ground,
+              and most inland misses are close to 45. On the 16 km map, steep banks at the waterline can wrongly show as walkable.
+    - question:
+          value: Should the steep shores on the 16 km walking map be fixed?
+          suggestion: Yes, by taking each shore triangle's slope from the ground itself instead of from the triangle.
+          answer: null
+          status: open
+    - parent: first_world_allsides
