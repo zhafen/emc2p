@@ -8161,8 +8161,8 @@ clothes_in_the_data:
     - question:
           value: Which picture does Montague get in the World Viewer?
           suggestion: ChatGPT's second. The trousers match the coat, and the stripes and the tails show in all three views.
-          answer: null
-          status: open
+          answer: Gemini's second. It is in place, its white cuffs shaded a little so they show.
+          status: answered
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
