@@ -299,7 +299,7 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
     out: n name, k kind, q question, d description, f index of the file, u link to the source as
     index of its start and the rest, p the path of the entity (``file:entity``, what a reader copies
     to point at the node) as index of the file and the entity, c children, h a mark that changes
-    with the question or parents.
+    with the question or parents, b the text of its ``bookmark`` component, which may be empty.
 
     Components
     ----------
@@ -320,6 +320,9 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
         entry["d"] = text
     if file:
         entry["f"] = files.setdefault(file, len(files))
+    if "bookmark" in (node.get("components") or {}):
+        rows = node["components"]["bookmark"] or [{}]
+        entry["b"] = _clip(str(rows[0].get("value") or ""))
     source, colon, entity = (node.get("path") or "").partition(":")
     if colon:
         entry["p"] = [files.setdefault(source, len(files)), entity]

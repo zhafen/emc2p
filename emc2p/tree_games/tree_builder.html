@@ -119,7 +119,7 @@ details.help li { margin: 4px 0; }
 .chg textarea { width: 100%; min-height: 120px; margin: 6px 0 0; padding: 8px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--field); font: 12.5px/1.4 var(--mono); }
 .cl { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; margin-top: 3px; overflow-wrap: anywhere; }
 .cl svg { display: inline-block; width: 13px; height: 13px; vertical-align: -1.5px; margin-right: 4px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cl.mine, .kind.mine { color: var(--mine); } .cl.flag, .kind.flag { color: var(--flag); } .cl.tp { color: var(--wait); }
+.cl.mine, .kind.mine { color: var(--mine); } .cl.bm, .kind.bm { color: var(--go); } .cl.bm svg { fill: currentColor; } .cl.flag, .kind.flag { color: var(--flag); } .cl.tp { color: var(--wait); }
 .kind { font: 650 12px/1.3 system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
 .chg h3.aside { font: 650 12.5px/1.3 system-ui, sans-serif; margin: 14px 0 0; padding: 10px 0 0; border-top: 2px solid var(--mine); color: var(--ink); }
 
@@ -163,6 +163,21 @@ figure { margin: 0; }
 .stage { margin: 12px 0 0; padding-bottom: 24px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 6px; }
 .tools h3 { font: 700 19px/1.2 var(--serif); margin: 0 auto 0 0; }
+/* This line stays in view while the rows scroll, so that the bookmarks are always at hand. Their list opens under their button, as on the Commons page. */
+.tools { position: sticky; top: 0; z-index: 4; margin: 10px 0 0; padding: 6px 0; background: linear-gradient(var(--sky-top), var(--sky-low) 70vh) fixed; }
+html { scroll-padding-top: 64px; }
+#bmbox { display: contents; }
+#bmbtn { display: inline-flex; align-items: center; gap: 6px; } #bmbtn .bmi { color: var(--go); flex: none; } #bmbtn b { font: 600 13px var(--mono); }
+#bmpanel { position: absolute; z-index: 4; right: 0; top: calc(100% + 4px); width: min(100%, 520px); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--plank); border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 10px 24px var(--shade); }
+#bmpanel[hidden] { display: none; }
+#bmpanel ul { list-style: none; margin: 0; padding: 0; }
+#bmpanel li { display: flex; align-items: stretch; border-top: 1.5px solid var(--edge); } #bmpanel li:first-child { border-top: 0; }
+.bmgo { flex: 1 1 auto; min-width: 0; min-height: 44px; border: 0; background: none; padding: 8px 4px 8px 12px; text-align: left; overflow-wrap: anywhere; }
+button.bmgo:hover, .bmrm:hover { background: var(--hover); }
+.bmrm { flex: 0 0 44px; min-height: 44px; border: 0; background: none; font-size: 20px; color: var(--soft); }
+#bmpanel :focus-visible { outline-offset: -3px; }
+.bmnote { margin: 0; padding: 12px; color: var(--soft); font-size: 14.5px; }
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 /* The mission and the branches that grow straight from it stand in one line. From there each level steps in, up to a few levels; further out
    the rows stay in line and the number under the twig tells the level. */
@@ -200,12 +215,16 @@ button.tw:hover, button.nd:hover, .rb:hover { background: var(--hover); }
 .lack { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; padding: 2px 8px; border-radius: 10px;
   background: var(--hover); color: var(--ink); }
 .lack.ok { background: none; color: var(--soft); padding-left: 0; }
-/* The small buttons at the end of a row: move, reword, flag, copy. */
-.rb { flex: 0 0 44px; min-height: 44px; position: relative; border: 0; background: none; border-radius: 9px; color: var(--soft); display: flex; align-items: center; justify-content: center; padding: 0; }
+/* The small buttons at the end of a row, always in this order: move, reword, flag, bookmark, copy. They stand close, so that the question keeps the
+   width: five of them take less than four did, and each is as tall as its row. A finger gets wider ones. */
+.rb { flex: 0 0 28px; min-height: 44px; position: relative; border: 0; background: none; border-radius: 9px; color: var(--soft); display: flex; align-items: center; justify-content: center; padding: 0; }
 .rb svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .rb .dot { fill: currentColor; stroke: none; }
 .hd, .pe { display: none; } .hd { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fg[aria-pressed=true] { color: var(--flag); } .fg[aria-pressed=true] .cloth { fill: currentColor; }
+.bk[aria-pressed=true] { color: var(--go); } .bk[aria-pressed=true] svg, .bmi.on { fill: currentColor; }
+.bmi { stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; fill: none; }
+.gl .rb, .held .rb { flex-basis: 44px; }
 .cp .tick { display: none; }
 .cp.ok { color: var(--go); } .cp.ok .tick { display: block; } .cp.ok .sheets { display: none; }
 /* "Copied" stands over the page, by the button that copied, so that no row cuts it off. */
@@ -317,6 +336,8 @@ body.dragging * { cursor: grabbing !important; }
 .none { color: var(--soft); font-style: italic; margin: 8px 0; }
 
 @media (max-width: 699.98px) {
+  .rb { flex-basis: 29px; }
+  .tools { top: -31px; } .tools h3 { flex: 1 1 100%; } #bmbtn { margin-right: auto; }   /* the heading scrolls away, the buttons stay */
   .tree ul ul ul ul ul { padding-left: 0; border-left: 0; }
   .tree ul ul ul ul .dp { display: block; }
 }
@@ -335,6 +356,7 @@ body.dragging * { cursor: grabbing !important; }
   .hd, .pe { display: flex; }
   .phead, .pbody { padding-left: 24px; padding-right: 24px; }
 }
+@media (min-width: 700px) and (pointer: coarse) { .rb { flex-basis: 35px; } }
 /* A wide window has two columns. The left one stays in view, as tall as the window: the drawing, and under it the pile, which scrolls within
    itself. The right one scrolls with the page: the card of the mission and the rows. So the drawing is in sight while the rows grow. */
 @media (min-width: 980px) {
@@ -388,12 +410,13 @@ body.dragging * { cursor: grabbing !important; }
         <li><b>Focus</b>, under <b>Settings</b>, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
-        <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
+        <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser, apart from the tree builder's. A branch that changes again comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
+        <li><b>Bookmark</b> a branch with the ribbon on its row, or beside its question while it is held. <b>Bookmarks</b>, above the rows, lists them: press one to go to its row, or to pick it up where it is still in the pile. Those that the graph itself has are there from the start, and <b>Copy all</b> includes the ones you add or take off.</li>
       </ul> -->
       <!--NOT review--><ul>
         <li>A repository is one tree. Its mission and the branches that grow straight from the mission stand. Everything further out, from questions down to files, classes and functions, is in one pile, sorted by kind and then by letter, never in the order of the tree. The small mark in front of a branch tells its kind.</li>
@@ -402,12 +425,13 @@ body.dragging * { cursor: grabbing !important; }
         <li><b>Focus</b>, under <b>Settings</b>, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
-        <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
+        <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li><b>Only branches whose parent is on the tree</b>, under <b>Settings</b>, leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser. A branch whose question or parent changes in the graph comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
+        <li><b>Bookmark</b> a branch with the ribbon on its row, or beside its question while it is held. <b>Bookmarks</b>, above the rows, lists them: press one to go to its row, or to pick it up where it is still in the pile. Those that the graph itself has are there from the start, and <b>Copy all</b> includes the ones you add or take off.</li>
       </ul><!--/NOT-->
     </details>
     <details class="help" id="settings">
@@ -485,6 +509,7 @@ const KINDS = {
 const icon = (g, hidden) => `<svg class="ki" viewBox="0 0 16 16" ${hidden ? 'aria-hidden="true"' : `role="img" aria-label="${KINDS[g][0]}"`}><title>${KINDS[g][0]}</title>${KINDS[g][1]}</svg>`;
 const svg18 = body => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">${body}</svg>`;
 const FLAG = svg18(`<path d="M4 16V2.5"/><path class="cloth" d="M4 3h9.5l-2 3.2 2 3.3H4z"/>`);
+const RIBBON = `<path d="M6 3h12v18l-6-4.5L6 21z"/>`, bmi = (on, size) => `<svg class="bmi${on ? " on" : ""}" width="${size || 18}" height="${size || 18}" viewBox="0 0 24 24" aria-hidden="true">${RIBBON}</svg>`;   // the icon of the Commons page
 const GRIP = svg18(`<g class="dot"><circle cx="6.5" cy="4.5" r="1.3"/><circle cx="11.5" cy="4.5" r="1.3"/><circle cx="6.5" cy="9" r="1.3"/><circle cx="11.5" cy="9" r="1.3"/><circle cx="6.5" cy="13.5" r="1.3"/><circle cx="11.5" cy="13.5" r="1.3"/></g>`);
 const SAPLING = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9.500V2.500M8 6 5 3.600M8 4.600l2.800-2.200M4.300 9.500h7.400l-1.200 5h-5z"/></svg>`;
 const PENCIL = svg18(`<path d="M3 15l.7-3.2 8.5-8.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2l-8.5 8.5zM11 4.5l2.5 2.5"/>`);
@@ -500,12 +525,14 @@ function saveOpts() { try { localStorage.setItem(SKEY, JSON.stringify({ ...readO
 // parent changed comes back to the pile. ``v`` holds where each branch of the pile is grown (entries of earlier versions also say how it got
 // there, which is no longer read), ``m`` where the player moved a branch that stood from the start, ``e`` the player's wordings, ``f`` the
 // flags with their notes, ``seed`` the shuffles, ``focus`` the branch each repository's pile is narrowed to.
+// ``b`` holds per repository the bookmarks that differ from the graph's own: 1 for one the player added, 0 for one taken off, with the name of the branch.
 // Nothing the player wrote is deleted because the graph changed: ``w`` holds, for each change of the player's, what the graph said when it was
 // made, ``x`` per repository the changes that were set aside when their branch changed, and ``d`` a wording that is still being typed. ----
 let saved = { v: {}, repo: null, limb: {}, focus: {}, f: {}, e: {}, m: {}, seed: {}, w: {}, x: {}, d: null }, memoryOnly = false, older = false;
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"), bag = x => x && typeof x === "object" ? x : {};
   older = !!s && !s.w;   // saved before ``w`` was kept: whether a branch was grown where the graph had it then is not known
   if (s && typeof s.v === "object" && s.v) saved = { v: s.v, repo: s.repo || null, limb: bag(s.limb), focus: bag(s.focus), f: bag(s.f), e: bag(s.e), m: bag(s.m), seed: bag(s.seed), w: bag(s.w), x: bag(s.x), d: s.d && typeof s.d === "object" ? s.d : null };
+  if (s && s.b && typeof s.b === "object") saved.b = s.b;
   if (s && s.old && typeof s.old === "object") saved.old = s.old;
   if (s && R) saved.gone = s.gone; }
 catch (e) { memoryOnly = true; }
@@ -535,7 +562,7 @@ function mergeBigBranches() {
 // ---- state of the sitting ----
 let view, st = null, held = null, moving = null, editing = null, ask = null, detail = null, byHand = null, open = new Set(), fresh = null, asking = false, focus = null;
 let sheet = false, filter = "", readyOnly = false, grpOpen = {}, grpShown = {}, message = { text: "", cls: "", html: "" };
-let chOpen = false, chByHand = false, CH = [], SA = [];
+let bmOpen = false, chOpen = false, chByHand = false, CH = [], SA = [];
 // What the player set up in a repository stays for the sitting: which groups of the pile are open, how far each is shown, where the pile was scrolled to.
 const UI = new Map(); let room = 0, ui = null, heldMore = false, wasSheet = false, lastKey = null, fOpen = {};
 function say(text, cls, html) { message = { text, cls: cls || "", html: html || "" }; }
@@ -654,7 +681,7 @@ const goneFlags = () => R ? bagOf(saved.f, goneKey() + "/-") : {};
 function allChanges() {
   const out = changesOf(st);
   if (R) for (const g of goneList()) if (goneFlags()[g.id + "#" + g.h]) out.push({ t: "flag", gone: g });
-  return out;
+  return out.concat(bmChanges());
 }
 const nameOf = x => N[x] ? N[x].n : x;
 function lineOf(c) {   // one change as a line of text for whoever keeps the graph: always with the full name of the entity
@@ -663,12 +690,68 @@ function lineOf(c) {   // one change as a line of text for whoever keeps the gra
   const n = N[c.id], ref = refOf(n), rec = recOf(c.s, c.id).map(nameOf);
   if (c.t === "move") return `${ref} — move: from ${rec.join(" or ")} to ${nameOf(c.s.at.get(c.id))}`;
   if (c.t === "word") return `${ref} — reword: "${n.q || ""}" → "${editOf(c.id, c.s)}"`;
+  if (c.t === "mark") return `${ref} — bookmark: ${isBm(c.id) ? "add" : "remove"}`;
   const note = (flagOf(c.s, c.id) || {}).n;
   return `${ref} — flag: needs a look; recorded under ${rec.join(", ")}` + (note ? `; note: ${note}` : "");
 }
 const exportText = (list, aside) => `Changes to the how graph of ${view.name}, proposed in the ${R ? "review builder, since " + R.ref : "tree builder"}. ` +
   `One line a change: the entity, then what to change.\n\n` + list.map(lineOf).join("\n") + "\n" +
   (aside && aside.length ? `\nSet aside, because the graph changed there afterwards. Each line is about the graph as it was when the change was made:\n\n` + aside.map(asideLine).join("\n") + "\n" : "");
+
+// ---- bookmarks. A branch that the graph marks (``b`` of a node) starts bookmarked. A bookmark is about a branch and not about its words, so it stays
+// when the branch changes. One whose branch has another name for the page now is found again by its own name, where only one branch has that.
+const bmBag = () => (saved.b || {})[view.name] || {}, inView = id => id === st.id || st.S.has(id);
+const bmGiven = id => N[id].b != null, isBm = id => { const e = bmBag()[id]; return e ? !!e.on : bmGiven(id); };
+function bmFind() {
+  const bag = bmBag();
+  for (const id of Object.keys(bag)) if (!inView(id)) { const same = [st.id, ...st.pieces].filter(x => N[x].n === bag[id].n);
+    if (same.length === 1 && !(same[0] in bag)) { bag[same[0]] = bag[id]; delete bag[id]; } }
+}
+function bmToggle(id) {
+  const all = saved.b || (saved.b = {}), bag = all[view.name] || (all[view.name] = {});
+  if (!inView(id)) delete bag[id]; else { const on = !isBm(id); if (on === bmGiven(id)) delete bag[id]; else bag[id] = { on: on ? 1 : 0, n: N[id].n }; }
+  if (!Object.keys(bag).length) delete all[view.name];
+}
+const bmChanges = () => Object.entries(bmBag()).filter(([id, e]) => inView(id) && !!e.on !== bmGiven(id)).map(([id]) => ({ t: "mark", s: st, id }));
+// Every bookmark: those on the tree in the order of the rows, then the others by their words, which says nothing of where they grow, then those the graph has no branch for now.
+const bmAll = () => { const bag = bmBag(); return [...new Set([...(st.given || (st.given = [st.id, ...st.pieces].filter(bmGiven))), ...Object.keys(bag)])].filter(id => inView(id) ? isBm(id) : bag[id].on); };
+function bmList() {
+  const all = new Set(bmAll()), up = []; const walk = [st.id];
+  while (walk.length) { const x = walk.pop(); if (all.has(x)) up.push(x); walk.push(...[...hung(st, x)].reverse()); }
+  const off = [...all].filter(id => inView(id) && !onTree(id)).sort((a, b) => label(a).title.localeCompare(label(b).title));
+  return [...up, ...off, ...[...all].filter(id => !inView(id))];
+}
+// The branch in the pile that brings back one that is neither on the tree nor in the pile: the transplant it waits on, or the change it grows on.
+function bringer(id) {
+  const seen = new Set([id]), q = [id];
+  for (let i = 0; i < q.length; i++) { const x = q[i], w = waits(st).by.get(x); if (w != null) return w; if (st.T.has(x) && !st.at.has(x)) return x;
+    for (const a of st.par.get(x) || []) if (!seen.has(a)) { seen.add(a); q.push(a); } }
+  return null;
+}
+const bmBtn = (id, fk) => rowBtn("bk", "mark", id, fk || "bk", "Bookmark " + label(id).title, isBm(id) ? "Remove bookmark" : "Bookmark this branch", bmi(), ` aria-pressed="${isBm(id)}"`);
+function bmGo(id) {
+  bmOpen = false;
+  if (onTree(id)) { gotoPiece({ id }); const b = document.querySelector(`[data-fk="${CSS.escape("nd:" + id)}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  const p = bringer(id); moving = null; ask = null; detail = null; heldMore = false; setSheet(false); held = p;
+  say(p == null ? "This branch is not on the tree yet." : p === id ? "Still in the pile, and held now. Press the branch on the tree it grows from."
+    : `“${label(id).title}” is not on the tree yet: it comes with the branch held now. Press the branch that one grows from.`);
+  render(p == null ? "bmbtn" : "drop");
+}
+function renderBms() {
+  const n = bmAll().length, box = $("bmbox"); if (!box) return;
+  setHtml($("bmbtn"), `${bmi()}<span>Bookmarks</span> <b>${n}</b>`); $("bmbtn").setAttribute("aria-expanded", bmOpen); const p = $("bmpanel"); p.hidden = !bmOpen; if (!bmOpen) return;
+  const row = (id, i) => { const n = N[id], here = n && inView(id), l = here ? label(id) : { title: bmBag()[id].n }, at = here && st.at.get(id);
+    const where = !here ? "no longer on the page" : id === st.id ? "the mission" : at != null ? "on “" + label(at).title + "”" : inPile(st, id) && st.T.has(id) ? "still in the pile" : "not on the tree yet";
+    const say = `<span class="t${l.mono ? " code" : ""}">${esc(l.title)}</span><span class="m">${esc([l.name, where].filter(Boolean).join(" · "))}</span>` + (here && typeof n.b === "string" && n.b ? `<span class="m">${esc(n.b)}</span>` : "");
+    return `<li>${here ? `<button class="bmgo" data-bmgo="${esc(id)}" data-fk="bmgo:${i}">${say}</button>` : `<div class="bmgo">${say}</div>`}` +
+      `<button class="bmrm" data-bmrm="${esc(id)}" data-i="${i}" data-fk="bmrm:${i}" aria-label="Remove bookmark: ${esc(l.title)}" title="Remove bookmark">×</button></li>`; };
+  setHtml(p, (memoryOnly ? `<p class="bmnote" role="status">This browser isn’t keeping bookmarks: they will be gone after a reload.</p>` : "") +
+    (n ? `<ul>${bmList().map(row).join("")}</ul>` : `<p class="bmnote">No bookmarks yet. Use the bookmark icon on any branch to keep it here.</p>`));
+  // The list ends above the foot of the window, and above the pile where that lies there, so that its last entry can be reached.
+  const foot = !$("pile").hidden && getComputedStyle($("pile")).position === "fixed" ? $("phead").offsetHeight : 0;
+  p.style.maxHeight = Math.max(180, innerHeight - foot - $("bmbtn").getBoundingClientRect().bottom - 16) + "px";
+}
+function bmShow(on) { bmOpen = on; renderBms(); }
 
 // ---- what is set aside. A change of the player's is about a branch as the graph had it. When the graph changes that branch, the change no
 // longer holds on the tree, and it is kept all the same: listed apart, with what it was about, until the player dismisses it. ----
@@ -702,7 +785,7 @@ function snap() {
 
 const handsOutPart = () => view.only != null;   // whether this build hands out only what grows below one branch
 function pickRepo(name) {
-  view = D.repos.find(r => r.name === name) || D.repos[0]; saved.repo = view.name; st = makeState(view);
+  view = D.repos.find(r => r.name === name) || D.repos[0]; saved.repo = view.name; st = makeState(view); bmFind(); bmOpen = false;
   if (R) { const gk = goneKey() + "/-", b = saved.f[gk], was = saved.w[gk] || {}, ok = new Set(goneList().map(g => g.id + "#" + g.h));
     for (const k of Object.keys(b || {})) if (!ok.has(k)) { setAside("flag", idOfKey(k), was[k], { n: b[k] && b[k].n, gone: 1 }); delete b[k]; } }
   held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
@@ -853,6 +936,7 @@ function startMove(id) { moving = moving === id ? null : id; held = null; ask = 
   say(moving ? "Now press the branch it should grow from." : ""); }
 function undo(c) {
   if (c.gone) delete goneFlags()[c.gone.id + "#" + c.gone.h];
+  else if (c.t === "mark") bmToggle(c.id);
   else if (c.t === "flag") delete saved.f[c.s.key][fkey(c.id)];
   else if (c.t === "word") { delete saved.e[c.s.key][fkey(c.id)]; c.s.sorted = null; }
   else { const s = c.s, p = c.id, rec = s.par.get(p).find(x => onS(s, x));
@@ -986,7 +1070,7 @@ function rowHtml(id, done, depth) {
   h += (isRoot ? "" : rowBtn("hd", "move", id, "mv", "Move " + l.title, "Move: drag to a branch, or press and then press the branch", GRIP, ` aria-pressed="${moving === id}"`)) +
     (canWord(n) ? rowBtn("pe", "edit", id, "pe", "Reword " + l.title, "Reword", PENCIL) : "") +
     rowBtn("fg", "flag", id, "fg", "Flag: " + l.title, fl ? "Flagged. Press to take the flag off" : "Flag this", FLAG, ` aria-pressed="${!!fl}"`) +
-    rowBtn("cp", "copy", id, "cp", "Copy the reference of " + l.title, opts.hideNames && !isFile(n) ? "Copy the reference" : "Copy " + refOf(n), COPY) + `</div>`;
+    bmBtn(id) + rowBtn("cp", "copy", id, "cp", "Copy the reference of " + l.title, opts.hideNames && !isFile(n) ? "Copy the reference" : "Copy " + refOf(n), COPY) + `</div>`;
   if (byHand === id) h += `<div class="more"><p>Copying was refused. Copy by hand:</p><input class="ref" readonly data-fk="ref" aria-label="Reference of ${esc(l.title)}" value="${esc(refOf(n))}"></div>`;
   if (fl) h += `<div class="more fn"><input class="note" data-note="${esc(id)}" data-fk="note:${esc(id)}" maxlength="400" placeholder="What should change? A question, a place, anything" aria-label="Note to the flag on ${esc(l.title)}" value="${esc(fl.n || "")}"></div>`;
   if (detail === id) { const url = urlOf(n);
@@ -1062,9 +1146,9 @@ function countBelow(id) { let n = 0; const todo = [...hung(st, id)]; while (todo
 // ---- the player's changes, listed: each with an undo, and all of them as text to copy ----
 function changesHtml() {
   if (!CH.length && !SA.length) return "";
-  const c = { move: 0, word: 0, flag: 0 }; for (const x of CH) c[x.t]++;
+  const c = { move: 0, word: 0, flag: 0, mark: 0 }; for (const x of CH) c[x.t]++;
   let h = `<section class="sign chg" id="chg" aria-label="Your changes"><div class="acts"><span class="info"><b>Your changes in ${esc(view.name)}: ${CH.length}</b>` +
-    [c.move && plural(c.move, "move"), c.word && plural(c.word, "wording"), c.flag && plural(c.flag, "flag"), SA.length && SA.length + " set aside"].filter(Boolean).map((x, i) => (i ? ", " : " · ") + x).join("") + `</span>` +
+    [c.move && plural(c.move, "move"), c.word && plural(c.word, "wording"), c.flag && plural(c.flag, "flag"), c.mark && plural(c.mark, "bookmark"), SA.length && SA.length + " set aside"].filter(Boolean).map((x, i) => (i ? ", " : " · ") + x).join("") + `</span>` +
     `<button class="plain" data-chopen="1" data-fk="chopen" aria-expanded="${chOpen}">${chOpen ? "Hide the list ▴" : "Show the list ▾"}</button>` +
     `<button class="build copyall" data-copyall="1" data-fk="copyall">Copy all</button></div>`;
   if (chByHand) h += `<p class="desc">Copying was refused. Copy by hand:</p><textarea readonly id="chtext" data-fk="chtext" aria-label="Your changes, as text">${esc(exportText(CH, SA))}</textarea>`;
@@ -1074,11 +1158,12 @@ function changesHtml() {
     const g = x.gone, n = g || N[x.id], s = x.s, l = g ? { title: g.q || (CODE[g.k] ? g.n : pretty(g.n)) } : label(x.id, s), hide = opts.hideNames && !isFile(n);
     const what = x.t === "move" ? `From ${esc(quoted(recOf(s, x.id), s))}, where the graph has it, to <b>${esc(label(s.at.get(x.id), s).title)}</b>.`
       : x.t === "word" ? `The graph: <b>${esc(l.orig)}</b>`
+      : x.t === "mark" ? (isBm(x.id) ? "The graph has no bookmark here." : "The graph has a bookmark here.")
       : g ? `Gone since ${esc(R.ref)}.` : `Needs a look. The graph has it on ${esc(quoted(recOf(s, x.id), s))}.`;
     const note = x.t === "flag" ? (g ? goneFlags()[g.id + "#" + g.h] : flagOf(s, x.id) || {}).n : "";
-    h += `<li><span class="kind ${x.t === "flag" ? "flag" : "mine"}">${x.t === "move" ? "Moved" : x.t === "word" ? "Reworded" : "Flagged"}</span><span class="t">${esc(l.title)}</span>` +
-      (hide ? "" : `<span class="m">${esc(g ? g.n : refOf(n))}</span>`) + `<p class="was">${what}</p>` + (note ? `<p class="was">Note: <b>${esc(note)}</b></p>` : "") +
-      `<div class="acts">` + (!g && onS(s, x.id) ? `<button class="plain" data-goto="${i}" data-fk="goto:${i}">Go to it<span class="sr">: ${esc(l.title)}</span></button>` : "") +
+    h += `<li><span class="kind ${x.t === "flag" ? "flag" : x.t === "mark" ? "bm" : "mine"}">${x.t === "move" ? "Moved" : x.t === "word" ? "Reworded" : x.t === "mark" ? isBm(x.id) ? "Bookmarked" : "Bookmark taken off" : "Flagged"}</span><span class="t">${esc(l.title)}</span>` +
+      (hide ? "" : `<span class="m">${esc(g ? g.n : onS(s, x.id) ? refOf(n) : l.meta)}</span>`) + `<p class="was">${what}</p>` + (note ? `<p class="was">Note: <b>${esc(note)}</b></p>` : "") +
+      `<div class="acts">` + (!g && (onS(s, x.id) || x.t === "mark") ? `<button class="plain" data-goto="${i}" data-fk="goto:${i}">Go to it<span class="sr">: ${esc(l.title)}</span></button>` : "") +
       `<button class="plain" data-undo="${i}" data-fk="undo:${i}">${x.t === "flag" ? "Take the flag off" : "Undo"}<span class="sr">: ${esc(l.title)}</span></button></div></li>`; });
   h += `</ul>`;
   if (SA.length) { h += `<h3 class="kicker aside">Set aside, because the graph changed there</h3>` +
@@ -1141,7 +1226,7 @@ function doneHtml(size) {
 function headHtml(size, rest) {
   const id = st.id, n = N[id], l = label(id), fs = focus ? focusTodo() : [], fg = fs.filter(p => !inPile(st, p)).length, own = Object.keys(saved.m[st.key] || {}).length;
   let acts = focus ? `<span class="info">In focus: <b>${esc(label(focus).title)}</b></span><button class="plain" data-focus="" data-fk="fo0">Whole tree</button>` : "";
-  if (asking) acts += `<span>${asking === "focus" ? `Take down the ${brs(fg)} of the focus that are grown or waiting?` : `Take down ${size - rest ? "all " + brs(size - rest) : "your moves"} of ${esc(view.name)}?`} Your moves ${asking === "focus" ? "of them " : ""}go as well; wordings and flags stay.</span>` +
+  if (asking) acts += `<span>${asking === "focus" ? `Take down the ${brs(fg)} of the focus that are grown or waiting?` : `Take down ${size - rest ? "all " + brs(size - rest) : "your moves"} of ${esc(view.name)}?`} Your moves ${asking === "focus" ? "of them " : ""}go as well; wordings, flags and bookmarks stay.</span>` +
     `<button class="plain" data-reset="${asking === "focus" ? "yesfocus" : "yes"}" data-fk="reset">Yes, take them down</button><button class="plain" data-reset="no">No, keep them</button>`;
   else if (size - rest || own) acts += (focus ? "" : `<span class="info"></span>`) + `<button class="plain" data-reset="ask" data-fk="reset">Start over<span class="sr"> with ${esc(view.name)}</span></button>` +
     (focus && fg ? `<button class="plain" data-reset="askfocus" data-fk="resetf">Start over in focus only</button>` : "");
@@ -1152,7 +1237,7 @@ function headHtml(size, rest) {
 function renderScene() {
   const size = st.todo.length, done = completeMap(st), rest = left(st), up = got(st), act = held || moving, sc = $("scene");
   if (sc.__key !== st.key) { sc.__key = st.key; rows = new Map(); hot = null;
-    sc.innerHTML = `<div id="shead"></div><div id="figslot"></div><div class="tools"><h3 id="ttitle"></h3><button class="plain" data-open="all" data-fk="openall">Open all</button><button class="plain" data-open="none" data-fk="opennone">Close all</button></div><ul class="tree" id="tree"></ul><div id="sgone"></div>`; }
+    sc.innerHTML = `<div id="shead"></div><div id="figslot"></div><div class="tools"><h3 id="ttitle"></h3><span id="bmbox"><button class="plain" id="bmbtn" data-bms="1" data-fk="bmbtn" aria-expanded="false" aria-controls="bmpanel"></button><div id="bmpanel" role="region" aria-label="Bookmarks" hidden></div></span><button class="plain" data-open="all" data-fk="openall">Open all</button><button class="plain" data-open="none" data-fk="opennone">Close all</button></div><ul class="tree" id="tree"></ul><div id="sgone"></div>`; }
   setHtml($("shead"), headHtml(size, rest) + (R ? reviewSign(size) : "") + (rest ? "" : doneHtml(size)));
   $("shead").firstChild.classList.toggle("target", !!act);
   const lit = focus ? drawnUnder(st, focus) : null;
@@ -1210,7 +1295,7 @@ function renderBar() {
   else if (held) { const n = N[held], l = label(held), url = urlOf(n), more = !!(l.name || n.d || url || RP[held]);
     h = `<div class="held${heldMore ? " exp" : ""}"><div class="hbar"><div class="htx"><p class="kicker">Holding${l.where ? " · " + esc(l.where) : ""}</p>` +
       `<h3${l.mono ? ' class="code"' : ""}>${esc(l.title)}</h3>${tags(held)}${carryHtml(carried(st, held))}</div>` +
-      (more ? `<button class="hx" data-heldmore="1" data-fk="heldmore" aria-expanded="${heldMore}" aria-controls="hmore">${heldMore ? "Less ▴" : (RP[held] || {}).x ? "Diff ▾" : "More ▾"}<span class="sr"> about this branch</span></button>` : "") + `</div>` +
+      bmBtn(held, "bkh") + (more ? `<button class="hx" data-heldmore="1" data-fk="heldmore" aria-expanded="${heldMore}" aria-controls="hmore">${heldMore ? "Less ▴" : (RP[held] || {}).x ? "Diff ▾" : "More ▾"}<span class="sr"> about this branch</span></button>` : "") + `</div>` +
       `<div class="hmore" id="hmore">` + (l.name ? `<p class="ename">${esc(l.name)}</p>` : "") + (n.d ? `<p class="desc">${esc(n.d)}</p>` : "") + changeHtml(held, true) +
       (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : "") + `</div></div>`;
     acts = (ask && ask.p === held ? `<button class="build" data-put="1" data-fk="put">I'd grow it here</button>` : "") +
@@ -1248,7 +1333,7 @@ function renderPile() {
     if (isOpen) { g += `<ul>`;
       for (const x of mine.slice(0, n)) { const nd = N[x.id], rdy = !readyOnly && ready.has(x.id);
         g += `<li><button class="pc${rdy ? " rdy" : ""}" data-pc="${esc(x.id)}" data-fk="pc:${esc(x.id)}" aria-pressed="${x.id === held}"${rdy ? ' title="Its parent is on the tree: it can be grown now"' : ""}>${icon(groupOf(nd), true)}<span class="px">` +
-          `${titleHtml(x.l)}<span class="m">${esc(x.l.meta)}</span>${!nd.q && nd.d ? `<span class="d">${esc(nd.d)}</span>` : ""}${tags(x.id)}${carryHtml(carried(st, x.id))}` +
+          `${titleHtml(x.l)}<span class="m">${esc(x.l.meta)}</span>${!nd.q && nd.d ? `<span class="d">${esc(nd.d)}</span>` : ""}${tags(x.id)}${carryHtml(carried(st, x.id))}${isBm(x.id) ? `<span class="cl bm">${bmi(true, 13)}Bookmarked</span>` : ""}` +
           (rdy ? `<span class="sr">, can be grown now</span>` : "") + `</span><span class="grip" title="Drag to a branch">${GRIP}</span></button></li>`; }
       g += `</ul>` + (n < mine.length ? `<button class="plain morebtn" data-more="${key}" data-fk="more:${key}">Show ${Math.min(PAGE, mine.length - n)} more of the ${mine.length - n} left</button>` : ""); }
     g += `</section>`;
@@ -1274,7 +1359,7 @@ function render(focus) {
   const same = !!st && st.key === lastKey, y = scrollY, keep = same ? pinRow() : null; lastKey = st ? st.key : null;
   const was = $("scape"), at = was && was.scrollWidth > was.clientWidth ? [was.scrollLeft, was.scrollTop] : null;
   wanted = null;
-  renderTop(); renderScene(); mountPortrait(); renderPile();
+  renderTop(); renderScene(); mountPortrait(); renderPile(); renderBms();
   const sc = $("scape");   // a drawing at full size stays where it was panned to; a new one starts at the middle of the tree
   if (sc && sc.scrollWidth > sc.clientWidth) { const to = at || [(sc.scrollWidth - sc.clientWidth) / 2, (sc.scrollHeight - sc.clientHeight) / 2]; sc.scrollLeft = to[0]; sc.scrollTop = to[1]; }
   if (same) { const el = keep && document.querySelector(`[data-node="${CSS.escape(keep.id)}"] > .line`);
@@ -1355,6 +1440,7 @@ document.addEventListener("dragstart", ev => { if (drag || press0) ev.preventDef
 
 document.addEventListener("click", ev => {
   if (Date.now() < quiet) return;   // the press that ended a drag
+  if (bmOpen && !ev.target.closest("#bmbox")) bmShow(false);
   const svg = ev.target.closest(".portrait svg"); if (svg) { pressTree(svg, ev); return; }
   const b = ev.target.closest("button");
   if (!b) { if ((held || moving) && st && !ev.target.closest("a, details") && ev.target.closest("[data-head]")) press(st.id); return; }   // the card of the mission is the mission
@@ -1374,12 +1460,16 @@ document.addEventListener("click", ev => {
   else if (d.move) { startMove(d.move); detail = null; render(moving ? "drop" : "mv:" + d.move); }
   else if (d.edit) { editing = d.edit; held = null; moving = null; ask = null; detail = null; render("edit"); }
   else if (d.flag) { const bag = bagOf(saved.f, st.key, true), k = fkey(d.flag); if (bag[k]) delete bag[k]; else bag[k] = {}; save(); render(); }
+  else if (d.mark) { bmToggle(d.mark); save(); hot = new Set([d.mark]); render(); }
+  else if (d.bms) bmShow(!bmOpen);
+  else if (d.bmgo) bmGo(d.bmgo);
+  else if (d.bmrm) { bmToggle(d.bmrm); save(); hot = new Set([d.bmrm]); const n = bmAll().length; render(n ? "bmrm:" + Math.min(+d.i, n - 1) : "bmbtn"); }
   else if (d.gflag) { const bag = bagOf(saved.f, goneKey() + "/-", true); if (bag[d.gflag]) delete bag[d.gflag]; else bag[d.gflag] = {}; save(); render(); }
   else if (d.chopen) { chOpen = !chOpen; render(chOpen && d.chopen === "tally" ? "chopen" : undefined); if (chOpen && d.chopen === "tally") $("chg").scrollIntoView({ block: "nearest" }); }
   else if (d.copyall) { if (chByHand) { chByHand = false; render(); } else copyAll(); }
   else if (d.undo) { const c = CH[+d.undo]; if (c) undo(c); }
   else if (d.dismiss) { SA.splice(+d.dismiss, 1); save(); render(SA.length ? "dismiss:" + Math.min(+d.dismiss, SA.length - 1) : "chopen"); }
-  else if (d.goto) { const c = CH[+d.goto]; if (c) gotoPiece(c); }
+  else if (d.goto) { const c = CH[+d.goto]; if (c) { if (c.t === "mark") bmGo(c.id); else gotoPiece(c); } }
   else if (d.relay) { relay(); render(); }
   else if (d.readyall) { readyOnly = ui.readyOnly = false; fewer(); renderPile(); $("filter").focus({ preventScroll: true }); }
   else if (d.reshuffle) { saved.seed[st.key] = Math.floor(Math.random() * 4294967296); st.sorted = null; for (const k of Object.keys(grpShown)) delete grpShown[k]; save(); renderPile(); }
@@ -1424,6 +1514,7 @@ document.addEventListener("keydown", ev => {
     return; }
   if (ev.key !== "Escape") return;
   if (drag) dragEnd("cancel");
+  else if (bmOpen) { bmShow(false); $("bmbtn").focus(); }
   else if (moving) { const m = moving; moving = null; say(""); render("mv:" + m); }
   else if (sheet) { setSheet(false); render(); $("sheetbtn").focus(); }
 });
@@ -1439,6 +1530,8 @@ function fitSide() { const side = $("side"); if (!wide.matches) { side.style.hei
   const top = Math.max(8, $("stage").getBoundingClientRect().top), least = $("dock").offsetHeight + ($("pile").hidden || $("pile").classList.contains("bar") ? 0 : 250);
   side.style.height = Math.max(least, innerHeight - top - 8) + "px"; }
 addEventListener("scroll", fitSide, { passive: true }); addEventListener("resize", fitSide);
+addEventListener("resize", () => { if (st && bmOpen) renderBms(); });
+document.addEventListener("focusin", ev => { if (bmOpen && !ev.target.closest("#bmbox")) bmShow(false); });
 wide.addEventListener("change", () => { if (st) render(); });
 if (window.ResizeObserver) new ResizeObserver(fit).observe($("phead"));
 
