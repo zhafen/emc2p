@@ -18,7 +18,7 @@ import pytest
 
 from emc2p.tree_games import build as games
 
-from .test_treehouse_page import APOLLO
+from .test_tree_city_page import APOLLO
 
 PAGE = games.TREE_TEMPLATE
 COMMONS = Path(games.__file__).parents[1] / "entity_graph" / "how_tree.html"

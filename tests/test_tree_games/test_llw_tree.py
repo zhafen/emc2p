@@ -63,6 +63,11 @@ out.hitHidden = LLW.hit(out.wood, ...tipOf(out.wood, "h1b"), { visible: ["root",
 out.hitFar = LLW.hit(out.wood, 1e6, 1e6, { radius: 10 });
 const b2 = out.town.buildings[out.town.housesAt.b2];
 out.hitHouse = LLW.hit(out.town, b2.x, b2.y - b2.h / 2);
+const tall = floors => ({ lines: 200, floors });
+const block = { id: "root", children: [{ id: "s", children: [{ id: "t0", file: tall([]) }, { id: "t3", file: tall([1, 4, 1]) }, { id: "t99", file: tall(Array(99).fill(2)) }] }, { id: "u", children: [file("old", 100, wave(9)), { id: "t1", file: tall([1]) }] }] };
+out.block = LLW.layout(block, { leaves: "buildings" });
+out.svgBlock = LLW.render(out.block, { lit: (id, i) => id === "t3" && i === 1 });
+out.towerAgain = JSON.stringify(LLW.tower("t3", 5, 9, tall([1, 4, 1]))) === JSON.stringify(LLW.tower("t3", 5, 9, tall([1, 4, 1])));
 out.hashes = ["a", "b", "a"].map(id => LLW.hash(id, "skew"));
 console.log(JSON.stringify(out));
 """
@@ -311,3 +316,23 @@ def test_the_highlight_runs_from_a_piece_down_to_the_root(out):
 
 def test_a_point_finds_the_nearest_piece_in_sight(out):
     assert out["hitTip"] == "h1b" and out["hitHidden"] == "h1" and out["hitFar"] is None and out["hitHouse"] == "b2"
+
+
+def test_a_file_with_floors_is_a_tower_with_a_row_of_windows_for_each(out):
+    towers = {b["id"]: b for b in out["block"]["buildings"]}
+    assert out["towerAgain"] and "rows" not in towers["old"] and "bands" in towers["old"]  # without floors: the outline of the text
+    assert towers["t0"]["rows"] == [] and [r[:2] for r in towers["t3"]["rows"]] == [[0, 1], [1, 2], [2, 3]]
+    assert [r[4] for r in towers["t3"]["rows"]] == [1, 4, 1]  # a window for each room
+    shared = towers["t99"]["rows"]  # more floors than fit share rows, and none is left out
+    assert len(shared) < 99 and shared[0][0] == 0 and shared[-1][1] == 99 and all(a[1] == b[0] for a, b in zip(shared, shared[1:]))
+    assert towers["t0"]["h"] < towers["t3"]["h"] < towers["t99"]["h"] <= out["defaults"]["towerMax"] + 20
+    for t in (towers["t0"], towers["t3"], towers["t99"]):
+        xs, ys = t["outline"][::2], t["outline"][1::2]
+        assert max(ys) == t["y"] and min(ys) >= t["y"] - t["h"] - 0.02 and max(xs) - min(xs) <= t["w"] + 4.1
+
+
+def test_only_the_floors_said_to_have_light_do(out):
+    lit = re.findall(r'<path class="llw-win llw-lit" d="([^"]+)"', out["svgBlock"])
+    assert len(lit) == 1 and lit[0].count("M") == 4
+    assert out["svgBlock"].count('class="llw-win"') == 3  # what is dark of t3, t99 and t1
+    assert "llw-lit" not in out["svgTown"]

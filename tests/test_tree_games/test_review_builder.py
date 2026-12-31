@@ -16,9 +16,9 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "emc2p" / "tree_games" / "build.py"
-_spec = importlib.util.spec_from_file_location("build_treehouse_review", SCRIPT)
-treehouse = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(treehouse)
+_spec = importlib.util.spec_from_file_location("build_tree_games_review", SCRIPT)
+games = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(games)
 
 CORE_THEN = '''"""The core.
 
@@ -148,7 +148,7 @@ def repo(tmp_path):
 
 
 def _review(repo, since="base", old=True, how=None):
-    return treehouse.build_review_data(how or how_now(), [repo], since, how_then() if old else None)
+    return games.build_review_data(how or how_now(), [repo], since, how_then() if old else None)
 
 
 def _why(data):
@@ -156,17 +156,17 @@ def _why(data):
 
 
 def test_own_sources_gives_each_object_its_own_text():
-    own = treehouse.own_sources(CORE_THEN)
+    own = games.own_sources(CORE_THEN)
     assert set(own) == {"", "LIMIT", "load", "run", "Loader", "Loader.read", "Loader.close", "old_fn"}
     assert own["Loader.read"] == "    def read(self):\n        return 1"
     assert own["Loader"] == 'class Loader:\n    """Reads."""'  # a class owns what is outside its methods
     assert "def load" not in own[""] and "LIMIT = 3" in own[""] and "\n\n\n" not in own[""]
     assert own["LIMIT"] == "LIMIT = 3"
-    assert treehouse.own_sources("def broken(:\n") is None
+    assert games.own_sources("def broken(:\n") is None
 
 
 def test_decorators_belong_to_the_function_below():
-    own = treehouse.own_sources("import functools\n\n@functools.cache\ndef f():\n    return 1\n")
+    own = games.own_sources("import functools\n\n@functools.cache\ndef f():\n    return 1\n")
     assert own["f"].startswith("@functools.cache\ndef f") and "cache" not in own[""]
 
 
@@ -194,7 +194,7 @@ def test_what_is_the_same_is_no_piece(repo):
 def test_the_tree_and_its_piles_are_those_of_the_tree_builder(repo):
     data = _review(repo)
     block = data.pop("review")
-    assert data == treehouse.build_tree_data(how_now(), [repo])
+    assert data == games.build_tree_data(how_now(), [repo])
     assert set(block) == {"ref", "how", "repos", "pieces", "gone"}
     assert block["ref"] == "base" and block["how"] is True
     assert re.fullmatch(r"[0-9a-f]{9}", block["repos"]["demo"]["commit"])
@@ -214,7 +214,7 @@ def test_a_piece_carries_the_diff_of_its_own_lines(repo):
 
 def test_a_note_is_kept_beside_the_diff_and_changes_no_mark(repo):
     plain = _review(repo)["review"]["pieces"]
-    noted = treehouse.build_review_data(how_now(), [repo], "base", how_then(), notes={"load": "It ends in a slash."})["review"]["pieces"]
+    noted = games.build_review_data(how_now(), [repo], "base", how_then(), notes={"load": "It ends in a slash."})["review"]["pieces"]
     assert noted["load"] == {**plain["load"], "s": "It ends in a slash."}
     assert {i: p for i, p in noted.items() if i != "load"} == {i: p for i, p in plain.items() if i != "load"}
 
@@ -225,22 +225,22 @@ def test_a_small_change_keeps_its_whole_diff(repo):
 
 
 def test_a_long_diff_is_cut_and_says_by_how_much(repo, monkeypatch):
-    monkeypatch.setattr(treehouse, "DIFF_LINES", (60, 40))
+    monkeypatch.setattr(games, "DIFF_LINES", (60, 40))
     data = _review(repo)
     fresh, cut = data["review"]["pieces"]["fresh"], data["review"]["repos"]["demo"]["cut"]
     lines = fresh["x"].split("\n")
     assert len(lines) == 60 and lines[0] == "+def fresh():" and fresh["m"] == 12
-    assert cut == dict(lines=60, width=treehouse.DIFF_WIDTH, pieces=1, more=12)
+    assert cut == dict(lines=60, width=games.DIFF_WIDTH, pieces=1, more=12)
 
 
 def test_the_cap_drops_until_all_diffs_fit_the_page(repo, monkeypatch):
-    monkeypatch.setattr(treehouse, "DIFF_BUDGET", 600)
+    monkeypatch.setattr(games, "DIFF_BUDGET", 600)
     data = _review(repo)
     cut = data["review"]["repos"]["demo"]["cut"]
     assert cut["lines"] < 60 and cut["pieces"] >= 1
     assert all(len(p.get("x", "").split("\n")) <= cut["lines"] for p in data["review"]["pieces"].values())
-    out, about = treehouse.cut_diffs({"a": ["+" + "x" * 500, "+b"]})
-    assert out["a"][0].split("\n")[0].endswith("…") and len(out["a"][0].split("\n")[0]) == treehouse.DIFF_WIDTH and about["more"] == 0
+    out, about = games.cut_diffs({"a": ["+" + "x" * 500, "+b"]})
+    assert out["a"][0].split("\n")[0].endswith("…") and len(out["a"][0].split("\n")[0]) == games.DIFF_WIDTH and about["more"] == 0
 
 
 def test_pieces_that_left_the_tree_are_listed_with_what_went(repo):
@@ -294,7 +294,7 @@ def test_a_folder_that_a_branch_stands_for_is_compared_as_a_whole(repo):
     for tree in (how, then):
         tree["nodes"]["pkg_dir"] = _node("demo_pkg", "file", location="pkg")
         tree["nodes"]["checks"]["children"].append("pkg_dir")
-    piece = treehouse.build_review_data(how, [repo], "base", then)["review"]["pieces"]["pkg_dir"]
+    piece = games.build_review_data(how, [repo], "base", then)["review"]["pieces"]["pkg_dir"]
     assert piece["r"] == ["code"] and "pkg/core.py" in piece["x"]
 
 
@@ -309,13 +309,13 @@ def build_pages(repo: Path, out: Path, *extra: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "now.json").write_text(json.dumps(how_now()))
     (out / "then.json").write_text(json.dumps(how_then()))
-    treehouse.main(["--both", str(out), str(out / "now.json"), str(repo), "--since", "base", "--since-how", str(out / "then.json"), *extra])
+    games.main(["--both", str(out), str(out / "now.json"), str(repo), "--since", "base", "--since-how", str(out / "then.json"), *extra])
 
 
 def test_both_writes_the_review_builder_as_a_third_page(repo, tmp_path):
     build_pages(repo, tmp_path / "pages")
-    pages = {name: (tmp_path / "pages" / name).read_text() for name in treehouse.PAGES}
-    assert list(pages) == ["index.html", "treehouse.html", "review.html"]
+    pages = {name: (tmp_path / "pages" / name).read_text() for name in games.PAGES}
+    assert list(pages) == ["index.html", "tree_city.html", "review.html"]
     for name, page in pages.items():
         assert page.startswith("<!DOCTYPE html>") and "/*DATA*/" not in page
         assert not re.search(r"<!--(OTHER|ONLY|NOT|/NOT)", page)
@@ -323,8 +323,8 @@ def test_both_writes_the_review_builder_as_a_third_page(repo, tmp_path):
     assert "<title>Tree builder</title>" in pages["index.html"] and "Review builder" not in pages["index.html"]
     assert "<title>Review builder</title>" in pages["review.html"] and "<title>Tree builder</title>" not in pages["review.html"]
     assert "review" not in _embedded(pages["index.html"])
-    assert _embedded(pages["index.html"]) == treehouse.build_tree_data(how_now(), [repo])
-    assert _embedded(pages["review.html"]) == json.loads(json.dumps(treehouse.build_review_data(how_now(), [repo], "base", how_then())))
+    assert _embedded(pages["index.html"]) == games.build_tree_data(how_now(), [repo])
+    assert _embedded(pages["review.html"]) == json.loads(json.dumps(games.build_review_data(how_now(), [repo], "base", how_then())))
 
 
 def test_a_diff_cannot_end_or_hide_the_end_of_the_script_element(repo, tmp_path):
@@ -359,7 +359,7 @@ def test_the_code_may_be_in_a_repository_without_a_tree_of_its_own(tmp_path):
         node["path"] = f"graph/how.yaml:{node['name']}"
     nodes["core"]["files"] = ["demo/pkg/core.py", "demo/static/page.html"]
     how = {"root": "root", "nodes": nodes}
-    data = treehouse.build_review_data(how, [graph, code], "then", how, commits={"graph": "HEAD", "demo": "base"})
+    data = games.build_review_data(how, [graph, code], "then", how, commits={"graph": "HEAD", "demo": "base"})
     assert _why(data) == {"core": ["code"]}
     diff = data["review"]["pieces"]["core"]["x"]
     assert "  pkg/core.py" in diff and "+LIMIT = 5" in diff

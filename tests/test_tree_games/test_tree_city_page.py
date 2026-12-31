@@ -1,16 +1,16 @@
-"""What the treehouse builder's page (emc2p/tree_games/treehouse.html) promises without a browser: its colours
-and its wording. How the page plays is checked by hand in a browser.
+"""What the Tree city builder's page (emc2p/tree_games/tree_city.html) promises without a browser: its colours
+and its wording. How a game goes is checked in test_tree_city_play.py.
 
 Components
 ----------
-- how: How are the palette and the wording of the house-placing page checked without a browser?
-- how_parent: emc2p_treehouse_builder
+- how: How are the palette and the wording of the city-building page checked without a browser?
+- how_parent: emc2p_tree_city_builder
 """
 
 import re
 from pathlib import Path
 
-PAGE = Path(__file__).resolve().parents[2] / "emc2p" / "tree_games" / "treehouse.html"
+PAGE = Path(__file__).resolve().parents[2] / "emc2p" / "tree_games" / "tree_city.html"
 
 # The 46 colours of the Apollo palette (lospec.com/palette-list/apollo).
 APOLLO = set("""
@@ -34,8 +34,9 @@ def test_the_page_keeps_no_score_against_the_graph():
     text = PAGE.read_text().lower()
     for gone in ("first try", "misses", "not earned", "tried, not here", '"later"', '"shown"'):
         assert gone not in text
-    for kept in ("i'd build it here", "your changes", "copy all", "rerender", "tree-games.settings.v1", "treehouse-builder.v1"):
+    for kept in ("i'd build it here", "i'd put it here", "zoom in", "whole city", "your changes", "copy all", "rerender", "tree-games.settings.v1", "treehouse-builder.v1"):
         assert kept in text
+    assert "treehouse" not in text.replace("treehouse-builder.v1", "")  # the earlier name stays only where progress is kept
 
 
 def test_the_page_meets_the_rules_for_a_published_page():

@@ -11,6 +11,10 @@
      "buds"       every node is a limb, and a node without children ends in a bud;
      "buildings"  a node with ``file`` is a building in a row at the tip of the parent limb, and
                   nothing below such a node is drawn; a node without any building below is a bare twig.
+                  A file is drawn as the outline of the text, or, with ``floors`` ([windows, ...], a
+                  number for each floor from the top), as a tower with a row of windows for each floor.
+   LLW.tower(id, x, y, file) -> building   one such tower, standing at a point
+   LLW.windows(building, lit) -> string    the windows as two SVG paths, with and without light
    Colours are the caller's: render() writes classes only (LLW.CSS holds the rules, each colour a
    custom property with a neutral fallback), so a page draws the tree in the page's own palette. */
 (function (root) {
@@ -38,6 +42,9 @@ var DEFAULTS = {
   heightMin: 54, heightMax: 144, linesMin: 10, linesMax: 3000,   // height grows with log(lines)
   bands: 32,
   bandFloor: 0.34,       // narrowest band, as a share of the building's width
+  towerMin: 40, towerMax: 190, floorsMax: 40,   // the body of a tower grows with log(floors)
+  towerNarrow: 0.62,     // width of the tower of a tiny file, as a share of buildingWidth; a file of linesMax is as wide as that
+  lobby: 11, rowMin: 7.5,   // the storey with the door; the least height of a row of windows: more floors than fit share rows
   twigLoad: 10,          // "buildings": what a twig without a building weighs, where a building weighs as much as its height
   twigWeight: 0.2,       // "buildings": what such a twig counts for among leaves, so bare twigs stay short
   stretchStep: 1.2, stretchMost: 60  // "buildings": a limb whose row meets another row grows by this factor, in at most this many rounds
@@ -57,6 +64,37 @@ function buildingHeight(lines, o) {
   o = o || DEFAULTS;
   if (!(lines > 0)) return o.heightMin;
   return o.heightMin + (o.heightMax - o.heightMin) * clamp(Math.log(lines / o.linesMin) / Math.log(o.linesMax / o.linesMin), 0, 1);
+}
+// A tower: a plain body with a lobby, a row of windows for each floor and a roof chosen by hash, standing with the middle of the base at x, y.
+// ``rows`` holds for each row the first floor, the floor after the last, the top, the height and the number of windows.
+function tower(id, x, y, file, o) {
+  o = o || DEFAULTS;
+  var n = file.floors.length, share = clamp(Math.log(Math.max(1, file.lines || 0) / o.linesMin) / Math.log(o.linesMax / o.linesMin), 0, 1);
+  var w = o.buildingWidth * (o.towerNarrow + (1 - o.towerNarrow) * share), a = w / 2, body = n < 2 ? o.towerMin * (n ? 0.85 : 0.6) : o.towerMin + (o.towerMax - o.towerMin) * clamp(Math.log(n) / Math.log(o.floorsMax), 0, 1);
+  var t = y - body, kind = n < 2 ? 0 : 1 + Math.floor(hash(id, "roof") * 5), i, j;
+  var roof = [[[a + 2, 0], [0, -13], [-a - 2, 0]],                                                                    // a cottage
+    [[a + 1.5, 0], [a + 1.5, -4], [-a - 1.5, -4], [-a - 1.5, 0]],                                                     // a parapet
+    [[a * 0.62, 0], [a * 0.62, -8], [-a * 0.62, -8], [-a * 0.62, 0]],                                                 // set back
+    [[a * 0.5, 0], [1.4, -8], [0.8, -19], [-0.8, -19], [-1.4, -8], [-a * 0.5, 0]],                                    // a spire
+    [[a, -11]],                                                                                                       // a slope
+    [[-a * 0.05, 0], [-a * 0.05, -8], [-a * 0.35, -13], [-a * 0.65, -8], [-a * 0.65, 0]]][kind];                      // a water tank
+  var pts = [x + a, y, x + a, t], top = 0;
+  for (i = 0; i < roof.length; i++) { pts.push(x + roof[i][0], t + roof[i][1]); top = Math.min(top, roof[i][1]); }
+  pts.push(x - a, t, x - a, y);
+  var rows = [], count = Math.min(n, Math.max(1, Math.floor((body - o.lobby) / o.rowMin))), high = (body - o.lobby) / (count || 1);
+  for (i = 0; i < count; i++) { var from = Math.floor(i * n / count), to = Math.floor((i + 1) * n / count), most = 1;
+    for (j = from; j < to; j++) most = Math.max(most, Math.min(6, file.floors[j]));
+    rows.push([from, to, r2(t + i * high), r2(high), most]); }
+  return { id: id, x: r2(x), y: r2(y), w: r2(w), h: r2(body - top), body: r2(body), rot: 0, lines: file.lines || 0, rows: rows, outline: pts.map(r2),
+    door: { x: r2(x - 3.5), y: r2(y - 8), w: 7, h: 8 } };
+}
+function windows(b, lit) {   // lit(floor) says whether that floor has light; a row that several floors share has light once all of them do
+  var on = "", off = "", i, j;
+  for (i = 0; i < b.rows.length; i++) { var r = b.rows[i], light = true, gap = 2, side = 4, k = r[4], w = (b.w - 2 * side - (k - 1) * gap) / k, h = Math.min(r[3] * 0.56, 9), y = r[2] + (r[3] - h) / 2, d = "";
+    for (j = r[0]; j < r[1]; j++) if (!lit || !lit(j)) light = false;
+    for (j = 0; j < k; j++) d += "M" + r2(b.x - b.w / 2 + side + j * (w + gap)) + " " + r2(y) + "h" + r2(w) + "v" + r2(h) + "h" + r2(-w) + "z";
+    if (light) on += d; else off += d; }
+  return (off ? '<path class="llw-win" d="' + off + '"/>' : "") + (on ? '<path class="llw-win llw-lit" d="' + on + '"/>' : "");
 }
 // Any list of widths becomes ``count`` bands between 0 and 1, the widest band 1. Without widths: a plain hut with a pitched top.
 function toBands(shape, count) {
@@ -79,8 +117,8 @@ function layout(tree, opts) {
     var n = { id: String(t.id), parent: parent, depth: depth, kids: [], files: [], w: 0, load: 0 }, ch = t.children || [], i, c;
     for (i = 0; i < ch.length; i++) {
       c = ch[i];
-      if (houses && c.file) { var h = buildingHeight(c.file.lines, o);
-        n.files.push({ id: String(c.id), lines: c.file.lines || 0, h: h, bands: toBands(c.file.shape, o.bands) }); n.w++; n.load += h; }
+      if (houses && c.file) { var fl = c.file.floors, h = fl ? tower(String(c.id), 0, 0, c.file, o).h : buildingHeight(c.file.lines, o);
+        n.files.push(fl ? { id: String(c.id), h: h, file: c.file } : { id: String(c.id), lines: c.file.lines || 0, h: h, bands: toBands(c.file.shape, o.bands) }); n.w++; n.load += h; }
       else { var kid = make(c, n, depth + 1); n.kids.push(kid); n.w += kid.w; n.load += kid.load; }
     }
     if (!n.w) { n.w = houses ? o.twigWeight : 1; n.leaf = true; n.load = houses ? o.twigLoad : 1; }
@@ -123,7 +161,8 @@ function layout(tree, opts) {
       var m = n.files.length, hole = n.kids.length ? limb.w1 + 2 * gap : 0, half = hole ? Math.ceil(m / 2) : m;
       var length = m * bw + (m - 1) * gap + (hole ? hole - gap : 0), x = x3 - length / 2, row = { id: n.id, depth: n.depth, y: y3, x0: x, x1: x + length, thick: Math.max(2, Math.min(7, width * 0.6)), items: [] };
       for (i = 0; i < m; i++) { if (hole && i === half) x += hole - gap;
-        row.items.push({ id: n.files[i].id, parent: n.id, x: x + bw / 2, y: y3, w: bw, h: n.files[i].h, rot: 0, lines: n.files[i].lines, bands: n.files[i].bands }); x += bw + gap; }
+        if (n.files[i].file) { var tw = tower(n.files[i].id, x + bw / 2, y3, n.files[i].file, o); tw.parent = n.id; row.items.push(tw); }
+        else row.items.push({ id: n.files[i].id, parent: n.id, x: x + bw / 2, y: y3, w: bw, h: n.files[i].h, rot: 0, lines: n.files[i].lines, bands: n.files[i].bands }); x += bw + gap; }
       rows.push(row);
     }
     return limb;
@@ -153,16 +192,18 @@ function layout(tree, opts) {
   var outRows = [];
   for (i = 0; i < rows.length; i++) { var row = rows[i];
     outRows.push({ id: row.id, y: r2(row.y), x0: r2(row.x0), x1: r2(row.x1), thick: r2(row.thick) });
-    for (j = 0; j < row.items.length; j++) { var it = row.items[j], pts = [], n = it.bands.length, bh = it.h / n, b;
+    for (j = 0; j < row.items.length; j++) { var it = row.items[j];
       grow(it.x - it.w / 2, it.y - it.h, 0); grow(it.x + it.w / 2, it.y + row.thick, 0);
+      housesAt[it.id] = buildings.length; buildings.push(it);
+      if (it.rows) continue;
+      var pts = [], n = it.bands.length, bh = it.h / n, b;
       it.x = r2(it.x); it.y = r2(it.y); it.h = r2(it.h);
       // the outline: one step per band, the first band at the top, each as wide as the lines of that slice are long, about the middle
       for (b = 0; b < n; b++) { var hw = it.w / 2 * Math.max(o.bandFloor, it.bands[b]); pts.push(r2(it.x + hw), r2(it.y - it.h + b * bh), r2(it.x + hw), r2(it.y - it.h + (b + 1) * bh)); }
       for (b = n - 1; b >= 0; b--) { hw = it.w / 2 * Math.max(o.bandFloor, it.bands[b]); pts.push(r2(it.x - hw), r2(it.y - it.h + (b + 1) * bh), r2(it.x - hw), r2(it.y - it.h + b * bh)); }
       it.outline = pts;
       var dw = it.w * Math.max(o.bandFloor, it.bands[n - 1]) * 0.42, dh = Math.min(it.h * 0.2, bw * 0.42);
-      it.door = { x: r2(it.x - dw / 2), y: r2(it.y - dh), w: r2(dw), h: r2(dh) };
-      housesAt[it.id] = buildings.length; buildings.push(it); } }
+      it.door = { x: r2(it.x - dw / 2), y: r2(it.y - dh), w: r2(dw), h: r2(dh) }; } }
   var pad = Math.max(x1 - x0, y1 - y0) * 0.03 + 2;
   return { leaves: o.leaves, limbs: limbs, rows: outRows, buildings: buildings, at: at, housesAt: housesAt, unit: bw, gap: r2(gap), trunk: r2(L0), rounds: tries,
     box: { x: r2(x0 - pad), y: r2(y0 - pad), w: r2(x1 - x0 + 2 * pad), h: r2(y1 - y0 + pad * 1.4) } };
@@ -204,6 +245,7 @@ function shapes(L) {
          classOf   function (id) -> extra class names for that node's limb, bud or building
          fresh     an id drawn with the class llw-new, about the point where that piece grows from
          ghost     which buildings out of sight show as an empty outline (same forms as visible); none by default
+         lit       function (id, floor) -> whether that floor of a tower has light; none by default
          palette   {paper, wood, bud, building, line, door, highlight}: any CSS colours, set as custom properties on the element;
                    with ``paper`` a background is drawn
          style     true to put LLW.CSS inside the element, for a page without rules for these classes
@@ -223,7 +265,7 @@ function render(L, opts) {
     if (!shown && !ghost(h.id)) continue;
     if (shown) { var sp = span[h.parent] || (span[h.parent] = [h.x, h.x]); sp[0] = Math.min(sp[0], h.x - h.w / 2); sp[1] = Math.max(sp[1], h.x + h.w / 2); }
     houses += '<g class="' + (shown ? cls("llw-building", h.id) : "llw-building llw-ghost") + '" data-id="' + esc(h.id) + '"' + (h.id === opts.fresh ? from(h.x, h.y) : "") + ">" + (shown ? title(h.id) : "") +
-      '<path class="llw-wall" d="' + d.houses[i] + '"/>' + (shown ? '<rect class="llw-door" x="' + f(h.door.x) + '" y="' + f(h.door.y) + '" width="' + f(h.door.w) + '" height="' + f(h.door.h) + '"/>' : "") + "</g>"; }
+      '<path class="llw-wall" d="' + d.houses[i] + '"/>' + (shown && h.rows ? windows(h, opts.lit && opts.lit.bind(null, h.id)) : "") + (shown ? '<rect class="llw-door" x="' + f(h.door.x) + '" y="' + f(h.door.y) + '" width="' + f(h.door.w) + '" height="' + f(h.door.h) + '"/>' : "") + "</g>"; }
   for (i = 0; i < L.rows.length; i++) { var row = L.rows[i], s = span[row.id]; if (!s || !see(row.id)) continue;   // the deck reaches only as far as what stands, so an empty row tells nothing
     var mid = L.limbs[L.at[row.id]].p[6], xa = Math.min(s[0], mid) - 2, xb = Math.max(s[1], mid) + 2;
     planks += '<rect class="llw-plank' + (hi[row.id] ? " llw-hi" : "") + '" x="' + f(xa) + '" y="' + f(row.y) + '" width="' + f(xb - xa) + '" height="' + f(row.thick) + '" rx="' + f(row.thick / 2) + '"/>'; }
@@ -255,11 +297,11 @@ function hit(L, x, y, opts) {
 var CSS = ".llw-limb{fill:var(--llw-wood,#5a4a3c);stroke:var(--llw-wood,#5a4a3c);stroke-width:.7px;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
   ".llw-bud{fill:var(--llw-bud,var(--llw-wood,#5a4a3c))}.llw-plank{fill:var(--llw-wood,#5a4a3c)}" +
   ".llw-wall{fill:var(--llw-building,#e6dcc8);stroke:var(--llw-line,#5a4a3c);stroke-width:1px;stroke-linejoin:round;vector-effect:non-scaling-stroke}" +
-  ".llw-door{fill:var(--llw-door,#9a4a32)}.llw-ghost .llw-wall{fill:none;stroke-dasharray:3 3}" +
+  ".llw-door{fill:var(--llw-door,#9a4a32)}.llw-win{fill:var(--llw-line,#5a4a3c)}.llw-lit{fill:var(--llw-light,#e8c170)}.llw-ghost .llw-wall{fill:none;stroke-dasharray:3 3}" +
   ".llw-limb.llw-hi,.llw-plank.llw-hi{fill:var(--llw-highlight,#b5651d);stroke:var(--llw-highlight,#b5651d)}.llw-bud.llw-hi{fill:var(--llw-highlight,#b5651d)}" +
   ".llw-building.llw-hi .llw-wall{stroke:var(--llw-highlight,#b5651d);stroke-width:2.5px}.llw-paper{fill:var(--llw-paper,none)}";
 
-var LLW = { DEFAULTS: DEFAULTS, CSS: CSS, hash: hash, buildingHeight: buildingHeight, toBands: toBands, layout: layout, render: render, hit: hit, pathTo: pathTo };
+var LLW = { DEFAULTS: DEFAULTS, CSS: CSS, hash: hash, buildingHeight: buildingHeight, toBands: toBands, layout: layout, render: render, hit: hit, pathTo: pathTo, tower: tower, windows: windows };
 if (typeof module !== "undefined" && module.exports) module.exports = LLW;
 else root.LLW = LLW;
 })(typeof globalThis !== "undefined" ? globalThis : this);
