@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
-"""Build the tree games. The first is the Tree city builder: a one-page browser game in which the how tree is a tree to climb,
-every file is a building with its functions as floors, and the player says what each file is for
-by building it on the right branch, and then puts each floor in the building it belongs to.
+"""Build the tree games: one-page browser games in which a how tree is grown back, branch by branch.
 
-    uv run python -m emc2p.tree_games.build OUT.html HOW.json REPO_DIR [REPO_DIR ...] [--changed BASE]
-    uv run python -m emc2p.tree_games.build --both OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF] [--since-how OLD.json]
+    uv run python -m emc2p.tree_games.build OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF] [--since-how OLD.json]
 
 HOW.json is the joined how tree (apps/entity_graph/build_how_tree.py writes it when OUT ends in
-``.json``). A REPO_DIR's name is the first part of each ``location`` in the tree (``repo/package/module.py``). With
-``--changed BASE`` only the files changed since the git ref BASE are handed out, and every other
-file's building stands on its branch already. The page is tree_city.html with the data put in;
-the game itself, the judging and the saved progress live there. The tree is drawn by
-llw_tree.js, which is put into each page. Standard library only.
+``.json``). A REPO_DIR's name is the first part of each ``location`` in the tree (``repo/package/module.py``).
 
-With ``--both`` three pages are written into OUT_DIR, each with links to the others: ``index.html``, the
-tree builder (tree_builder.html), in which the player grows every branch, twig and bud below a
-repository's mission back where each belongs, ``tree_city.html``, the Tree city builder, and ``review.html``, the
-review builder. The tree builder is the page a visitor lands on. ``treehouse.html``, the earlier name of the
-Tree city builder, is written too and only forwards there.
+Two pages are written into OUT_DIR, each with a link to the other: ``index.html``, the tree
+builder, in which the player grows every branch, twig and bud below a repository's mission back
+where each belongs, and ``review.html``, the review builder. Both are tree_builder.html with
+the data put in; the game itself and the saved progress live there. The page draws the tree as a tree or
+as a city, with files as buildings, by llw_tree.js, which is put into the page. ``tree_city.html`` and
+``treehouse.html``, names of an earlier page that placed files only, are written too and forward to the tree builder.
+Standard library only.
 
 The review builder is the tree builder's page with other data, for code review: the tree as it was at
 a git ref stands, and only what differs since then lies in the pile (:func:`build_review_data`). The
@@ -27,8 +22,8 @@ with ``git show``, so no checkout is touched. The how tree at the ref is passed 
 
 Components
 ----------
-- how: How is the game of placing files on the how tree put together?
-- how_parent: emc2p_tree_city_builder
+- how: How are the pages of the games put together from a how tree and the code?
+- how_parent: tree_games.__init__
 """
 
 from __future__ import annotations
@@ -44,119 +39,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-from emc2p.tree_games import floors as inside
-
-TEMPLATE = Path(__file__).resolve().with_name("tree_city.html")
-TREE_TEMPLATE = TEMPLATE.with_name("tree_builder.html")
-DRAWING = TEMPLATE.with_name("llw_tree.js")  # what draws the tree in both pages; goes in where a template says /*LLW*/
-# What --both writes, the tree builder first, and the name each page has in the links of the others (<!--OTHER name ... -->).
-PAGES = {"index.html": TREE_TEMPLATE, "tree_city.html": TEMPLATE, "review.html": TREE_TEMPLATE}
-LINKS = {"tree": "index.html", "city": "tree_city.html", "review": "review.html"}
-FORWARDS = {"treehouse.html": "tree_city.html"}  # pages that had another name: the old one leads to the new one
-SLICES = 48  # most slices in one silhouette
+TREE_TEMPLATE = Path(__file__).resolve().with_name("tree_builder.html")
+DRAWING = TREE_TEMPLATE.with_name("llw_tree.js")  # what draws the tree; goes in where a template says /*LLW*/
+LINKS = {"tree": "index.html", "review": "review.html"}  # the pages, the one to land on first, by the name each has in the links of the other (<!--OTHER name ... -->)
+FORWARDS = {"tree_city.html": "index.html", "treehouse.html": "index.html"}  # pages that are no more: the old address leads on
 CODE_KINDS = {"function", "class", "variable", "call"}
-MAX_TEXT = 420  # longest description put in the page, in characters; only a first paragraph is used
-BRANCH_TEXT, BUD_TEXT = 300, 160  # the same for the tree builder, whose page holds every node: a branch, a bud
+BRANCH_TEXT, BUD_TEXT = 300, 160  # longest description put in the page, in characters, of a branch and of a bud; only a first paragraph is used
+MARK_TEXT = 420  # the same for the words of a bookmark
 DIFF_LINES = (1000, 850, 700, 550, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
 
 
-def silhouette(path: Path) -> tuple[int, list[int]]:
-    """Line count and per-slice widths (longest line in each run of lines) of a text file,
-    as the infrastructure tower (apps/infra_tower) draws a column.
-
-    Components
-    ----------
-    - how: How does a file's text become an outline to draw?
-    - how_parent: emc2p.tree_games.build.find_pieces
-    """
-    lines = path.read_text(errors="replace").expandtabs(4).splitlines() or [""]
-    per = max(1, -(-len(lines) // SLICES))
-    return len(lines), [max(len(line.rstrip()) for line in lines[i:i + per]) for i in range(0, len(lines), per)]
-
-
-def changed_files(repo: Path, base: str) -> set[str]:
-    """Paths, relative to the repository, that differ from where the checkout left BASE,
-    uncommitted edits and new files included.
-
-    Components
-    ----------
-    - how: How is what differs from a git ref found?
-    - how_parent: emc2p.tree_games.build.find_pieces
-    """
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
-
-    fork = git("merge-base", base, "HEAD")
-    start = fork.stdout.strip() if fork.returncode == 0 else base
-    diff = git("diff", "--name-only", start)
-    if diff.returncode != 0:
-        raise SystemExit(f"{repo.name}: cannot compare with {base}: {diff.stderr.strip()}")
-    new = git("ls-files", "--others", "--exclude-standard")
-    return {line for line in (diff.stdout + new.stdout).splitlines() if line}
-
-
-def find_pieces(nodes: dict, repos: list[Path], only: dict[str, set[str]] | None = None) -> dict[str, dict]:
-    """The blueprints, by node id: one per module node whose file exists in one of the repositories.
-    ``only`` maps a repository's name to the relative paths that may become pieces.
-
-    Components
-    ----------
-    - how: How is a file turned into a blueprint to place?
-    - how_parent: tree_games.build
-    """
-    dirs = {r.name: r for r in repos}
-    pieces = {}
-    for node_id, node in nodes.items():
-        repo, _, rel = (node.get("location") or "").partition("/")
-        if node.get("kind") != "module" or repo not in dirs or not (dirs[repo] / rel).is_file():
-            continue
-        if only is not None and rel not in only.get(repo, ()):
-            continue
-        lines, shape = silhouette(dirs[repo] / rel)
-        piece = dict(file=node["location"], repo=repo, lines=lines, shape=shape,
-                     hash=hashlib.sha1(json.dumps([lines, shape]).encode()).hexdigest()[:10],
-                     question=node.get("question") or "", description=_clip(node.get("description")))
-        if "bookmark" in (node.get("components") or {}):
-            piece["mark"] = 1
-        if node.get("source_url"):
-            piece["url"] = node["source_url"]
-        pieces[node_id] = piece
-    return pieces
-
-
-def raise_buildings(how: dict, entries: list[dict], repos: list[Path]) -> None:
-    """Add to each entry with a ``file`` what stands inside: ``floors`` (:func:`emc2p.tree_games.floors.cut`),
-    with ``q``, the how question the tree records for a function or class, ``over``, how many floors
-    were left out, and ``streets``, the files among the entries that the file imports. A field with
-    nothing in it is left out.
-
-    Components
-    ----------
-    - how: How does each building on the page get floors, questions and streets?
-    - how_parent: tree_games.floors
-    """
-    asked = {node["location"]: node["question"] for node in how["nodes"].values()
-             if "::" in (node.get("location") or "") and node.get("question")}
-    for repo in repos:
-        mine = {entry["file"].partition("/")[2]: entry for entry in entries if entry["file"].startswith(repo.name + "/")}
-        texts = {rel: (repo / rel).read_text(errors="replace") for rel in mine}
-        for rel, to in inside.imports(texts).items():
-            mine[rel]["streets"] = [mine[other]["file"] for other in to]
-        for rel, entry in mine.items():
-            found, over = inside.cut(inside.floors(rel, texts[rel]))
-            for floor in found:
-                question = asked.get(f"{entry['file']}::{floor['n']}")
-                if question:
-                    floor["q"] = question
-            if found:
-                entry["floors"] = found
-            if over:
-                entry["over"] = over
-
-
-def _clip(text: str | None, most: int = MAX_TEXT) -> str:
+def _clip(text: str | None, most: int) -> str:
     text = " ".join((text or "").strip().split("\n\n")[0].split())  # the first paragraph says what the thing is
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
 
@@ -168,152 +63,6 @@ def _parents(nodes: dict) -> dict[str, list[str]]:
             if child in nodes:
                 parents.setdefault(child, []).append(node_id)
     return parents
-
-
-def kept_nodes(how: dict, pieces: set[str]) -> set[str]:
-    """Ids still reachable from the root when no path may pass through a piece: the pieces and all
-    that hangs only beneath them are gone.
-
-    Components
-    ----------
-    - how: How are the files to place, and everything beneath, taken off the tree?
-    - how_parent: emc2p.tree_games.build.build_data
-    """
-    nodes, kept, todo = how["nodes"], set(), [how["root"]]
-    while todo:
-        node_id = todo.pop()
-        if node_id in kept or node_id in pieces or node_id not in nodes:
-            continue
-        kept.add(node_id)
-        todo.extend(nodes[node_id].get("children", ()))
-    return kept
-
-
-def correct_spots(piece: str, parents: dict[str, list[str]], kept: set[str]) -> list[str]:
-    """Where a piece belongs: each recorded parent, or, for a parent that left the board
-    (a module under a module), the nearest ancestors that stayed.
-
-    Components
-    ----------
-    - how: How is the right branch for a file worked out?
-    - how_parent: emc2p.tree_games.build.build_data
-    """
-    spots, seen, todo = [], set(), list(parents.get(piece, ()))
-    while todo:
-        node_id = todo.pop(0)
-        if node_id in seen:
-            continue
-        seen.add(node_id)
-        if node_id in kept:
-            spots.append(node_id)
-        else:
-            todo.extend(parents.get(node_id, ()))
-    return spots
-
-
-def board_tree(how: dict, kept: set[str], spots: set[str], repos: list[Path]) -> dict[str, dict]:
-    """The tree the player climbs: of each kept node only what the page shows. Functions, classes and
-    variables stay only where a spot or a branch hangs from them. A module that is no piece keeps
-    the outline and the floors of its file, to stand as a building already up.
-
-    Components
-    ----------
-    - how: How is the tree to climb cut down to what the page shows?
-    - how_parent: emc2p.tree_games.build.build_data
-    """
-    nodes, dirs, useful = how["nodes"], {r.name: r for r in repos}, {}
-
-    def is_useful(node_id: str) -> bool:
-        if node_id not in useful:
-            useful[node_id] = False  # a guard, should the graph ever hold a loop
-            useful[node_id] = (nodes[node_id].get("kind") not in CODE_KINDS or node_id in spots
-                               or any(is_useful(c) for c in nodes[node_id].get("children", ()) if c in kept))
-        return useful[node_id]
-
-    board = {}
-    for node_id in kept:
-        if not is_useful(node_id):
-            continue
-        node = nodes[node_id]
-        entry = dict(name=node.get("name") or "", kind=node.get("kind") or "concept", question=node.get("question") or "",
-                     description=_clip(node.get("description")),
-                     children=[c for c in node.get("children", ()) if c in kept and is_useful(c)])
-        owner = (node.get("path") or "").partition("/")[0] if "/" in (node.get("path") or "") else ""
-        if owner:
-            entry["repo"] = owner
-        if "bookmark" in (node.get("components") or {}):
-            entry["mark"] = 1
-        if node.get("location"):
-            entry["location"] = node["location"]
-        if entry["kind"] == "module":
-            repo, _, rel = node["location"].partition("/")
-            if repo in dirs and (dirs[repo] / rel).is_file():
-                entry["lines"], entry["shape"] = silhouette(dirs[repo] / rel)
-                found, _ = inside.cut(inside.floors(rel, (dirs[repo] / rel).read_text(errors="replace")))
-                if found:
-                    entry["floors"] = found
-        board[node_id] = entry
-    return board
-
-
-def repo_views(how: dict, board: dict[str, dict], pieces: list[dict], repos: list[Path]) -> list[dict]:
-    """For each repository with pieces, where its game starts and which branches of other
-    repositories it shows. The start is the repository's own mission when every spot can be reached
-    from there, else the root of the whole tree. Branches of other repositories show only on the way
-    to a spot.
-
-    Components
-    ----------
-    - how: How does each repository get a tree of only the relevant branches?
-    - how_parent: emc2p.tree_games.build.build_data
-    """
-    parents = _parents(board)
-    views = []
-    for repo in repos:
-        mine = [p for p in pieces if p["repo"] == repo.name]
-        if not mine:
-            continue
-        above, todo = set(), [s for p in mine for s in p["spots"]]
-        while todo:
-            node_id = todo.pop()
-            if node_id not in above:
-                above.add(node_id)
-                todo.extend(parents.get(node_id, ()))
-        root = next((c for c in board[how["root"]]["children"] if board[c].get("repo") == repo.name), how["root"])
-        below, todo = set(), [root]
-        while todo:
-            node_id = todo.pop()
-            if node_id not in below:
-                below.add(node_id)
-                todo.extend(board[node_id]["children"])
-        if any(s not in below for p in mine for s in p["spots"]):
-            root = how["root"]
-        else:
-            above &= below
-        views.append(dict(name=repo.name, root=root,
-                          extra=sorted(n for n in above if board[n].get("repo") != repo.name)))
-    return views
-
-
-def build_data(how: dict, repos: list[Path], changed: str | None = None) -> dict:
-    """Everything the page needs: the repositories to pick from, the board and the pieces.
-
-    Components
-    ----------
-    - how: How are the pieces and the tree gathered for the page?
-    - how_parent: tree_games.build
-    """
-    repos = [Path(r).resolve() for r in repos]
-    only = {r.name: changed_files(r, changed) for r in repos} if changed else None
-    pieces = find_pieces(how["nodes"], repos, only)
-    kept, parents = kept_nodes(how, set(pieces)), _parents(how["nodes"])
-    for node_id, piece in pieces.items():
-        piece["spots"] = correct_spots(node_id, parents, kept)
-    placeable = [p for p in pieces.values() if p["spots"]]
-    raise_buildings(how, placeable, repos)
-    board = board_tree(how, kept, {s for p in placeable for s in p["spots"]}, repos)
-    return dict(repos=repo_views(how, board, placeable, repos), nodes=board,
-                pieces=sorted(placeable, key=lambda p: p["file"]), changed=changed)
 
 
 def tree_branches(nodes: dict, mission: str, stop: set[str]) -> list[str]:
@@ -364,7 +113,7 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
         entry["f"] = files.setdefault(file, len(files))
     if "bookmark" in (node.get("components") or {}):
         rows = node["components"]["bookmark"] or [{}]
-        entry["b"] = _clip(str(rows[0].get("value") or ""))
+        entry["b"] = _clip(str(rows[0].get("value") or ""), MARK_TEXT)
     source, colon, entity = (node.get("path") or "").partition(":")
     if colon:
         entry["p"] = [files.setdefault(source, len(files)), entity]
@@ -384,7 +133,7 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
     ``branches`` all that grows below the mission at any depth (those of ``first`` among them), and
     ``stop`` the missions of other repositories in reach. Whatever of ``branches`` is not in
     ``first`` is the one pile of the repository. For every node in reach: what :func:`tree_node`
-    keeps. A repository's own mission is expanded; another's is one branch.
+    keeps, and ``s`` where its file is a folder. A repository's own mission is expanded; another's is one branch.
 
     ``grow`` names one branch: then the pile of its repository holds only what grows below it, at
     any depth. That branch is ``only``, and all the others that stand are listed in ``stands``.
@@ -419,8 +168,11 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
         raise ValueError(f"{sum('only' in v for v in views)} repositories have a branch named {grow}, not one")
     parents, files, bases = _parents(nodes), {}, {}
     packed = {i: tree_node(nodes[i], parents.get(i, []), files, bases) for i in sorted(used)}
+    folder = [any(path.is_dir() for repo in repos for path in (Path(repo).parent / file, Path(repo) / file)) for file in files]
     for entry in packed.values():
         entry["c"] = [c for c in entry["c"] if c in packed]
+        if "f" in entry and folder[entry["f"]]:
+            entry["s"] = 1
     return dict(repos=views, nodes=packed, files=list(files), bases=list(bases))
 
 
@@ -820,14 +572,14 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
 
 
 def forward(to: str, out: Path) -> None:
-    """Write a page that only leads to ``to``, a page beside it: for links to a page that got another name.
+    """Write a page that only leads to ``to``, the tree builder beside it: for links to a page that is no more.
 
     Components
     ----------
-    - how: How does a link to a renamed page still lead there?
+    - how: How does an old link still lead somewhere?
     - how_parent: emc2p.tree_games.build.main
     """
-    title = re.search(r"<title>(.*?)</title>", PAGES[to].read_text())[1]
+    title = "Tree builder"
     out.write_text(f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -850,47 +602,35 @@ def main(argv: list[str] | None = None) -> None:
     - how_parent: tree_games.build
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("out", type=Path, help="the HTML page to write; with --both, the directory for both pages")
+    parser.add_argument("out", type=Path, help=f"the directory for the pages, {' and '.join(LINKS.values())}")
     parser.add_argument("how", type=Path, help="the how tree, as JSON")
     parser.add_argument("repos", type=Path, nargs="+", help="repository directories, named as in the tree")
-    parser.add_argument("--changed", metavar="BASE", help="hand out only files changed since this git ref")
-    parser.add_argument("--both", action="store_true",
-                        help=f"write the tree builder, the Tree city builder and the review builder into the directory OUT, as {', '.join(PAGES)}")
-    parser.add_argument("--grow", metavar="NAME",
-                        help="with --both: everything stands in the tree builder but what grows below the branch of this name")
+    parser.add_argument("--grow", metavar="NAME", help="everything stands in the tree builder but what grows below the branch of this name")
     parser.add_argument("--since", metavar="REF", default="origin/main",
-                        help="with --both: the git ref whose tree stands at the start of the review builder (default: origin/main)")
+                        help="the git ref whose tree stands at the start of the review builder (default: origin/main)")
     parser.add_argument("--since-how", metavar="OLD.json", type=Path,
-                        help="with --both: the how tree as it was at that ref; without it the review builder compares code only")
+                        help="the how tree as it was at that ref; without it the review builder compares code only")
     args = parser.parse_args(argv)
     how = json.loads(args.how.read_text())
-    data = build_data(how, args.repos, args.changed)
-    city = args.out / LINKS["city"] if args.both else args.out
-    if args.both:
-        args.out.mkdir(parents=True, exist_ok=True)
-    others = lambda me: {name: file for name, file in LINKS.items() if name != me} if args.both else None
-    embed(TEMPLATE, data, city, others("city"))
-    by_repo = ", ".join(f"{v['name']} {sum(p['repo'] == v['name'] for p in data['pieces'])}" for v in data["repos"])
-    print(f"wrote {city}: {len(data['pieces'])} blueprints ({by_repo}), {sum(len(p.get('floors', ())) for p in data['pieces'])} floors, "
-          f"{len(data['nodes'])} branches, {city.stat().st_size // 1024} kB")
-    if args.both:
-        for old_name, to in FORWARDS.items():
-            forward(to, args.out / old_name)
-        tree, out = build_tree_data(how, args.repos, args.grow), args.out / LINKS["tree"]
-        embed(TREE_TEMPLATE, tree, out, others("tree"))
-        pile = lambda v: [b for b in v["branches"] if b not in {*v["first"], *v.get("stands", ())}]
-        piles = "; ".join(f"{v['name']} {len(pile(v))}" for v in tree["repos"])
-        print(f"wrote {out}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {out.stat().st_size // 1024} kB")
-        old = json.loads(args.since_how.read_text()) if args.since_how else None
-        review, out = build_review_data(how, args.repos, args.since, old), args.out / LINKS["review"]
-        embed(TREE_TEMPLATE, review, out, others("review"), variant="review")
-        block = review["review"]
-        differs = lambda v: sum(p in block["pieces"] for p in pile(v))
-        piles = "; ".join(f"{v['name']} {differs(v)} branches to place, {len(block['gone'].get(v['name'], ()))} gone" for v in review["repos"])
-        cuts = "; ".join(f"{name} {a['cut']['lines']} lines, which leaves {a['cut']['more']} lines of {a['cut']['pieces']} branches out"
-                         if "cut" in a else f"{name} has no {args.since}" for name, a in block["repos"].items())
-        print(f"wrote {out}: since {args.since}{'' if old else ', code only'}: {piles}, {out.stat().st_size // 1024} kB")
-        print(f"  a diff is cut to {DIFF_WIDTH} characters a line and to: {cuts}")
+    args.out.mkdir(parents=True, exist_ok=True)
+    others = lambda me: {name: file for name, file in LINKS.items() if name != me}
+    for old_name, to in FORWARDS.items():
+        forward(to, args.out / old_name)
+    tree, out = build_tree_data(how, args.repos, args.grow), args.out / LINKS["tree"]
+    embed(TREE_TEMPLATE, tree, out, others("tree"))
+    pile = lambda v: [b for b in v["branches"] if b not in {*v["first"], *v.get("stands", ())}]
+    piles = "; ".join(f"{v['name']} {len(pile(v))}" for v in tree["repos"])
+    print(f"wrote {out}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {out.stat().st_size // 1024} kB")
+    old = json.loads(args.since_how.read_text()) if args.since_how else None
+    review, out = build_review_data(how, args.repos, args.since, old), args.out / LINKS["review"]
+    embed(TREE_TEMPLATE, review, out, others("review"), variant="review")
+    block = review["review"]
+    differs = lambda v: sum(p in block["pieces"] for p in pile(v))
+    piles = "; ".join(f"{v['name']} {differs(v)} branches to place, {len(block['gone'].get(v['name'], ()))} gone" for v in review["repos"])
+    cuts = "; ".join(f"{name} {a['cut']['lines']} lines, which leaves {a['cut']['more']} lines of {a['cut']['pieces']} branches out"
+                     if "cut" in a else f"{name} has no {args.since}" for name, a in block["repos"].items())
+    print(f"wrote {out}: since {args.since}{'' if old else ', code only'}: {piles}, {out.stat().st_size // 1024} kB")
+    print(f"  a diff is cut to {DIFF_WIDTH} characters a line and to: {cuts}")
 
 
 if __name__ == "__main__":

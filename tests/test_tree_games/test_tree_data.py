@@ -1,16 +1,14 @@
-"""Tests for emc2p/tree_games/build.py, on a small hand-made how tree and a temporary repository:
-the Tree city builder's data first, then the tree builder's.
+"""Tests for emc2p/tree_games/build.py, on a small hand-made how tree and a temporary repository.
 
 Components
 ----------
-- how: How is the page data of the Tree city builder and the tree builder checked?
-- how_parent: emc2p.tree_games.build.build_data
+- how: How is the page data of the tree builder checked?
+- how_parent: emc2p.tree_games.build.build_tree_data
 """
 
 import importlib.util
 import json
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -66,130 +64,6 @@ def repo(tmp_path):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text)
     return root
-
-
-def _by_file(data):
-    return {p["file"]: p for p in data["pieces"]}
-
-
-def test_silhouette_is_line_count_and_widest_line_per_slice(tmp_path):
-    f = tmp_path / "a.py"
-    f.write_text("ab\n\tcd  \n" + "x\n" * 200)
-    lines, shape = games.silhouette(f)
-    assert lines == 202
-    assert len(shape) <= games.SLICES
-    assert shape[0] == 6  # the tab counts as four columns, trailing spaces as none
-
-
-def test_every_module_of_the_repository_is_a_piece(repo):
-    pieces = _by_file(games.build_data(_how(), [repo]))
-    assert set(pieces) == {"demo/pkg/core.py", "demo/pkg/helpers.py", "demo/pkg/shared.py", "demo/tests/test_core.py"}
-    core = pieces["demo/pkg/core.py"]
-    assert core["lines"] == 5 and core["repo"] == "demo" and core["shape"] == [9, 0, 0, 11, 22]
-    assert core["question"] == "How is core done?" and core["description"] == "About core."
-    assert core["url"] == "https://example.org/core.py"
-    assert "url" not in pieces["demo/pkg/helpers.py"]
-
-
-def test_descriptions_are_cut_to_a_short_first_paragraph(repo):
-    how = _how()
-    how["nodes"]["core"]["description"] = "What core\nis for.\n\nUsage notes nobody needs on a sign."
-    how["nodes"]["engine"]["description"] = "word " * 400
-    data = games.build_data(how, [repo])
-    assert _by_file(data)["demo/pkg/core.py"]["description"] == "What core is for."
-    assert len(data["nodes"]["engine"]["description"]) <= games.MAX_TEXT + 2
-    assert data["nodes"]["engine"]["description"].endswith(" …")
-
-
-def test_a_module_whose_file_is_missing_is_not_a_piece(repo):
-    (repo / "pkg/helpers.py").unlink()
-    assert "demo/pkg/helpers.py" not in _by_file(games.build_data(_how(), [repo]))
-
-
-def test_board_drops_pieces_and_everything_beneath_them(repo):
-    board = games.build_data(_how(), [repo])["nodes"]
-    # other_mod is another repository's module, so not a piece: stays, as a building already up.
-    assert set(board) == {"root", "mission", "other_mission", "other_mod", "engine", "checks", "page"}
-    assert board["engine"]["children"] == ["page"]
-    assert board["checks"]["children"] == []
-    assert board["engine"] == dict(name="demo_engine", kind="concept", question="How is demo_engine done?",
-                                   description="About demo_engine.", children=["page"], repo="demo")
-    assert board["page"]["location"] == "static/page.html"
-
-
-def test_correct_spots_are_the_recorded_parents(repo):
-    pieces = _by_file(games.build_data(_how(), [repo]))
-    assert pieces["demo/pkg/core.py"]["spots"] == ["engine"]
-    assert pieces["demo/tests/test_core.py"]["spots"] == ["checks"]
-
-
-def test_a_module_under_a_module_belongs_on_the_nearest_kept_ancestor(repo):
-    assert _by_file(games.build_data(_how(), [repo]))["demo/pkg/helpers.py"]["spots"] == ["engine"]
-
-
-def test_a_module_with_several_parents_has_several_spots(repo):
-    assert sorted(_by_file(games.build_data(_how(), [repo]))["demo/pkg/shared.py"]["spots"]) == ["checks", "engine"]
-
-
-def test_each_repository_starts_at_its_own_mission(repo):
-    data = games.build_data(_how(), [repo])
-    assert data["repos"] == [dict(name="demo", root="mission", extra=[])]
-
-
-def test_spots_outside_the_repository_stay_reachable(repo):
-    how = _how()
-    how["nodes"]["other_mission"]["children"].append("shared")
-    data = games.build_data(how, [repo])
-    assert data["repos"][0]["root"] == "root"
-    assert set(data["repos"][0]["extra"]) == {"root", "other_mission"}
-
-
-def _git(repo, *args):
-    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.org",
-                    "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
-
-
-def test_changed_limits_pieces_and_keeps_the_rest_built(repo):
-    _git(repo, "init", "-q", "-b", "main")
-    _git(repo, "add", ".")
-    _git(repo, "commit", "-q", "--no-verify", "-m", "start")
-    _git(repo, "tag", "base")
-    (repo / "pkg/helpers.py").write_text("x = 2\n")
-    _git(repo, "commit", "-q", "--no-verify", "-am", "change helpers")
-    (repo / "pkg/shared.py").write_text("y = 5\n")  # not committed, still a change
-    assert games.changed_files(repo, "base") == {"pkg/helpers.py", "pkg/shared.py"}
-
-    data = games.build_data(_how(), [repo], changed="base")
-    pieces = _by_file(data)
-    assert set(pieces) == {"demo/pkg/helpers.py", "demo/pkg/shared.py"}
-    # core is no piece now, so helpers' own parent group is still on the board.
-    assert pieces["demo/pkg/helpers.py"]["spots"] == ["core_group"]
-    board = data["nodes"]
-    assert board["core"]["kind"] == "module" and board["core"]["shape"] == [9, 0, 0, 11, 22] and board["core"]["lines"] == 5
-    assert board["core"]["children"] == ["core_group"]  # the function beneath holds nothing, so goes
-    assert "run" not in board and "core_fn" not in board
-
-
-def test_page_embeds_the_data_as_valid_json(repo, tmp_path):
-    how = _how()
-    how["nodes"]["core"]["description"] = "Ends a </script> early & <b>bold</b>."
-    how_path, out = tmp_path / "how.json", tmp_path / "out" / "index.html"
-    how_path.write_text(json.dumps(how))
-    out.parent.mkdir()
-    games.main([str(out), str(how_path), str(repo)])
-    page = out.read_text()
-    assert page.startswith("<!DOCTYPE html>") and "/*DATA*/" not in page
-    blocks = re.findall(r'<script type="application/json" id="data">(.*?)</script>', page, re.S)
-    assert len(blocks) == 1
-    data = json.loads(blocks[0])
-    assert data == json.loads(json.dumps(games.build_data(how, [repo])))
-    assert _by_file(data)["demo/pkg/core.py"]["description"] == "Ends a </script> early & <b>bold</b>."
-
-
-def test_a_piece_gets_a_new_hash_when_its_file_changes(repo):
-    before = _by_file(games.build_data(_how(), [repo]))["demo/pkg/core.py"]["hash"]
-    (repo / "pkg/core.py").write_text(FILES["pkg/core.py"] + "\n\ndef more():\n    return 1\n")
-    assert _by_file(games.build_data(_how(), [repo]))["demo/pkg/core.py"]["hash"] != before
 
 
 # ---- the tree builder: every node below a mission's children is a branch to grow back ----
@@ -331,18 +205,19 @@ def _embedded(page):
     return json.loads(blocks[0])
 
 
-def test_both_writes_pages_that_link_to_each_other(repo, tmp_path):
+def test_the_build_writes_pages_that_link_to_each_other(repo, tmp_path):
     how = _tree_how()
     how["nodes"]["option"]["description"] = "Ends a </script> early & <b>bold</b>."
     how_path, out = tmp_path / "how.json", tmp_path / "pages"
     how_path.write_text(json.dumps(how))
-    games.main(["--both", str(out), str(how_path), str(repo)])
-    house, tree = (out / "tree_city.html").read_text(), (out / "index.html").read_text()  # the tree builder is the landing page
-    assert "Tree builder" in tree and "Tree city builder" in house
-    for page, others in ((house, ("index.html", "review.html")), (tree, ("tree_city.html", "review.html"))):
+    games.main([str(out), str(how_path), str(repo)])
+    tree, review = (out / "index.html").read_text(), (out / "review.html").read_text()  # the tree builder is the landing page
+    assert "Tree builder" in tree and "Review builder" in review
+    for page, others in ((review, ("index.html",)), (tree, ("review.html",))):
         assert page.startswith("<!DOCTYPE html>") and "/*DATA*/" not in page and "<!--OTHER" not in page
         assert all(re.search(rf'<a [^>]*href="{other}"', page) for other in others)
-    assert _embedded(house) == json.loads(json.dumps(games.build_data(how, [repo])))
+    for old in ("tree_city.html", "treehouse.html"):  # an address of an earlier page leads to the tree builder
+        assert 'content="0; url=index.html"' in (out / old).read_text()
     data = _embedded(tree)
     assert data == games.build_tree_data(how, [repo])
     assert data["nodes"]["option"]["d"] == "Ends a </script> early & <b>bold</b>."
@@ -355,8 +230,8 @@ def test_nothing_in_the_data_can_end_or_hide_the_end_of_the_script_element(repo,
     how["nodes"]["core"]["description"] = how["nodes"]["option"]["description"] = text
     how_path, out = tmp_path / "how.json", tmp_path / "pages"
     how_path.write_text(json.dumps(how))
-    games.main(["--both", str(out), str(how_path), str(repo)])
-    for name in games.PAGES:
+    games.main([str(out), str(how_path), str(repo)])
+    for name in games.LINKS.values():
         page = (out / name).read_text()
         start = page.index('<script type="application/json" id="data">') + len('<script type="application/json" id="data">')
         block = page[start:page.index("\n", start)]  # the data is one line of the page
@@ -366,11 +241,18 @@ def test_nothing_in_the_data_can_end_or_hide_the_end_of_the_script_element(repo,
         assert text in json.dumps(json.loads(block), ensure_ascii=False)  # and what was put in comes out whole
 
 
-def test_a_page_written_alone_has_no_link_to_a_neighbour(repo, tmp_path):
-    how_path, out = tmp_path / "how.json", tmp_path / "alone.html"
-    how_path.write_text(json.dumps(_how()))
-    games.main([str(out), str(how_path), str(repo)])
-    assert not re.search(r'<a [^>]*href="[^"]*\.html"', re.sub(r"<!--.*?-->", "", out.read_text(), flags=re.S))
+def test_a_page_written_alone_has_no_link_to_a_neighbour(tmp_path):
+    games.embed(games.TREE_TEMPLATE, _tree(), tmp_path / "alone.html")
+    assert not re.search(r'<a [^>]*href="[^"]*\.html"', re.sub(r"<!--.*?-->", "", (tmp_path / "alone.html").read_text(), flags=re.S))
+
+
+def test_a_folder_is_told_from_a_file(repo):
+    how = _tree_how()
+    how["nodes"]["page"]["location"] = "pkg"  # some locations leave the repository's name out
+    how["nodes"]["option"]["location"] = "demo/tests"
+    nodes = games.build_tree_data(how, [repo])["nodes"]
+    assert {i for i, node in nodes.items() if "s" in node} == {"page", "option"}
+    assert nodes["core"]["h"] == _tree()["nodes"]["core"]["h"]
 
 
 def test_the_tree_builders_page_meets_the_rules_for_a_published_page(tmp_path):
@@ -420,7 +302,7 @@ def test_the_tree_builder_scores_nothing_and_keeps_the_players_changes():
     assert not re.search(r"first try|\bmiss(es|ed)?\b|not earned", page, flags=re.I)
     for said in ("I'd grow it here", "Show me", "Transplanted", "waiting on a transplant", "Rerender", "Copy all", "Your changes", "Flag this"):
         assert said in page
-    assert "wrong spot" not in page + games.TEMPLATE.read_text()  # a flag gives no reason of its own: its note does
+    assert "wrong spot" not in page  # a flag gives no reason of its own: its note does
     for key in ("tree-builder.v1", "review-builder.v1", "tree-games.settings.v1", "shuffle", "hideNames", "mathHints", "trunkDown"):
         assert key in page
 

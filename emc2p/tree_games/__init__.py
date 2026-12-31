@@ -1,4 +1,4 @@
-"""Three one-page browser games for getting to know a how graph, and for reviewing what changed in one.
+"""Two one-page browser games for getting to know a how graph, and for reviewing what changed in one.
 
 ``build`` writes the pages from a how tree and the checkouts of the repositories the tree is about.
 

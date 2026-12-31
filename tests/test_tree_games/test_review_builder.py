@@ -305,17 +305,17 @@ def _embedded(page):
 
 
 def build_pages(repo: Path, out: Path, *extra: str) -> None:
-    """The three pages of ``--both`` for the repository, with the how tree of the commit beside the one of now."""
+    """The two pages for the repository, with the how tree of the commit beside the one of now."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "now.json").write_text(json.dumps(how_now()))
     (out / "then.json").write_text(json.dumps(how_then()))
-    games.main(["--both", str(out), str(out / "now.json"), str(repo), "--since", "base", "--since-how", str(out / "then.json"), *extra])
+    games.main([str(out), str(out / "now.json"), str(repo), "--since", "base", "--since-how", str(out / "then.json"), *extra])
 
 
-def test_both_writes_the_review_builder_as_a_third_page(repo, tmp_path):
+def test_the_build_writes_the_review_builder_beside_the_tree_builder(repo, tmp_path):
     build_pages(repo, tmp_path / "pages")
-    pages = {name: (tmp_path / "pages" / name).read_text() for name in games.PAGES}
-    assert list(pages) == ["index.html", "tree_city.html", "review.html"]
+    pages = {name: (tmp_path / "pages" / name).read_text() for name in games.LINKS.values()}
+    assert list(pages) == ["index.html", "review.html"]
     for name, page in pages.items():
         assert page.startswith("<!DOCTYPE html>") and "/*DATA*/" not in page
         assert not re.search(r"<!--(OTHER|ONLY|NOT|/NOT)", page)

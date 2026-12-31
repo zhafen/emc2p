@@ -85,13 +85,12 @@ page-variants:
               render_trees_html: A page of several trees can now start with bookmarks, and a view can keep its saved marks when its name changes.
         - title: "Tree games"
           changes:
-              emc2p.tree_games.__init__: A new package with three browser games on a how graph.
-              emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep.
+              emc2p.tree_games.__init__: A new package with two browser games on a how graph.
+              emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep. The drawing can show the tree as a city.
               emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile.
-              emc2p_tree_city_builder: New page on which a player builds a city on the finished tree, first whole files as buildings, then their functions as floors.
-              emc2p_tree_drawing: New script that draws the tree in all three pages, the same way every time for the same tree.
+              emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city with files as buildings, the same way every time for the same tree.
               emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories.
-              tree_games.build.main: New command line, for one page or for all three at once.
+              tree_games.build.main: New command line that writes both pages.
               tree_games.build.embed: New function that puts the data, the drawing script, the links and the page's name into a template.
               tree_games.build.build_tree_data: New function that gathers the tree builder's data, one tree and one pile for each repository.
               tree_games.build.tree_branches: New function that collects everything below a mission.
@@ -108,21 +107,7 @@ page-variants:
               tree_games.build._wrap: New helper that breaks a paragraph into lines, so that a rewording shows as a small diff.
               tree_games.build.cut_diffs: New function that shortens long diffs until the page is small enough.
               tree_games.build.gone_pieces: New function that lists the branches that left the tree.
-              tree_games.build.build_data: New function that gathers the data of the Tree city builder.
-              tree_games.build.raise_buildings: New function that gives each building on the page floors, questions and streets.
-              tree_games.build.forward: New function that writes a page which only leads to a page with another name.
-              emc2p.tree_games.floors: New module that reads a file as a building.
-              tree_games.floors.floors: New function that finds the floors of a file, which are its functions and classes, or its headings or keys.
-              tree_games.floors._started: New helper that starts a floor at each line of a certain form, such as a heading.
-              tree_games.floors.cut: New function that keeps a file with very many functions small enough for the page.
-              tree_games.floors.imports: New function that finds which files of a repository import each other.
-              tree_games.build.find_pieces: New function that turns each Python file into a piece to place.
-              tree_games.build.silhouette: New function that turns the line lengths of a file into an outline.
-              tree_games.build.changed_files: New function that lists the files that differ from a git ref.
-              tree_games.build.kept_nodes: New function that takes the files to place, and all below them, off the tree.
-              tree_games.build.correct_spots: New function that works out the branches on which a file belongs.
-              tree_games.build.board_tree: New function that cuts the tree down to what the player sees.
-              tree_games.build.repo_views: New function that gives each repository only the branches that matter there.
+              tree_games.build.forward: New function that writes a page which only leads to the tree builder, for old links.
               apps.branch_review.build: New command that builds the page you are looking at, from the two ends of a branch and a list of sentences.
               branch_review.build.tree_at: New function that copies the repository at a commit and builds the how graph of that copy.
               branch_review.build.with_files: New function that lists every file a branch of the tree stands for.
@@ -255,24 +240,21 @@ page-variants:
               tests.test_topics_interval_hook: New tests of the hook that reminds of a stale topics page.
               tests.test_tree_games.test_llw_tree: New tests of the drawing of the tree.
               tests.test_tree_games.test_review_builder: New tests of what stands and what is in the pile of a review.
-              test_review_builder.build_pages: New helper that builds all three pages for a test.
+              test_review_builder.build_pages: New helper that builds both pages for a test.
               test_review_builder.how_now: New test data, the how graph after the changes.
               test_review_builder.how_then: New test data, the how graph before the changes.
               test_review_builder.make_repo: New test data, a small repository with one commit and later edits.
               test_the_code_may_be_in_a_repository_without_a_tree_of_its_own: New test for a graph in one repository and code in another.
-              tests.test_tree_games.test_tree_city: New tests of the data of the Tree city builder and the tree builder.
-              test_tree_city._how: New test data, a small how graph.
-              test_tree_city._tree_how: New test data, the same graph with the odd cases the tree builder must handle.
+              test_llw_tree.test_rows_of_different_branches_do_not_overlap_either: New test that no building hides another, also in a crowded tree.
+              tests.test_tree_games.test_tree_data: New tests of the data of the tree builder.
+              test_tree_data._how: New test data, a small how graph.
+              test_tree_data._tree_how: New test data, the same graph with the odd cases the tree builder must handle.
               tests.test_tree_games.test_tree_builder_page: New tests that run the script of the tree builder's page without a browser.
               test_tree_builder_page.play: New helper that runs the page's script on a small tree and returns what the browser would keep.
               test_tree_builder_page.tree_data: New test data, a tree of nine branches with one bookmark.
+              test_tree_builder_page.city_data: New test data, a file with a class and functions, a folder and a lone function, for the city.
               test_tree_builder_page.deep_tree: New test data, a tree of thirteen levels, for the indent of the rows.
               test_tree_builder_page.wide_tree: New test data, a wider tree in which one branch is loose, for the zoom.
-              tests.test_tree_games.test_tree_city_page: New tests of the colours and wording of the city page.
-              tests.test_tree_games.test_tree_city_play: New tests that run the script of the city page without a browser.
-              test_tree_city_play.city: New test data, a small city of six files on four twigs.
-              test_tree_city_play.play: New helper that runs the page's script on that city and returns what the browser would keep.
-              tests.test_tree_games.test_floors: New tests of the floors, rooms and streets read from files.
               tests.test_branch_review: New tests of the command that builds this page.
               tests.test_dataflows.test_human_validated_examples: Only the help text changed, so that it names no other project.
               test_a_write_accuracy_misfire_records_passed_false: Only the help text changed, so that it names no other project.

@@ -622,19 +622,13 @@ emc2p_review_builder:
     - description: The same page, but the tree at a git ref stands and only what differs since lies in the pile.
     - how: How does a player review only what differs since a git ref?
     - how_parent: tree_games.__init__
-emc2p_tree_city_builder:
-    - description: >
-          The tree is finished and a city grows on that tree. Whole files are
-          placed first, as buildings; then the functions of a file, as floors.
-          Folders are neighbourhoods, big branches the main roads, and an
-          import is a street between two buildings.
-    - source_file: emc2p/tree_games/tree_city.html
-    - how: How does a player say what whole files are for, and which file each function is in?
-    - how_parent: tree_games.__init__
 emc2p_tree_drawing:
-    - description: The same tree always gets the same drawing.
+    - description: >
+          The same tree always gets the same drawing, with buds at the ends or
+          with buildings: a file is a building, and a window in the building
+          is a function or class in that file.
     - source_file: emc2p/tree_games/llw_tree.js
-    - how: How is a hierarchy drawn as a bare winter tree?
+    - how: How is a hierarchy drawn as a bare winter tree or a city?
     - how_parent: tree_games.__init__
 emc2p_change_views:
     - description: Two versions of a hierarchy overlaid, with per-change review checks.

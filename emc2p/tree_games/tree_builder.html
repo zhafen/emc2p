@@ -39,6 +39,9 @@
   --ghost: light-dark(#577277, #a8b5b2);
   --hover: light-dark(rgb(57 74 80 / .14), rgb(168 181 178 / .16));
   --shade: rgb(9 10 20 / .2);
+  --wall-0: light-dark(#d7b594, #884b2b); --wall-1: light-dark(#73bed3, #3c5e8b); --wall-2: light-dark(#df84a5, #752438); --wall-3: light-dark(#819796, #394a50);
+  --wall-4: light-dark(#ad7757, #4d2b32); --wall-5: light-dark(#c65197, #402751); --wall-x: light-dark(#c7cfcc, #577277);
+  --wall-edge: light-dark(#341c27, #a8b5b2); --dark: light-dark(#394a50, #10141f); --lit: light-dark(#e8c170, #e8c170); --road: light-dark(#e7d5b3, #4d2b32);
   --add: light-dark(#25562e, #a8ca58); --add-bg: light-dark(rgb(117 167 67 / .28), rgb(70 130 50 / .36)); --del-bg: light-dark(rgb(207 87 60 / .22), rgb(165 48 48 / .4));
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -89,7 +92,7 @@ details.help li { margin: 4px 0; }
 .build { background: var(--go); color: var(--go-ink); border: 2px solid var(--go); }
 .climb { background: var(--plank); border: 2px solid var(--wood); }
 
-/* ---- signs, as in the Tree city builder ---- */
+/* ---- signs ---- */
 .sign { position: relative; background: var(--plank); border: 2px solid var(--edge); border-radius: 12px;
   padding: 14px 16px 12px; box-shadow: 0 2px 0 var(--edge), 0 8px 18px var(--shade); }
 .here { border-color: var(--wood); box-shadow: 0 3px 0 var(--wood), 0 10px 22px var(--shade); }
@@ -124,7 +127,7 @@ details.help li { margin: 4px 0; }
 .chg h3.aside { font: 650 12.5px/1.3 system-ui, sans-serif; margin: 14px 0 0; padding: 10px 0 0; border-top: 2px solid var(--mine); color: var(--ink); }
 
 /* ---- the drawing of the tree as it stands: the LLW tree, in the colours of this page ---- */
-.portrait { margin: 14px 0 0; border-radius: 14px; overflow: hidden; border: 2px solid var(--edge);
+.portrait { position: relative; margin: 14px 0 0; border-radius: 14px; overflow: hidden; border: 2px solid var(--edge);
   background: linear-gradient(var(--air-top), var(--air-low)); }
 .scape { position: relative; overflow: hidden; }
 .scape::before { content: ""; position: absolute; top: 16px; right: 22px; width: 38px; height: 38px; border-radius: 50%; background: var(--sun); opacity: .8; pointer-events: none; }
@@ -153,6 +156,27 @@ details.help li { margin: 4px 0; }
 .portrait figcaption { font-size: 13.5px; color: var(--soft); padding: 4px 6px 4px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; }
 .portrait figcaption span { flex: 1 1 200px; padding: 4px 0; }
 .portrait figcaption b { color: var(--ink); overflow-wrap: anywhere; }
+/* The same tree as a city: a branch that stands for a file is a building, and the functions and classes on it are the windows. */
+.views { position: absolute; z-index: 1; top: 8px; left: 8px; display: flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--plank); }
+.views button { min-height: 34px; min-width: 48px; padding: 2px 12px; border: 0; background: none; font-size: 14px; } .views button:hover { background: var(--hover); }
+.views button[aria-pressed=true] { background: var(--go); color: var(--go-ink); font-weight: 650; } .views button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+@media (pointer: coarse) { .views button { min-height: 44px; } }
+.city .llw-limb, .llw-plank { fill: var(--bark); stroke: var(--bark); stroke-width: .7px; vector-effect: non-scaling-stroke; }
+.city .llw-bud { stroke-width: 1px; }
+.llw-road { fill: none; stroke: var(--road); stroke-width: 1.3px; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.w0 { --w: var(--wall-0); } .w1 { --w: var(--wall-1); } .w2 { --w: var(--wall-2); } .w3 { --w: var(--wall-3); } .w4 { --w: var(--wall-4); } .w5 { --w: var(--wall-5); } .wx { --w: var(--wall-x); }
+.llw-wall { fill: var(--w, var(--wall-x)); stroke: var(--wall-edge); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dense .llw-wall { stroke-width: .7px; } .dense2 .llw-wall { stroke-width: .5px; } .zoomed .llw-wall { stroke-width: 1.2px; }
+.llw-door { fill: var(--dark); } .llw-win { fill: var(--dark); } .llw-win.llw-lit { fill: var(--lit); }
+.portrait.foc .llw-building:not(.fo), .portrait.foc .llw-plank:not(.fo), .portrait.foc .llw-road:not(.fo), .portrait.foc .llw-building.fo .llw-lit:not(.fo) { opacity: .32; }
+.llw-building.nw .llw-wall { fill: var(--new); } .llw-win.llw-lit.nw { fill: var(--lit); stroke: var(--new); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.llw-building.mv .llw-wall { stroke: var(--mine); stroke-width: 3px; } .llw-win.llw-lit.mv { fill: var(--mine); }
+.llw-building.fl .llw-wall { stroke: var(--flag); stroke-width: 3px; } .llw-win.llw-lit.fl { fill: var(--flag); }
+.llw-building.llw-hi .llw-wall { stroke: var(--path); stroke-width: 3px; } .llw-win.llw-lit.llw-hi { fill: var(--sky-low); stroke: var(--path); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.city .llw-limb.nw { fill: var(--new); stroke: var(--new); } .city .llw-limb.llw-hi, .llw-plank.llw-hi { fill: var(--path); stroke: var(--path); }
+.llw-win.llw-new { transform-box: fill-box; transform-origin: center; }
+.portrait figcaption { row-gap: 0; } .portrait figcaption .hoods { order: 1; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 12px; padding: 0 0 4px; font-size: 12.5px; }
+.hoods i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; background: var(--w); border: 1px solid var(--wall-edge); } .hoods span { flex: 0 1 auto !important; padding: 0 !important; overflow-wrap: anywhere; }
 .portrait .zoom, .portrait .relay { flex: 0 0 auto; font-size: 14px; }
 .portrait figcaption .stale { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 0 4px; color: var(--ink); font-weight: 600; }
 .portrait figcaption .stale span { flex: 0 1 auto; }
@@ -378,9 +402,9 @@ body.dragging * { cursor: grabbing !important; }
   #scene { grid-column: 2; grid-row: 1; min-width: 0; padding-bottom: 24px; }
   .side { grid-column: 1; grid-row: 1; position: sticky; top: 8px; height: calc(100vh - 16px); min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .side .portrait { margin: 0; flex: 0 0 auto; }
-  .side .portrait svg { max-height: max(260px, 45vh); }
+  .side .portrait:not(.zoomed) svg { max-height: max(260px, 45vh); }
   .side .portrait.zoomed .scape { max-height: max(260px, 45vh); }
-  .side.solo .portrait svg, .side.solo .portrait.zoomed .scape { max-height: max(260px, 62vh); }
+  .side.solo .portrait:not(.zoomed) svg, .side.solo .portrait.zoomed .scape { max-height: max(260px, 62vh); }
   .pile:not(.bar) { position: relative; inset: auto; flex: 1 1 0; min-height: 0; max-height: none; overflow: clip; border: 2px solid var(--wood); border-radius: 14px;
     box-shadow: 0 8px 18px var(--shade); }
   .pile:not(.bar) .phead { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
@@ -409,7 +433,7 @@ body.dragging * { cursor: grabbing !important; }
     <!--NOT review--><p>The mission and the branches that grow straight from it stand. Everything further out lies in one pile. Grow each branch from the pile on the branch it answers, and the tree takes shape. The graph behind it is a record, not the truth: move, reword or flag what looks wrong.</p>
     <p id="stands" hidden></p><!--/NOT-->
 <!--ONLY review     <p>The tree stands as it was at an earlier commit. Everything that differs since then lies in a pile, with its diff. Grow each change on the branch it answers, and move, reword or flag what looks wrong. The review is done when the pile is empty and every gone branch is ticked.</p> -->
-    <p class="other"><!--OTHER tree <a href="index.html">The tree builder: grow every branch of the tree ›</a> --><!--OTHER review <a href="review.html">The review builder: grow only what changed since a git ref ›</a> --><!--OTHER city <a href="tree_city.html">The Tree city builder: place whole files on the finished tree as buildings, then their floors ›</a> --></p>
+    <p class="other"><!--OTHER tree <a href="index.html">The tree builder: grow every branch of the tree ›</a> --><!--OTHER review <a href="review.html">The review builder: grow only what changed since a git ref ›</a> --></p>
     <ul class="repos" id="repos" aria-label="Repository"></ul>
     <p class="tally" id="tally"></p>
     <div id="changes"></div>
@@ -425,6 +449,7 @@ body.dragging * { cursor: grabbing !important; }
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
+        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building, and the functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. Buildings that stood already are plain, and a changed one that was placed has the colour of the changes.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
         <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
@@ -442,6 +467,7 @@ body.dragging * { cursor: grabbing !important; }
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
+        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building, and the functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. A colour stands for a folder.</li>
         <li><b>Only branches whose parent is on the tree</b>, under <b>Settings</b>, leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
         <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
@@ -533,10 +559,10 @@ const SAPLING = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9.500V2
 const PENCIL = svg18(`<path d="M3 15l.7-3.2 8.5-8.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2l-8.5 8.5zM11 4.5l2.5 2.5"/>`);
 const COPY = svg18(`<g class="sheets"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"/><path d="M11.5 6.5V4A1.5 1.5 0 0 0 10 2.5H4A1.5 1.5 0 0 0 2.5 4v6A1.5 1.5 0 0 0 4 11.5h2.5"/></g><path class="tick" d="M3.5 9.5l3.5 3.5 7.500-8"/>`);
 
-// ---- settings, shared by the three pages: one choice holds on all of them ----
+// ---- settings, shared by the pages: one choice holds on all of them ----
 const SKEY = "tree-games.settings.v1", opts = { shuffle: false, hideNames: false, mathHints: false, trunkDown: true };
 function readOpts() { try { const o = JSON.parse(localStorage.getItem(SKEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
-{ const o = readOpts(); for (const k of Object.keys(opts)) if (typeof o[k] === "boolean") opts[k] = o[k]; if (Number.isInteger(o.near) && o.near > 0) opts.near = o.near; }   // ``near``: the steps the tree is zoomed in to, 0 for the whole tree; no other page reads it
+{ const o = readOpts(); for (const k of Object.keys(opts)) if (typeof o[k] === "boolean") opts[k] = o[k]; if (Number.isInteger(o.near) && o.near > 0) opts.near = o.near; if (o.view === "city") opts.view = "city"; }   // ``view``: how the drawing shows the tree, as a tree unless it says ``city``; ``near``: the steps the tree is zoomed in to, 0 for the whole tree; no other page reads it
 function saveOpts() { try { localStorage.setItem(SKEY, JSON.stringify({ ...readOpts(), ...opts })); } catch (e) { /* the choice holds for this sitting */ } }
 
 // ---- saved progress: per repository (in a review: per repository and ref), one entry per branch and mark, so a branch whose question or
@@ -1058,7 +1084,8 @@ function stale(s) {   // how many pieces hang elsewhere than they are drawn
   for (const [p, a] of s.at) { const b = lay.parent.get(p), rec = s.par.get(p); if (b !== a && !(rec.includes(a) && rec.includes(b))) n++; }
   return n;
 }
-function relay() { if (stale(st)) { st.lay = null; st.ver++; LAYS.delete(st.key); } }
+const unlay = s => { LAYS.delete(s.key); LAYS.delete(s.key + "|city"); };
+function relay() { if (stale(st)) { st.lay = null; st.ver++; unlay(st); } }
 function standing(s) {   // what of the tree is drawn: the mission, and every branch on the tree whose limb has something to grow from
   const out = new Set([s.id]), q = [s.id], kids = layOf(s).kids;
   for (let i = 0; i < q.length; i++) for (const c of kids.get(q[i])) if (s.at.has(c)) { out.add(c); q.push(c); }
@@ -1070,8 +1097,35 @@ function limbScene(s) {   // in a review, each place a moved piece left is a twi
     LAYS.set(s.key, { L: LLW.layout(mk(s.id)) }); }
   return LAYS.get(s.key);
 }
+// ---- the city: the same drawn tree, in which a branch that stands for a file (not a folder) is a building. Every function, class or variable that
+// grows from a building, at any depth, is a window in it: a floor each, or for the members of a class one floor (several where they are many), the
+// class first. One that grows from a branch without a file is a small house of its own. What else grows from a building, such as another file, grows
+// from a limb that ends at the building; that limb is named "^" and the building. Which windows there are never changes, so nothing moves. ----
+const CITY = "^", bare = id => id[0] === CITY ? id.slice(1) : id, ROOMS = 6, isCity = () => opts.view === "city";
+const isBuilding = id => { const n = N[id]; return !!CODE[n.k] || isFile(n) && n.f != null && !n.s; };
+function cityScene(s) {
+  const key = s.key + "|city"; if (LAYS.has(key)) return LAYS.get(key);
+  const kids = layOf(s).kids, twigs = x => !R ? [] : (s.ghosts.get(x) || []).map(p => ({ id: "~" + p + "@" + x, children: [] }));
+  const wood = x => ({ id: x, children: kids.get(x).map(grown).concat(twigs(x)) }), grown = x => isBuilding(x) ? house(x) : wood(x);
+  function house(x) {
+    const floors = [], out = twigs(x);
+    const inside = (y, own) => { for (const c of kids.get(y)) if (!CODE[N[c].k]) out.push(grown(c)); else { const member = own && N[c].k !== "class", floor = member ? own : [c];
+      if (member) own.push(c); else floors.push(floor); out.push(...twigs(c)); inside(c, N[c].k === "class" ? floor : null); } };
+    const own = N[x].k === "class" ? [] : null; if (own) floors.push(own); inside(x, own);
+    const file = { floors: floors.flatMap(f => { const rows = []; for (let i = 0; i < f.length; i += ROOMS) rows.push(f.slice(i, i + ROOMS)); return rows; }), small: !!CODE[N[x].k] };
+    return out.length ? { id: CITY + x, children: [{ id: x, file }, ...out] } : { id: x, file }; }
+  const L = LLW.layout(wood(s.id), { leaves: "buildings" }); LAYS.set(key, { L, hoods: hoodsOf(L) }); return LAYS.get(key);
+}
+// A neighbourhood is a folder, taken two levels deep below the repository; the folders with the most buildings have a colour of their own.
+const hoodOf = id => fileOf(N[id]).split("/").slice(1, -1).slice(0, 2).join("/") || "top folder";
+function hoodsOf(L) { const n = new Map(); for (const b of L.buildings) n.set(hoodOf(b.id), (n.get(hoodOf(b.id)) || 0) + 1);
+  return new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([h], i) => [h, i])); }
+function hoodKey(sc, see) { const up = new Set(sc.L.buildings.filter(b => see.has(b.id)).map(b => hoodOf(b.id))), own = [...sc.hoods].filter(([h, i]) => i < 6 && up.has(h)), rest = [...up].filter(h => sc.hoods.get(h) >= 6).length;
+  return R || !up.size ? "" : `<div class="hoods">` + own.map(([h, i]) => `<span><i class="w${i}"></i>${esc(h)}</span>`).join("") + (rest ? `<span><i class="wx"></i>${plural(rest, "other folder")}</span>` : "") + `</div>`; }
+const scene = s => isCity() ? cityScene(s) : limbScene(s);
 function standingWithGhosts(s) { const out = standing(s);
   if (R) for (const o of s.ghosts.keys()) if (out.has(o)) for (const p of ghostsAt(s, o)) out.add("~" + p + "@" + o);
+  if (isCity()) for (const l of cityScene(s).L.limbs) if (l.id[0] === CITY && out.has(bare(l.id))) out.add(l.id);
   return out; }
 // What is drawn of the focus: the limb of that branch and all that the drawing has on it.
 function drawnUnder(s, f) { const u = new Set([f]), q = [f], kids = layOf(s).kids; for (let i = 0; i < q.length; i++) for (const c of kids.get(q[i]) || []) { u.add(c); q.push(c); } return u; }
@@ -1085,20 +1139,21 @@ function marksOf(s, idOf, m) {
 // The drawing stays on the page from one drawing of the page to the next: while a tree only gains pieces, only the new limbs are added.
 // In a wide window it stands in the column that stays in view, beside the rows; in a narrow one among them, under the card of the mission.
 let fig = null, wanted = null; const wide = matchMedia("(min-width: 980px)");
-function portrait(key, L, see, classOf, labelOf, caption, note, marks, late) { wanted = { key: key + (zoom ? "+" : ""), L, see, classOf, labelOf, caption, note, marks, late }; }
+function portrait(key, L, see, classOf, labelOf, caption, note, marks, late) { wanted = { key: key + (isCity() ? "^" : "") + (zoom ? "+" : ""), L, see, classOf, labelOf, caption, note, marks, late, city: isCity() }; }
 function mountPortrait() {
   const dock = $("dock"), slot = wide.matches ? dock : $("figslot"), w = wanted; if (!slot || !w) { drawn = null; dock.replaceChildren(); return; }
-  const big = w.L.limbs.length > 120, o = { fresh, classOf: w.classOf, label: w.labelOf };
+  const parts = w.L.limbs.length + w.L.buildings.length, big = parts > 120, o = { fresh, classOf: w.classOf, label: w.labelOf, roads: w.city };
   const cap = (w.late ? `<div class="stale"><span>${plural(w.late, "change")} of yours not drawn yet.</span><button class="build relay" data-relay="1" data-fk="relay">Rerender</button></div>` : "") +
-    `<span>${esc(w.caption)}${w.note ? ` <b>${esc(w.note)}</b>` : ""}</span>` +
+    `<span>${esc(w.caption)}${w.note ? ` <b>${esc(w.note)}</b>` : ""}</span>` + (w.city ? hoodKey(cityScene(st), w.see) : "") +
     (big ? `<button class="plain zoom" data-zoom="1" data-fk="zoom" aria-pressed="${zoom}">${zoom ? "Fit the tree" : "Full size"}</button>` : "");
   if (fig && fig.key === w.key && [...fig.shown].every(x => w.see.has(x))) {
     const add = new Set([...w.see].filter(x => !fig.shown.has(x))), svg = fig.node.querySelector("svg");
     for (const el of svg.querySelectorAll(".llw-new")) el.classList.remove("llw-new");
-    if (add.size) svg.insertAdjacentHTML("beforeend", LLW.render(w.L, { ...o, visible: add, fragment: true }));
+    if (add.size && w.city) { svg.innerHTML = LLW.render(w.L, { ...o, visible: w.see, fragment: true }); fig.marks = null; }   // a new window lights up in a building that stands
+    else if (add.size) svg.insertAdjacentHTML("beforeend", LLW.render(w.L, { ...o, visible: add, fragment: true }));
     svg.setAttribute("aria-label", w.caption); setHtml(fig.node.querySelector("figcaption"), cap);
   } else { const t = document.createElement("template");
-    t.innerHTML = `<figure class="portrait${zoom && big ? " zoomed" : ""}${w.L.limbs.length > 1100 ? " dense2" : w.L.limbs.length > 500 ? " dense" : ""}${focus || Z ? " foc" : ""}"><div class="scape" id="scape"><div class="land">` +
+    t.innerHTML = `<figure class="portrait${zoom && big ? " zoomed" : ""}${w.city ? " city" : ""}${parts > 1100 ? " dense2" : parts > 500 ? " dense" : ""}${focus || Z ? " foc" : ""}"><div class="views" role="group" aria-label="Draw the tree as a">${["tree", "city"].map(v => `<button data-view="${v}" data-fk="view:${v}" aria-pressed="${w.city === (v === "city")}">${v === "city" ? "City" : "Tree"}</button>`).join("")}</div><div class="scape" id="scape"><div class="land">` +
       LLW.render(w.L, { ...o, visible: w.see, title: w.caption }) + `</div></div><figcaption>${cap}</figcaption></figure>`;
     fig = { key: w.key, node: t.content.firstChild }; }
   const svg = fig.node.querySelector("svg");
@@ -1115,17 +1170,26 @@ function paint(id) {
   const svg = document.querySelector(".portrait svg"); if (!svg || !drawn) return;
   for (const el of svg.querySelectorAll(".llw-hi")) el.classList.remove("llw-hi");
   if (id == null) return;
-  for (const x of LLW.pathTo(drawn.L, id) || []) for (const el of svg.querySelectorAll(`[data-id="${CSS.escape(x)}"]`)) el.classList.add("llw-hi");
+  for (const x of new Set((LLW.pathTo(drawn.L, id) || []).flatMap(x => [x, bare(x)]))) for (const el of svg.querySelectorAll(`[data-id="${CSS.escape(x)}"]`)) el.classList.add("llw-hi");
 }
 // A press on the drawing marks the nearest limb in reach and its path. The row of that branch opens, comes into view and flashes.
 function pressTree(svg, ev) {
   const m = svg.getScreenCTM(); if (!m || !drawn) return;
   const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
-  mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: Z ? Z.set : drawn.see, radius: 26 / m.a });
+  mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: x => (Z ? Z.set : drawn.see).has(bare(x)), radius: 26 / m.a, fine: 5 / m.a });
   if (mark && ghostOf(mark)) mark = LLW.pathTo(drawn.L, mark)[1];   // a dashed twig is no row: the branch it grew from is
+  if (mark) mark = bare(mark);
   if (st && mark) { for (const x of chain(st, mark)) open.add(x); flash = look = mark; }
   render(); if (st && mark) scrollToNode(mark);
 }
+
+// Tree or city: only the drawing is made again. What is grown, held, zoomed in on and open stays, and so does where the page stands.
+function setView(v) {
+  if (v === (opts.view || "tree")) return; opts.view = v; saveOpts(); const y = scrollY; hot = new Set(); renderScene(); mountPortrait(); middle(); fit(); if (scrollY !== y) scrollTo(0, y);
+  const b = document.querySelector(`[data-view="${v}"]`); if (b) b.focus({ preventScroll: true });
+}
+// A drawing at full size stays where it was panned to; a new one starts at the middle of the tree.
+function middle(at) { const sc = $("scape"); if (sc && sc.scrollWidth > sc.clientWidth) { const to = at || [(sc.scrollWidth - sc.clientWidth) / 2, (sc.scrollHeight - sc.clientHeight) / 2]; sc.scrollLeft = to[0]; sc.scrollTop = to[1]; } }
 
 // ---- drawing the page ----
 const rowBtn = (cls, data, id, fk, name, title, body, more) => `<button class="rb ${cls}" data-${data}="${esc(id)}" data-fk="${fk}:${esc(id)}" aria-label="${esc(name)}" title="${esc(title)}"${more || ""}>${body}</button>`;
@@ -1326,9 +1390,10 @@ function renderScene() {
   setHtml($("shead"), headHtml(size, rest) + (R ? reviewSign(size) : "") + (rest ? "" : doneHtml(size)));
   $("shead").firstChild.classList.toggle("target", !!act && !(Z && !Z.set.has(st.id)));
   const lit = Z ? Z.set : focus ? drawnUnder(st, focus) : null;
-  portrait(st.key + ":" + st.ver + ":" + (focus || "") + (Z ? ":" + Z.key : ""), limbScene(st).L, standingWithGhosts(st), x => (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (lit && (!Z && x === st.id || lit.has(x)) ? " fo" : ""),
-    x => ghostOf(x) ? label(ghostOf(x)).title + ": where this branch grew before" : label(x).title,
-    R ? (rest ? `${view.name} since ${R.ref}: what stood then is drawn as bark, and ${up} of ${plural(size, "change")} ${size === 1 ? "is" : "are"} placed.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed.` : `${view.name}, the same as at ${R.ref}.`)
+  const pic = scene(st), hood = x => { const i = pic.hoods.get(hoodOf(x)); return " w" + (i < 6 ? i : "x"); }, inLit = x => lit.has(x) || isCity() && pic.L.housesAt[x] !== undefined && pic.L.buildings[pic.L.housesAt[x]].windows.some(w => lit.has(w.id));
+  portrait(st.key + ":" + st.ver + ":" + (focus || "") + (Z ? ":" + Z.key : ""), pic.L, standingWithGhosts(st), y => { const x = bare(y); return (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (!R && pic.hoods && pic.L.housesAt[y] !== undefined ? hood(x) : "") + (lit && (!Z && x === st.id || inLit(x)) ? " fo" : ""); },
+    y => { const x = bare(y); return ghostOf(x) ? label(ghostOf(x)).title + ": where this branch grew before" : label(x).title + (isCity() && isFile(N[x]) ? " · " + fileOf(N[x]) : ""); },
+    R ? (rest ? `${view.name} since ${R.ref}: what stood then is ${isCity() ? "plain" : "drawn as bark"}, and ${up} of ${plural(size, "change")} ${size === 1 ? "is" : "are"} placed.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed.` : `${view.name}, the same as at ${R.ref}.`)
       : handsOutPart() ? (rest ? `${view.name} so far: ${st.at.size} of ${brs(st.pieces.length)} stand, ${up} of them grown by you.` : `${view.name}, whole: ${brs(st.pieces.length)}, ${up} of them grown by you.`)
       : rest ? `${view.name} so far: ${up} of ${brs(size)} grown.` : `${view.name}, whole: ${brs(size)}.`, "", marksOf(st, x => x, new Map()), stale(st));
   for (const b of document.querySelectorAll(".tools [data-open]")) b.hidden = !!Z;
@@ -1453,8 +1518,7 @@ function render(focus) {
   const was = $("scape"), at = was && was.scrollWidth > was.clientWidth ? [was.scrollLeft, was.scrollTop] : null;
   wanted = null; setZone(); if (st) setBase(); pin = look = null;
   renderTop(); renderScene(); mountPortrait(); renderPile(); renderBms();
-  const sc = $("scape");   // a drawing at full size stays where it was panned to; a new one starts at the middle of the tree
-  if (sc && sc.scrollWidth > sc.clientWidth) { const to = at || [(sc.scrollWidth - sc.clientWidth) / 2, (sc.scrollHeight - sc.clientHeight) / 2]; sc.scrollLeft = to[0]; sc.scrollTop = to[1]; }
+  middle(at);
   if (same) { const el = keep && document.querySelector(`[data-node="${CSS.escape(keep.id)}"] > .line`);
     if (el) { const by = el.getBoundingClientRect().top - keep.top; if (Math.abs(by) >= 1) scrollBy(0, by); } else if (scrollY !== y) scrollTo(0, y); }
   if (sheet && !wasSheet && ui) $("pbody").scrollTop = ui.scroll;
@@ -1572,15 +1636,16 @@ document.addEventListener("click", ev => {
   else if (d.reshuffle) { saved.seed[st.key] = Math.floor(Math.random() * 4294967296); st.sorted = null; for (const k of Object.keys(grpShown)) delete grpShown[k]; save(); renderPile(); }
   else if (d.heldmore) { heldMore = !heldMore; hot = new Set(); render(); }
   else if (d.sheet) { setSheet(!sheet); hot = new Set(); render(); }
+  else if (d.view) setView(d.view);
   else if (d.zoom) { zoom = !zoom; render(); }
   else if (d.seen) { const m = saved.gone[goneKey()] || (saved.gone[goneKey()] = {}); if (m[d.seen]) delete m[d.seen]; else m[d.seen] = 1; save(); render(); }
   else if (d.grp) { (filter.trim() ? fOpen : grpOpen)[d.grp] = b.getAttribute("aria-expanded") !== "true"; hot = new Set(); render(); }
   else if (d.more) { grpShown[d.more] = (grpShown[d.more] || PAGE) + PAGE; hot = new Set(); render(); }
   else if (d.reset) {
-    if (d.reset === "yes") { delete saved.v[st.key]; delete saved.m[st.key]; LAYS.delete(st.key); pickRepo(view.name); save(); }
+    if (d.reset === "yes") { delete saved.v[st.key]; delete saved.m[st.key]; unlay(st); pickRepo(view.name); save(); }
     else if (d.reset === "yesfocus") { const v = saved.v[st.key] || {}, m = saved.m[st.key] || {};   // what was grown on these from outside the focus waits, as on a transplant
       for (const p of [focus, ...underOf(st, focus)]) { delete v[mk(p)]; delete m[fkey(p)]; }
-      asking = false; held = null; moving = null; ask = null; st.lay = null; st.ver++; LAYS.delete(st.key); rebuild(st); save(); }
+      asking = false; held = null; moving = null; ask = null; st.lay = null; st.ver++; unlay(st); rebuild(st); save(); }
     else asking = d.reset === "ask" ? "all" : d.reset === "askfocus" ? "focus" : false;
     render("reset");
   }
@@ -1594,7 +1659,7 @@ const fewer = () => { for (const k of Object.keys(grpShown)) delete grpShown[k];
 $("filter").addEventListener("input", ev => { filter = ev.target.value; if (!filter.trim()) fOpen = {}; fewer(); renderPile(); });
 $("ready").addEventListener("change", ev => { readyOnly = ui.readyOnly = ev.target.checked; fewer(); renderPile(); });
 $("focus").addEventListener("change", ev => { setFocus(ev.target.value); look = focus; save(); render("focus"); });
-// A setting holds on all three pages. Names and order are part of what a pile was sorted by, so the piles are sorted again.
+// A setting holds on all the pages. Names and order are part of what a pile was sorted by, so the piles are sorted again.
 document.addEventListener("change", ev => { const k = ev.target.dataset && ev.target.dataset.opt; if (!k) return;
   opts[k] = ev.target.checked; saveOpts(); if (st) { st.sorted = null; fewer(); fig = null; lastKey = null; render(); } });
 // The note to a flag is kept as it is typed, and the list of changes takes it up when the field is left.

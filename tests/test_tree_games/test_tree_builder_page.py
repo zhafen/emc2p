@@ -18,7 +18,7 @@ import pytest
 
 from emc2p.tree_games import build as games
 
-from .test_tree_city_page import APOLLO
+from .test_tree_data import APOLLO
 
 PAGE = games.TREE_TEMPLATE
 COMMONS = Path(games.__file__).parents[1] / "entity_graph" / "how_tree.html"
@@ -57,7 +57,7 @@ def play(tmp_path, moves: str, data: dict | None = None, saved: dict | None = No
     script, start, _ = script.rpartition("if (D.repos.length) {")
     assert start
     (tmp_path / "data.json").write_text(json.dumps(data or tree_data()))
-    (tmp_path / "page.js").write_text(STUBS + script + "\nrender = setZone; renderBar = renderBms = scrollToNode = () => {};\npickRepo(saved.repo);\n"
+    (tmp_path / "page.js").write_text(f"globalThis.LLW = require({json.dumps(str(games.DRAWING))});\n" + STUBS + script + "\nrender = setZone; renderBar = renderBms = scrollToNode = () => {};\npickRepo(saved.repo);\n"
                                       f"const result = (() => {{ {moves} }})();\nconsole.log(JSON.stringify({{ result, saved: store }}));")
     kept = {key: json.dumps(value) for key, value in (saved or {}).items()}
     run = subprocess.run(["node", str(tmp_path / "page.js"), str(tmp_path / "data.json"), json.dumps(kept)], capture_output=True, text=True)
@@ -217,6 +217,62 @@ def test_the_chosen_zoom_is_kept_with_the_settings_and_starts_off(tmp_path):
                  wide_tree(), {"tree-games.settings.v1": kept | {"trunkDown": False}})
     assert again["result"] == [2, None, "ash1", None]
     assert again["saved"]["tree-games.settings.v1"] == {"shuffle": False, "hideNames": False, "mathHints": False, "trunkDown": False, "near": 0}
+
+
+def city_data() -> dict:
+    """One branch with a file of a class, its two methods, a function in a function and a file below that; another branch with a folder and a lone function."""
+    def code(name, kind, *children, file="demo/pkg/a.py"):
+        return _node(name, children) | dict(kind=kind, location=file if kind in ("module", "file") else f"{file}::{name}")
+    nodes = {"root": _node("how graph", ["mission"]), "mission": _node("demo_mission", ["work", "pages"]),
+             "work": _node("work", ["a"]), "pages": _node("pages", ["folder", "alone"]),
+             "a": code("a", "module", "Box", "run"), "Box": code("Box", "class", "Box.open", "Box.shut"),
+             "Box.open": code("Box.open", "function"), "Box.shut": code("Box.shut", "function"),
+             "run": code("run", "function", "step"), "step": code("step", "function", "b"),
+             "b": code("b", "module", file="demo/lib/b.py"), "alone": code("alone", "function"),
+             "folder": code("folder", "file", "text", file="demo/docs"), "text": code("text", "file", file="demo/docs/x.md")}
+    nodes["root"]["path"] = None
+    data = games.build_tree_data({"root": "root", "nodes": nodes}, [Path("demo")])
+    data["nodes"]["folder"]["s"] = 1
+    return data
+
+
+def test_the_city_draws_the_same_tree_with_files_as_buildings(tmp_path):
+    out = play(tmp_path, """opts.view = "city"; const L = cityScene(st).L;
+        return { floors: L.buildings.map(b => [b.id, b.parent, [...new Set(b.windows.map(w => w.top))].map(y => b.windows.filter(w => w.top === y).map(w => w.id))]), limbs: L.limbs.map(l => l.id).sort(),
+            all: [...st.pieces].sort(), hoods: [...cityScene(st).hoods.keys()] };""", city_data())
+    got = out["result"]
+    floors = {i: (parent, rows) for i, parent, rows in got["floors"]}
+    assert floors == {"a": ("^a", [["Box", "Box.open", "Box.shut"], ["run"], ["step"]]), "b": ("^a", []), "alone": ("pages", []), "text": ("folder", [])}
+    assert got["limbs"] == ["^a", "folder", "mission", "pages", "work"]  # a folder and a branch without a file stay branches
+    drawn = {*floors, *(i for _, rows in floors.values() for row in rows for i in row), *got["limbs"]} - {"^a", "mission"}
+    assert sorted(drawn) == got["all"]  # every branch is drawn, once
+    assert set(got["hoods"]) == {"pkg", "lib", "docs"}
+
+
+def test_only_what_is_grown_shows_in_the_city(tmp_path):
+    out = play(tmp_path, """opts.view = "city"; const see = () => [...standingWithGhosts(st)].sort(), one = see(); hang("a", "work"); hang("Box", "a");
+        const two = see(), svg = LLW.render(cityScene(st).L, { visible: standingWithGhosts(st), label: x => label(bare(x)).title }); return { one, two, svg };""", city_data())
+    got = out["result"]
+    assert got["one"] == ["mission", "pages", "work"] and got["two"] == ["Box", "^a", "a", "mission", "pages", "work"]
+    assert re.findall(r'data-id="([^"]+)"', got["svg"].partition("llw-building")[2]) == ["a", "Box"]  # one window has light
+    assert "How is run done" not in got["svg"] and "How is b done" not in got["svg"]
+
+
+def test_switching_between_tree_and_city_changes_nothing_else(tmp_path):
+    out = play(tmp_path, """hang("a", "work"); bmToggle("run"); saved.f.demo = { [fkey("a")]: { n: "why" } }; mark = "a"; held = "run"; opts.near = 3; setZone(); save();
+        globalThis.scrollY = 40; const went = []; globalThis.scrollTo = (x, y) => went.push(y); renderScene = mountPortrait = middle = fit = () => {};
+        const all = () => JSON.stringify([saved, [...st.at], held, moving, mark, focus, zoom, [...open], message, Z && [Z.key, [...Z.set]], store["tree-builder.v1"], scrollY]);
+        const before = all(), kept = { ...readOpts() }; setView("city"); const city = all(), then = { ...readOpts() }; setView("tree"); return { same: before === city && city === all(), kept, then, back: readOpts(), went };""", city_data())
+    got = out["result"]
+    assert got["same"] and got["went"] == []
+    assert got["then"] == got["kept"] | got["then"] and got["then"]["view"] == "city" and got["back"]["view"] == "tree"
+
+
+def test_the_view_starts_as_a_tree_and_is_kept_with_the_settings(tmp_path):
+    ask = 'return [isCity(), Object.keys(opts).includes("view")];'
+    assert play(tmp_path, ask)["result"] == [False, False]
+    assert play(tmp_path, ask, saved={"tree-games.settings.v1": {"view": "city"}})["result"] == [True, True]
+    assert play(tmp_path, ask, saved={"tree-games.settings.v1": {"view": 7}})["result"] == [False, False]
 
 
 def test_a_bookmark_looks_and_reads_as_on_the_commons_page():
