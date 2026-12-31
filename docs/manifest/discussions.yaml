@@ -8249,6 +8249,13 @@ clothes_in_the_data:
           response: >
               A starting point, to be changed: ChatGPT drew Montague at first and now in six styles (anime, Studio Ghibli, Pixar,
               Avatar the Last Airbender, Arcane, and Cartoon Saloon's storybook films), in story-simulator/docs/images/styles.
+    - topic:
+          prompt: How does the high-resolution style keep the characters' tall, enlarged eyes?
+          prompt_time: '2026-12-31T12:40:00Z'
+          response: >
+              The style is being worked out one part at a time, faces first. ChatGPT redrew the face in each of the six styles with
+              only the eyes and brows changed: about twice as tall as wide, larger, and nearly all dark. Saved as face_*_tall_eyes in
+              story-simulator/docs/images/styles.
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           status: open
