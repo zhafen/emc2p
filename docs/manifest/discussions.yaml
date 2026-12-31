@@ -8257,6 +8257,13 @@ clothes_in_the_data:
               only the eyes and brows changed: about twice as tall as wide, larger, and nearly all dark. Saved as face_*_tall_eyes in
               story-simulator/docs/images/styles. The user found them very alien, so they were asked for again upright but
               not enlarged, with the expressions kept: face_*_upright_eyes.
+    - topic:
+          prompt: How is the high-resolution style kept from copying an existing one?
+          prompt_time: '2026-12-31T12:50:00Z'
+          response: >
+              It is described in our own words, without naming a source, and drawn from the game's own sheets, not from the drafts that
+              named one. Version 1 is the Avatar draft's description without the name. The wording is kept in
+              story-simulator/docs/images/styles/README.md and changed from there.
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           answer: The Avatar one, with the upright eyes of ordinary size (face_avatar_upright_eyes).
