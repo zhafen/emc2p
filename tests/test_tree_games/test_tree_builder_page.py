@@ -29,7 +29,7 @@ const fs = require("fs"), store = JSON.parse(process.argv[3]);
 const el = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () {} : k === "matches" ? false : el, set: () => true, apply: () => el });
 const document = { getElementById: id => id === "data" ? { textContent: fs.readFileSync(process.argv[2], "utf8") } : el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: el, documentElement: el };
 const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
-const matchMedia = () => el, addEventListener = () => {}, getComputedStyle = () => el, innerHeight = 800, window = {}, CSS = { escape: x => x };
+let innerWidth = 1000; const matchMedia = () => el, addEventListener = () => {}, getComputedStyle = () => el, innerHeight = 800, window = {}, CSS = { escape: x => x };
 """
 
 
@@ -158,6 +158,54 @@ def test_the_zoom_marks_no_row_as_the_right_one(tmp_path):
     got = out["result"]
     assert got["right"] == got["wrong"] and got["text"] == "Within 3 steps: 14 branches"
     assert "slim" in got["slim"] and "<button" not in got["slim"]  # what is outside can't be pressed
+
+
+def deep_tree(levels=13) -> dict:
+    """One branch below another, ``n1`` to ``n13``, and beside each a twig ``t2`` to ``t13``; all of it stands."""
+    nodes = {"root": _node("how graph", ["mission"]), "mission": _node("demo_mission", ["n1"])}
+    nodes |= {f"n{i}": _node(f"n{i}", [f"n{i + 1}", f"t{i + 1}"] if i < levels else []) for i in range(1, levels + 1)}
+    nodes |= {f"t{i}": _node(f"t{i}") for i in range(2, levels + 1)}
+    nodes["root"]["path"] = None
+    data = games.build_tree_data({"root": "root", "nodes": nodes}, [Path("demo")])
+    data["repos"][0]["stands"] = [i for i in nodes if i[0] in "nt" and i != "n1" and i[1:].isdigit()]
+    return data
+
+
+def test_every_level_steps_in_from_the_one_before():
+    style = PAGE.read_text().partition("<style>")[2].partition("</style>")[0]
+    rules = re.findall(r"^\s*(\.tree ul[^{,]*?) \{([^}]*)\}", style, re.M)
+    assert {name for name, _ in rules} == {".tree ul", ".tree ul ul", ".tree ul.far", ".tree ul.flat"}  # no level has a rule of its own, so level 13 steps in as level 2 does
+    steps = {name: [int(px) for px in re.findall(r"padding-left: (\d+)", " ".join(body for other, body in rules if other == name))] for name, _ in rules}
+    assert len(steps[".tree ul"]) == 3 and min(steps[".tree ul"] + steps[".tree ul.far"]) >= 3 and steps[".tree ul ul"] == []
+    assert steps[".tree ul.flat"] == [0]  # only the way there, whose slim rows step in on their own
+    assert ".way > .line { margin-left: calc(var(--d) * 5px); }" in style
+
+
+def test_the_rows_start_nearer_to_a_deep_branch(tmp_path):
+    out = play(tmp_path, """const path = Array.from({ length: 14 }, (_, i) => i), ask = (end, now, most) => baseFor(path.slice(0, end + 1), now, most);
+        return { near: ask(5, 0, 5), far: ask(6, 0, 5), stays: ask(8, 4, 5), on: ask(10, 4, 5), back: ask(3, 7, 5), other: baseFor([0, 20, 21], 4, 5), wide: ask(13, 0, 11), all: path.map(end => end - ask(end, 0, 5)) };""")
+    got = out["result"]
+    assert got["near"] == 0 and got["far"] == 4 and got["stays"] == 4 and got["on"] == 8 and got["wide"] == 8
+    assert got["back"] == 0 and got["other"] == 0  # a branch that is not further out from there: the mission is near enough
+    assert max(got["all"]) <= 5
+
+
+def test_the_rows_follow_what_is_opened_gone_to_or_picked_up_and_nothing_is_stored(tmp_path):
+    out = play(tmp_path, """save(); const kept = JSON.stringify(store), all = [], step = () => { setZone(); setBase(); look = null; all.push([base, way.size]); };
+        openAll(); step(); held = "n9"; step(); held = null; look = "n4"; step(); look = "n8"; step(); look = "n9"; step(); startMove("n12"); step(); moving = null; startAt("n3"); step(); startAt(st.id); step(); innerWidth = 1280; look = "n13"; step();
+        return { all, same: kept === JSON.stringify(store) };""", deep_tree())
+    assert out["result"]["all"] == [[None, 0]] * 4 + [["n5", 5], ["n5", 5], ["n3", 3], [None, 0], [None, 0]]  # a wide window has room for all 13
+    assert out["result"]["same"]
+
+
+def test_the_way_there_can_be_pressed_and_says_its_true_level(tmp_path):
+    out = play(tmp_path, """openAll(); base = "n9"; setBase(); const done = completeMap(st), row = (x, d) => rowHtml(x, done, d), seen = [...way.keys()]; held = "x"; const up = row("n4", 4), base9 = row("n9", 9), root = row(st.id, 0);
+        moving = "n3"; const bad = row("n4", 4), good = row("n2", 2); return { seen, up, base9, root, bad, good };""", deep_tree())
+    got = out["result"]
+    assert got["seen"] == ["mission", *(f"n{i}" for i in range(1, 9))]
+    assert 'data-at="n4"' in got["up"] and 'data-base="n4"' in got["up"] and "level 4" in got["up"] and "--d:4" in got["up"] and "+1</span>" in got["up"]
+    assert "slim" not in got["base9"] and "level 9" in got["base9"] and "whole tree" in got["root"]
+    assert 'aria-disabled="true"' in got["bad"] and "aria-disabled" not in got["good"]
 
 
 def test_the_chosen_zoom_is_kept_with_the_settings_and_starts_off(tmp_path):

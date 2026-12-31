@@ -179,16 +179,19 @@ button.bmgo:hover, .bmrm:hover { background: var(--hover); }
 #bmpanel :focus-visible { outline-offset: -3px; }
 .bmnote { margin: 0; padding: 12px; color: var(--soft); font-size: 14.5px; }
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
-/* The mission and the branches that grow straight from it stand in one line. From there each level steps in, up to a few levels; further out
-   the rows stay in line and the number under the twig tells the level. */
-.tree ul ul { margin-left: 0; padding-left: 5px; border-left: 3px solid var(--wood); border-radius: 0 0 0 8px; }
-.tree ul ul ul { border-color: var(--wood-light); }
+/* Every level steps in from the one it grows from, by the same width at any depth, so a row never lines up with its parent. Far out the rows
+   start at a branch further along instead of at the mission: the branches before it are the way there, a stair of slim rows (.way) over them. */
+.tree ul { padding-left: 5px; border-left: 3px solid var(--wood); border-radius: 0 0 0 8px; }
+.tree ul ul { border-color: var(--wood-light); }
+.tree ul.flat { margin-left: 0; padding-left: 0; border-left: 0; }
 .dp { display: none; font: 600 11px/1 var(--mono); color: var(--soft); }
+.tree.based .dp, .tree .far .dp { display: block; }
 .tree li { margin: 5px 0 0; min-width: 0; }
+.tree li.way { margin-top: 3px; } .flat > li:not(.way) { margin-top: 14px; }
 /* With the trunk at the bottom the rows grow upward, as the drawing does: the mission is the lowest row and what grows from a row opens above it.
    Only the look is turned: in the page a row still stands before what grows from it, which is the order of the keyboard and of a screen reader. */
 .tree.up, .tree.up ul, .tree.up li { display: flex; flex-direction: column-reverse; }
-.tree.up li { margin: 0 0 5px; } .tree.up ul ul { border-radius: 8px 0 0 0; }
+.tree.up li { margin: 0 0 5px; } .tree.up li.way { margin-bottom: 3px; } .tree.up .flat > li:not(.way) { margin-bottom: 14px; } .tree.up ul { border-radius: 8px 0 0 0; }
 .line { display: flex; align-items: stretch; gap: 0; min-width: 0; border-radius: 10px; background: var(--row); border: 1.5px solid var(--line); }
 .line.root { border-color: var(--wood); border-width: 2px; } .line.first { border-color: var(--wood); }
 .line.infocus { box-shadow: inset 0 0 0 2px var(--go); }
@@ -201,9 +204,15 @@ button.bmgo:hover, .bmrm:hover { background: var(--hover); }
 .line.slim { border-color: var(--edge); background: none; padding: 1px 8px 1px 14px; color: var(--soft); }
 .slim .t { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .many .line.slim { contain-intrinsic-size: auto 22px; }
+.way > .line { margin-left: calc(var(--d) * 5px); }
+/* The way to where the rows start: each of these is still a branch to grow something on, and leads back. */
+.line.path { padding: 0; align-items: center; background: var(--hover); border-radius: 7px; } .path .tw, .path .nd { min-height: 28px; }
+.path .tw { flex-basis: 40px; flex-direction: row; } .path .nd { flex-direction: row; align-items: center; justify-content: flex-start; padding: 2px 8px 2px 2px; color: var(--ink); } .path .tx { flex: 1 1 auto; align-self: center; }
+.path .m, .path .cl { display: none; } .path .lack { background: none; color: var(--soft); }
+@media (pointer: coarse) { .path .tw, .path .nd { min-height: 36px; } }
 .nearby { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--soft); } .nearby b { color: var(--ink); }
 .plain[aria-disabled=true] { opacity: .55; cursor: default; }
-/* What stands first in a row: the arrow that opens it, where something hangs from it, the mark of its kind, and its level where the rows no longer step in. */
+/* What stands first in a row: the arrow that opens it, where something hangs from it, the mark of its kind, and its level where the rows do not start at the mission. */
 .tw { flex: 0 0 44px; min-height: 44px; border: 0; background: none; border-radius: 9px 0 0 9px; color: var(--soft); padding: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .lead { display: flex; align-items: center; gap: 2px; font-size: 14px; line-height: 1; }
@@ -344,17 +353,15 @@ body.dragging * { cursor: grabbing !important; }
 @media (max-width: 699.98px) {
   .rb { flex-basis: 29px; }
   .tools { top: -31px; } .tools h3 { flex: 1 1 100%; } #bmbtn { margin-right: auto; }   /* the heading scrolls away, the buttons stay */
-  .tree ul ul ul ul ul { padding-left: 0; border-left: 0; }
-  .tree ul ul ul ul .dp { display: block; }
+  .tree ul.far { padding-left: 3px; border-left-width: 2px; }
+}
+@media (max-width: 699.98px), (min-width: 980px) and (max-width: 1239.98px) {
+  .far .line:not(.slim) { flex-wrap: wrap; justify-content: flex-end; } .far .line:not(.slim) .nd { flex: 1 1 calc(100% - 44px); } .far .rb { min-height: 34px; }   /* narrow by now: the buttons go below the words */
 }
 @media (min-width: 700px) {
   .wrap { padding: 0 24px; }
-  .tree ul ul { margin-left: 18px; padding-left: 14px; border-left-width: 4px; border-radius: 0 0 0 10px; }
-  .tree.up ul ul { border-radius: 10px 0 0 0; }
-  .tree ul ul ul { border-left-width: 3px; }
-  .tree ul ul ul ul ul { border-left-width: 2px; }
-  .tree ul ul ul ul ul ul ul ul { margin-left: 0; padding-left: 0; border-left: 0; }
-  .tree ul ul ul ul ul ul ul .dp { display: block; }
+  .tree ul { margin-left: 10px; padding-left: 9px; border-radius: 0 0 0 10px; }
+  .tree.up ul { border-radius: 10px 0 0 0; }
   .many .line { contain-intrinsic-size: auto 48px; }
   .nd { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
   .tx { flex: 1 1 auto; }
@@ -387,7 +394,8 @@ body.dragging * { cursor: grabbing !important; }
   .pile:not(.bar) .held .kicker { white-space: normal; }
 }
 @media (min-width: 980px) and (max-width: 1239.98px) {   /* the column of rows is narrow here: the levels step in by less */
-  .tree ul ul { margin-left: 8px; padding-left: 8px; }
+  .tree ul { margin-left: 5px; padding-left: 6px; }
+  .far .nd { flex-direction: column; align-items: flex-start; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -419,6 +427,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
+        <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser, apart from the tree builder's. A branch that changes again comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
@@ -435,6 +444,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li><b>Only branches whose parent is on the tree</b>, under <b>Settings</b>, leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
+        <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser. A branch whose question or parent changes in the graph comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
@@ -796,7 +806,7 @@ function pickRepo(name) {
   view = D.repos.find(r => r.name === name) || D.repos[0]; saved.repo = view.name; st = makeState(view); bmFind(); bmOpen = false;
   if (R) { const gk = goneKey() + "/-", b = saved.f[gk], was = saved.w[gk] || {}, ok = new Set(goneList().map(g => g.id + "#" + g.h));
     for (const k of Object.keys(b || {})) if (!ok.has(k)) { setAside("flag", idOfKey(k), was[k], { n: b[k] && b[k].n, gone: 1 }); delete b[k]; } }
-  held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
+  base = look = pin = null; held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
   if ($("stands")) { $("stands").hidden = !handsOutPart(); if (handsOutPart()) $("stands").textContent = `Here ${brs(view.stands.length)} further out stand as well. The pile holds only what grows below “${label(view.only).title}”.`; }
   $("filter").value = ""; focus = st.F.has(saved.focus[view.name]) ? saved.focus[view.name] : null;
   if (!UI.has(st.key)) {   // a group starts open when the pile is small enough to read at a glance; after that only the player opens and closes
@@ -809,7 +819,7 @@ function pickRepo(name) {
 const draftOf = id => saved.d && st && saved.d.key === st.key && saved.d.id === id && typeof saved.d.text === "string" ? saved.d.text : null;
 function takeDraft() {
   const d = saved.d; if (!d) return false;
-  if (st && d.key === st.key && N[d.id] && onTree(d.id) && fkey(d.id) === d.k) { editing = d.id; for (const a of chain(st, d.id)) open.add(a); return true; }
+  if (st && d.key === st.key && N[d.id] && onTree(d.id) && fkey(d.id) === d.k) { editing = look = d.id; for (const a of chain(st, d.id)) open.add(a); return true; }
   if (d.repo === view.name) { if (typeof d.text === "string" && d.text.trim() && d.text.trim() !== d.q) setAside("word", d.id, d, { text: d.text.trim(), draft: 1 }); saved.d = null; }
   return false;
 }
@@ -920,7 +930,37 @@ function zoomIn() {
 function zoomOut() { opts.near = 0; saveOpts(); say(""); render("near"); showZone(); $("copied").textContent = "The whole tree"; }
 // The page shows the trunk's end of the rows after a zoom, wherever the branch grows, so that where the page stands tells nothing.
 function showZone() { const t = $("tree"); if (t) t.scrollIntoView({ block: opts.trunkDown ? "end" : "start" }); }
-const slimRow = id => `<div class="line slim"><span class="sr">On the way, too far to grow it here: </span>${titleHtml(label(id))}</div>`;
+// ---- where the rows start: at the mission, or, far out, at a branch nearer to the one the reader is on ----
+// ``base`` is that branch (null: the mission). It moves only when a row is opened, gone to or picked up, never while the page scrolls or a drag
+// lasts, and is not kept with the progress. ``look`` is the branch the reader has just acted on, until the next drawing.
+let base = null, look = null, way = new Map(), wayKey = "";
+const levelsIn = () => innerWidth >= 1240 ? 13 : innerWidth >= 980 ? 9 : innerWidth >= 700 ? 8 : 5;   // so many levels out from where the rows start before they start anew
+// The branch the rows start at once ``path``, the branches from the mission out to one, is to be seen: the one they start at now, while the end
+// of the path is at most ``most`` levels out from it; else the mission, if that is near enough; else a branch some levels before the end.
+function baseFor(path, now, most) {
+  const at = path.indexOf(now), end = path.length - 1; if (at >= 0 && end - at <= most) return now;
+  return path[end <= most ? 0 : end - Math.max(2, most >> 1)];
+}
+const pathTo = id => [id, ...chain(st, id)].reverse();
+function setBase() {   // before each drawing
+  const now = base != null && base !== st.id && onTree(base) ? base : st.id, seen = x => x != null && onTree(x); let to = now;
+  if (seen(look)) to = baseFor(pathTo(look), to, levelsIn() - (open.has(look) && hung(st, look).length ? 1 : 0));
+  else if (seen(fresh) && !pathTo(fresh).includes(to)) to = baseFor(pathTo(fresh), to, levelsIn());   // what was just grown or moved is in sight
+  base = to === st.id ? null : to; way = new Map();
+  if (Z) { for (let x = st.id; !Z.set.has(x);) { const ks = hung(st, x).filter(c => Z.see.has(c)); if (ks.length !== 1) break; way.set(x, ks[0]); x = ks[0]; } }   // zoomed in: up to where the rows part or begin
+  else if (base != null) { const p = pathTo(base); p.slice(0, -1).forEach((x, i) => way.set(x, p[i + 1])); }
+  const key = [...way.keys()].join(" "); if (key !== wayKey) { wayKey = key; hot = null; }
+}
+function startAt(id) { base = id; look = null; pin = id; render("tw:" + id); $("copied").textContent = id === st.id ? "The whole tree" : "The rows start here: " + label(id).title; }
+let pin = null;   // the row that was pressed, which keeps its place in the window
+function wayRow(id, depth) {
+  const l = label(id), more = hung(st, id).length - 1, bad = !!moving && (id === moving || within(st, id, moving));
+  return `<div class="line slim path${id === mark ? " mark" : ""}${ask && ask.at === id ? " ask" : ""}${bad ? " no" : ""}" style="--d:${depth}">` +
+    `<button class="tw" data-base="${esc(id)}" data-fk="tw:${esc(id)}" title="${depth ? "Start the rows here" : "The whole tree"}"><span class="ar" aria-hidden="true">${opts.trunkDown ? "↧" : "↥"}</span><span class="dp" aria-hidden="true">${depth}</span><span class="sr">Start the rows here: ${esc(l.title)}, level ${depth}</span></button>` +
+    `<button class="nd" data-at="${esc(id)}" data-fk="nd:${esc(id)}"${bad ? ' aria-disabled="true"' : ""}><span class="tx"><span class="sr">On the way, level ${depth}: </span><span class="sr ha">${bad ? "can't grow here: " : "grow here: "}</span>${titleHtml(l)}</span>` +
+    (depth ? more ? `<span class="lack" title="Other branches that grow from here, out of sight for now">+${more}</span>` : "" : `<span class="lack">whole tree</span>`) + `</button></div>`;
+}
+const slimRow = (id, depth) => `<div class="line slim"${depth == null ? "" : ` style="--d:${depth}"`}><span class="sr">On the way, too far to grow it here: </span>${titleHtml(label(id))}</div>`;
 
 const hintKey = () => opts.trunkDown
   ? `With <b>Hints in shorthand</b> the distance is counted in steps: ↓ toward the trunk, ↑ away from it, and d is their sum. <span style="white-space:nowrap">d = 2 (↓1 ↑1)</span> is a neighbour on the same branch, <span style="white-space:nowrap">↑1</span> grows straight from the pressed branch.`
@@ -956,7 +996,7 @@ function showMe() {
   const p = held; if (!p) return;
   const at = st.par.get(p).find(onTree);
   if (!at) { say("Nothing to show yet: the graph has this on a branch that is still in the pile.", "wait"); render(); return; }
-  const back = hang(p, at); for (const a of chain(st, p)) open.add(a);
+  const back = hang(p, at); for (const a of chain(st, p)) open.add(a); look = p;
   say(grown(back, " where the graph has it") + back.came, "hit"); save(); render("nd:" + p); scrollToNode(p);
 }
 const canMove = (s, p, q) => onS(s, q) && q !== p && !within(s, q, p);
@@ -973,7 +1013,7 @@ function doMove(s, p, q) {
     say(isMoved(s, p) ? `Moved. The graph has it on ${quoted(s.par.get(p), s)}.` : "Moved to where the graph has it.", "hit"); save(); }
   render("nd:" + p);
 }
-function startMove(id) { moving = moving === id ? null : id; held = null; ask = null; editing = null; heldMore = false; setSheet(false);
+function startMove(id) { moving = moving === id ? null : id; look = moving; held = null; ask = null; editing = null; heldMore = false; setSheet(false);
   say(moving ? "Now press the branch it should grow from." : ""); }
 function undo(c) {
   if (c.gone) delete goneFlags()[c.gone.id + "#" + c.gone.h];
@@ -1083,7 +1123,7 @@ function pressTree(svg, ev) {
   const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
   mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: Z ? Z.set : drawn.see, radius: 26 / m.a });
   if (mark && ghostOf(mark)) mark = LLW.pathTo(drawn.L, mark)[1];   // a dashed twig is no row: the branch it grew from is
-  if (st && mark) { for (const x of chain(st, mark)) open.add(x); flash = mark; }
+  if (st && mark) { for (const x of chain(st, mark)) open.add(x); flash = look = mark; }
   render(); if (st && mark) scrollToNode(mark);
 }
 
@@ -1091,6 +1131,7 @@ function pressTree(svg, ev) {
 const rowBtn = (cls, data, id, fk, name, title, body, more) => `<button class="rb ${cls}" data-${data}="${esc(id)}" data-fk="${fk}:${esc(id)}" aria-label="${esc(name)}" title="${esc(title)}"${more || ""}>${body}</button>`;
 // A row of the tree, without what grows from it. Nothing in it depends on what is held, so that picking a branch from the pile changes no row.
 function rowHtml(id, done, depth) {
+  if (way.has(id)) return Z ? slimRow(id, depth) : wayRow(id, depth);
   if (Z && !Z.set.has(id)) return slimRow(id);
   const isRoot = !depth, n = N[id], l = label(id), ks = hung(st, id), gs = ghostsAt(st, id), isOpen = open.has(id), has = !Z && (ks.length || gs.length);
   const lacks = st.kidsOf(id).filter(c => inPile(st, c)).length, fl = flagOf(st, id), mv = !isRoot && isMoved(st, id);
@@ -1137,15 +1178,16 @@ function syncRow(key, own, seen) {
   if (r.own !== own) { const li = r.li; while (li.firstChild && li.firstChild !== r.ul) li.firstChild.remove(); li.insertAdjacentHTML("afterbegin", own); r.own = own; }
   seen.add(key); return r;
 }
-function syncList(ul, ids, ghostOf, done, depth, seen) {
+function syncList(ul, ids, ghostOf, done, depth, seen, out = 0) {   // ``depth`` is the level out from the mission, ``out`` the level out from where the rows start
   const lis = [];
   for (const id of ids) { const was = rows.get(id), r = syncRow(id, was && hot && !hot.has(id) && was.depth === depth ? was.own : rowHtml(id, done, depth), seen), li = r.li;
-    if (r.depth == null) li.dataset.node = id; r.depth = depth;
-    const ks = Z ? hung(st, id).filter(c => Z.see.has(c)) : hung(st, id), gs = Z && !Z.set.has(id) ? NONE : ghostsAt(st, id);   // zoomed in, every row is open
-    if ((ks.length || gs.length) && (Z || open.has(id))) { if (!r.ul) r.ul = li.appendChild(document.createElement("ul")); syncList(r.ul, ks, id, done, depth + 1, seen); }
+    const on = way.get(id); if (r.depth == null) li.dataset.node = id; r.depth = depth; li.classList.toggle("way", on != null);
+    const ks = on != null ? [on] : Z ? hung(st, id).filter(c => Z.see.has(c)) : hung(st, id), gs = on != null || Z && !Z.set.has(id) ? NONE : ghostsAt(st, id);   // zoomed in, every row is open
+    if ((ks.length || gs.length) && (on != null || Z || open.has(id))) { if (!r.ul) r.ul = li.appendChild(document.createElement("ul"));
+      const next = on != null ? 0 : out + 1; r.ul.className = on != null ? "flat" : next > 5 ? "far" : ""; syncList(r.ul, ks, id, done, depth + 1, seen, next); }
     else if (r.ul) { r.ul.remove(); r.ul = null; }
     lis.push(li); }
-  if (ghostOf != null && !(Z && !Z.set.has(ghostOf))) for (const p of ghostsAt(st, ghostOf)) lis.push(syncRow("~" + p + "@" + ghostOf, ghostRow(p), seen).li);
+  if (ghostOf != null && !way.has(ghostOf) && !(Z && !Z.set.has(ghostOf))) for (const p of ghostsAt(st, ghostOf)) lis.push(syncRow("~" + p + "@" + ghostOf, ghostRow(p), seen).li);
   let at = ul.firstChild;
   for (const li of lis) { if (li === at) at = at.nextSibling; else ul.insertBefore(li, at); }
   while (at) { const next = at.nextSibling; at.remove(); at = next; }
@@ -1156,7 +1198,7 @@ function syncTree(done) {
   if (hot) for (const k of Object.keys(now)) { hot.add(now[k]); hot.add(lastRow[k]); }
   syncList(ul, [st.id], null, done, 0, seen); lastRow = { ...now, moving, zone: Z && Z.key }; hot = null;
   if (rows.size > seen.size) for (const k of rows.keys()) if (!seen.has(k)) rows.delete(k);
-  ul.classList.toggle("many", rows.size > MANY);
+  ul.classList.toggle("many", rows.size > MANY); ul.classList.toggle("based", way.size > 0);
 }
 const MANY = 250;
 // Where a moved branch grew at the ref: a faded row that is no place to grow anything, gone once the branch grows at its new place.
@@ -1224,7 +1266,7 @@ function changesHtml() {
 }
 function gotoPiece(c) {
   if (Z && !Z.set.has(c.id)) { opts.near = 0; saveOpts(); }   // a row asked for by name shows, so the zoom ends
-  for (const a of chain(st, c.id)) open.add(a); mark = c.id; flash = c.id; save(); render(); scrollToNode(c.id);
+  for (const a of chain(st, c.id)) open.add(a); mark = flash = look = c.id; save(); render(); scrollToNode(c.id);
 }
 const changeNote = () => CH.length ? ` ${plural(CH.length, "change")} of yours ${CH.length === 1 ? "is" : "are"} listed by the count, to copy out.` : "";
 
@@ -1391,7 +1433,10 @@ function renderPile() {
 // The row of the tree that drawing the page again must leave where it is: the one nearest the top of the window where rows open downward, and
 // the lowest one in view where they open upward, since there what a row gains comes in above it.
 // In the order of the page the rows run down the window, or with the trunk at the bottom up it, so the row is found by halving.
-function pinRow() {
+// A row that was just pressed stays itself, also where what stands around it changes.
+function pinRow(own) {
+  const line = own != null && document.querySelector(`.tree [data-node="${CSS.escape(own)}"] > .line`), at = line && line.getBoundingClientRect();
+  if (at && at.bottom > 0 && at.top < innerHeight) return { id: own, top: at.top };
   const els = $("tree") ? $("tree").getElementsByClassName("line") : [], up = opts.trunkDown, past = r => up ? r.top < innerHeight : r.bottom > 0;
   let lo = 0, hi = els.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (past(els[mid].getBoundingClientRect())) hi = mid; else lo = mid + 1; }
@@ -1404,9 +1449,9 @@ function render(focus) {
   // A button of a row gives the focus up before its row is made again, and gets it back below: taking a focused element off the page makes
   // the browser go through the style of every row, twice, which in a long tree is most of the wait.
   if (a && a.tagName === "BUTTON" && a.closest("#tree")) a.blur();
-  const same = !!st && st.key === lastKey, y = scrollY, keep = same ? pinRow() : null; lastKey = st ? st.key : null;
+  const same = !!st && st.key === lastKey, y = scrollY, keep = same ? pinRow(pin ?? look) : null; lastKey = st ? st.key : null;
   const was = $("scape"), at = was && was.scrollWidth > was.clientWidth ? [was.scrollLeft, was.scrollTop] : null;
-  wanted = null; setZone();
+  wanted = null; setZone(); if (st) setBase(); pin = look = null;
   renderTop(); renderScene(); mountPortrait(); renderPile(); renderBms();
   const sc = $("scape");   // a drawing at full size stays where it was panned to; a new one starts at the middle of the tree
   if (sc && sc.scrollWidth > sc.clientWidth) { const to = at || [(sc.scrollWidth - sc.clientWidth) / 2, (sc.scrollHeight - sc.clientHeight) / 2]; sc.scrollLeft = to[0]; sc.scrollTop = to[1]; }
@@ -1438,14 +1483,14 @@ function rise(most) { const by = wide.matches ? Math.min($("stage").getBoundingC
 let drag = null, press0 = null, quiet = 0;
 const tagEl = () => $("dragtag") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "dragtag" }));
 function dropAt(x, y) {
-  const el = document.elementFromPoint(x, y), line = el && el.closest(".tree [data-node] > .line:not(.ghost, .slim)"), head = el && !line && el.closest("[data-head]");
+  const el = document.elementFromPoint(x, y), line = el && el.closest(".tree [data-node] > .line:not(.ghost, .slim:not(.path))"), head = el && !line && el.closest("[data-head]");
   const id = line ? line.parentNode.dataset.node : head ? st.id : null;
   return id != null && (drag.kind === "pile" ? onTree(id) && !(Z && !Z.set.has(id)) : canMove(st, drag.id, id) && st.at.get(drag.id) !== id) ? { id, el: line || head } : null;
 }
 function dragStart(kind, id, x, y) {
   press0 = null; drag = { kind, id, x, y, over: null, raf: 0 }; editing = null; ask = null; heldMore = false;
   if (kind === "pile") { held = id; moving = null; setSheet(false); say("Drop it on the branch it grows from.");
-    const was = Z && Z.key; setZone(); if ((Z && Z.key) !== was) { hot = null; zoneShown = Z && Z.key; renderScene(); mountPortrait(); showZone(); } }   // the rows are those near the branch that is dragged
+    const was = Z && Z.key; setZone(); if ((Z && Z.key) !== was) { setBase(); hot = null; zoneShown = Z && Z.key; renderScene(); mountPortrait(); showZone(); } }   // the rows are those near the branch that is dragged
   else { moving = id; held = null; say("Drop it on the branch it should grow from.");
     const li = document.querySelector(`.tree [data-node="${CSS.escape(id)}"]`); if (li) for (const el of li.querySelectorAll(".line")) el.classList.add("no"); }
   const tree = document.querySelector("ul.tree"); if (tree) tree.classList.add("holding");
@@ -1496,14 +1541,15 @@ document.addEventListener("click", ev => {
   if (!b) { if ((held || moving) && st && !ev.target.closest("a, details") && ev.target.closest("[data-head]")) press(st.id); return; }   // the card of the mission is the mission
   const d = b.dataset;
   if (d.repo) { pickRepo(d.repo); save(); render("here"); toStart(); }
-  else if ("focus" in d) { setFocus(d.focus); save(); render(); if (focus) scrollToNode(focus); }
+  else if ("focus" in d) { setFocus(d.focus); look = focus; save(); render(); if (focus) scrollToNode(focus); }
   else if (d.togone) { const g = $("gone"); if (g) g.scrollIntoView({ block: "start" }); }
   else if (d.pc) { held = held === d.pc ? null : d.pc; moving = null; ask = null; detail = null; heldMore = false; hot = new Set(); if (held) setSheet(false);
     say(held ? (carried(st, held) ? `A transplant: the ${brs(carried(st, held))} grown on it come${carried(st, held) === 1 ? "s" : ""} back with it. ` : "") + "Now press the branch on the tree this one grows from." : ""); render(held ? "drop" : "pc:" + d.pc); }
   else if (d.copy) { if (byHand === d.copy) { byHand = null; render(); } else copyRef(d.copy); }
-  else if (d.at) { if (held || moving) press(d.at); else { detail = detail === d.at ? null : d.at; hot = new Set(); render(); } }
-  else if (d.toggle) { if (open.has(d.toggle)) open.delete(d.toggle); else open.add(d.toggle); hot = new Set([d.toggle]); render(); }
-  else if (d.open) { if (d.open === "all") openAll(); else open = new Set([st.id]); render(); }
+  else if (d.at) { if (held || moving) press(d.at); else if (way.has(d.at)) startAt(d.at); else { detail = detail === d.at ? null : d.at; hot = new Set(); render(); } }
+  else if (d.toggle) { if (open.has(d.toggle)) open.delete(d.toggle); else { open.add(d.toggle); look = d.toggle; } pin = d.toggle; hot = new Set([d.toggle]); render(); }
+  else if (d.base) startAt(d.base);
+  else if (d.open) { base = null; if (d.open === "all") openAll(); else open = new Set([st.id]); render(); }
   else if (d.near) { if (held) d.near === "in" ? zoomIn() : zoomOut(); }
   else if (d.put) putHere();
   else if (d.show) showMe();
@@ -1547,7 +1593,7 @@ document.addEventListener("toggle", ev => { const k = ev.target.dataset && ev.ta
 const fewer = () => { for (const k of Object.keys(grpShown)) delete grpShown[k]; };
 $("filter").addEventListener("input", ev => { filter = ev.target.value; if (!filter.trim()) fOpen = {}; fewer(); renderPile(); });
 $("ready").addEventListener("change", ev => { readyOnly = ui.readyOnly = ev.target.checked; fewer(); renderPile(); });
-$("focus").addEventListener("change", ev => { setFocus(ev.target.value); save(); render("focus"); });
+$("focus").addEventListener("change", ev => { setFocus(ev.target.value); look = focus; save(); render("focus"); });
 // A setting holds on all three pages. Names and order are part of what a pile was sorted by, so the piles are sorted again.
 document.addEventListener("change", ev => { const k = ev.target.dataset && ev.target.dataset.opt; if (!k) return;
   opts[k] = ev.target.checked; saveOpts(); if (st) { st.sorted = null; fewer(); fig = null; lastKey = null; render(); } });
