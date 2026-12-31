@@ -18,6 +18,7 @@ import pytest
 
 from emc2p.tree_games import build as games
 
+from .test_review_builder import _review, make_repo
 from .test_tree_data import APOLLO
 
 PAGE = games.TREE_TEMPLATE
@@ -292,3 +293,35 @@ def test_five_small_buttons_take_no_more_width_than_four_did():
 def test_every_colour_is_of_the_apollo_palette():
     page = PAGE.read_text()
     assert {h.lower() for h in re.findall(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", page)} <= APOLLO
+
+
+# The changes of a review: x grows where the tree has it, once its own parent stands.
+GROW_ALL = "const grow = x => { const p = st.par.get(x)[0]; if (!onTree(p)) grow(p); if (!onTree(x)) { held = x; attach(p); } };"
+
+
+def test_the_changes_of_a_review_can_be_read_again_once_they_are_placed(tmp_path):
+    out = play(tmp_path, GROW_ALL + """const all = sortedPile().map(x => x.id), first = all.find(x => onTree(st.par.get(x)[0]) && st.T.has(x)), before = [lists(), placed().map(x => x.id).filter(x => st.T.has(x))];
+        grow(first); save(); const kept = JSON.stringify(store);
+        const some = [lists(), placed().map(x => x.id).filter(x => st.T.has(x))]; listing = true;
+        const html = placedHtml([]), told = all.filter(x => !onTree(x)).filter(x => html.includes(`rd:${esc(x)}"`) || html.includes(esc(label(x).title) + '<'));
+        readChange(first); const card = readHtml(first).h; save();
+        const same = kept === JSON.stringify(store); readList(); all.filter(x => !onTree(x)).forEach(grow); listing = false;
+        const list = placed().map(x => x.id); readChange(list[0]); const walk = [read]; for (const x of list) { readStep(1); walk.push(read); }
+        readStep(-1); walk.push(read);
+        return { before, first, some, told, card, same, all, list, walk, over: lists(), left: left(st), gone: placedHtml([]).match(/data-gonego/g).length };""", _review(make_repo(tmp_path)))["result"]
+    first, listed = out["first"], out["list"]
+    assert out["before"][1] == [] and out["some"] == [False, [first]]
+    assert out["told"] == []  # nothing of what is still in the pile
+    assert 'data-fk="read"' in out["card"] and "data-at" not in out["card"]
+    assert out["same"], "reading a change stores nothing"
+    assert out["left"] == 0 and out["over"], "the list takes the place of the empty pile"
+    assert sorted(listed) == sorted(out["all"]) and out["walk"] == [*listed, listed[-1], listed[-2]]
+    assert out["gone"] == 2
+
+
+def test_reading_gives_way_to_a_move_and_is_not_there_without_a_review(tmp_path):
+    out = play(tmp_path, GROW_ALL + """sortedPile().map(x => x.id).forEach(grow); const id = placed()[0].id; readChange(id); const was = reading(); moving = id;
+        const during = [reading(), lists()]; moving = null; return [was === id, during, reading() === id];""", _review(make_repo(tmp_path)))
+    assert out["result"] == [True, [None, False], True]
+    plain = play(tmp_path, GROW_ALL + "const id = sortedPile()[0].id; grow(id); listing = true; readChange(id); return [placed().length, lists(), reading()];")
+    assert plain["result"] == [0, False, None]

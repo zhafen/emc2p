@@ -144,7 +144,7 @@ details.help li { margin: 4px 0; }
 .zoomed .llw-bud { stroke-width: 3px; }
 /* With a focus, or zoomed in on a held branch, the wood outside it fades. */
 .portrait.foc .llw-limb:not(.fo), .portrait.foc .llw-bud:not(.fo) { opacity: .32; }
-/* The review builder: wood that stood at the ref is bark, a change that was placed has a colour of its own, and a dashed twig is where a moved branch was. */
+/* The review builder: wood that stood at the ref is brown, a change that was placed has a colour of its own, and a dashed twig is where a moved branch was. */
 .llw-limb.nw, .llw-bud.nw { fill: var(--new); stroke: var(--new); } .llw-limb.nw { stroke-width: 2.4px; } .llw-bud.nw { stroke-width: 5px; }
 .llw-limb.gh { fill: none; stroke: var(--ghost); stroke-width: 1.6px; stroke-dasharray: 5 4; } .llw-bud.gh { fill: none; stroke: var(--ghost); stroke-width: 1.6px; }
 .llw-limb.mv, .llw-bud.mv { fill: var(--mine); stroke: var(--mine); } .llw-limb.mv { stroke-width: 2.6px; } .llw-bud.mv { stroke-width: 5px; }
@@ -349,6 +349,9 @@ body.dragging * { cursor: grabbing !important; }
 .pbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 14px 12px; overscroll-behavior: contain; }
 .pile:not(.open) .pbody, .pile.bar .pbody { display: none; }
 .ptools { position: sticky; top: 0; z-index: 1; background: var(--plank); padding: 4px 0 6px; }
+.views.rmode { position: static; margin: 0 0 8px; } .views.rmode button { flex: 1 1 0; min-height: 44px; } .views.rmode[hidden] { display: none; }
+/* A placed change that is read again: in a wide window it has the whole panel, in a narrow one it is as large as a held branch. */
+.pile.reading .pbody { display: none; } .rdb { display: flex; margin: 2px 0 0 -8px; } .rdb .hd, .rdb .pe { display: flex; }
 .ptools input[type=search] { width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--field); }
 .focus { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
 .focus select { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--field); font-weight: 400; text-overflow: ellipsis; }
@@ -416,6 +419,7 @@ body.dragging * { cursor: grabbing !important; }
   .pile:not(.bar) .held { max-height: 30vh; padding: 8px 10px; }
   .pile:not(.bar) .held:not(.exp) h3, .pile:not(.bar) .held:not(.exp) .hmore { display: block; overflow: visible; }
   .pile:not(.bar) .held .kicker { white-space: normal; }
+  .pile.reading:not(.bar) .pbody { display: none !important; } .pile.reading:not(.bar) .held { max-height: none; }
 }
 @media (min-width: 980px) and (max-width: 1239.98px) {   /* the column of rows is narrow here: the levels step in by less */
   .tree ul { margin-left: 5px; padding-left: 6px; }
@@ -451,6 +455,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building, and the functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. Buildings that stood already are plain, and a changed one that was placed has the colour of the changes.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
+        <li><b>Placed</b>, above the pile, lists the changes that are on the tree, and once the pile is empty that list takes its place. Press one to go to it and read its diff again, then <b>Previous</b> and <b>Next</b> for the others.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
         <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
@@ -505,6 +510,7 @@ body.dragging * { cursor: grabbing !important; }
       </div>
       <div class="pbody" id="pbody">
         <div class="ptools">
+<!--ONLY review           <div class="views rmode" id="rmode" role="group" aria-label="Which changes to list" hidden></div> -->
           <p class="fnote" id="fnote" hidden></p>
           <p class="fnote" id="rnote" hidden></p>
           <input type="search" id="filter" placeholder="Filter the pile by word" aria-label="Filter the pile by word" autocomplete="off">
@@ -606,6 +612,7 @@ function mergeBigBranches() {
 // ---- state of the sitting ----
 let view, st = null, held = null, moving = null, editing = null, ask = null, detail = null, byHand = null, open = new Set(), fresh = null, asking = false, focus = null;
 let sheet = false, filter = "", readyOnly = false, grpOpen = {}, grpShown = {}, message = { text: "", cls: "", html: "" };
+let read = null, listing = false;   // in a review: the placed change that is read again, and whether the panel lists the placed ones instead of the pile
 let bmOpen = false, chOpen = false, chByHand = false, CH = [], SA = [];
 // What the player set up in a repository stays for the sitting: which groups of the pile are open, how far each is shown, where the pile was scrolled to.
 const UI = new Map(); let room = 0, ui = null, heldMore = false, wasSheet = false, lastKey = null, fOpen = {};
@@ -776,7 +783,7 @@ const bmBtn = (id, fk) => rowBtn("bk", "mark", id, fk || "bk", "Bookmark " + lab
 function bmGo(id) {
   bmOpen = false;
   if (onTree(id)) { gotoPiece({ id }); const b = document.querySelector(`[data-fk="${CSS.escape("nd:" + id)}"]`); if (b) b.focus({ preventScroll: true }); return; }
-  const p = bringer(id); moving = null; ask = null; detail = null; heldMore = false; setSheet(false); held = p;
+  const p = bringer(id); read = null; listing = false; moving = null; ask = null; detail = null; heldMore = false; setSheet(false); held = p;
   say(p == null ? "This branch is not on the tree yet." : p === id ? "Still in the pile, and held now. Press the branch on the tree it grows from."
     : `“${label(id).title}” is not on the tree yet: it comes with the branch held now. Press the branch that one grows from.`);
   render(p == null ? "bmbtn" : "drop");
@@ -832,7 +839,7 @@ function pickRepo(name) {
   view = D.repos.find(r => r.name === name) || D.repos[0]; saved.repo = view.name; st = makeState(view); bmFind(); bmOpen = false;
   if (R) { const gk = goneKey() + "/-", b = saved.f[gk], was = saved.w[gk] || {}, ok = new Set(goneList().map(g => g.id + "#" + g.h));
     for (const k of Object.keys(b || {})) if (!ok.has(k)) { setAside("flag", idOfKey(k), was[k], { n: b[k] && b[k].n, gone: 1 }); delete b[k]; } }
-  base = look = pin = null; held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
+  read = null; listing = false; base = look = pin = null; held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
   if ($("stands")) { $("stands").hidden = !handsOutPart(); if (handsOutPart()) $("stands").textContent = `Here ${brs(view.stands.length)} further out stand as well. The pile holds only what grows below “${label(view.only).title}”.`; }
   $("filter").value = ""; focus = st.F.has(saved.focus[view.name]) ? saved.focus[view.name] : null;
   if (!UI.has(st.key)) {   // a group starts open when the pile is small enough to read at a glance; after that only the player opens and closes
@@ -1179,6 +1186,7 @@ function pressTree(svg, ev) {
   mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: x => (Z ? Z.set : drawn.see).has(bare(x)), radius: 26 / m.a, fine: 5 / m.a });
   if (mark && ghostOf(mark)) mark = LLW.pathTo(drawn.L, mark)[1];   // a dashed twig is no row: the branch it grew from is
   if (mark) mark = bare(mark);
+  if (st && mark && reading() != null && RP[mark]) { readChange(mark); return; }
   if (st && mark) { for (const x of chain(st, mark)) open.add(x); flash = look = mark; }
   render(); if (st && mark) scrollToNode(mark);
 }
@@ -1276,10 +1284,10 @@ function bubble(b) {   // "Copied", for a moment, above the button
   el.style.left = Math.max(4, Math.min(r.right - el.offsetWidth - 2, innerWidth - el.offsetWidth - 4)) + scrollX + "px"; el.style.top = r.top - el.offsetHeight + 6 + scrollY + "px";
   setTimeout(() => el.remove(), 1600);
 }
-function copyRef(id) {
+function copyRef(id, within = "") {
   const text = refOf(N[id]);
   copyText(text, () => { const hadField = byHand !== null; byHand = null; if (hadField) render();
-    const b = document.querySelector(`[data-copy="${CSS.escape(id)}"]`); $("copied").textContent = "";
+    const b = document.querySelector(`${within}[data-copy="${CSS.escape(id)}"]`); $("copied").textContent = "";
     if (b) { b.classList.add("ok"); bubble(b); $("copied").textContent = "Copied " + text; setTimeout(() => b.classList.remove("ok"), 1600); } },
     () => { byHand = id; render("ref"); const f = document.querySelector("input.ref"); if (f) f.select(); });
 }
@@ -1369,7 +1377,7 @@ function doneHtml(size) {
   return `<section class="sign done" role="status"><p class="kicker">${whole ? "Finished" : size ? "Placed" : "The same as before"}</p><h3 tabindex="-1" data-fk="done">` +
     (whole ? `Every change since ${esc(R.ref)} placed` : size ? "Every change on the tree is placed." : `Nothing on the tree differs from ${esc(R.ref)}.`) + `</h3>` +
     `<p class="desc">${whole ? tallyAll(size, G) : plural(size, "change") + " placed."}</p>` +
-    (whole ? "" : `<div class="acts"><button class="build" data-togone="1" data-fk="next">${brs(G - seen, "gone ")} to tick</button></div>`) + `</section>`;
+    `<div class="acts">` + (whole ? "" : `<button class="build" data-togone="1" data-fk="next">${brs(G - seen, "gone ")} to tick</button>`) + (placed().length ? `<button class="${whole ? "build" : "plain"}" data-first="1" data-fk="first">Read the changes again</button>` : "") + `</div>` + `</section>`;
 }
 // The card of the mission, above the rows. It is a place to grow a branch on, as the row of the mission is.
 function headHtml(size, rest) {
@@ -1393,7 +1401,7 @@ function renderScene() {
   const pic = scene(st), hood = x => { const i = pic.hoods.get(hoodOf(x)); return " w" + (i < 6 ? i : "x"); }, inLit = x => lit.has(x) || isCity() && pic.L.housesAt[x] !== undefined && pic.L.buildings[pic.L.housesAt[x]].windows.some(w => lit.has(w.id));
   portrait(st.key + ":" + st.ver + ":" + (focus || "") + (Z ? ":" + Z.key : ""), pic.L, standingWithGhosts(st), y => { const x = bare(y); return (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (!R && pic.hoods && pic.L.housesAt[y] !== undefined ? hood(x) : "") + (lit && (!Z && x === st.id || inLit(x)) ? " fo" : ""); },
     y => { const x = bare(y); return ghostOf(x) ? label(ghostOf(x)).title + ": where this branch grew before" : label(x).title + (isCity() && isFile(N[x]) ? " · " + fileOf(N[x]) : ""); },
-    R ? (rest ? `${view.name} since ${R.ref}: what stood then is ${isCity() ? "plain" : "drawn as bark"}, and ${up} of ${plural(size, "change")} ${size === 1 ? "is" : "are"} placed.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed.` : `${view.name}, the same as at ${R.ref}.`)
+    R ? (rest ? `${up} of ${plural(size, "change")} placed, shown in blue. ${isCity() ? "The gray buildings and brown branches were" : "Everything in brown was"} there before.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed, shown in blue.` : `${view.name}, the same as at ${R.ref}.`)
       : handsOutPart() ? (rest ? `${view.name} so far: ${st.at.size} of ${brs(st.pieces.length)} stand, ${up} of them grown by you.` : `${view.name}, whole: ${brs(st.pieces.length)}, ${up} of them grown by you.`)
       : rest ? `${view.name} so far: ${up} of ${brs(size)} grown.` : `${view.name}, whole: ${brs(size)}.`, "", marksOf(st, x => x, new Map()), stale(st));
   for (const b of document.querySelectorAll(".tools [data-open]")) b.hidden = !!Z;
@@ -1423,17 +1431,63 @@ function chance(seed, text) {
   h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return (t ^ t >>> 14) >>> 0;
 }
 function seedOf(s) { if (typeof saved.seed[s.key] !== "number") { saved.seed[s.key] = Math.floor(Math.random() * 4294967296); save(); } return saved.seed[s.key]; }
+const standingChanges = () => R ? [st.id, ...st.pieces].filter(x => RP[x] && !st.T.has(x)) : [];   // changed branches that no one grows: the mission, and what stands on it
 function sortedPile() {
   if (!st.sorted) { const seed = opts.shuffle ? seedOf(st) : 0;
-    st.sorted = st.todo.map(p => { const n = N[p], l = label(p);
+    st.sorted = [...st.todo, ...standingChanges()].map(p => { const n = N[p], l = label(p);
       return { id: p, g: headOf(p), l, key: l.title.toLowerCase(), r: opts.shuffle ? chance(seed, p) : 0, hay: [n.q, l.title, opts.hideNames && !isFile(n) ? "" : n.n, fileOf(n), n.d].join(" ").toLowerCase() }; })
       .sort((a, b) => a.r - b.r || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.id < b.id ? -1 : 1)); }
   return st.sorted;
 }
+// ---- the changes that are on the tree, to read again. The list has the headings and the order of the pile and says nothing of what is still
+// in it. It takes the place of the pile when nothing is left there. None of this is kept: a page that is loaded anew starts with the pile.
+const placed = () => R ? HEADS.flatMap(([k]) => sortedPile().filter(x => x.g === k && onTree(x.id))) : [];
+const lists = () => !!R && !moving && (listing || !left(st)) && placed().length + goneList().length > 0;
+const reading = () => read != null && !held && !moving && onTree(read) ? read : null;
+function readChange(id, fk) {
+  if (!R || !RP[id] || !onTree(id)) return;
+  read = id; held = moving = ask = detail = null; heldMore = true; listing = true; setSheet(false); say("");
+  if (Z) { opts.near = 0; saveOpts(); }
+  for (const a of chain(st, id)) open.add(a); mark = flash = look = id;
+  const all = placed(), i = all.findIndex(x => x.id === id); render(fk || "read"); scrollToNode(id); $("copied").textContent = `Change ${i + 1} of ${all.length}: ${label(id).title}`;
+}
+function readStep(by) { const all = placed(), next = all[all.findIndex(x => x.id === read) + by]; if (next) readChange(next.id, by < 0 ? "rdprev" : "rdnext"); }
+function readList() {   // the list, at the change that was read last
+  const id = read, x = id != null && placed().find(y => y.id === id); read = null; listing = true; setSheet(true); say("");
+  if (x) (filter.trim() ? fOpen : grpOpen)["p:" + x.g] = true;
+  render(x ? "rd:" + id : "filter"); const el = x && document.querySelector(`[data-fk="${CSS.escape("rd:" + id)}"]`); if (el) el.scrollIntoView({ block: "nearest" });
+}
+function readGone(id) { dfOpen.set("-" + id, true); setSheet(false); render("seen:" + id);
+  const el = document.querySelector(`[data-fk="${CSS.escape("seen:" + id)}"]`); if (el) el.closest("li").scrollIntoView({ block: "start" }); }
+function readHtml(id) {
+  const n = N[id], l = label(id), url = urlOf(n), all = placed(), i = all.findIndex(x => x.id === id), fl = flagOf(st, id);
+  return { h: `<div class="held${heldMore ? " exp" : ""}"><div class="hbar"><div class="htx"><p class="kicker">Change ${i + 1} of ${all.length}${l.where ? " · " + esc(l.where) : ""}</p>` +
+      `<h3${l.mono ? ' class="code"' : ""} tabindex="-1" data-fk="read">${esc(l.title)}</h3>${tags(id)}</div>` +
+      `<button class="hx" data-heldmore="1" data-fk="heldmore" aria-expanded="${heldMore}" aria-controls="hmore">${heldMore ? "Less ▴" : "More ▾"}<span class="sr"> about this change</span></button></div>` +
+      `<div class="rdb">` + (id === st.id ? "" : rowBtn("hd", "move", id, "mvr", "Move " + l.title, "Move: drag to a branch, or press and then press the branch", GRIP)) + (canWord(n) ? rowBtn("pe", "edit", id, "per", "Reword " + l.title, "Reword", PENCIL) : "") +
+      rowBtn("fg", "flag", id, "fgr", "Flag: " + l.title, fl ? "Flagged. Press to take the flag off" : "Flag this", FLAG, ` aria-pressed="${!!fl}"`) + bmBtn(id, "bkr") + rowBtn("cp", "copy", id, "cpr", "Copy the reference of " + l.title, "Copy the reference", COPY) + `</div>` +
+      `<div class="hmore" id="hmore">` + (l.name ? `<p class="ename">${esc(l.name)}</p>` : "") + (n.d ? `<p class="desc">${esc(n.d)}</p>` : "") + changeHtml(id, true) +
+      (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : "") + `</div></div>`,
+    acts: [["-1", "rdprev", "Previous", i <= 0], ["1", "rdnext", "Next", i >= all.length - 1]].map(([by, fk, t, off]) => `<button class="plain" data-step="${by}" data-fk="${fk}"${off ? ' aria-disabled="true"' : ""}>${t}<span class="sr"> change</span></button>`).join("") +
+      `<button class="plain" data-readlist="1" data-fk="rdlist">Back to the list</button>` };
+}
+function placedHtml(words) {
+  const all = placed(), few = all.length <= BIG, gone = goneList(), m = saved.gone[goneKey()] || {}; let g = "";
+  const group = (k, name, list, item) => { if (!list.length) return; const key = "p:" + k, isOpen = words.length ? fOpen[key] !== false : key in grpOpen ? grpOpen[key] : few, n = Math.min(list.length, grpShown[key] || PAGE);
+    g += `<section class="grp"><h3><button data-grp="${key}" data-fk="grp:${key}" aria-expanded="${isOpen}"><span aria-hidden="true">${isOpen ? "▾" : "▸"}</span>${name}<small>${list.length}</small></button></h3>` +
+      (isOpen ? `<ul>${list.slice(0, n).map(item).join("")}</ul>` + (n < list.length ? `<button class="plain morebtn" data-more="${key}" data-fk="more:${key}">Show ${Math.min(PAGE, list.length - n)} more of the ${list.length - n} left</button>` : "") : "") + `</section>`; };
+  for (const [k, name] of HEADS) group(k, (HEADS === GROUPS ? icon(k, true) : "") + esc(name), all.filter(x => x.g === k && words.every(w => x.hay.includes(w))), x =>
+    `<li><button class="pc" data-read="${esc(x.id)}" data-fk="rd:${esc(x.id)}">${icon(groupOf(N[x.id]), true)}<span class="px">${titleHtml(x.l)}<span class="m">${esc(x.l.meta)}</span>${tags(x.id)}` +
+      (flagOf(st, x.id) ? `<span class="cl flag">${FLAG}Flagged</span>` : "") + (isBm(x.id) ? `<span class="cl bm">${bmi(true, 13)}Bookmarked</span>` : "") + `</span></button></li>`);
+  group("gone", "Gone from the tree", gone.filter(x => words.every(w => [x.q, x.n, x.f].join(" ").toLowerCase().includes(w))), x =>
+    `<li><button class="pc" data-gonego="${esc(x.id)}" data-fk="gn:${esc(x.id)}">${icon(groupOf(x), true)}<span class="px"><span class="t">${esc(x.q || (CODE[x.k] ? x.n : pretty(x.n)))}</span><span class="m">${m[x.id + "#" + x.h] ? "Seen ✓" : "Not ticked yet"}</span></span></button></li>`);
+  return g || `<p class="none">No placed change matches.</p>`;
+}
 // What stands at the head of the pile: what was said last, the piece that is held or the branch that is being moved, and what can be done with it.
 // With nothing left in the pile it is a bar at the foot of the window, there only while a branch is being moved.
 function renderBar() {
-  const rest = st ? left(st) : 0, show = !!st && (rest > 0 || !!moving), bar = show && !rest, pile = $("pile");
+  const rest = st ? left(st) : 0, list = !!st && lists(), rd = st ? reading() : null, show = !!st && (rest > 0 || !!moving || list), bar = show && !rest && !list, pile = $("pile");
+  pile.classList.toggle("reading", rd != null); pile.setAttribute("aria-label", list ? "The placed changes" : "The pile");
   pile.hidden = !show; pile.classList.toggle("bar", bar); $("side").classList.toggle("solo", !show || bar);
   if (!show) { document.body.style.paddingBottom = ""; if ($("copied").textContent !== message.text) $("copied").textContent = message.text; return false; }
   const s = $("say"); s.className = "say " + message.cls;
@@ -1455,12 +1509,16 @@ function renderBar() {
       `<button class="plain" data-show="1" data-fk="show">Show me</button><button class="plain" data-drop="1" data-fk="drop">Put back</button>` +
       `<button class="plain" data-near="in" data-fk="near"${last ? ' aria-disabled="true"' : ""}>${Z ? "Closer" : "Zoom in"}<span class="sr">${Z ? "" : " on the part of the tree where it grows"}</span></button>` +
       (Z ? `<button class="plain" data-near="out" data-fk="nearout">Whole tree</button>` : ""); }
-  $("heldacts").innerHTML = acts; $("held").innerHTML = h;
-  const b = $("sheetbtn"); b.hidden = bar;
+  else if (rd != null) ({ h, acts } = readHtml(rd));
+  const box = $("held"), was = box.querySelector(".held"), at = rd != null && box.dataset.rd === rd && was ? [$("phead").scrollTop, was.scrollTop] : [0, 0];
+  $("heldacts").innerHTML = acts; box.innerHTML = h;
+  if (rd != null) { box.dataset.rd = rd; $("phead").scrollTop = at[0]; box.querySelector(".held").scrollTop = at[1]; } else delete box.dataset.rd;   // what is read stays where it was scrolled to
+  const b = $("sheetbtn"); b.hidden = bar || rd != null;
   const inF = focus ? focusTodo().filter(p => inPile(st, p)).length : 0;
   b.textContent = sheet ? "Close the pile" : held ? `The pile · ${rest} left` : `Open the pile · ${brs(rest)} left` + (focus ? ` · ${inF} in focus` : "");
+  if (list) b.textContent = sheet ? "Close the list" : `Read the changes · ${placed().length + goneList().length}`;
   b.setAttribute("aria-expanded", sheet); pile.classList.toggle("open", sheet);
-  return !bar;
+  return !bar && rd == null;
 }
 // What narrows the pile is chosen under Settings, which show whether or not the pile does.
 function renderNarrowing() {
@@ -1473,10 +1531,16 @@ function renderNarrowing() {
 function renderPile() {
   if (st) renderNarrowing();
   if (!renderBar() || !(sheet || wide.matches)) return;
-  const mine = focus ? focusTodo() : null, fn = $("fnote"); fn.hidden = !focus;
+  const words = filter.toLowerCase().split(/\s+/).filter(Boolean), list = lists(), fn = $("fnote");
+  if (R) { const up = placed().length, G = goneList().length, rest = left(st), sw = $("rmode"); sw.hidden = !rest || !up;
+    setHtml(sw, [["pile", "In the pile", rest], ["placed", "Placed", up]].map(([k, t, n]) => `<button data-listing="${k}" data-fk="ls:${k}" aria-pressed="${(k === "placed") === list}">${t} · ${n}</button>`).join(""));
+    const what = list ? "Filter the placed changes by word" : "Filter the pile by word"; $("filter").placeholder = what; $("filter").setAttribute("aria-label", what);
+    if (list) { fn.hidden = false; $("rnote").hidden = true;
+      setHtml(fn, `<b>${plural(up, "change")}</b>${rest ? " on the tree so far" : up === 1 ? ", placed" : ", all placed"}${G ? `, and <b>${G}</b> gone` : ""}. Press one to read it again.`);
+      setHtml($("groups"), placedHtml(words)); return; } }
+  const mine = focus ? focusTodo() : null; fn.hidden = !focus;
   if (focus) setHtml(fn, `In focus: <b>${mine.filter(p => inPile(st, p)).length}</b> of ${brs(mine.length)} left. <button class="plain" data-focus="" data-fk="fo1">Whole tree</button>`);
-  const unhung = sortedPile().filter(x => inPile(st, x.id) && inFocus(x.id)), ready = new Set(unhung.filter(x => isReady(x.id)).map(x => x.id));
-  const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
+  const unhung = sortedPile().filter(x => st.T.has(x.id) && inPile(st, x.id) && inFocus(x.id)), ready = new Set(unhung.filter(x => isReady(x.id)).map(x => x.id));
   const seen = unhung.filter(x => (!readyOnly || ready.has(x.id)) && words.every(w => x.hay.includes(w)));
   const rn = $("rnote"); rn.hidden = !readyOnly || !unhung.length;   // the pile says itself that it leaves something out
   if (readyOnly) setHtml(rn, `<b>${ready.size}</b> of ${unhung.length} can be grown now. <button class="plain" data-readyall="1" data-fk="readyall">Show all</button>`);
@@ -1579,7 +1643,7 @@ function dragEnd(how) {   // "drop", "cancel" (Esc: nothing is held after it), o
 }
 document.addEventListener("pointerdown", ev => {
   if (ev.button || drag || !st || !ev.target.closest) return;
-  const t = ev.target.closest(".hd[data-move]") || ev.target.closest(".pc"); if (!t) return;
+  const t = ev.target.closest(".hd[data-move]") || ev.target.closest(".pc[data-pc]"); if (!t) return;
   const kind = t.dataset.move ? "move" : "pile", slow = ev.pointerType === "touch" && kind === "pile" && !ev.target.closest(".grip");
   press0 = { kind, id: t.dataset.move || t.dataset.pc, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, slow,
     timer: slow ? setTimeout(() => { const p = press0; if (p) dragStart(p.kind, p.id, p.x, p.y); }, 350) : 0 };
@@ -1607,10 +1671,10 @@ document.addEventListener("click", ev => {
   if (d.repo) { pickRepo(d.repo); save(); render("here"); toStart(); }
   else if ("focus" in d) { setFocus(d.focus); look = focus; save(); render(); if (focus) scrollToNode(focus); }
   else if (d.togone) { const g = $("gone"); if (g) g.scrollIntoView({ block: "start" }); }
-  else if (d.pc) { held = held === d.pc ? null : d.pc; moving = null; ask = null; detail = null; heldMore = false; hot = new Set(); if (held) setSheet(false);
+  else if (d.pc) { read = null; held = held === d.pc ? null : d.pc; moving = null; ask = null; detail = null; heldMore = false; hot = new Set(); if (held) setSheet(false);
     say(held ? (carried(st, held) ? `A transplant: the ${brs(carried(st, held))} grown on it come${carried(st, held) === 1 ? "s" : ""} back with it. ` : "") + "Now press the branch on the tree this one grows from." : ""); render(held ? "drop" : "pc:" + d.pc); }
-  else if (d.copy) { if (byHand === d.copy) { byHand = null; render(); } else copyRef(d.copy); }
-  else if (d.at) { if (held || moving) press(d.at); else if (way.has(d.at)) startAt(d.at); else { detail = detail === d.at ? null : d.at; hot = new Set(); render(); } }
+  else if (d.copy) { if (byHand === d.copy) { byHand = null; render(); } else copyRef(d.copy, b.closest("#held") ? "#held " : ""); }
+  else if (d.at) { if (held || moving) press(d.at); else if (reading() != null && RP[d.at] && d.at !== read) readChange(d.at); else if (way.has(d.at)) startAt(d.at); else { detail = detail === d.at ? null : d.at; hot = new Set(); render(); } }
   else if (d.toggle) { if (open.has(d.toggle)) open.delete(d.toggle); else { open.add(d.toggle); look = d.toggle; } pin = d.toggle; hot = new Set([d.toggle]); render(); }
   else if (d.base) startAt(d.base);
   else if (d.open) { base = null; if (d.open === "all") openAll(); else open = new Set([st.id]); render(); }
@@ -1619,7 +1683,14 @@ document.addEventListener("click", ev => {
   else if (d.show) showMe();
   else if (d.drop) { const p = held, m = moving; held = null; moving = null; ask = null; heldMore = false; if (!m) hot = new Set(); say(""); render(m ? "mv:" + m : "pc:" + p); }
   else if (d.move) { startMove(d.move); detail = null; render(moving ? "drop" : "mv:" + d.move); }
-  else if (d.edit) { editing = d.edit; held = null; moving = null; ask = null; detail = null; render("edit"); }
+  else if (d.read) readChange(d.read);
+  else if (d.first) { const x = placed()[0]; if (x) readChange(x.id); }
+  else if (d.step) readStep(+d.step);
+  else if (d.readlist) readList();
+  else if (d.gonego) readGone(d.gonego);
+  else if (d.listing) { listing = d.listing === "placed"; render("ls:" + d.listing); $("pbody").scrollTop = 0; }
+  else if (d.edit) { const card = b.closest("#held"); if (card) { for (const a of chain(st, d.edit)) open.add(a); look = d.edit; }
+    editing = d.edit; held = null; moving = null; ask = null; detail = null; render("edit"); if (card) scrollToNode(d.edit); }
   else if (d.flag) { const bag = bagOf(saved.f, st.key, true), k = fkey(d.flag); if (bag[k]) delete bag[k]; else bag[k] = {}; save(); render(); }
   else if (d.mark) { bmToggle(d.mark); save(); hot = new Set([d.mark]); render(); }
   else if (d.bms) bmShow(!bmOpen);
@@ -1679,6 +1750,7 @@ document.addEventListener("keydown", ev => {
   else if (bmOpen) { bmShow(false); $("bmbtn").focus(); }
   else if (moving) { const m = moving; moving = null; say(""); render("mv:" + m); }
   else if (sheet) { setSheet(false); render(); $("sheetbtn").focus(); }
+  else if (st && reading() != null) readList();
 });
 // Keep the last rows clear of the pile, which stays at the bottom of a narrow window. The room made for it only grows while a repository
 // is open: taking it back when the held piece goes would pull the end of the page down under the player's finger.

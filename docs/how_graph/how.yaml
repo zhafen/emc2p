@@ -619,7 +619,10 @@ emc2p_tree_builder:
     - how: How does a player grow a whole how graph back from loose branches?
     - how_parent: tree_games.__init__
 emc2p_review_builder:
-    - description: The same page, but the tree at a git ref stands and only what differs since lies in the pile.
+    - description: >
+          The same page, but the tree at a git ref stands and only what
+          differs since lies in the pile. Changes that are placed can be read
+          again, one after the other, with their diffs.
     - how: How does a player review only what differs since a git ref?
     - how_parent: tree_games.__init__
 emc2p_tree_drawing:
