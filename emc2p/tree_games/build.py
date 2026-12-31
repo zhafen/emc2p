@@ -53,7 +53,7 @@ SLICES = 48  # most slices in one silhouette
 CODE_KINDS = {"function", "class", "variable", "call"}
 MAX_TEXT = 420  # longest description put in the page, in characters; only a first paragraph is used
 BRANCH_TEXT, BUD_TEXT = 300, 160  # the same for the tree builder, whose page holds every node: a branch, a bud
-DIFF_LINES = (1000, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
+DIFF_LINES = (1000, 850, 700, 550, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
 
