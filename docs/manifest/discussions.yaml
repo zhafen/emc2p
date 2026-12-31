@@ -8491,3 +8491,20 @@ combat_and_daily_timescales:
               Added to story-simulator's how graph as an open question, story_sim_pace, under
               story_sim_event_driven_simulation, with story_sim_combat_mode as the candidate in focus. Undecided: what starts and
               ends the mode, whom it covers, and what happens to everyone else meanwhile.
+denaizens:
+    - description: How the in-world AI characters live, and what to call them.
+    - topic:
+          prompt: What do we call the in-world AI agents for now?
+          prompt_time: '2026-12-31T19:48:00Z'
+          response: >
+              Denaizens (denizens with AI in it, the user's pun): any in-world character an AI plays, such as Montague and the gods, but not the
+              player or the rule-run enemies.
+    - topic:
+          prompt: How do denaizens metabolize, reproduce and interact with the world?
+          prompt_time: '2026-12-31T19:52:00Z'
+          response: >
+              Added to story-simulator's how graph under story_sim_denaizens. Interaction is answered with three solutions, all
+              selected and used together: a group within a computing or similar interface, borrowed short-term bodies, and
+              long-term bodies. Metabolism is how the bodies are powered. Reproduction is how the bodies and the identities are
+              created. Body creation sits under the long-term bodies, with how their material is decided and used below it. All
+              but interaction are open. The talk-length question moved under story_sim_denaizens too.
