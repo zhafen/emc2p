@@ -8230,6 +8230,19 @@ clothes_in_the_data:
               give the worked examples of the rules, and a made-up exchange agrees with hand calculations. In Shore,
               walking keeps its ordinary set speed until a fight, as the exact physics doesn't matter before then. To fix
               before a fight: somebody walking counts as already at their goal for the others.
+    - topic:
+          prompt: Is the line of homes in Shore really as messy as the viewer shows, and how do buildings keep a loose order?
+          prompt_time: '2026-12-31T05:39:00Z'
+          response: >
+              Yes, the viewer matches the data: the homes stand 6 to 21 m apart and up to 7 m further back than one another. The user
+              will ask Montague about it in the world, so the record stays as it is. How buildings keep a loose order in general is
+              an open how question in story-simulator's domain model, story_sim_building_placement.
+    - topic:
+          prompt: What did the player's character see when first stepping out of the door into Shore?
+          prompt_time: '2026-12-31T05:50:00Z'
+          response: >
+              Rendered for ChatGPT to redraw: story-simulator/docs/images/scenes/shore_first_sight.png. The sky, far land and sea are
+              the Allsides explorer's, and the settler and Anhes's ring are plain stand-ins at their recorded places.
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
