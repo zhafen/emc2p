@@ -113,6 +113,7 @@ page-variants:
               tree_games.build.forward: New function that writes a page which only leads to a page with another name.
               emc2p.tree_games.floors: New module that reads a file as a building.
               tree_games.floors.floors: New function that finds the floors of a file, which are its functions and classes, or its headings or keys.
+              tree_games.floors._started: New helper that starts a floor at each line of a certain form, such as a heading.
               tree_games.floors.cut: New function that keeps a file with very many functions small enough for the page.
               tree_games.floors.imports: New function that finds which files of a repository import each other.
               tree_games.build.find_pieces: New function that turns each Python file into a piece to place.
@@ -268,6 +269,8 @@ page-variants:
               test_tree_builder_page.wide_tree: New test data, a wider tree in which one branch is loose, for the zoom.
               tests.test_tree_games.test_tree_city_page: New tests of the colours and wording of the city page.
               tests.test_tree_games.test_tree_city_play: New tests that run the script of the city page without a browser.
+              test_tree_city_play.city: New test data, a small city of six files on four twigs.
+              test_tree_city_play.play: New helper that runs the page's script on that city and returns what the browser would keep.
               tests.test_tree_games.test_floors: New tests of the floors, rooms and streets read from files.
               tests.test_branch_review: New tests of the command that builds this page.
               tests.test_dataflows.test_human_validated_examples: Only the help text changed, so that it names no other project.
