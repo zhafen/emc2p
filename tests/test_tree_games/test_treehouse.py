@@ -235,6 +235,16 @@ def test_one_pile_holds_everything_below_the_missions_children_down_to_functions
     assert "mission" not in _view(data)["branches"]
 
 
+def test_a_build_can_hand_out_only_what_grows_below_one_branch():
+    how = _tree_how()
+    view = _view(treehouse.build_tree_data(how, [Path("demo")], "core"))
+    below = set(treehouse.tree_branches(how["nodes"], "core", {"other_mission"}))
+    assert view["only"] == "core" and below and "core" in view["stands"] and not below & set(view["stands"])
+    assert set(view["branches"]) == below | set(view["stands"]) | set(view["first"])
+    with pytest.raises(ValueError, match="named nowhere"):
+        treehouse.build_tree_data(how, [Path("demo")], "nowhere")
+
+
 def test_another_repositorys_mission_is_one_branch_and_not_expanded():
     data = _tree()
     assert "other_mission" in _pile(data)

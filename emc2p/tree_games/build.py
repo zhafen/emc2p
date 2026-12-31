@@ -332,13 +332,17 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
     return entry
 
 
-def build_tree_data(how: dict, repos: list[Path]) -> dict:
+def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> dict:
     """Everything the tree builder's page needs. For each repository in the tree, one tree: ``root``
     its mission, ``first`` the mission's children, which stand from the start as the mission does,
     ``branches`` all that grows below the mission at any depth (those of ``first`` among them), and
     ``stop`` the missions of other repositories in reach. Whatever of ``branches`` is not in
     ``first`` is the one pile of the repository. For every node in reach: what :func:`tree_node`
     keeps. A repository's own mission is expanded; another's is one branch.
+
+    ``grow`` names one branch: then the pile of its repository holds only what grows below it, at
+    any depth. That branch is ``only``, and all the others that stand are listed in ``stands``.
+    Raises ValueError when not exactly one branch has that name.
 
     Components
     ----------
@@ -357,7 +361,16 @@ def build_tree_data(how: dict, repos: list[Path]) -> dict:
         branches = tree_branches(nodes, mine, stop)
         first = list(dict.fromkeys(c for c in nodes[mine].get("children", ()) if c in nodes and c != mine))
         used.update([mine], branches)
-        views.append(dict(name=owner[mine], root=mine, stop=sorted(stop & set(branches)), first=first, branches=branches))
+        view = dict(name=owner[mine], root=mine, stop=sorted(stop & set(branches)), first=first, branches=branches)
+        named = [b for b in branches if nodes[b]["name"] == grow] if grow else []
+        if len(named) > 1:
+            raise ValueError(f"{len(named)} branches of {owner[mine]} are named {grow}, not one")
+        if named:
+            below = set(tree_branches(nodes, named[0], stop))
+            view |= dict(only=named[0], stands=[b for b in branches if b not in below and b not in first])
+        views.append(view)
+    if grow and sum("only" in v for v in views) != 1:
+        raise ValueError(f"{sum('only' in v for v in views)} repositories have a branch named {grow}, not one")
     parents, files, bases = _parents(nodes), {}, {}
     packed = {i: tree_node(nodes[i], parents.get(i, []), files, bases) for i in sorted(used)}
     for entry in packed.values():
@@ -753,6 +766,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--changed", metavar="BASE", help="hand out only files changed since this git ref")
     parser.add_argument("--both", action="store_true",
                         help=f"write the tree builder, the treehouse builder and the review builder into the directory OUT, as {', '.join(PAGES)}")
+    parser.add_argument("--grow", metavar="NAME",
+                        help="with --both: everything stands in the tree builder but what grows below the branch of this name")
     parser.add_argument("--since", metavar="REF", default="origin/main",
                         help="with --both: the git ref whose tree stands at the start of the review builder (default: origin/main)")
     parser.add_argument("--since-how", metavar="OLD.json", type=Path,
@@ -769,9 +784,9 @@ def main(argv: list[str] | None = None) -> None:
     print(f"wrote {house}: {len(data['pieces'])} blueprints ({by_repo}), {len(data['nodes'])} branches, "
           f"{house.stat().st_size // 1024} kB")
     if args.both:
-        tree, out = build_tree_data(how, args.repos), args.out / LINKS["tree"]
+        tree, out = build_tree_data(how, args.repos, args.grow), args.out / LINKS["tree"]
         embed(TREE_TEMPLATE, tree, out, others("tree"))
-        pile = lambda v: [b for b in v["branches"] if b not in set(v["first"])]
+        pile = lambda v: [b for b in v["branches"] if b not in {*v["first"], *v.get("stands", ())}]
         piles = "; ".join(f"{v['name']} {len(pile(v))}" for v in tree["repos"])
         print(f"wrote {out}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {out.stat().st_size // 1024} kB")
         old = json.loads(args.since_how.read_text()) if args.since_how else None

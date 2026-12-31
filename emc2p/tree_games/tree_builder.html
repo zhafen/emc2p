@@ -370,7 +370,8 @@ body.dragging * { cursor: grabbing !important; }
 <div class="wrap">
   <header class="top">
     <h1><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="var(--bark)" stroke-linecap="round"><path d="M17 33V15" stroke-width="4.500"/><path d="M17 20C12 17 8 15 5 9M17 16C21 13 25 12 29 6M17 15C16 10 16 6 14 2" stroke-width="2.600"/><path d="M9 14C7 14 5 15 3 17M24 12C27 12 29 13 31 15M15 8C18 7 20 5 21 3M8 14C8 11 9 9 10 6" stroke-width="1.500"/></svg><!--NOT review-->Tree builder<!--/NOT--><!--ONLY review Review builder --></h1>
-    <!--NOT review--><p>The mission and the branches that grow straight from it stand. Everything further out lies in one pile. Grow each branch from the pile on the branch it answers, and the tree takes shape. The graph behind it is a record, not the truth: move, reword or flag what looks wrong.</p><!--/NOT-->
+    <!--NOT review--><p>The mission and the branches that grow straight from it stand. Everything further out lies in one pile. Grow each branch from the pile on the branch it answers, and the tree takes shape. The graph behind it is a record, not the truth: move, reword or flag what looks wrong.</p>
+    <p id="stands" hidden></p><!--/NOT-->
 <!--ONLY review     <p>The tree stands as it was at an earlier commit. Everything that differs since then lies in a pile, with its diff. Grow each change on the branch it answers, and move, reword or flag what looks wrong. The review is done when the pile is empty and every gone branch is ticked.</p> -->
     <p class="other"><!--OTHER tree <a href="index.html">The tree builder: grow every branch of the tree ›</a> --><!--OTHER review <a href="review.html">The review builder: grow only what changed since a git ref ›</a> --><!--OTHER house <a href="treehouse.html">The treehouse builder: place whole files on a finished tree ›</a> --></p>
     <ul class="repos" id="repos" aria-label="Repository"></ul>
@@ -539,11 +540,11 @@ const UI = new Map(); let room = 0, ui = null, heldMore = false, wasSheet = fals
 function say(text, cls, html) { message = { text, cls: cls || "", html: html || "" }; }
 
 // What is known of one repository's tree: its branches, each branch's recorded parents on the tree, and where the player grew what. The tree
-// starts at the mission (``id``). The mission's children (``F``) stand from the start; so does, in a review, whatever does not differ. What
+// starts at the mission (``id``). The mission's children (``F``) stand from the start; so does what the build says (``stands``) and, in a review, whatever does not differ. What
 // there is to grow (``todo``, ``T``) is the rest.
 function makeState(r) {
-  const stop = new Set(r.stop), S = new Set(r.branches), first = r.first.filter(x => S.has(x)), F = new Set(first), key = keyOf(r);
-  const todo = r.branches.filter(p => !F.has(p) && (!R || RP[p])), T = new Set(todo);
+  const stop = new Set(r.stop), S = new Set(r.branches), first = r.first.filter(x => S.has(x)), F = new Set(first), key = keyOf(r), up = new Set(r.stands);
+  const todo = r.branches.filter(p => !F.has(p) && !up.has(p) && (!R || RP[p])), T = new Set(todo);
   const K = new Map([r.root, ...r.branches].map(x => [x, stop.has(x) ? [] : N[x].c.filter(c => S.has(c))])), kidsOf = x => K.get(x) || [];
   const par = new Map(r.branches.map(p => [p, []]));
   for (const [x, cs] of K) for (const c of cs) par.get(c).push(x);
@@ -552,6 +553,10 @@ function makeState(r) {
   // change of the player's, unless the player had moved it: only ``was`` can tell, as the graph may have moved it since.
   const store = saved.v[key] || {}, now = new Set(todo.map(mk)), was = saved.w[key] || {};
   for (const k of Object.keys(store)) if (!now.has(k)) { const p = k.slice(0, k.lastIndexOf("#")); const e = store[k];
+    // One that stands in this build but was the player's to grow in an earlier one: grown where the graph has it, its entry stays, in case a
+    // later build hands it out again; grown elsewhere, it is a move of the player's like that of any branch that stands.
+    if (up.has(p) && k === mk(p)) { if (!e || !(e.a === r.root || S.has(e.a)) || par.get(p).includes(e.a)) continue;
+      const mv = bagOf(saved.m, key, true); if (!(fkey(p) in mv)) mv[fkey(p)] = e.a; delete store[k]; continue; }
     if (was[p] && was[p].to != null) setAside("move", p, was[p]);
     else if (older && S.has(p) && e && N[e.a] && !par.get(p).includes(e.a)) setAside("move", p, null, { to: nameOf(e.a), tq: label(e.a, { key }).title, maybe: 1 });
     delete store[k]; }
@@ -694,11 +699,13 @@ function snap() {
     if (Object.keys(b).length) saved.w[gk] = b; else delete saved.w[gk]; }
 }
 
+const handsOutPart = () => view.only != null;   // whether this build hands out only what grows below one branch
 function pickRepo(name) {
   view = D.repos.find(r => r.name === name) || D.repos[0]; saved.repo = view.name; st = makeState(view);
   if (R) { const gk = goneKey() + "/-", b = saved.f[gk], was = saved.w[gk] || {}, ok = new Set(goneList().map(g => g.id + "#" + g.h));
     for (const k of Object.keys(b || {})) if (!ok.has(k)) { setAside("flag", idOfKey(k), was[k], { n: b[k] && b[k].n, gone: 1 }); delete b[k]; } }
   held = null; moving = null; editing = null; ask = null; detail = null; byHand = null; fresh = null; asking = false; mark = null; sheet = false; wasSheet = false; room = 0; filter = ""; fOpen = {}; heldMore = false;
+  if ($("stands")) { $("stands").hidden = !handsOutPart(); if (handsOutPart()) $("stands").textContent = `Here ${brs(view.stands.length)} further out stand as well. The pile holds only what grows below “${label(view.only).title}”.`; }
   $("filter").value = ""; focus = st.F.has(saved.focus[view.name]) ? saved.focus[view.name] : null;
   if (!UI.has(st.key)) {   // a group starts open when the pile is small enough to read at a glance; after that only the player opens and closes
     const ready = st.todo.length > BIG, n = st.todo.filter(p => inPile(st, p) && (!ready || isReady(p))).length;
@@ -1160,7 +1167,7 @@ function renderScene() {
 function renderTop() {
   CH = allChanges(); SA = asideOf(); if (!CH.length && !SA.length) { chOpen = false; chByHand = false; }
   setHtml($("repos"), D.repos.length < 2 ? "" : D.repos.map(r => {
-    if (r.todo == null) { const F = new Set(r.first); r.todo = r.branches.filter(p => !F.has(p) && (!R || RP[p])).length; }
+    if (r.todo == null) { const F = new Set([...r.first, ...(r.stands || [])]); r.todo = r.branches.filter(p => !F.has(p) && (!R || RP[p])).length; }
     return `<li><button data-repo="${esc(r.name)}" data-fk="repo:${esc(r.name)}" aria-pressed="${r === view}">${esc(r.name)}<small>${r === view ? got(st) + "/" : ""}${r.todo}</small></button></li>`; }).join(""));
   const up = got(st), total = st.todo.length, W = waiting(st), G = goneList().length, info = R && R.repos[view.name] || {};
   setHtml($("tally"), `<span><b>${up}</b> of ${total} ${R ? "changes placed" : "branches grown"} in ${esc(view.name)}</span>` + (W ? `<span><b>${W}</b> waiting on a transplant</span>` : "") +
