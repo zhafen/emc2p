@@ -1020,6 +1020,8 @@ def test_the_page_script_parses_and_has_a_desktop_layout(tmp_path):
         assert done.returncode == 0, done.stderr
     # Columns only in a window wide enough for them, with a switch back to one column that is remembered.
     assert "matchMedia('(min-width: 1000px) and (min-height: 480px)')" in html and 'id="layout"' in html and "'emc2p.layout'" in html
+    # What is below the open node fills the pane as cards; only the levels above that node are columns.
+    assert "WIDE ? overHtml(kids, d)" in html and "path.slice(0, -1).map(" in html and '<div class="crows">' in html
 
 
 def test_render_tree_html_inlines_the_shared_data_viewer():
@@ -1101,7 +1103,7 @@ def test_data_viewer_shares_markup_with_the_topics_page():
     assert 'data-filter="description"' in got["bar"] and 'aria-pressed="true"' in got["bar"] and "Showing 1 of 2 with position" in got["bar"]
     assert 'class="kid fmiss"' in got["kid"] and 'data-id="b"' in got["kid"]
     # Every component is a box of the same parts; a styled one takes its tone, label and anchor from its style.
-    assert got["a"].startswith('<details class="csec comp" data-comp="position" open><summary>position</summary><div class="cbox crow" id="position-a-0">')
+    assert got["a"].startswith('<details class="csec comp" data-comp="position" open><summary>position</summary><div class="crows"><div class="cbox crow" id="position-a-0">')
     assert 'data-copy="f.yaml:a#0"' in got["a"] and '<span class="fk">x</span><span class="fv">1</span>' in got["a"]
     assert '<div class="cbox crow" id="q-b-0" data-tone="attention">' in got["b"] and "<b>Open question</b>" in got["b"]
     assert "status" not in got["b"] and "data-copy" not in got["b"]

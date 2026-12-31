@@ -10,7 +10,7 @@
 // here: step, depth, body, name, q, meta, loc, desc, more, clamp, kwrap,
 // kid, count, fnote, filterbar, flabel, chip, fclear, fstat, label, empty,
 // searchbox, search, results, res, crumb, hist, stat, copy, copied, byhand;
-// pic; and for components csec (also comp: one section per type), cbox (also
+// pic; and for components csec (also comp: one section per type), crows (its boxes), cbox (also
 // crow: one box per component), clabel, hint, main, f, long, fk, fv, none.
 //
 // An entity is a container of uniform component boxes: every component has
@@ -230,7 +230,7 @@ const DataViewer = (() => {
         const set = rows.map(r => r[2].open).find(o => o !== undefined);
         const open = isOpen(type, rows.some(r => r[2].tone === 'attention') || (set ?? rows.length <= 8));
         return `<details class="csec comp" data-comp="${esc(type)}"${open ? ' open' : ''}><summary>${esc(type)}${rows.length > 1 ? ` · ${rows.length}` : ''}</summary>` +
-          rows.map(r => boxHtml(node, type, ...r, expanded)).join('') + '</details>';
+          `<div class="crows">${rows.map(r => boxHtml(node, type, ...r, expanded)).join('')}</div></details>`;
       }).join('');
   };
 
