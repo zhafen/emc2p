@@ -8259,7 +8259,8 @@ clothes_in_the_data:
               not enlarged, with the expressions kept: face_*_upright_eyes.
     - question:
           value: Which of the six drafts does the high-resolution style start from?
-          status: open
+          answer: The Avatar one, with the upright eyes of ordinary size (face_avatar_upright_eyes).
+          status: answered
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
