@@ -87,7 +87,7 @@ page-variants:
           changes:
               emc2p.tree_games.__init__: A new package with two browser games on a how graph.
               emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep. The drawing can show the tree as a city.
-              emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile.
+              emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile. Changes that are placed are listed, to go to and read again.
               emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city with files as buildings, the same way every time for the same tree.
               emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories.
               tree_games.build.main: New command line that writes both pages.
