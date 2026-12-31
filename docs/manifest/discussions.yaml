@@ -8268,6 +8268,15 @@ clothes_in_the_data:
               build on, good enough for now. The first sight of Shore is redrawn in it (docs/images/scenes),
               without the shadows the model first added to the glowing land, and with a shoreline built for the picture, as the
               world's land is too coarse to hold one.
+    - topic:
+          prompt: How does the Story tab show pictures, and which parts the player's character witnessed?
+          prompt_time: '2026-12-31T13:22:00Z'
+          response: >
+              A picture is a story_picture row in the save's viewer.yaml, naming the moment and the catalogue's image; it shows under
+              the passage that tells that moment. Shore's first sight is there, with Montague as they first saw Peach Tea: turning,
+              waving and calling hello. Passages told of while the player's body was out of the world are blue. The picture's catalogue
+              entry carries a comment, a new component type for remarks to keep in mind: how to handle render distance is still to be
+              thought about.
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           answer: The Avatar one, with the upright eyes of ordinary size (face_avatar_upright_eyes).
