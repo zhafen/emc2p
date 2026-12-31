@@ -609,6 +609,29 @@ emc2p_multi_view_pages:
     - description: Several separately built hierarchies on one page.
     - how: How can separately built hierarchies sit one switch apart?
     - how_parent: emc2p_drilldown_trees
+emc2p_tree_builder:
+    - description: >
+          The mission and its first children stand; every other branch lies in
+          a pile, to grow on its parent. Nothing is scored: the graph is a
+          record that may be wrong, so the player can move, reword or flag any
+          branch and copy those changes out as text.
+    - source_file: emc2p/tree_games/tree_builder.html
+    - how: How does a player grow a whole how graph back from loose branches?
+    - how_parent: tree_games.__init__
+emc2p_review_builder:
+    - description: The same page, but the tree at a git ref stands and only what differs since lies in the pile.
+    - how: How does a player review only what differs since a git ref?
+    - how_parent: tree_games.__init__
+emc2p_treehouse_builder:
+    - description: Whole files, drawn as houses from the outline of their text, placed on a finished tree.
+    - source_file: emc2p/tree_games/treehouse.html
+    - how: How does a player say what whole files are for?
+    - how_parent: tree_games.__init__
+emc2p_tree_drawing:
+    - description: The same tree always gets the same drawing.
+    - source_file: emc2p/tree_games/llw_tree.js
+    - how: How is a hierarchy drawn as a bare winter tree?
+    - how_parent: tree_games.__init__
 emc2p_change_views:
     - description: Two versions of a hierarchy overlaid, with per-change review checks.
     - how: How does a reader see what moved between two versions?
