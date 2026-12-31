@@ -8264,7 +8264,8 @@ clothes_in_the_data:
               It is described in our own words, without naming a source, and drawn from the game's own sheets, not from the drafts that
               named one. Version 1 is the Avatar draft's description without the name. The wording is kept in
               story-simulator/docs/images/styles/README.md and changed from there. Version 2 leaves out "anime-influenced". The user keeps the phrase, so version 3 goes
-              back to it with fewer details: 3a asks for "less detail", 3b for almost as few as the game sprites have.
+              back to it with fewer details: 3a asks for "less detail", 3b for almost as few as the game sprites have. 3b is the one to
+              build on, good enough for now. The first sight of Shore is redrawn in it (docs/images/scenes, two takes).
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           answer: The Avatar one, with the upright eyes of ordinary size (face_avatar_upright_eyes).
