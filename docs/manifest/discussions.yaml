@@ -8263,7 +8263,7 @@ clothes_in_the_data:
           response: >
               It is described in our own words, without naming a source, and drawn from the game's own sheets, not from the drafts that
               named one. Version 1 is the Avatar draft's description without the name. The wording is kept in
-              story-simulator/docs/images/styles/README.md and changed from there.
+              story-simulator/docs/images/styles/README.md and changed from there. Version 2 leaves out "anime-influenced".
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           answer: The Avatar one, with the upright eyes of ordinary size (face_avatar_upright_eyes).
