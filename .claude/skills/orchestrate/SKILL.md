@@ -85,7 +85,7 @@ once the page is 10 minutes stale, and the user says when typing resumes):
    Close a question (`status: answered`) only when the user explicitly
    answers or closes it; one that later work seems to resolve stays open,
    with that noted in its suggestion or a topic response.
-2. Commit and push that file (`git pull --no-rebase` first). Then run `uv run python apps/topic_audit/audit_topics.py --since <session start>` and add rows for any prompts it lists as uncovered.
+2. Commit and push that file (`git pull --no-rebase` first). Then run `uv run python apps/topic_audit/audit_topics.py --since <session start>` and add rows for any prompts it lists as uncovered. For each one under "Check by meaning", compare it with the rows listed below it and add a row if none is about it; prompts marked `(spoken)` may be misheard or small talk, so not all need one.
 3. Rebuild, from `emc2p/`, with one command (keep the same directory all
    session, so tabs can be reused):
    ```bash
