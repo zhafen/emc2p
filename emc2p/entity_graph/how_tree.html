@@ -371,18 +371,8 @@ button.bmgo:hover { background: var(--accent-soft); }
 .wide .crows > .cbox { margin-top: 0; }
 .ov { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .ovone { margin-bottom: 12px; }
-.ovc { display: flex; flex-direction: column; min-width: 0; }
-.ov:not(:has(.ovk)) .kwrap { flex: 1 0 auto; display: grid; }
+.ov > .kwrap { display: grid; }
 .ov .kid { align-items: start; }
-.ovl { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font: 12.5px/1.4 var(--font-body); }
-.ovl > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
-.ovl > span[data-tone="attention"] { padding-left: 8px; border-left: 3px solid var(--q); font-weight: 600; }
-.ovl > .more { color: var(--muted); }
-.ovl > span + span { margin-top: 5px; }
-.ovk { margin: 0 0 0 14px; padding: 4px 0 0 8px; border-left: 2px solid var(--line); list-style: none; }
-.ovk button { display: block; width: 100%; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left; font: 12.5px/1.35 var(--font-body); overflow-wrap: anywhere; cursor: pointer; }
-.ovk button:hover { background: var(--surface); text-decoration: underline; }
-.ovk .more { color: var(--muted); }
 .wide .cbox { scroll-margin-top: 16px; }
 .col { flex: 0 0 clamp(236px, 21vw, 340px); display: flex; flex-direction: column; min-height: 0; }
 .colhead { flex: none; display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; margin: 14px 0 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
@@ -842,36 +832,20 @@ const nouns = (k, id) => { const [one, more] = N[id].child_nouns || [NOUN, VIEWS
 const noneHtml = id => `<div class="empty">${!KIDS[id].length ? 'Nothing further below this node.'
   : `Nothing below this node is left by the filters: ${[...ON].map(esc).join(', ')}.`}</div>`;
 // One child's card. In a column it has no buttons over it, as the pane has the open node's, and says if it is bookmarked.
-function cardHtml(id, d, open, inside = '') {
+function cardHtml(id, d, open) {
   const k = N[id], hv = own(id, true).length + belowOf(id, true), t = own(id, false).length, col = open !== undefined, meta = kindBadge(k) + agesHtml(k);
   return DataViewer.kidHtml({ id, depth: d, wrapCls: col ? viewCls(id).replace(' hasview', '') : actCls(id) + viewCls(id), cls: chgCls(id), attrs: toneAttr(id) + (open ? ` ${open}="true"` : ''),
     q: k.question, miss: !!MATCH && !MATCH.has(id),
     name: `${col ? markIcon(id) : ''}${esc(label(k))}${hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : ''}` +
       `${t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}`,
-    meta: (meta ? `<span class="meta">${meta}</span>` : '') + inside, children: k.children.length, below: sizeOf(id) - 1, after: col ? '' : acts(id, viewBox(id)) });
+    meta: meta ? `<span class="meta">${meta}</span>` : '', children: k.children.length, below: sizeOf(id) - 1, after: col ? '' : acts(id, viewBox(id)) });
 }
-// In a desktop window the pane shows what is below the current node side by side, each card with a glimpse of what is
-// in it: the nodes below it, or else its components, those that want attention first and then the latest. A node that
-// is the only one at its level stands above what is below it, so a chain of them doesn't leave the window empty.
-const GLIMPSE = { nodes: 6, rows: 4 };
-function rowsHtml(id) {
-  const n = N[id], styles = VIEWS[V].tree.component_styles || [], loc = n.location;
-  const all = Object.values(n.components || {}).flat().map(row => ({ tone: (styles[row._style] || {}).tone,
-    text: String(row.value ?? Object.entries(row).find(([k, v]) => k[0] !== '_' && typeof v === 'string')?.[1] ?? '').trim() }))
-    .filter(r => r.text && r.text !== (n.question || '').trim() && !(loc && r.text.endsWith(loc)));
-  const hot = all.filter(r => r.tone === 'attention'), rows = [...hot, ...all.filter(r => r.tone !== 'attention').reverse()], more = rows.length - GLIMPSE.rows;
-  return rows.length ? `<span class="ovl">${rows.slice(0, GLIMPSE.rows).map(r => `<span${r.tone === 'attention' ? ' data-tone="attention"' : ''}>${esc(r.text)}</span>`).join('')}` +
-    `${more > 0 ? `<span class="more">+${more} more</span>` : ''}</span>` : '';
-}
+// In a desktop window the pane shows what is below the current node side by side, as closed cards: what is in one shows
+// when it is opened. A node that is the only one at its level stands above the ones below it, so a chain of them
+// doesn't leave the window empty.
 function overHtml(ids, d) {
-  const one = ids.length === 1 && KIDS[ids[0]].some(shown) && !LIST;
-  if (one) return `<div class="ovone">${cardHtml(ids[0], d, '')}</div>${overHtml(KIDS[ids[0]].filter(shown), d + 1)}`;
-  return `<div class="ov">${ids.map(id => {
-    const kids = LIST ? [] : KIDS[id].filter(shown), more = kids.length - GLIMPSE.nodes;
-    return `<div class="ovc">${cardHtml(id, d, '', kids.length ? '' : rowsHtml(id))}${kids.length ? `<ul class="ovk">${kids.slice(0, GLIMPSE.nodes).map(k =>
-      `<li><button type="button" data-id="${k}" title="${esc(label(N[k]))}">${esc(N[k].question || label(N[k]))}</button></li>`).join('')}` +
-      `${more > 0 ? `<li><button type="button" class="more" data-id="${id}">+${more} more</button></li>` : ''}</ul>` : ''}</div>`;
-  }).join('')}</div>`;
+  if (ids.length === 1 && !LIST && KIDS[ids[0]].some(shown)) return `<div class="ovone">${cardHtml(ids[0], d, '')}</div>${overHtml(KIDS[ids[0]].filter(shown), d + 1)}`;
+  return `<div class="ov">${ids.map(id => cardHtml(id, d, '')).join('')}</div>`;
 }
 // The desktop layout: a column for each level above the current node, with the open card marked. At the top there is none.
 // A flat filter's matches are one column. Each column keeps its scroll position, and the focus stays on its card.
