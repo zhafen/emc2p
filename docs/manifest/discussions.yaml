@@ -8488,6 +8488,6 @@ combat_and_daily_timescales:
               possible solution, and the one to focus on.
           prompt_time: '2026-12-31T16:43:00Z'
           response: >
-              Added to story-simulator's how graph as an open question, story_sim_timescales, under
+              Added to story-simulator's how graph as an open question, story_sim_pace, under
               story_sim_event_driven_simulation, with story_sim_combat_mode as the candidate in focus. Undecided: what starts and
               ends the mode, whom it covers, and what happens to everyone else meanwhile.
