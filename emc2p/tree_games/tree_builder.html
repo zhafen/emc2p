@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!--NOT review--><title>Tree builder</title>
-<meta name="claude:search" content="A small game for getting to know a codebase by its how graph. The mission of a repository and the branches that grow straight from it stand already; everything further out lies in one sorted pile, from questions down to files, classes and functions. The player grows each branch from the pile on its parent, by pressing or by dragging, anywhere on the tree, and a bare winter tree takes shape as the branches go up. A focus narrows the pile to one of the first branches. The graph is a record that may be wrong, and nothing is scored: where the player would grow a branch elsewhere, the branch grows there as a move, any branch can be moved, reworded or flagged as maybe in the wrong spot, and the list of these changes is copied out as text to act on."><!--/NOT-->
+<meta name="claude:search" content="A small game for getting to know a codebase by its how graph. The mission of a repository and the branches that grow straight from it stand already; everything further out lies in one sorted pile, from questions down to files, classes and functions. The player grows each branch from the pile on its parent, by pressing or by dragging, anywhere on the tree, and a bare winter tree takes shape as the branches go up. A focus narrows the pile to one of the first branches. The graph is a record that may be wrong, and nothing is scored: where the player would grow a branch elsewhere, the branch grows there as a move, any branch can be moved, reworded or flagged as needing a look, and the list of these changes is copied out as text to act on."><!--/NOT-->
 <!--ONLY review <title>Review builder</title>
-<meta name="claude:search" content="A small game for reviewing code by its how graph. The tree of a codebase stands as it was at a git ref. Every branch that is new, moved, reworded or changed in its code since then lies in one pile, with the lines that differ. The reviewer grows each change on its parent, reads its diff, and ticks off the branches that are gone, until every change since the ref is placed. Nothing is scored: the reviewer can move or reword any branch, or flag it as maybe in the wrong spot, and copy the list of these changes out as text."> -->
+<meta name="claude:search" content="A small game for reviewing code by its how graph. The tree of a codebase stands as it was at a git ref. Every branch that is new, moved, reworded or changed in its code since then lies in one pile, with the lines that differ. The reviewer grows each change on its parent, reads its diff, and ticks off the branches that are gone, until every change since the ref is placed. Nothing is scored: the reviewer can move or reword any branch, or flag it as needing a look, and copy the list of these changes out as text."> -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* Every colour is one of the Apollo palette (Lospec), in full or with an alpha. */
@@ -386,7 +386,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>Nothing is scored. The graph is a record and may be what is wrong. Where the graph has it somewhere else, the page says how far from the pressed branch, never where. <b>I'd grow it here</b> grows it on the pressed branch all the same, as a move of yours. <b>Show me</b> grows it where the graph has it.</li>
         <li><b>Focus</b>, at the top of the pile, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
-        <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it may be in the wrong spot, and add a note if wanted. What grows from a branch moves along.</li>
+        <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
@@ -400,7 +400,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>Nothing is scored. The graph is a record and may be what is wrong. Where the graph has it somewhere else, the page says how far from the pressed branch, never where. <b>I'd grow it here</b> grows it on the pressed branch all the same, as a move of yours. <b>Show me</b> grows it where the graph has it.</li>
         <li><b>Focus</b>, at the top of the pile, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
-        <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it may be in the wrong spot, and add a note if wanted. What grows from a branch moves along.</li>
+        <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li><b>Only branches whose parent is on the tree</b> leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
@@ -658,7 +658,7 @@ function lineOf(c) {   // one change as a line of text for whoever keeps the gra
   if (c.t === "move") return `${ref} — move: from ${rec.join(" or ")} to ${nameOf(c.s.at.get(c.id))}`;
   if (c.t === "word") return `${ref} — reword: "${n.q || ""}" → "${editOf(c.id, c.s)}"`;
   const note = (flagOf(c.s, c.id) || {}).n;
-  return `${ref} — flag: may be in the wrong spot; recorded under ${rec.join(", ")}` + (note ? `; note: ${note}` : "");
+  return `${ref} — flag: needs a look; recorded under ${rec.join(", ")}` + (note ? `; note: ${note}` : "");
 }
 const exportText = (list, aside) => `Changes to the how graph of ${view.name}, proposed in the ${R ? "review builder, since " + R.ref : "tree builder"}. ` +
   `One line a change: the entity, then what to change.\n\n` + list.map(lineOf).join("\n") + "\n" +
@@ -677,7 +677,7 @@ function asideLine(a) {
   if (a.t === "move") return head + (a.maybe ? `was grown on ${a.to}, where the graph does not have it now; a move only if the graph did not have it there then`
     : `from ${on ? on.join(" or ") : "where the graph had it"} to ${a.to}`);
   if (a.t === "word") return head + (a.q ? `"${a.q}" → ` : "") + `"${a.text}"` + (a.draft ? " (a wording that was still being typed)" : "");
-  return head + (a.gone ? "was gone" : "may be in the wrong spot") + (on ? `; recorded then under ${on.join(", ")}` : "") + (a.n ? `; note: ${a.n}` : "");
+  return head + (a.gone ? "was gone" : "needed a look") + (on ? `; recorded then under ${on.join(", ")}` : "") + (a.n ? `; note: ${a.n}` : "");
 }
 // What the graph says where the player changed something, kept with the change: once the graph has changed there, nothing else on the page knows it.
 function snap() {
@@ -972,15 +972,15 @@ function rowHtml(id, done, depth) {
     `<span class="m">${esc(isRoot ? "the mission" + (l.name ? " · " + l.name : "") : l.meta)}</span>${isRoot ? "" : tags(id)}` +
     (id === focus ? `<span class="cl">In focus</span>` : "") +
     (l.mine ? `<span class="cl mine">Your wording</span>` : "") + (mv ? `<span class="cl mine">Moved here by you · the graph: on ${esc(quoted(st.par.get(id)))}</span>` : "") +
-    (fl ? `<span class="cl flag">${FLAG}May be in the wrong spot</span>` : "") + `</span>` +
+    (fl ? `<span class="cl flag">${FLAG}Flagged</span>` : "") + `</span>` +
     (lacks ? `<span class="lack" title="Branches the graph grows straight from here that are still in the pile">${lacks} to grow</span>`
       : ks.length && done.get(id) ? `<span class="lack ok" title="Nothing is missing here">${countBelow(id)} · whole</span>` : "") + `</button>`;
   h += (isRoot ? "" : rowBtn("hd", "move", id, "mv", "Move " + l.title, "Move: drag to a branch, or press and then press the branch", GRIP, ` aria-pressed="${moving === id}"`)) +
     (canWord(n) ? rowBtn("pe", "edit", id, "pe", "Reword " + l.title, "Reword", PENCIL) : "") +
-    rowBtn("fg", "flag", id, "fg", "This may be in the wrong spot: " + l.title, fl ? "Flagged: may be in the wrong spot. Press to take the flag off" : "This may be in the wrong spot", FLAG, ` aria-pressed="${!!fl}"`) +
+    rowBtn("fg", "flag", id, "fg", "Flag: " + l.title, fl ? "Flagged. Press to take the flag off" : "Flag this", FLAG, ` aria-pressed="${!!fl}"`) +
     rowBtn("cp", "copy", id, "cp", "Copy the reference of " + l.title, opts.hideNames && !isFile(n) ? "Copy the reference" : "Copy " + refOf(n), COPY) + `</div>`;
   if (byHand === id) h += `<div class="more"><p>Copying was refused. Copy by hand:</p><input class="ref" readonly data-fk="ref" aria-label="Reference of ${esc(l.title)}" value="${esc(refOf(n))}"></div>`;
-  if (fl) h += `<div class="more fn"><input class="note" data-note="${esc(id)}" data-fk="note:${esc(id)}" maxlength="400" placeholder="Add a note to the flag, if wanted" aria-label="Note to the flag on ${esc(l.title)}" value="${esc(fl.n || "")}"></div>`;
+  if (fl) h += `<div class="more fn"><input class="note" data-note="${esc(id)}" data-fk="note:${esc(id)}" maxlength="400" placeholder="What should change? A question, a place, anything" aria-label="Note to the flag on ${esc(l.title)}" value="${esc(fl.n || "")}"></div>`;
   if (detail === id) { const url = urlOf(n);
     h += `<div class="more">` + (n.d ? `<p>${esc(n.d)}</p>` : "<p>No description recorded.</p>") + (l.mine ? `<p class="was">The graph's wording: <b>${esc(l.orig)}</b></p>` : "") +
       changeHtml(id, false) + `<div class="acts">` + (isRoot ? "" : `<button class="plain" data-move="${esc(id)}" data-fk="mv2:${esc(id)}">Move</button>`) +
@@ -1066,7 +1066,7 @@ function changesHtml() {
     const g = x.gone, n = g || N[x.id], s = x.s, l = g ? { title: g.q || (CODE[g.k] ? g.n : pretty(g.n)) } : label(x.id, s), hide = opts.hideNames && !isFile(n);
     const what = x.t === "move" ? `From ${esc(quoted(recOf(s, x.id), s))}, where the graph has it, to <b>${esc(label(s.at.get(x.id), s).title)}</b>.`
       : x.t === "word" ? `The graph: <b>${esc(l.orig)}</b>`
-      : g ? `Gone since ${esc(R.ref)}.` : `May be in the wrong spot. The graph has it on ${esc(quoted(recOf(s, x.id), s))}.`;
+      : g ? `Gone since ${esc(R.ref)}.` : `Needs a look. The graph has it on ${esc(quoted(recOf(s, x.id), s))}.`;
     const note = x.t === "flag" ? (g ? goneFlags()[g.id + "#" + g.h] : flagOf(s, x.id) || {}).n : "";
     h += `<li><span class="kind ${x.t === "flag" ? "flag" : "mine"}">${x.t === "move" ? "Moved" : x.t === "word" ? "Reworded" : "Flagged"}</span><span class="t">${esc(l.title)}</span>` +
       (hide ? "" : `<span class="m">${esc(g ? g.n : refOf(n))}</span>`) + `<p class="was">${what}</p>` + (note ? `<p class="was">Note: <b>${esc(note)}</b></p>` : "") +
@@ -1079,7 +1079,7 @@ function changesHtml() {
       const what = a.maybe ? `You had grown it on <b>${esc(a.tq || a.to)}</b>, where the graph does not have it now. Whether that was a move of yours, or the graph has moved the branch since, was not kept then. Dismiss it if it was no move.`
         : a.t === "move" ? `Your move: ${on ? `from ${esc(on)}, where the graph had it, ` : ""}to <b>${esc(a.tq || a.to)}</b>.`
         : a.t === "word" ? `Your wording${a.draft ? ", still being typed" : ""}: <b>${esc(a.text)}</b>`
-        : a.gone ? `Your flag on what was gone then.` : `Your flag: may be in the wrong spot.` + (on ? ` The graph had it on ${esc(on)}.` : "");
+        : a.gone ? `Your flag on what was gone then.` : `Your flag.` + (on ? ` The graph had it on ${esc(on)}.` : "");
       h += `<li><span class="kind ${a.t === "flag" ? "flag" : "mine"}">${a.t === "move" ? "Moved" : a.t === "word" ? "Reworded" : "Flagged"} · set aside ${esc(a.d)}</span><span class="t">${esc(title)}</span>` +
         (hide ? "" : `<span class="m">${esc(a.p)}</span>`) + `<p class="was">${what}</p>` + (a.n ? `<p class="was">Note: <b>${esc(a.n)}</b></p>` : "") +
         (n && n.q && n.q !== title ? `<p class="was">The graph asks now: <b>${esc(n.q)}</b></p>` : !n && !a.gone ? `<p class="was">The graph has no such branch now.</p>` : "") +
@@ -1114,7 +1114,7 @@ function goneHtml() {
       (fl ? `<span class="cl flag">${FLAG}Flagged</span>` : "") + `</div>` +
       rowBtn("fg", "gflag", k, "gfg", "Flag: " + title, fl ? "Flagged. Press to take the flag off" : "Flag this", FLAG, ` aria-pressed="${!!fl}"`) +
       `<button class="plain seen" data-seen="${esc(k)}" data-fk="seen:${esc(g.id)}" aria-pressed="${ok}">${ok ? "Seen ✓" : "Seen"}<span class="sr">: ${esc(title)}</span></button></div>` +
-      (fl ? `<div class="more fn"><input class="note" data-gnote="${esc(k)}" data-fk="gnote:${esc(k)}" maxlength="400" placeholder="Add a note to the flag, if wanted" aria-label="Note to the flag on ${esc(title)}" value="${esc(fl.n || "")}"></div>` : "") +
+      (fl ? `<div class="more fn"><input class="note" data-gnote="${esc(k)}" data-fk="gnote:${esc(k)}" maxlength="400" placeholder="What should change? A question, a place, anything" aria-label="Note to the flag on ${esc(title)}" value="${esc(fl.n || "")}"></div>` : "") +
       (g.under ? `<p class="was">Grew on: <b>${g.under.map(esc).join("</b>, <b>")}</b></p>` : "") + (g.d ? `<p class="desc">${esc(g.d)}</p>` : "") +
       diffHtml("-" + g.id, g.x, g.m, false, "What went") + `</li>`; }
   return h + `</ul></section>`;

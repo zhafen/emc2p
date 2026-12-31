@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Treehouse builder</title>
-<meta name="claude:search" content="A small game for getting to know a codebase. The how graph of the code is a bare winter tree to climb, and every file is a blueprint drawn from the outline of its own text. The player builds each file's house on the branch whose question the file answers. The graph is a record, not the truth: the player can build or move a house to another branch, flag a house or a branch that may be in the wrong spot, and copy the list of changes as text. Houses, moves, flags and notes are kept in the browser.">
+<meta name="claude:search" content="A small game for getting to know a codebase. The how graph of the code is a bare winter tree to climb, and every file is a blueprint drawn from the outline of its own text. The player builds each file's house on the branch whose question the file answers. The graph is a record, not the truth: the player can build or move a house to another branch, flag a house or a branch that needs a look, and copy the list of changes as text. Houses, moves, flags and notes are kept in the browser.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* Every colour here is one of the 46 of the Apollo palette (lospec.com/palette-list/apollo), at most with an alpha. */
@@ -268,7 +268,7 @@ figure { margin: 0; }
         <li>Climb the tree: every branch is a "How …?" question, and its twigs are the questions that answer it.</li>
         <li>Press <b>Build here</b> on the branch the file belongs to. The how graph records a branch for every file. When yours is another one, the page says how far apart the two are, and <b>I'd build it here</b> builds the house on your branch all the same. <b>Show me</b> builds it where the graph records it.</li>
         <li>With <b>Hints in shorthand</b> on, the distance reads like <b id="arrowkey"></b><span id="arrowwords"></span></li>
-        <li>The graph is a record, not the truth: it may be what needs fixing. <b>Move</b> takes a standing house to another branch, and <b>Wrong spot?</b> flags a house or a branch that seems off when the better place isn't clear. A flag can carry a note.</li>
+        <li>The graph is a record, not the truth: it may be what needs fixing. <b>Move</b> takes a standing house to another branch, and <b>Flag</b> marks a house or a branch that needs a look, for whatever reason. A flag can carry a note that says why.</li>
         <li>The drawing keeps its shape while you move houses. <b>Rerender</b> draws the tree again with the houses where you put them.</li>
         <li><b>Your changes</b>, below the tree, lists every move and flag, with <b>Undo</b>, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
         <li>Progress and changes stay in this browser. A file that changes loses its house and comes back as a blueprint.</li>
@@ -301,7 +301,7 @@ const pretty = s => String(s || "").replace(/_/g, " ");
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
 const ROUND = 6, KEY = "treehouse-builder.v1", SETTINGS = "tree-games.settings.v1";
 
-// ---- small pictures that say what a thing is: a house for a built file, a flag for "may be in the wrong spot", a twig for a branch ----
+// ---- small pictures that say what a thing is: a house for a built file, a flag for "needs a look", a twig for a branch ----
 const ICON = {
   house: '<path d="M1.500 8.500L8 2l6.500 6.500"/><path d="M3.500 7.500V14h9V7.500"/><path d="M7 14v-3.500h2V14"/>',
   flag: '<path d="M4 14.500v-13"/><path class="cloth" d="M4 2.500h8.500l-2.500 3 2.500 3H4z"/>',
@@ -466,7 +466,7 @@ function showMe() {
 }
 function finish(p, text) { tray = tray.filter(x => x !== p); held = null; panel = p; fresh = p; copyText = null; copied = ""; say(text, "hit"); }
 
-// ---- flags: "this may be in the wrong spot", on a house the player built (p:file) or on a branch or a house that stood already (n:id) ----
+// ---- flags: "this needs a look", on a house the player built (p:file) or on a branch or a house that stood already (n:id) ----
 function flagOf(key) {
   if (key[0] === "p") { const p = byFile(key.slice(2)), e = p && placed(p); return e && e.flag ? e : null; }
   return saved.b[key.slice(2)] || null;
@@ -476,11 +476,11 @@ function toggleFlag(key) {
   else { const id = key.slice(2); if (saved.b[id]) delete saved.b[id]; else if (up.has(id) && id !== view.root) saved.b[id] = {}; }
   copyText = null; copied = ""; save();
 }
-const FLAG_ON = "Flagged: may be in the wrong spot. Press to clear.", FLAG_OFF = "This may be in the wrong spot";
+const FLAG_ON = "Flagged. Press to clear.", FLAG_OFF = "Flag this";
 function flagBtn(key, what, long, fk) {
   const on = !!flagOf(key);
   return `<button class="flagbtn" data-flag="${esc(key)}" data-fk="${fk}:${esc(key)}" aria-pressed="${on}" title="${on ? FLAG_ON : FLAG_OFF}">` +
-    `${icon("flag")}<span>${on ? "Flagged" : long ? FLAG_OFF : "Wrong spot?"}</span><span class="sr">: ${esc(what)}</span></button>`;
+    `${icon("flag")}<span>${on ? "Flagged" : long ? FLAG_OFF : "Flag"}</span><span class="sr">: ${esc(what)}</span></button>`;
 }
 function noteField(key, what, fk) {
   const f = flagOf(key); if (!f) return "";
@@ -499,7 +499,7 @@ const names = ids => ids.map(nameOf).join(", ");
 function lineOf(c) {
   return `${c.path} — ` + (c.to ? `move: from ${names(c.rec)} to ${nameOf(c.to)}` + (c.flag ? "; flagged" : "") : `recorded under ${names(c.rec)}`) + (c.note.trim() ? `; note: ${c.note.trim()}` : "");
 }
-const exportText = list => `Changes to the how graph of ${repo}, from the treehouse builder (a move, or a flag on what may be in the wrong spot):\n` + list.map(lineOf).join("\n") + "\n";
+const exportText = list => `Changes to the how graph of ${repo}, from the treehouse builder (a move, or a flag on what needs a look):\n` + list.map(lineOf).join("\n") + "\n";
 
 // ---- drawing ----
 function outline(shape, w, h, x0, y0) {   // the file's text as an outline: one slice per run of lines, as wide as its longest line
@@ -514,12 +514,12 @@ function houseSvg(shape, lines) {
     `<rect class="wall" x="4" y="${roof}" width="${w}" height="${h}"/><path class="text" d="${outline(shape, w - 4, h - 3, 6, roof + 2)}"/>` +
     `<path class="roof" d="M0 ${roof + 1}L${w / 2 + 4} 0L${w + 8} ${roof + 1}Z"/></svg>`;
 }
-// A house on its branch: the house itself opens what the file is, the flag below it says "this may be in the wrong spot".
+// A house on its branch: the house itself opens what the file is, the flag below it says "this needs a look".
 function house(cls, shape, lines, text, attrs, key, tag) {
   const on = !!flagOf(key);
   return `<li><button class="house ${cls}" ${attrs} title="${esc(text)}"><span class="sr">${esc(text)}</span>${houseSvg(shape, lines)}</button><small>${esc(tag)}</small>` +
     `<button class="miniflag" data-flag="${esc(key)}" data-fk="mini:${esc(key)}" aria-pressed="${on}" title="${on ? FLAG_ON : FLAG_OFF}">` +
-    `${icon("flag")}<span class="sr">${on ? "Flagged" : "Flag"}: ${esc(text)} may be in the wrong spot</span></button></li>`;
+    `${icon("flag")}<span class="sr">${on ? "Flagged" : "Flag"}: ${esc(text)}</span></button></li>`;
 }
 function blueprintSvg(p, most) {
   const W = 70, H = 62, h = 12 + (H - 16) * Math.sqrt(p.lines / most); let grid = "";
@@ -563,12 +563,12 @@ function portrait() {
     if (lay.where.get(p.file) !== e.at) { behind++; ghost.add(id); continue; }
     if (mv) moves++;
     see.add(id); cls.set(id, "built" + (mv ? " moved" : "") + (e.flag ? " flagged" : "")); if (e.flag) flags.push(id); }
-  const name = id => { const c = cls.get(id) || "", f = c.includes("flagged") ? ", flagged: may be in the wrong spot" : "";
+  const name = id => { const c = cls.get(id) || "", f = c.includes("flagged") ? ", flagged" : "";
     return c.startsWith("old") ? `${N[id].location}, built already${f}` : id.startsWith(HOUSE) ? `${shortFile(id.slice(HOUSE.length))}, ${c.includes("moved") ? "moved here by you" : "built"}${f}` : N[id] ? label(id).title + f : ""; };
   const caption = `The tree of ${repo}: ${done} of ${plural(pieces.length, "house")} built. You are on the marked branch.`, big = L.limbs.length + L.buildings.length > 60;
   const key = [];
   if (moves) key.push(`<span>${icon("moved")}outlined in this colour: moved by you</span>`);
-  if (flags.length) key.push(`<span>${icon("flag")}may be in the wrong spot</span>`);
+  if (flags.length) key.push(`<span>${icon("flag")}flagged</span>`);
   if (behind) key.push(`<span>${icon("ghost")}dashed: where a house was before your change</span>`);
   drawn = { L, see };
   return `<figure class="portrait${zoom && big ? " zoomed" : ""}"><div class="scape" id="scape"><div class="land">` +
@@ -607,7 +607,7 @@ function countBelow(id) {   // houses the player built further out than this bra
 }
 function signBody(id, tag) {
   const n = N[id], l = label(id), f = id !== view.root && saved.b[id];
-  return (f ? `<p class="kicker warn">${icon("flag")}Flagged: may be in the wrong spot</p>` : "") +
+  return (f ? `<p class="kicker warn">${icon("flag")}Flagged</p>` : "") +
     (l.where ? `<p class="kicker">${esc(l.where)}</p>` : "") + `<${tag} ${tag === "h2" ? 'tabindex="-1" data-fk="here"' : ""}>${esc(l.title)}</${tag}>` +
     (l.name ? `<p class="ename">${esc(l.name)}</p>` : "") + (n.description ? `<p class="desc">${esc(n.description)}</p>` : "") + housesAt(id);
 }
@@ -674,7 +674,7 @@ function renderChanges() {
     h += `<li><p class="kicker">${icon(isFile ? "house" : "twig")}${isFile ? "House" : "Branch"}${c.to ? " · moved" : ""}${c.flag ? " · flagged" : ""}</p><h3>${esc(c.title)}</h3>` +
       (isFile || !settings.hideNames ? `<p class="ename">${esc(c.path)}</p>` : "") +
       `<p class="where">${c.to ? "Moved by you: from " + c.rec.map(named).join(", ") + " to " + named(c.to) + "." : "The graph records it under " + c.rec.map(named).join(", ") + "."}` +
-      (c.flag ? " Flagged: may be in the wrong spot." : "") + `</p>` + (c.flag ? noteField(c.key, what, "cnote") : "") +
+      (c.flag ? " Flagged." : "") + `</p>` + (c.flag ? noteField(c.key, what, "cnote") : "") +
       `<div class="acts">` + (c.to ? `<button class="plain" data-undo="move" data-key="${esc(c.key)}" data-fk="undo-m:${esc(c.key)}">Undo move<span class="sr">: ${esc(what)}</span></button>` : "") +
       (c.flag ? `<button class="plain" data-undo="flag" data-key="${esc(c.key)}" data-fk="undo-f:${esc(c.key)}">${c.to ? "Undo flag" : "Undo"}<span class="sr">: ${esc(what)}</span></button>` : "") +
       `<button class="plain" data-goto="${esc(c.key)}">Go there<span class="sr">: ${esc(what)}</span></button></div></li>`;

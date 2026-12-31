@@ -408,8 +408,9 @@ def test_the_tree_builders_colours_are_all_of_the_apollo_palette():
 def test_the_tree_builder_scores_nothing_and_keeps_the_players_changes():
     page = treehouse.TREE_TEMPLATE.read_text()
     assert not re.search(r"first try|\bmiss(es|ed)?\b|not earned", page, flags=re.I)
-    for said in ("I'd grow it here", "Show me", "Transplanted", "waiting on a transplant", "Rerender", "Copy all", "Your changes", "This may be in the wrong spot"):
+    for said in ("I'd grow it here", "Show me", "Transplanted", "waiting on a transplant", "Rerender", "Copy all", "Your changes", "Flag this"):
         assert said in page
+    assert "wrong spot" not in page + treehouse.TEMPLATE.read_text()  # a flag gives no reason of its own: its note does
     for key in ("tree-builder.v1", "review-builder.v1", "tree-games.settings.v1", "shuffle", "hideNames", "mathHints", "trunkDown"):
         assert key in page
 
