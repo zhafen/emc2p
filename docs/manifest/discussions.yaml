@@ -8255,7 +8255,8 @@ clothes_in_the_data:
           response: >
               The style is being worked out one part at a time, faces first. ChatGPT redrew the face in each of the six styles with
               only the eyes and brows changed: about twice as tall as wide, larger, and nearly all dark. Saved as face_*_tall_eyes in
-              story-simulator/docs/images/styles.
+              story-simulator/docs/images/styles. The user found them very alien, so they were asked for again upright but
+              not enlarged, with the expressions kept: face_*_upright_eyes.
     - question:
           value: Which of the six drafts does the high-resolution style start from?
           status: open
