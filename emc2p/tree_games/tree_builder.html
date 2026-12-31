@@ -465,10 +465,12 @@ const WHY = { new: "new", moved: "moved", reworded: "reworded", described: "desc
 const MOVED = Object.keys(RP).filter(p => RP[p].was && N[p]);
 const mk = p => p + "#" + (R ? (RP[p] || {}).h : N[p].h);   // what a piece's saved progress is kept under: in a review, a mark of its diff too
 const fkey = id => id + "#" + N[id].h + (RP[id] ? "~" + RP[id].h : "");   // what the player's own change to a piece is kept under, for any piece on the tree
-const KEY = R ? "review-builder.v1" : "tree-builder.v1", PAGE = 50, BIG = 30, CODE = { function: 1, class: 1, variable: 1, call: 1 };
+const KEY = R ? "review-builder.v1" + (R.id ? "." + R.id : "") : "tree-builder.v1", PAGE = 50, BIG = 30, CODE = { function: 1, class: 1, variable: 1, call: 1 };
 const GROUPS = [["ask", "Branches that ask a question"], ["note", "Branches without a question"], ["module", "Python files"],
   ["file", "Branches that stand for files"], ["class", "Classes"], ["function", "Functions and methods"], ["variable", "Variables"]];
 const groupOf = n => n.k === "concept" ? (n.q ? "ask" : "note") : n.k === "call" ? "function" : GROUPS.some(g => g[0] === n.k) ? n.k : "note";
+// The headings of the pile: the kinds, or in a review whose build sorted the changes by subject, those subjects.
+const HEADS = R && R.groups ? R.groups.map((title, i) => ["g" + i, title]) : GROUPS, headOf = p => R && R.groups ? "g" + RP[p].g : groupOf(N[p]);
 const isFile = n => n.k === "module" || n.k === "file";
 // The mark of each kind of piece: in front of a row of the tree, of a piece in the pile, and of the heading of its group in the pile.
 const KINDS = {
@@ -708,7 +710,7 @@ function pickRepo(name) {
   $("filter").value = ""; focus = st.F.has(saved.focus[view.name]) ? saved.focus[view.name] : null;
   if (!UI.has(st.key)) {   // a group starts open when the pile is small enough to read at a glance; after that only the player opens and closes
     const ready = st.todo.length > BIG, n = st.todo.filter(p => inPile(st, p) && (!ready || isReady(p))).length;
-    UI.set(st.key, { readyOnly: ready, grpOpen: Object.fromEntries(GROUPS.map(g => [g[0], n <= BIG])), grpShown: {}, scroll: 0 }); }
+    UI.set(st.key, { readyOnly: ready, grpOpen: Object.fromEntries(HEADS.map((g, i) => [g[0], n <= BIG || HEADS !== GROUPS && !i])), grpShown: {}, scroll: 0 }); }
   ui = UI.get(st.key); readyOnly = ui.readyOnly; grpOpen = ui.grpOpen; grpShown = ui.grpShown; openUnfinished();
   say(left(st) && !got(st) ? "Pick a branch from the pile, then press the branch it grows from." : "");   // once a branch is grown, "How to play" is enough
 }
@@ -1188,7 +1190,7 @@ function seedOf(s) { if (typeof saved.seed[s.key] !== "number") { saved.seed[s.k
 function sortedPile() {
   if (!st.sorted) { const seed = opts.shuffle ? seedOf(st) : 0;
     st.sorted = st.todo.map(p => { const n = N[p], l = label(p);
-      return { id: p, g: groupOf(n), l, key: l.title.toLowerCase(), r: opts.shuffle ? chance(seed, p) : 0, hay: [n.q, l.title, opts.hideNames && !isFile(n) ? "" : n.n, fileOf(n), n.d].join(" ").toLowerCase() }; })
+      return { id: p, g: headOf(p), l, key: l.title.toLowerCase(), r: opts.shuffle ? chance(seed, p) : 0, hay: [n.q, l.title, opts.hideNames && !isFile(n) ? "" : n.n, fileOf(n), n.d].join(" ").toLowerCase() }; })
       .sort((a, b) => a.r - b.r || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.id < b.id ? -1 : 1)); }
   return st.sorted;
 }
@@ -1239,13 +1241,13 @@ function renderPile() {
   const rn = $("rnote"); rn.hidden = !readyOnly || !unhung.length;   // the pile says itself that it leaves something out
   if (readyOnly) setHtml(rn, `<b>${ready.size}</b> of ${unhung.length} can be grown now. <button class="plain" data-readyall="1" data-fk="readyall">Show all</button>`);
   let g = "";
-  for (const [key, name] of GROUPS) {
+  for (const [key, name] of HEADS) {
     const all = seen.filter(x => x.g === key), mine = all.filter(x => carried(st, x.id)).concat(all.filter(x => !carried(st, x.id))); if (!mine.length) continue;   // transplants first: they are few, and much waits on each
     const isOpen = words.length ? fOpen[key] !== false : !!grpOpen[key], n = Math.min(mine.length, grpShown[key] || PAGE);   // a search opens every group it finds something in, for as long as it lasts
-    g += `<section class="grp"><h3><button data-grp="${key}" data-fk="grp:${key}" aria-expanded="${isOpen}"><span aria-hidden="true">${isOpen ? "▾" : "▸"}</span>${icon(key, true)}${esc(name)}<small>${mine.length}${opts.shuffle ? " · shuffled" : ""}</small></button></h3>`;
+    g += `<section class="grp"><h3><button data-grp="${key}" data-fk="grp:${key}" aria-expanded="${isOpen}"><span aria-hidden="true">${isOpen ? "▾" : "▸"}</span>${HEADS === GROUPS ? icon(key, true) : ""}${esc(name)}<small>${mine.length}${opts.shuffle ? " · shuffled" : ""}</small></button></h3>`;
     if (isOpen) { g += `<ul>`;
       for (const x of mine.slice(0, n)) { const nd = N[x.id], rdy = !readyOnly && ready.has(x.id);
-        g += `<li><button class="pc${rdy ? " rdy" : ""}" data-pc="${esc(x.id)}" data-fk="pc:${esc(x.id)}" aria-pressed="${x.id === held}"${rdy ? ' title="Its parent is on the tree: it can be grown now"' : ""}>${icon(key, true)}<span class="px">` +
+        g += `<li><button class="pc${rdy ? " rdy" : ""}" data-pc="${esc(x.id)}" data-fk="pc:${esc(x.id)}" aria-pressed="${x.id === held}"${rdy ? ' title="Its parent is on the tree: it can be grown now"' : ""}>${icon(groupOf(nd), true)}<span class="px">` +
           `${titleHtml(x.l)}<span class="m">${esc(x.l.meta)}</span>${!nd.q && nd.d ? `<span class="d">${esc(nd.d)}</span>` : ""}${tags(x.id)}${carryHtml(carried(st, x.id))}` +
           (rdy ? `<span class="sr">, can be grown now</span>` : "") + `</span><span class="grip" title="Drag to a branch">${GRIP}</span></button></li>`; }
       g += `</ul>` + (n < mine.length ? `<button class="plain morebtn" data-more="${key}" data-fk="more:${key}">Show ${Math.min(PAGE, mine.length - n)} more of the ${mine.length - n} left</button>` : ""); }

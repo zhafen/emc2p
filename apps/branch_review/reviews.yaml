@@ -1,0 +1,264 @@
+# The branches of this repository to walk through in the review builder (build.py, next to this file).
+# `base` and `head` are git refs as last fetched: the tree stands as it was where `head` left `base`, which the
+# page calls `since`. `groups` are the headings of the pile, in order, and `changes` says in a sentence what
+# changed in a branch of the how graph, named by the end of its path. What is left out goes under "Everything else"
+# and is printed by the build. `folders` lists folders to show by a list of changed files, not line by line.
+page-variants:
+    title: "Tree builder: emc2p changes"
+    base: origin/main
+    head: origin/page-variants
+    since: main, before these changes
+    folders: [docs/manifest, emc2p/entity_graph/math]
+    groups:
+        - title: "Write log: record, take back, rewind"
+          changes:
+              emc2p_registry_write_log: Every write to a registry is now logged with who and when, and can be taken back without deleting anything.
+              emc2p_write_log_recording: A new branch for how each write gets into the log.
+              emc2p_write_log_row_keys: A new branch for how the log names the rows of a write.
+              emc2p_write_log_retraction: A new branch for taking rows or whole writes back, and for undoing that.
+              emc2p_write_log_reads: A new branch for reading the log and the rows that were taken back.
+              emc2p_write_log_live_reads: A new branch for reading tables without the rows that were taken back.
+              emc2p_write_log_files: A new branch for keeping the log and the retractions when a registry goes through files.
+              emc2p_session_write_log: A new branch for the three server tools that read the log, retract and rewind.
+              emc2p.registry: The registry's file gains the names and columns of the two tables that hold the log.
+              registry.Registry: The class says that nothing in the log ever deletes a row, and has a helper that reads both log tables.
+              registry.Registry.__init__: A registry no longer takes log tables for component tables, and starts with empty caches for live rows and time fields.
+              registry.Registry.merge: A merge now logs who wrote, when and which rows, returns the number of that entry, and skips tables that would gain nothing.
+              registry.Registry._holds_all: New check for whether a merge would change nothing in a table, so that the table is left alone.
+              registry.Registry.update: Replacing a table now also clears the caches that depend on it.
+              registry.Registry.to_database: Saving a registry to a database now takes the log along.
+              registry._key_value: New helper that makes equal cells look equal before they are hashed, such as 3.0 and 3.
+              registry.row_key: New function that names a stored row by a hash of its content.
+              registry.Registry._loggable_keys: New helper that lists the rows worth logging, which leaves out the builtins.
+              registry.Registry._ensure_write_log: New helper that creates the log, with a first entry for the data already there.
+              registry.Registry._append_log: New helper that adds one entry and its rows to the log and returns its number.
+              registry.Registry._insert_log: New helper that writes rows into the two log tables.
+              registry.Registry._active_entries: New helper that finds the entries still in force, since a retraction can itself be retracted.
+              registry.Registry._retracted_keys: New helper that finds which rows are taken back right now.
+              registry.Registry.retract: New way to take back rows or whole writes. It marks them in the log and deletes nothing.
+              registry.Registry.rewind: New way to return to just after an earlier write, by retracting every later one.
+              registry.Registry._live_table: New helper that gives a table without its retracted rows.
+              registry.Registry.view_live: New way to read a component's full history without retracted rows.
+              registry.Registry.safe_view_live: The same as view_live, but empty instead of an error for an unknown component type.
+              registry.Registry.write_log: New way to list every entry of the log, oldest first, with whether it is still active.
+              registry.Registry.write_log_rows: New way to list the rows that an entry of the log names.
+              registry.Registry.rows: New way to list every stored row with its key and whether it is retracted.
+              registry.Registry.retracted_rows: New list of all retracted rows as an export shows them, so that a viewer can grey them out.
+              registry._exported_fields: New helper that says which fields of a stored row an export shows.
+              registry.Registry._exported_identities: New helper that gives each row an identity that survives an export and a reload.
+              registry.Registry.dump_write_log: New way to save the log as text, one entry to a line.
+              registry.Registry.restore_write_log: New way to take a saved log up again, retractions included, after a reload.
+              registry.Registry._current_table: The current value of a component now ignores retracted rows.
+              registry.Registry.view_entity: The text on one entity now leaves retracted rows out.
+              registry.Registry.summarize_components: The summary of a registry now leaves retracted rows out.
+              registry.Registry._time_dimension_field: The time field of a component type now comes from a cache instead of a search on every call.
+              registry.Registry._time_fields: New helper that finds the time fields of all component types at once, to fill that cache.
+              registrar.Registrar: The user-facing object now also passes on write_log, view_live and safe_view_live.
+              registrar.Registrar.update: An update now takes an author and returns the number of its log entry.
+              registrar.Registrar.retract: The user-facing object can now retract rows and whole writes.
+              registrar.Registrar.rewind: The user-facing object can now rewind to an earlier write.
+              emc2p.mcp_server: The server gains the names of two files it writes beside an export, retracted.json and write_log.jsonl, and allows the three new tools.
+              mcp_server.RegistrarSessions: Saving after a write moved into a helper of its own, so that retract and rewind save too.
+              mcp_server.RegistrarSessions.mount: The server now offers view_write_log, retract and rewind, and update_registry takes an author.
+              mcp_server.RegistrarSessions.view_write_log: New tool that shows a client who wrote what and when.
+              mcp_server.RegistrarSessions.retract: New tool with which a client takes back rows or whole writes.
+              mcp_server.RegistrarSessions.rewind: New tool with which a client returns the registry to an earlier write.
+              mcp_server.RegistrarSessions.update_registry: A client can now say who is writing, which goes into the log.
+              mcp_server.RegistrarSessions.view_entity: The tool now leaves retracted rows out.
+              mcp_server.RegistrarSessions.view_registry: The tool now leaves retracted rows out.
+              mcp_server.RegistrarSessions._export_registry: An export now also writes the log and the list of retracted rows.
+        - title: "Commons page and open branches"
+          changes:
+              apps.entity_graph.build_commons: New command that builds the whole Commons page from one list of tabs, commons.yaml.
+              build_commons.build_commons: New function that builds every tab, apart from those to reuse, and joins them into the page.
+              build_commons.name_diffs: New function that names each diff tab after its branch and works out the command that builds it.
+              build_commons.read_tree: New function that loads a built tab and fails when that tab is empty.
+              build_commons.build_tab: New function that builds one tab and keeps the last build until the new one is written.
+              build_commons.run: New function that runs a tab's command and shows its output when it fails.
+              emc2p.entity_graph.open_branches: New module for the tab of branches that are not merged yet, with how long each has been open.
+              open_branches.open_branches: New function that finds each open branch, its commits and dates, and the branch it started from.
+              open_branches.branches_tree: New function that turns the open branches of several repositories into a tree for the page.
+              open_branches.branch_tips: New function that lists the branches that still exist on the remote.
+              open_branches._already_in: New check that recognizes a branch already merged as one squashed commit.
+              open_branches._git: New helper that runs git and raises its error message when it fails.
+              open_branches._id: New helper that gives a branch an id that is safe in a link and stays the same between builds.
+              render_trees_html: A page of several trees can now start with bookmarks, and a view can keep its saved marks when its name changes.
+        - title: "Tree games"
+          changes:
+              emc2p.tree_games.__init__: A new package with three browser games on a how graph.
+              emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches.
+              emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile.
+              emc2p_treehouse_builder: New page on which a player places whole files, drawn as houses, on the finished tree.
+              emc2p_tree_drawing: New script that draws the tree in all three pages, the same way every time for the same tree.
+              emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories.
+              tree_games.build.main: New command line, for one page or for all three at once.
+              tree_games.build.embed: New function that puts the data, the drawing script, the links and the page's name into a template.
+              tree_games.build.build_tree_data: New function that gathers the tree builder's data, one tree and one pile for each repository.
+              tree_games.build.tree_branches: New function that collects everything below a mission.
+              tree_games.build.tree_node: New function that packs a branch into few characters, since a page can hold thousands.
+              tree_games.build.build_review_data: New function that adds to the tree what changed since a commit, why, and the lines that differ.
+              tree_games.build.how_changes: New function that finds the branches that are new, moved, reworded or described differently.
+              tree_games.build.code_changes: New function that finds the branches whose own code or files differ.
+              tree_games.build.own_sources: New function that splits a Python file into the text of each function and class, so that a change counts only once.
+              tree_games.build._Snapshot: New class that reads files as of a commit without moving the checkout.
+              tree_games.build._Snapshot.rel: New method that finds a file whether or not its path starts with the repository's name.
+              tree_games.build._Snapshot.sources: New method that keeps the split-up text of a file, then and now.
+              tree_games.build._Snapshot.file_diff: New method that gives the diff of a file, or a summary for a folder.
+              tree_games.build._diff: New helper that makes a diff without line numbers.
+              tree_games.build._wrap: New helper that breaks a paragraph into lines, so that a rewording shows as a small diff.
+              tree_games.build.cut_diffs: New function that shortens long diffs until the page is small enough.
+              tree_games.build.gone_pieces: New function that lists the branches that left the tree.
+              tree_games.build.build_data: New function that gathers the data of the treehouse builder.
+              tree_games.build.find_pieces: New function that turns each Python file into a piece to place.
+              tree_games.build.silhouette: New function that turns the line lengths of a file into an outline.
+              tree_games.build.changed_files: New function that lists the files that differ from a git ref.
+              tree_games.build.kept_nodes: New function that takes the files to place, and all below them, off the tree.
+              tree_games.build.correct_spots: New function that works out the branches on which a file belongs.
+              tree_games.build.board_tree: New function that cuts the tree down to what the player sees.
+              tree_games.build.repo_views: New function that gives each repository only the branches that matter there.
+              apps.branch_review.build: New command that builds the page you are looking at, from the two ends of a branch and a list of sentences.
+              branch_review.build.tree_at: New function that copies the repository at a commit and builds the how graph of that copy.
+              branch_review.build.with_files: New function that lists every file a branch of the tree stands for.
+              branch_review.build.add_unplaced: New function that shows changed tests and helpers with the file or class around them when they have no branch.
+              branch_review.build.gather: New function that puts the sentences and groups on the changed branches.
+              branch_review.build.find: New function that finds the one branch of the tree that a short key means.
+              branch_review.build.git: New helper that runs git and raises an error when it fails.
+              branch_review.build.main: New command line, with the branch to review and the folder to write to.
+        - title: "Graph viewer: styles, pictures, math"
+          changes:
+              emc2p_viewer_pages: The viewer page now shows each component as a box with filters above, and its data viewer is a script that other pages can use.
+              emc2p.entity_graph.__init__: The file gains the paths and patterns for the data viewer, the math fonts and work states.
+              emc2p.entity_graph.component_styles: New module that keeps how each kind of component looks as data instead of code.
+              component_styles.styled_tree: New function that works out every component's look before the page opens.
+              component_styles.check_styles: New check that stops the build when a style rule has a misspelled key or value.
+              component_styles.resolve_style: New function that joins all rules for one component into one look.
+              component_styles.entity_style: New function that derives an entity's colour and badges from its components.
+              component_styles._matches: New helper that says whether a rule applies to a component.
+              component_styles._value: New helper that reads an empty text as no value.
+              component_styles._with_older_fields: New helper that lets trees saved by older versions still show their components.
+              render_tree_html: The page now applies style rules, and carries the math engine only when a text has math in it.
+              data_viewer_js: New function that hands the data viewer's script to other pages.
+              math_assets_html: New function, with a new folder of fonts and scripts, that lets a page show math without the internet.
+              has_math: New check for whether any text of a page has math in it.
+              source_links.add_images: New function that copies an entity's pictures into the page.
+              emc2p.entity_graph.source_links: The file gains the list of picture types that a page can hold.
+              emc2p.entity_graph.registry_view: The code that lays out a saved world for browsing moved here from a script, so that other projects can use it.
+              registry_view.world_tree: Moved here from the script build_registry_tree.py. It lays out a save as one node per entity.
+              registry_view.save_sources: Moved here from the same script. It picks the files that hold a save's current state.
+              registry_view.top_level_keys: Moved here from the same script. It finds the outermost entities of a save.
+              apps.entity_graph.build_registry_tree: The script is now a thin command line over that module, with a new option that hides rows.
+              registry_to_tree: Each node now has its full path to copy, and entities without children can stand at the top.
+              entity_graph.__init__._root_ids: The function now has its own place in the how graph. Its code is the same.
+              entity_graph.__init__._attach_components: A node now holds all its components, with their position in the file, instead of leaving some types out.
+              entity_graph.__init__._own_indexes: New helper that numbers a component as a reader would count it in the file.
+              entity_graph.__init__._mark_current_state: New helper that sets a topic's current state from its latest state row.
+              apps.entity_graph.build_tree: The command now also puts pictures into the page.
+        - title: "How graph: rules, definitions and diffs"
+          changes:
+              registry_to_how_tree: Every component type's definition now has a place in the how graph, and each node has its full path to copy.
+              entity_graph.__init__._definitions: New helper that finds the entities that define a component type.
+              entity_graph.__init__._place_definitions: New helper that hangs a definition without a place under what surrounds it in the file.
+              entity_graph.__init__.audit_how: The audit now also reports a how question on an option among candidates.
+              entity_graph.__init__._option_hows: New helper that finds those options, apart from the ones allowed to ask.
+              audit_how_tree: Only the description changed. It says that the new rule is checked elsewhere.
+              emc2p_how_checks: The description now names each rule, the new one among them.
+              apps.entity_graph.build_how_tree: The command can now use another version's builtins and puts pictures into the page.
+              entity_graph.__init__.diff_trees: A different path alone no longer counts as a change.
+              change_signature: The mark of a change now compares content only, without fields that a page adds for itself.
+              entity_graph.__init__._diff_value: New helper that gives the part of a field that counts in a comparison.
+              entity_graph.__init__._diff_rows: The function now has its own place in the how graph. Its code is the same.
+              entity_graph.__init__._how_lines_only: The function now has its own place in the how graph. Its code is the same.
+              apps.entity_graph.diff_trees: The help text names the new command build_commons.py.
+        - title: "Topic auditor and agent instructions"
+          changes:
+              apps.topic_audit.audit_topics: New command that checks that every prompt of a conversation has a row in the topics.
+              audit_topics.main: New command line, which returns an exit code.
+              audit_topics.audit: New function that sorts prompts into those with a row of their own, those near a row that belongs to another prompt, and those without.
+              audit_topics.extract_prompts: New function that reads the user's own prompts from a transcript, typed or spoken.
+              audit_topics.topic_rows: New function that reads the topic and question rows that have a time.
+              audit_topics.newest_transcript: New function that finds the latest transcript.
+              audit_topics.parse_time: New function that puts all times on one clock.
+              audit_topics._texts: New helper that keeps the typed words of a message and leaves tool results out.
+              audit_topics._tool_result_texts: New helper that reaches the text inside tool results.
+              audit_topics._midturn: New helper that finds messages sent while the agent was working.
+              audit_topics._utterances: New helper that takes the user's words from the record of a call.
+              audit_topics._spoken_only: New helper that drops a spoken prompt when the same words were also passed on as text.
+              audit_topics._as_json: New helper that gives a prompt or row to other programs.
+              audit_topics._line: New helper that cuts a long prompt to one line of the report.
+              emc2p_agent_setup: The orchestrate skill now makes subagents the default for all work and covers any set of repositories, and a new hook reminds of a stale topics page.
+              emc2p_agent_instructions: The rules for assistants now describe the Commons page, its one build command and its tabs.
+              emc2p_builtin_schema_files: New component types say how far along something is, that an agent is working on it, that it has a picture, and that an option may ask its own question. Description times can now have fractions.
+              emc2p_architecture_manifest: The record of topics grew by thousands of lines, and one manifest no longer names other projects.
+        - title: "Loading and exporting files"
+          changes:
+              emc2p.dataflows.etl.export_manifest: Export now uses a faster YAML writer where one is installed.
+              export_manifest._in_write_order: New helper that keeps a later correction after the row it corrects when both have the same time.
+              export_manifest.components: The collapsed export now leaves out retracted rows of every component type.
+              export_manifest.entity_first_data: Export now reads tables column by column, which is faster on a long history, and in the order of writing.
+              export_manifest.entity_hierarchy: An entity at the top level of its file now keeps all its parent rows in the export.
+              export_manifest.exported_manifest_filepaths: Files are written with the faster YAML writer.
+              load_manifest.registry: A load now uses one database thread, since its tables are too small for more to pay.
+              validate_components._build_component_schemas: The schemas are now built with one pass over the fields instead of one search per type.
+        - title: "Infrastructure tower"
+          changes:
+              apps.infra_tower.build: The tower now also counts imports in code that has no entity of its own.
+              infra_tower.build.file_imports: Packages under src/ are now found, and imports of undocumented code are added.
+              infra_tower.build.written_imports: New function that reads the import statements of a file directly.
+        - title: "Project files and wording"
+          changes:
+              emc2p_readme: The front page now explains the registry data viewer and how another page can use it.
+              emc2p_package_config: The package now ships the new scripts, fonts and game pages, and sqlglot is held at 30.17.0 or lower because a later version breaks table creation.
+              emc2p_dependency_lock: The exact versions were resolved again for the limit on sqlglot.
+              emc2p.similarity: Only a comment changed, so that it names no other project.
+              run_tool_calling_loop: Only the help text changed, so that it names no other project.
+              emc2p.testing.live_trial: Only the example in the help text changed, so that it names no other project.
+              registry_checks.schema_exists: The question now asks about a registry instead of a save. The code is the same.
+              emc2p.testing.render_trace: Only the help text changed, so that it names no other project.
+              render_trace._attach_subagent_subtrace: Only the help text changed, so that it names no other project.
+              emc2p.testing.responder_fixture: Only the help text changed, so that it names no other project.
+              make_responder_fixture: Only the example in the help text changed, so that it names no other project.
+        - title: "Tests"
+          changes:
+              emc2p_write_log_tests: A new branch for the tests of the write log.
+              ecs_system.test_write_log: New tests for logging, retracting and rewinding.
+              test_write_log.registry: New test data, a small registry with four entries in its log.
+              test_write_log.TestWriteLog: New tests that every merge adds one entry with who, when and which rows.
+              test_write_log.TestWriteLog.test_log_columns_are_never_null_typed: New test that a write without author or note can still be stored in Postgres.
+              test_write_log.TestRetraction: New tests that a retraction marks rows and keeps them.
+              test_write_log.TestRewind: New tests that a rewind works and can be undone.
+              test_write_log.TestRegistrarWriteLog: New tests of the log through the user-facing object.
+              test_write_log.TestRegistrarWriteLog._reload: New helper that loads a registry again from its export and log.
+              test_write_log.TestRegistrarWriteLog.test_log_and_retractions_survive_export_and_reload: New test that the log and the retractions survive an export and a reload.
+              ecs_system.test_merge_skips: New tests that a merge leaves a table alone when it gains nothing.
+              tests.test_mcp_server: The test of the list of tools now expects the three new ones.
+              test_mcp_server.TestWriteLogTools: New tests of the three new server tools.
+              testing.test_mcp_client_session: The test of the real server now expects the three new tools.
+              TestExplicitParentOfTopLevelEntitySurvivesExport: New tests that a top-level entity keeps its parent rows in an export.
+              TestExportKeepsWriteOrderForTimeTies: New tests that a correction at the same time is exported after what it corrects.
+              test_dataflows.test_export_tie_order: New fast tests for the order of rows in an export.
+              test_registrar.TestLoadManifestWithTime: One test now expects the time of a description to be a number with a fraction.
+              TestLoadManifestWithTime.test_fractional_description_time_is_not_truncated: New test that a time such as 3.3862 is kept whole.
+              tests.test_entity_graph: Many new tests cover styles, filters, pictures, math, the Commons page and the new audit rule.
+              test_entity_graph._run_data_viewer: New helper that runs the data viewer's script outside a browser.
+              test_how_tree_places_every_component_type_definition: New test that every component type's definition has a place.
+              test_registry_to_tree_roots_include_childless_entities_with_subtitle_rows: New test that a topic without subtopics still shows.
+              tests.test_infra_tower: New tests of the tower's import links.
+              tests.test_open_branches: New tests of the list of open branches, on a small repository.
+              tests.test_topic_audit: New tests of the topic auditor.
+              tests.test_topics_interval_hook: New tests of the hook that reminds of a stale topics page.
+              tests.test_tree_games.test_llw_tree: New tests of the drawing of the tree.
+              tests.test_tree_games.test_review_builder: New tests of what stands and what is in the pile of a review.
+              test_review_builder.build_pages: New helper that builds all three pages for a test.
+              test_review_builder.how_now: New test data, the how graph after the changes.
+              test_review_builder.how_then: New test data, the how graph before the changes.
+              test_review_builder.make_repo: New test data, a small repository with one commit and later edits.
+              test_the_code_may_be_in_a_repository_without_a_tree_of_its_own: New test for a graph in one repository and code in another.
+              tests.test_tree_games.test_treehouse: New tests of the data of the treehouse builder and the tree builder.
+              test_treehouse._how: New test data, a small how graph.
+              test_treehouse._tree_how: New test data, the same graph with the odd cases the tree builder must handle.
+              tests.test_tree_games.test_treehouse_page: New tests of the colours and wording of the treehouse page.
+              tests.test_branch_review: New tests of the command that builds this page.
+              tests.test_dataflows.test_human_validated_examples: Only the help text changed, so that it names no other project.
+              test_a_write_accuracy_misfire_records_passed_false: Only the help text changed, so that it names no other project.
+              TestIterToolCalls: Only the help text changed, so that it names no other project.
+              TestNativeSubagentSubtrace: Only the help text changed, so that it names no other project.

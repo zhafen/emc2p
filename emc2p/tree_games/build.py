@@ -36,6 +36,7 @@ import argparse
 import ast
 import difflib
 import hashlib
+import html
 import json
 import re
 import subprocess
@@ -501,7 +502,9 @@ def code_changes(nodes: dict, refs: dict[str, _Snapshot], gone: bool = False) ->
     """For each node whose own code differs between a commit and the checkout: the lines of the diff.
     A function, class, method or assigned name is compared by its own text (:func:`own_sources`), found
     by qualified name, so one that was renamed is one gone and one new. Anything else with a location
-    (a file or folder that a branch stands for) is compared as git compares the path. ``refs`` maps a
+    (a file or folder that a branch stands for) is compared as git compares the path. A node that stands
+    for several things lists them in ``files``, where ``file.py::name`` is one function or class of a
+    file and ``file.py::`` the file's own lines outside of those. ``refs`` maps a
     repository's name to its comparison; a node of any other repository has no change. With ``gone``
     the nodes are those of the tree at the commit that the tree now lacks: each gets the text it had.
 
@@ -518,9 +521,16 @@ def code_changes(nodes: dict, refs: dict[str, _Snapshot], gone: bool = False) ->
             continue
         if len(node.get("files", ())) > 1:  # a branch that stands for several files, all in one repository
             lines = []
-            for rel in map(ref.rel, node["files"]):
-                part = ref.file_diff(rel) if gone or ref.differs(rel) else []
-                lines += [f"  {rel}", *part] if part else []
+            for path, mark, owned in (entry.partition("::") for entry in node["files"]):
+                rel = ref.rel(path)
+                if not gone and not ref.differs(rel):
+                    continue
+                if mark:
+                    before, after = ((ref.sources(rel, now) or {}).get(owned) for now in (False, True))
+                    part = _diff(before, None if gone else after) if before != after or gone and before else []
+                else:
+                    part = ref.file_diff(rel)
+                lines += [f"  {rel}{mark and owned and '::' + owned}", *part] if part else []
             if lines or gone:
                 found[node_id] = lines
             continue
@@ -638,6 +648,10 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
     - ``gone``: per repository, the pieces that are no longer in the tree, each with its old name,
       question, description, file and parent, and the text it had.
 
+    A caller may add ``id``, which keeps the progress of this review apart from that of any other
+    page at the same address, and ``groups``, the titles under which the pile lists its pieces instead
+    of by kind, with the index of the title as ``g`` of each piece.
+
     Components
     ----------
     - how: How is the tree at a git ref made the start of a review of every later change?
@@ -723,7 +737,8 @@ def _wrap(text: str | None, width: int = 88) -> str:
     return "\n".join(lines + [line] if line else lines)
 
 
-def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None = None, variant: str | None = None) -> None:
+def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None = None, variant: str | None = None,
+          title: str | None = None) -> None:
     """Put the data into a template and write the page.
 
     - ``others`` maps the names of other pages to their file names. A link to another page waits in
@@ -732,6 +747,7 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
     - ``variant`` picks one of the pages a template holds. ``<!--ONLY name ... -->`` is turned on
       in the page of that name and dropped from the others; what stands between ``<!--NOT name-->``
       and ``<!--/NOT-->`` is dropped from the page of that name and stays in the others.
+    - ``title`` replaces the name of the page, in its title and its heading.
     - Where the template says ``/*LLW*/``, the code that draws the tree (llw_tree.js) goes in,
       written so that nothing of the code can end the script element.
 
@@ -747,6 +763,9 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
     page = template.read_text()
     page = re.sub(r"<!--ONLY (\w+) (.*?) -->\n?", lambda m: m[2] + "\n" if m[1] == variant else "", page, flags=re.S)
     page = re.sub(r"<!--NOT (\w+)-->(.*?)<!--/NOT-->", lambda m: "" if m[1] == variant else m[2], page, flags=re.S)
+    if title:
+        name, title = re.search(r"<title>(.*?)</title>", page)[1], html.escape(title)
+        page = re.sub(rf"(<title>|</svg>){re.escape(name)}(\s*</)", lambda m: m[1] + title + m[2], page)
     if "/*LLW*/" in page:  # before the data goes in, so no text of the data is taken for the mark
         page = page.replace("/*LLW*/", DRAWING.read_text().replace("</", "<\\/").replace("<!--", "<\\u0021--"))
     if others:
