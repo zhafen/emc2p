@@ -152,7 +152,7 @@ def test_the_zoom_waits_while_the_parent_is_in_the_pile(tmp_path):
 
 
 def test_the_zoom_marks_no_row_as_the_right_one(tmp_path):
-    """Two branches that stand equally far in the zoom are written alike but for their own names, the right parent among them."""
+    # Two branches in the zoom, the right parent among them, are written alike but for their own names.
     out = play(tmp_path, """held = "ash2x"; opts.near = 3; setZone(); const done = completeMap(st); done.set("ash2", true).set("ash1", true); st.kidsOf("ash2").splice(0, 1);
         return { right: rowHtml("ash2", done, 2).replaceAll("ash2", "NAME"), wrong: rowHtml("ash1", done, 2).replaceAll("ash1", "NAME").replace("3 · whole", "2 · whole"), slim: rowHtml("bay1", done, 2), text: nearText() };""", wide_tree())
     got = out["result"]
