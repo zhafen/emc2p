@@ -1158,6 +1158,7 @@ function renderScene() {
   portrait(st.key + ":" + st.ver + ":" + (focus || ""), limbScene(st).L, standingWithGhosts(st), x => (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (lit && (x === st.id || lit.has(x)) ? " fo" : ""),
     x => ghostOf(x) ? label(ghostOf(x)).title + ": where this branch grew before" : label(x).title,
     R ? (rest ? `${view.name} since ${R.ref}: what stood then is drawn as bark, and ${up} of ${plural(size, "change")} ${size === 1 ? "is" : "are"} placed.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed.` : `${view.name}, the same as at ${R.ref}.`)
+      : handsOutPart() ? (rest ? `${view.name} so far: ${st.at.size} of ${brs(st.pieces.length)} stand, ${up} of them grown by you.` : `${view.name}, whole: ${brs(st.pieces.length)}, ${up} of them grown by you.`)
       : rest ? `${view.name} so far: ${up} of ${brs(size)} grown.` : `${view.name}, whole: ${brs(size)}.`, "", marksOf(st, x => x, new Map()), stale(st));
   setHtml($("ttitle"), R ? "The tree" : rest ? "The tree so far" : "The finished tree");
   const tree = $("tree"); tree.classList.toggle("up", opts.trunkDown); tree.classList.toggle("holding", !!act);
@@ -1170,7 +1171,7 @@ function renderTop() {
     if (r.todo == null) { const F = new Set([...r.first, ...(r.stands || [])]); r.todo = r.branches.filter(p => !F.has(p) && (!R || RP[p])).length; }
     return `<li><button data-repo="${esc(r.name)}" data-fk="repo:${esc(r.name)}" aria-pressed="${r === view}">${esc(r.name)}<small>${r === view ? got(st) + "/" : ""}${r.todo}</small></button></li>`; }).join(""));
   const up = got(st), total = st.todo.length, W = waiting(st), G = goneList().length, info = R && R.repos[view.name] || {};
-  setHtml($("tally"), `<span><b>${up}</b> of ${total} ${R ? "changes placed" : "branches grown"} in ${esc(view.name)}</span>` + (W ? `<span><b>${W}</b> waiting on a transplant</span>` : "") +
+  setHtml($("tally"), `<span><b>${up}</b> of ${total} ${R ? "changes placed" : "branches grown"} in ${esc(view.name)}</span>` + (handsOutPart() ? `<span><b>${st.at.size - up}</b> stood from the start</span>` : "") + (W ? `<span><b>${W}</b> waiting on a transplant</span>` : "") +
     (CH.length || SA.length ? `<button class="plain" data-chopen="tally" data-fk="chtally" aria-expanded="${chOpen}">${[CH.length && plural(CH.length, "change") + " of yours", SA.length && SA.length + " set aside"].filter(Boolean).join(" · ")}</button>` : "") +
     (G ? `<span><b>${goneSeen()}</b> of ${G} gone seen</span>` : "") + (info.commit ? `<span>since ${esc(R.ref)}, commit ${esc(info.commit)}</span>` : "") +
     (memoryOnly ? `<span>Progress can't be saved in this browser.</span>` : ""));
