@@ -168,6 +168,12 @@ def test_spoken_prompts_like_a_passed_on_one_are_kept_unless_they_repeat_it():
         ("12:00", "voice"), ("12:00", "queued"), ("13:00", "voice"), ("13:00", "prompt")]
 
 
+def test_long_prompts_with_the_same_start_are_told_apart():
+    form = "The same opening of a form. " * 10
+    entries = [_user(f"2026-12-21T1{k}:00:00Z", form + end, origin=HUMAN) for k, end in enumerate(("one", "two", "two"))]
+    assert [p["text"][-3:] for p in extract_prompts(map(json.dumps, entries))] == ["one", "two"]
+
+
 def test_quoted_midturn_marker_is_not_a_prompt():
     script = Path(__file__).parents[1] / "apps" / "topic_audit" / "audit_topics.py"
     notice = f"{MARKER}\nQuoted note\n\n{FOOTER}"

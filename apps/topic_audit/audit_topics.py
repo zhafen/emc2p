@@ -205,7 +205,7 @@ def extract_prompts(lines):
         text = _clean(raw)
         relayed = SPOKEN_NOTE in raw or bool(SPOKEN_PREFIX.match(text))
         text = SPOKEN_PREFIX.sub("", text)
-        key = re.sub(r"\s+", " ", text)[:200]
+        key = re.sub(r"\s+", " ", text)
         if not ts or not text or key in seen:
             return
         seen.add(key)
