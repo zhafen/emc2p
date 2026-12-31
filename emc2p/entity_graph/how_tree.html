@@ -343,11 +343,51 @@ button.bmgo:hover { background: var(--accent-soft); }
 .badge[data-state-badge="in review"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 .tab .tabq { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--q-fill); color: var(--q-on);
   font: 600 11px/18px var(--font-mono); text-align: center; }
+.ages { font: 11px var(--font-body); color: var(--muted); }
+/* A desktop window (WIDE): one column of cards per level, left to right, and the current node beside them.
+   The page itself doesn't scroll; each column and the node's pane do. */
+#cols, #layout { display: none; }
+@media (min-width: 1000px) and (min-height: 480px) { #layout { display: inline-block; } }
+#layout { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 5px 10px; color: var(--muted); font: 600 12px var(--font-body); cursor: pointer; }
+#layout:hover { border-color: var(--accent); color: var(--ink); }
+.titleend { display: flex; align-items: center; gap: 12px; }
+.wide body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.wide .wrap { max-width: none; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.wide header { position: relative; flex: none; }
+.wide header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.wide header .wrap > * { margin-bottom: 0; }
+.wide .titlebar { flex: 1 0 100%; align-items: center; }
+.wide .tabs { flex: 0 1 auto; }
+.wide .bars { flex: 0 1 auto; }
+.wide .bars > * { margin-bottom: 0; }
+.wide #qnav, .wide #back { width: auto; }
+.wide .findrow { flex: 1 1 380px; }
+.wide main { flex: 1; min-height: 0; width: 100%; display: flex; gap: 16px; padding-block: 0; }
+.wide #cols { display: flex; flex: 0 1 auto; min-width: 0; max-width: 66%; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; }
+.wide #cols:empty { display: none; }
+.wide #pane { flex: 1 1 0; min-width: 0; overflow-y: auto; padding: 14px 4px 32px; }
+.wide #pane > * { max-width: 1080px; }
+.wide .cbox { scroll-margin-top: 16px; }
+.col { flex: 0 0 clamp(236px, 21vw, 340px); display: flex; flex-direction: column; min-height: 0; }
+.colhead { flex: none; display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; margin: 14px 0 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.colhead .name { font: 600 12px var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.colhead .n { font: 11px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.colhead:hover .name { text-decoration: underline; }
+.colhead .depth { width: 24px; height: 24px; }
+.collist { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 6px; align-content: start; padding: 2px 6px 24px 2px; }
+.col .kid { padding: 8px 10px; }
+.col .kid .name { font-size: 13px; }
+.col .kid .q { font-size: 12px; }
+/* The open card of each column, and the one whose details are in the pane. */
+.col .kid[aria-expanded="true"] { border-color: var(--c); }
+.col .kid[aria-current="true"] { border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
+.col .kid:is([aria-expanded="true"], [aria-current="true"]) { background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+.col .kid :focus-visible, .colhead:focus-visible { outline-offset: -2px; }
 </style>
 <!--__MATH__-->
 
 <header><div class="wrap">
-  <div class="titlebar"><h1 id="title">How Chain</h1><span class="counts" id="counts"></span></div>
+  <div class="titlebar"><h1 id="title">How Chain</h1><span class="titleend"><span class="counts" id="counts"></span><button type="button" id="layout"></button></span></div>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <button id="qnav" hidden></button>
   <button id="back" hidden></button>
@@ -366,10 +406,13 @@ button.bmgo:hover { background: var(--accent-soft); }
   </div></div>
 </div></header>
 <main class="wrap">
+  <div id="cols" role="group" aria-label="Levels"></div>
+  <div id="pane">
   <ol id="path" aria-label="Selected path"></ol>
   <div class="label" id="kidsLabel"></div>
   <div id="kids"></div>
   <div id="links"></div>
+  </div>
   <dialog id="picbox" aria-label="Enlarged picture"><button type="button" aria-label="Close">×</button><img alt=""></dialog>
   <div id="said" class="vh" role="status" aria-live="polite"></div>
 </main>
@@ -443,9 +486,18 @@ const calls = n => addUp((n.badges || []).filter(b => b.tone === 'attention').ma
 const callsBelow = id => memo['q' + id] ??= addUp(KIDS[id].flatMap(c => [calls(N[c]), callsBelow(c)]));
 const sum = c => Object.values(c).reduce((t, k) => t + k, 0);
 const say = c => Object.entries(c).map(([w, k]) => plural(k, w)).join(', ');
+// How long ago something was (a node's ages: [{text: 'open {}', since}]), worked out when the page is read. The first is a
+// badge beside the name; any others are a line below it.
+const lasted = since => {
+  const h = Math.max(0, (Date.now() - new Date(since)) / 36e5), d = Math.floor(h / 24);
+  return h < 1 ? 'under an hour' : h < 48 ? plural(Math.floor(h), 'hour') : d < 90 ? plural(d, 'day') : plural(Math.floor(d / 30.44), 'month');
+};
+const ageText = a => `<span title="since ${esc(new Date(a.since).toLocaleString())}">${esc(a.text.replace('{}', lasted(a.since)))}</span>`;
+const ageBadge = n => n.ages && n.ages[0] ? `<span class="badge">${ageText(n.ages[0])}</span>` : '';
+const agesHtml = n => n.ages && n.ages[1] ? `<span class="ages">${n.ages.slice(1).map(ageText).join(' · ')}</span>` : '';
 const badgesHtml = id => {
   const n = N[id], below = callsBelow(id), more = sum(below), own = (n.badges || []);
-  return own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}"${b.text === 'in review' ? ' data-state-badge="in review"' : ''}>${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
+  return ageBadge(n) + own.map((b, i) => `<span class="badge" data-tone="${b.tone || ''}"${b.text === 'in review' ? ' data-state-badge="in review"' : ''}>${b.tone === 'attention' ? esc(plural(b.count, b.text)) : esc(b.text)}` +
       `${more && !i && b.tone === 'attention' ? `<span class="sub" title="${esc(say(below))} below"> · ${more} below</span>` : ''}</span>`).join('') +
     (more && !sum(calls(n)) ? `<span class="badge" data-below="attention">${esc(say(below))} below</span>` : '');
 };
@@ -768,13 +820,81 @@ const expanded = new Set();
 
 // The current node's kind, file and links; the file only when no component below names it.
 const metaHtml = n => { const loc = n.location && !listed(n, n.location) ? `<span class="loc">${esc(n.location)}</span>` : '';
-  const h = kindBadge(n) + loc + srcLink(n) + diffLink(n); return h && `<span class="meta">${h}</span>`; };
+  const h = kindBadge(n) + agesHtml(n) + loc + srcLink(n) + diffLink(n); return h && `<span class="meta">${h}</span>`; };
+
+const nouns = (k, id) => { const [one, more] = N[id].child_nouns || [NOUN, VIEWS[V].tree.child_nouns]; return k === 1 ? one : more || one + 's'; };
+const noneHtml = id => `<div class="empty">${!KIDS[id].length ? 'Nothing further below this node.'
+  : `Nothing below this node is left by the filters: ${[...ON].map(esc).join(', ')}.`}</div>`;
+// One child's card. In a column it has no buttons over it, as the pane has the open node's, and says if it is bookmarked.
+function cardHtml(id, d, open) {
+  const k = N[id], hv = own(id, true).length + belowOf(id, true), t = own(id, false).length, col = open !== undefined, meta = kindBadge(k) + agesHtml(k);
+  return DataViewer.kidHtml({ id, depth: d, wrapCls: col ? viewCls(id).replace(' hasview', '') : actCls(id) + viewCls(id), cls: chgCls(id), attrs: toneAttr(id) + (open ? ` ${open}="true"` : ''),
+    q: k.question, miss: !!MATCH && !MATCH.has(id),
+    name: `${col ? markIcon(id) : ''}${esc(label(k))}${hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : ''}` +
+      `${t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}`,
+    meta: meta ? `<span class="meta">${meta}</span>` : '', children: k.children.length, below: sizeOf(id) - 1, after: col ? '' : acts(id, viewBox(id)) });
+}
+// The desktop layout: a column for each level of the path, with the open card marked, then the current node's children.
+// A flat filter's matches are one column. Each column keeps its scroll position, and the focus stays on its card.
+const DESKTOP = matchMedia('(min-width: 1000px) and (min-height: 480px)'), LAYOUT = 'emc2p.layout', COLS = document.getElementById('cols'), PANE = document.getElementById('pane'), TOPS = {};
+let WIDE = false, single = false, paneAt;
+try { single = localStorage.getItem(LAYOUT) === 'single'; } catch (e) { /* no storage: columns */ }
+function setLayout() {
+  WIDE = DESKTOP.matches && !single;
+  document.documentElement.classList.toggle('wide', WIDE);
+  document.getElementById('layout').textContent = WIDE ? 'Single column' : 'Columns';
+}
+function renderCols(cur) {
+  const f = document.activeElement?.closest('#cols [data-id], #cols [data-go]'), was = f && (f.dataset.id ?? cur);
+  COLS.querySelectorAll('.collist').forEach(c => { TOPS[c.dataset.col] = c.scrollTop; });
+  if (!WIDE) { COLS.innerHTML = ''; return; }
+  const last = path.length - 1, card = (id, d) => cardHtml(id, d, id === cur ? 'aria-current' : path.includes(id) ? 'aria-expanded' : '');
+  const col = (id, d, kids, count) => `<div class="col"><button type="button" class="colhead" data-go="${d}" style="--c:${color(d)}" title="${esc(label(N[id]))}"><span class="depth">${d}</span>` +
+    `<span class="name">${esc(label(N[id]))}</span><span class="n">${esc(count)}</span></button><div class="collist" data-col="${V}/${esc(id)}">${kids.map(k => card(k, d + 1)).join('') || noneHtml(id)}</div></div>`;
+  if (LIST) {
+    const all = [...LIST].filter(id => id !== ROOT).sort((a, b) => ORDER[a] - ORDER[b]);
+    COLS.innerHTML = col(ROOT, 0, all, `${all.length} · ${[...ON].join(' + ')}`);
+  } else COLS.innerHTML = path.map((id, d) => {
+    const kids = KIDS[id].filter(shown);
+    // A node with none gets no column, unless one beside it has some: then the pane stays put while stepping through them.
+    if (!kids.length && !(d === last && d && KIDS[path[d - 1]].some(k => shown(k) && KIDS[k].some(shown)))) return '';
+    return col(id, d, kids, kids.length ? `${kids.length} ${nouns(kids.length, id)}` : '');
+  }).join('');
+  COLS.querySelectorAll('.collist').forEach(c => {
+    c.scrollTop = TOPS[c.dataset.col] || 0;
+    const k = c.querySelector('[aria-current], [aria-expanded]'); if (!k) return;
+    const a = k.getBoundingClientRect(), b = c.getBoundingClientRect();
+    if (a.top < b.top) c.scrollTop -= b.top - a.top + 6; else if (a.bottom > b.bottom) c.scrollTop += Math.min(a.top - b.top, a.bottom - b.bottom + 6);
+  });
+  COLS.scrollLeft = COLS.scrollWidth;
+  if (was) [...COLS.querySelectorAll('[data-id]')].find(k => k.dataset.id === was)?.focus({ preventScroll: true });
+  if (paneAt !== V + '/' + cur) PANE.scrollTop = 0;
+  paneAt = V + '/' + cur;
+}
+// Arrow keys on a card: up and down its column, left to the node above, right to the first one below.
+COLS.addEventListener('keydown', e => {
+  const c = e.target.closest('[data-id]'), step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: 0, ArrowRight: 0 }[e.key];
+  if (!c || step === undefined || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const id = c.dataset.id, side = [...c.closest('.collist').querySelectorAll('[data-id]')].map(k => k.dataset.id);
+  const to = step ? side[side.indexOf(id) + step] : LIST ? null : e.key === 'ArrowLeft' ? parent[id] : KIDS[id].find(shown);
+  if (!to || to === ROOT) return;
+  go(pathTo(to));
+  [...COLS.querySelectorAll('[data-id]')].find(k => k.dataset.id === to)?.focus({ preventScroll: true });
+});
+document.getElementById('layout').addEventListener('click', () => {
+  single = !single; try { localStorage.setItem(LAYOUT, single ? 'single' : 'columns'); } catch (e) { /* no storage: until a reload */ }
+  setLayout(); render();
+});
+DESKTOP.addEventListener('change', () => { setLayout(); render(); });
+setLayout();
 
 function render() {
   const cur = path[path.length - 1];
   renderQnav(cur);
   renderProg();
   document.getElementById('path').innerHTML = path.map((id, d) => {
+    if (WIDE && d < path.length - 1) return '';  // the columns show it
     const n = N[id], isCur = d === path.length - 1;
     return DataViewer.stepHtml({ depth: d, current: isCur, cls: chgCls(id) + viewCls(id), attrs: toneAttr(id), pre: acts(id), after: viewBox(id),
       name: `${isCur ? '' : markIcon(id)}${esc(label(n))}${badgesHtml(id)}${chgPill(n)}${dBadge(id)}`,
@@ -782,18 +902,13 @@ function render() {
       inside: isCur ? `${wasHtml(n)}${inlineDiffHtml(n)}${DataViewer.descHtml(id, n, expanded)}${compsHtml(id)}${testsHtml(id)}` : '' });
   }).join('');
   const kids = LIST ? [...LIST].filter(id => id !== cur && pathTo(id).includes(cur)).sort((a, b) => ORDER[a] - ORDER[b]) : KIDS[cur].filter(shown), d = path.length;
-  document.getElementById('kidsLabel').textContent = LIST && kids.length ? `${kids.length} below · ${[...ON].join(' + ')}` : kids.length ? `${kids.length} ${NOUN}${kids.length > 1 ? 's' : ''} · level ${d}` : '';
-  document.getElementById('kids').innerHTML = kids.length ? kids.map(id => {
-    const k = N[id], hv = own(id, true).length + belowOf(id, true), t = own(id, false).length;
-    return DataViewer.kidHtml({ id, depth: d, wrapCls: actCls(id) + viewCls(id), cls: chgCls(id), attrs: toneAttr(id), q: k.question, miss: !!MATCH && !MATCH.has(id),
-      name: `${esc(label(k))}${hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : ''}` +
-        `${t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}`,
-      meta: kindBadge(k) ? `<span class="meta">${kindBadge(k)}</span>` : '', children: k.children.length, below: sizeOf(id) - 1, after: acts(id, viewBox(id)) });
-  }).join('') : `<div class="empty">${!KIDS[cur].length ? 'Nothing further below this node.'
-    : `Nothing below this node is left by the filters: ${[...ON].map(esc).join(', ')}.`}</div>`;
+  // In a desktop window the columns hold the children; the pane says only why it has none to show.
+  document.getElementById('kidsLabel').textContent = WIDE ? '' : LIST && kids.length ? `${kids.length} below · ${[...ON].join(' + ')}` : kids.length ? `${kids.length} ${nouns(kids.length, cur)} · level ${d}` : '';
+  document.getElementById('kids').innerHTML = WIDE ? '' : kids.length ? kids.map(id => cardHtml(id, d)).join('') : noneHtml(cur);
+  renderCols(cur);
   // Children that live elsewhere: a link card that jumps to their home (with a way back).
   const links = LIST ? [] : LINKS[cur].filter(shown);
-  document.getElementById('links').innerHTML = links.length ? `<div class="label">Also needed here · lives elsewhere</div>` + links.map(id => {
+  document.getElementById('links').innerHTML = links.length ? `<div class="label">${esc(VIEWS[V].tree.link_label || 'Also needed here · lives elsewhere')}</div>` + links.map(id => {
     const k = N[id], home = pathTo(id).slice(1, -1).map(p => label(N[p])).join(' › ') || 'top level';
     return `<div class="kwrap${actCls(id)}"><button class="kid linkcard"${toneAttr(id)} style="--c:${color(path.length)}" data-link="${id}">
       <span><span class="name">↗ ${esc(label(k))}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}</span>
@@ -811,7 +926,7 @@ function go(newPath, push = true) {
   savePlace();
   render();
   const cur = document.querySelector('.step.current');
-  if (cur) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (cur && !WIDE) cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 document.addEventListener('click', e => {
   if (e.target.closest('.viewed, a[href]')) return;  // a source link opens on its own, without navigating
@@ -823,7 +938,7 @@ document.addEventListener('click', e => {
   }
   const l = e.target.closest('[data-link]'); if (l) { backStack.push(path); return go(pathTo(l.dataset.link)); }
   if (e.target.closest('#back')) { const p = backStack.pop(); if (p) go(p); return; }
-  const k = e.target.closest('[data-id]'); if (k) { if (LIST) backStack.push(path); return go(LIST ? pathTo(k.dataset.id) : [...path, k.dataset.id]); }
+  const k = e.target.closest('[data-id]'); if (k) { if (LIST && !WIDE) backStack.push(path); return go(pathTo(k.dataset.id)); }
   const s = e.target.closest('[data-go]'); if (s) return go(path.slice(0, +s.dataset.go + 1));
   const j = e.target.closest('[data-jump]'); if (j) return N[j.dataset.jump] && go(pathTo(j.dataset.jump));
   const m = e.target.closest('[data-more]'); if (m) DataViewer.toggleMore(m, expanded);  // in place, so opened sections stay open

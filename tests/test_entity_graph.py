@@ -7,6 +7,7 @@ Components
 """
 
 import json
+import re
 import subprocess
 import textwrap
 
@@ -861,7 +862,7 @@ def test_render_tree_html_has_bookmarks():
                  "addEventListener('storage'", "no longer on the page", "No bookmarks yet", "isn’t keeping bookmarks"):
         assert hook in html
     # The toggle sits beside the card's button, never inside it, on child cards and link cards alike.
-    assert "after: acts(id, viewBox(id))" in html and "</button>${after}</div>" in html
+    assert "after: col ? '' : acts(id, viewBox(id))" in html and "</button>${after}</div>" in html
     assert "go ›</span></button>${acts(id)}</div>" in html
     # The synthetic roots that join several top-level nodes aren't nodes to bookmark.
     assert "SYNTH.includes(id) ? ''" in html and "SYNTH = ['__tree_root__', '__how_root__']" in html
@@ -1007,6 +1008,18 @@ def test_registry_tree_app_is_a_thin_wrapper_over_the_package():
     import build_registry_tree
     assert build_registry_tree.world_tree is registry_view.world_tree
     assert build_registry_tree.save_sources is registry_view.save_sources
+
+
+def test_the_page_script_parses_and_has_a_desktop_layout(tmp_path):
+    from emc2p.entity_graph import render_tree_html
+
+    html = render_tree_html(_sig_tree(), "D")
+    for k, script in enumerate(re.findall(r"<script>(.*?)</script>", html, re.S)):
+        (tmp_path / f"{k}.js").write_text(script)
+        done = subprocess.run(["node", "--check", str(tmp_path / f"{k}.js")], capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+    # Columns only in a window wide enough for them, with a switch back to one column that is remembered.
+    assert "matchMedia('(min-width: 1000px) and (min-height: 480px)')" in html and 'id="layout"' in html and "'emc2p.layout'" in html
 
 
 def test_render_tree_html_inlines_the_shared_data_viewer():
@@ -1275,7 +1288,7 @@ def test_commons_config_lists_every_tab_with_valid_rules():
     config = yaml.safe_load(open("apps/entity_graph/commons.yaml"))
     assert config["title"] == "Commons"  # the key of every reader's saved marks
     assert [t.get("key") or t["name"] for t in config["tabs"]] == [  # the keys of every reader's saved marks
-        "Conversation topics", "Integration", "World registry", "Agents of Glass", "Changes", "Infrastructure tower"]
+        "Conversation topics", "Integration", "World registry", "Agents of Glass", "Changes", "Open branches", "Infrastructure tower"]
     assert all(t.get("since", "main") == "main" for t in config["tabs"])  # the only other start build_how_graph.sh takes
     assert all("diff" in t or "{out}" in t["build"] for t in config["tabs"])
     for t in config["tabs"]:

@@ -44,6 +44,8 @@ tabs:
     repo: story-simulator
     root: story_sim_mission
     key: Changes
+  - name: Open branches  # every branch not merged to main, and how long it has been open
+    build: uv run python -m emc2p.entity_graph.open_branches {out} . ../iacs ../story-simulator
   - name: Infrastructure tower
     page: tower.html
     build: uv run python apps/infra_tower/build.py {out} . ../iacs ../story-simulator --back Topics=index.html
