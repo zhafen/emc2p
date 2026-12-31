@@ -77,7 +77,7 @@ header.top p.other { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 4px 0 
 .folds { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: flex-start; }
 .folds details[open] { flex: 1 1 100%; }
 .opts { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0 0 6px; }
-.opts label, .psw label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; cursor: pointer; }
+.opts label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; cursor: pointer; }
 details.help { margin: 2px 0 0; font-size: 15px; }
 details.help summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--soft);
   text-decoration: underline; text-underline-offset: 3px; }
@@ -264,7 +264,7 @@ body.dragging * { cursor: grabbing !important; }
   background: var(--plank); border-top: 3px solid var(--wood); box-shadow: 0 -6px 18px var(--shade); }
 .pile[hidden] { display: none; }
 .phead { padding: 8px 14px 8px; flex: 0 0 auto; }
-.say { margin: 0; font-size: 15px; min-height: 22px; }
+.say { margin: 0; font-size: 15px; min-height: 22px; } .say:empty { min-height: 0; }
 .say.hit { font-weight: 600; } .say.wait { color: var(--wait); font-weight: 600; }
 .mh { font: 600 15px/1.2 var(--mono); white-space: nowrap; padding: 1px 6px; border-radius: 6px; border: 1.5px solid var(--line); }
 /* What is held: a low bar in a narrow window, so the tree stays in view; "More" opens the rest of it. */
@@ -291,12 +291,11 @@ body.dragging * { cursor: grabbing !important; }
 .pile:not(.open) .pbody, .pile.bar .pbody { display: none; }
 .ptools { position: sticky; top: 0; z-index: 1; background: var(--plank); padding: 4px 0 6px; }
 .ptools input[type=search] { width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--field); }
-.focus { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
+.focus { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
 .focus select { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--field); font-weight: 400; text-overflow: ellipsis; }
 .focus.on select { border: 2px solid var(--go); font-weight: 600; } .focus[hidden] { display: none; }
 .fnote { margin: 0 0 6px; font-size: 14px; color: var(--soft); } .fnote b { color: var(--ink); } .fnote[hidden] { display: none; }
-.psw { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0 0 4px; }
-.psw .plain { font-size: 14px; } .psw .plain[hidden] { display: none; }
+.fnote .plain { font-size: 14px; } .opts .plain { font-size: 14px; } .opts .plain[hidden] { display: none; }
 .grp { margin: 0 0 6px; }
 .grp h3 { margin: 0; font: inherit; }
 .grp h3 button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; border: 0; border-bottom: 2px solid var(--wood-light);
@@ -385,7 +384,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>The pile holds each branch that differs: <b>new</b> since then, <b>moved</b> to another branch, <b>reworded</b> in its question, <b>description changed</b>, or <b>code changed</b>, which means the branch's own lines, or the files that the branch stands for, differ. A class or a file owns only the lines outside the functions defined in it.</li>
         <li>Pick a branch from the pile, read its diff, then press the branch it grows from now, or drag it there. On a touch screen a drag starts from the grip at the end of an entry of the pile, or with a long press.</li>
         <li>Nothing is scored. The graph is a record and may be what is wrong. Where the graph has it somewhere else, the page says how far from the pressed branch, never where. <b>I'd grow it here</b> grows it on the pressed branch all the same, as a move of yours. <b>Show me</b> grows it where the graph has it.</li>
-        <li><b>Focus</b>, at the top of the pile, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
+        <li><b>Focus</b>, under <b>Settings</b>, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
@@ -399,11 +398,11 @@ body.dragging * { cursor: grabbing !important; }
         <li>A repository is one tree. Its mission and the branches that grow straight from the mission stand. Everything further out, from questions down to files, classes and functions, is in one pile, sorted by kind and then by letter, never in the order of the tree. The small mark in front of a branch tells its kind.</li>
         <li>Pick a branch from the pile, then press the branch it grows from, or drag it there. On a touch screen a drag starts from the grip at the end of an entry of the pile, or with a long press. Most branches ask a "How …?" question; the parent to grow one on is the question it helps to answer.</li>
         <li>Nothing is scored. The graph is a record and may be what is wrong. Where the graph has it somewhere else, the page says how far from the pressed branch, never where. <b>I'd grow it here</b> grows it on the pressed branch all the same, as a move of yours. <b>Show me</b> grows it where the graph has it.</li>
-        <li><b>Focus</b>, at the top of the pile, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
+        <li><b>Focus</b>, under <b>Settings</b>, narrows the pile to what the graph has under one of the branches that grow straight from the mission, and closes the rows of the others. The counts stay those of the whole tree, and a branch still grows on, or moves to, any branch of the tree.</li>
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording and flag, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
-        <li><b>Only branches whose parent is on the tree</b> leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
+        <li><b>Only branches whose parent is on the tree</b>, under <b>Settings</b>, leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser. A branch whose question or parent changes in the graph comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
@@ -412,11 +411,14 @@ body.dragging * { cursor: grabbing !important; }
     </details>
     <details class="help" id="settings">
       <summary>Settings</summary>
+      <label class="focus"><span>Focus</span><select id="focus" data-fk="focus"></select></label>
       <div class="opts">
+        <label><input type="checkbox" id="ready"><span>Only branches whose parent is on the tree</span></label>
         <label><input type="checkbox" id="trunk" data-opt="trunkDown"><span>Trunk at the bottom</span></label>
         <label><input type="checkbox" id="hide" data-opt="hideNames"><span>Hide entity names</span></label>
         <label><input type="checkbox" id="math" data-opt="mathHints"><span>Hints in shorthand</span></label>
         <label><input type="checkbox" id="shuffle" data-opt="shuffle"><span>Shuffle the pile</span></label>
+        <button class="plain" id="reshuffle" data-reshuffle="1" data-fk="reshuffle" hidden>Reshuffle</button>
       </div>
     </details>
     </div>
@@ -434,13 +436,9 @@ body.dragging * { cursor: grabbing !important; }
       </div>
       <div class="pbody" id="pbody">
         <div class="ptools">
-          <label class="focus"><span>Focus</span><select id="focus" data-fk="focus"></select></label>
           <p class="fnote" id="fnote" hidden></p>
+          <p class="fnote" id="rnote" hidden></p>
           <input type="search" id="filter" placeholder="Filter the pile by word" aria-label="Filter the pile by word" autocomplete="off">
-        </div>
-        <div class="psw">
-          <label><input type="checkbox" id="ready"><span id="readylabel"></span></label>
-          <button class="plain" id="reshuffle" data-reshuffle="1" data-fk="reshuffle" hidden>Reshuffle</button>
         </div>
         <div id="groups"></div>
       </div>
@@ -711,7 +709,7 @@ function pickRepo(name) {
     const ready = st.todo.length > BIG, n = st.todo.filter(p => inPile(st, p) && (!ready || isReady(p))).length;
     UI.set(st.key, { readyOnly: ready, grpOpen: Object.fromEntries(GROUPS.map(g => [g[0], n <= BIG])), grpShown: {}, scroll: 0 }); }
   ui = UI.get(st.key); readyOnly = ui.readyOnly; grpOpen = ui.grpOpen; grpShown = ui.grpShown; openUnfinished();
-  say(left(st) ? "Pick a branch from the pile, then press the branch it grows from." : "");
+  say(left(st) && !got(st) ? "Pick a branch from the pile, then press the branch it grows from." : "");   // once a branch is grown, "How to play" is enough
 }
 // A wording that was being typed when the page went away is in the row again, to carry on with. Where its branch changed meanwhile, it is set aside.
 const draftOf = id => saved.d && st && saved.d.key === st.key && saved.d.id === id && typeof saved.d.text === "string" ? saved.d.text : null;
@@ -1221,19 +1219,24 @@ function renderBar() {
   b.setAttribute("aria-expanded", sheet); pile.classList.toggle("open", sheet);
   return !bar;
 }
-// The list of the pile is only made while it shows: in a narrow window the pile is a sheet that is closed most of the time.
-function renderPile() {
-  if (!renderBar() || !(sheet || wide.matches)) return;
-  const fs = st.first.filter(f => underOf(st, f).size), fo = $("focus");
+// What narrows the pile is chosen under Settings, which show whether or not the pile does.
+function renderNarrowing() {
+  const fs = st.first.filter(f => f === focus || st.todo.some(p => underOf(st, f).has(p))), fo = $("focus");   // only where there is something to grow
   setHtml(fo, `<option value="">Whole tree (${st.todo.length})</option>` + fs.map(f => `<option value="${esc(f)}">${esc(label(f).title)} (${st.todo.filter(p => underOf(st, f).has(p)).length})</option>`).join(""));
   fo.value = focus || ""; fo.parentNode.classList.toggle("on", !!focus); fo.parentNode.hidden = fs.length < 2 && !focus;
+  $("ready").checked = readyOnly; $("reshuffle").hidden = !opts.shuffle;
+}
+// The list of the pile is only made while it shows: in a narrow window the pile is a sheet that is closed most of the time.
+function renderPile() {
+  if (st) renderNarrowing();
+  if (!renderBar() || !(sheet || wide.matches)) return;
   const mine = focus ? focusTodo() : null, fn = $("fnote"); fn.hidden = !focus;
-  if (focus) setHtml(fn, `In focus: <b>${mine.filter(p => inPile(st, p)).length}</b> of ${brs(mine.length)} left. The tree and its counts stay whole.`);
+  if (focus) setHtml(fn, `In focus: <b>${mine.filter(p => inPile(st, p)).length}</b> of ${brs(mine.length)} left. <button class="plain" data-focus="" data-fk="fo1">Whole tree</button>`);
   const unhung = sortedPile().filter(x => inPile(st, x.id) && inFocus(x.id)), ready = new Set(unhung.filter(x => isReady(x.id)).map(x => x.id));
   const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
   const seen = unhung.filter(x => (!readyOnly || ready.has(x.id)) && words.every(w => x.hay.includes(w)));
-  $("ready").checked = readyOnly; $("readylabel").textContent = `Only branches whose parent is on the tree (${ready.size} of ${unhung.length})`;
-  $("reshuffle").hidden = !opts.shuffle;
+  const rn = $("rnote"); rn.hidden = !readyOnly || !unhung.length;   // the pile says itself that it leaves something out
+  if (readyOnly) setHtml(rn, `<b>${ready.size}</b> of ${unhung.length} can be grown now. <button class="plain" data-readyall="1" data-fk="readyall">Show all</button>`);
   let g = "";
   for (const [key, name] of GROUPS) {
     const all = seen.filter(x => x.g === key), mine = all.filter(x => carried(st, x.id)).concat(all.filter(x => !carried(st, x.id))); if (!mine.length) continue;   // transplants first: they are few, and much waits on each
@@ -1375,6 +1378,7 @@ document.addEventListener("click", ev => {
   else if (d.dismiss) { SA.splice(+d.dismiss, 1); save(); render(SA.length ? "dismiss:" + Math.min(+d.dismiss, SA.length - 1) : "chopen"); }
   else if (d.goto) { const c = CH[+d.goto]; if (c) gotoPiece(c); }
   else if (d.relay) { relay(); render(); }
+  else if (d.readyall) { readyOnly = ui.readyOnly = false; fewer(); renderPile(); $("filter").focus({ preventScroll: true }); }
   else if (d.reshuffle) { saved.seed[st.key] = Math.floor(Math.random() * 4294967296); st.sorted = null; for (const k of Object.keys(grpShown)) delete grpShown[k]; save(); renderPile(); }
   else if (d.heldmore) { heldMore = !heldMore; hot = new Set(); render(); }
   else if (d.sheet) { setSheet(!sheet); hot = new Set(); render(); }
