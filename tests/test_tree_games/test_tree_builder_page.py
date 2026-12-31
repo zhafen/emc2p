@@ -57,7 +57,7 @@ def play(tmp_path, moves: str, data: dict | None = None, saved: dict | None = No
     script, start, _ = script.rpartition("if (D.repos.length) {")
     assert start
     (tmp_path / "data.json").write_text(json.dumps(data or tree_data()))
-    (tmp_path / "page.js").write_text(STUBS + script + "\nrender = renderBar = renderBms = scrollToNode = () => {};\npickRepo(saved.repo);\n"
+    (tmp_path / "page.js").write_text(STUBS + script + "\nrender = setZone; renderBar = renderBms = scrollToNode = () => {};\npickRepo(saved.repo);\n"
                                       f"const result = (() => {{ {moves} }})();\nconsole.log(JSON.stringify({{ result, saved: store }}));")
     kept = {key: json.dumps(value) for key, value in (saved or {}).items()}
     run = subprocess.run(["node", str(tmp_path / "page.js"), str(tmp_path / "data.json"), json.dumps(kept)], capture_output=True, text=True)
@@ -108,6 +108,67 @@ def test_choosing_a_bookmark_goes_to_the_row_or_picks_it_up_from_the_pile(tmp_pa
 def test_the_list_of_bookmarks_says_nothing_of_where_a_loose_branch_grows(tmp_path):
     out = play(tmp_path, """bmToggle("other"); bmToggle("right"); return bmList();""")
     assert out["result"] == ["right", "leaf_b", "other"]  # the tree first, then the pile by its words
+
+
+def wide_tree() -> dict:
+    """A mission with two branches of three each, and three on each of those: 27 branches, of which one is loose."""
+    nodes = {"root": _node("how graph", ["mission"]), "mission": _node("demo_mission", ["ash", "bay"])}
+    for one in ("ash", "bay"):
+        nodes[one] = _node(one, [one + n for n in "123"])
+        for two in "123":
+            nodes[one + two] = _node(one + two, [one + two + n for n in "xyz"])
+            nodes.update({one + two + n: _node(one + two + n) for n in "xyz"})
+    nodes["root"]["path"] = None
+    data = games.build_tree_data({"root": "root", "nodes": nodes}, [Path("demo")])
+    view = data["repos"][0]
+    view["stands"] = [b for b in view["branches"] if b not in ("ash", "bay", "ash2x")]
+    return data
+
+
+def test_the_zoom_leaves_the_branches_within_the_steps_and_the_path_to_them(tmp_path):
+    out = play(tmp_path, """held = "ash2x"; const by = {}; for (const k of NEAR) { opts.near = k; setZone(); by[k] = Z && [[...Z.set].sort(), [...Z.see].filter(x => !Z.set.has(x))]; }
+        const f = nearSizes(held); return { by, n: f.n, all: f.all, first: nearNext(f, null) };""", wide_tree())
+    got = out["result"]
+    # From ash2: itself, y and z below it, ash above, then ash1, ash3 and the mission; with a third step bay and what ash1 and ash3 carry.
+    assert got["by"]["2"] == [["ash", "ash1", "ash2", "ash2y", "ash2z", "ash3", "mission"], []]
+    assert len(got["by"]["3"][0]) == 14 == got["n"]["3"] and "bay" in got["by"]["3"][0] and "bay1" not in got["by"]["3"][0]
+    assert got["all"] == 26 and got["by"]["5"] is None  # five steps reach the whole tree, which is no zoom
+    assert got["first"] == 2 and got["n"]["4"] == 17  # the first press leaves at most half of the tree
+
+
+def test_the_zoom_never_leaves_only_one_or_two_branches(tmp_path):
+    chain = {"root": _node("how graph", ["mission"]), "mission": _node("demo_mission", ["n0"])}
+    chain |= {f"n{i}": _node(f"n{i}", [f"n{i + 1}"] if i < 9 else []) for i in range(10)}
+    chain["root"]["path"] = None
+    data = games.build_tree_data({"root": "root", "nodes": chain}, [Path("demo")])
+    data["repos"][0]["stands"] = [f"n{i}" for i in range(1, 9)]
+    out = play(tmp_path, """held = "n9"; const f = nearSizes(held); f.n[2] = 2; opts.near = 2; setZone(); return [Z.k, Z.set.size, nearNext(f, 3)];""", data)
+    assert out["result"] == [3, 4, None]  # the next larger step, and nothing closer on offer
+
+
+def test_the_zoom_waits_while_the_parent_is_in_the_pile(tmp_path):
+    out = play(tmp_path, """opts.near = 2; held = "leaf_a"; setZone(); const none = Z; opts.near = 0; zoomIn(); return [none, opts.near, message.text];""")
+    assert out["result"][:2] == [None, 0] and "still in the pile" in out["result"][2] and "deep" not in out["result"][2]
+
+
+def test_the_zoom_marks_no_row_as_the_right_one(tmp_path):
+    """Two branches that stand equally far in the zoom are written alike but for their own names, the right parent among them."""
+    out = play(tmp_path, """held = "ash2x"; opts.near = 3; setZone(); const done = completeMap(st); done.set("ash2", true).set("ash1", true); st.kidsOf("ash2").splice(0, 1);
+        return { right: rowHtml("ash2", done, 2).replaceAll("ash2", "NAME"), wrong: rowHtml("ash1", done, 2).replaceAll("ash1", "NAME").replace("3 · whole", "2 · whole"), slim: rowHtml("bay1", done, 2), text: nearText() };""", wide_tree())
+    got = out["result"]
+    assert got["right"] == got["wrong"] and got["text"] == "Within 3 steps: 14 branches"
+    assert "slim" in got["slim"] and "<button" not in got["slim"]  # what is outside can't be pressed
+
+
+def test_the_chosen_zoom_is_kept_with_the_settings_and_starts_off(tmp_path):
+    first = play(tmp_path, """const before = opts.near; held = "ash2x"; zoomIn(); return [before, opts.near];""", wide_tree())
+    assert first["result"] == [None, 2] or first["result"] == [0, 2]
+    kept = first["saved"]["tree-games.settings.v1"]
+    assert kept["near"] == 2
+    again = play(tmp_path, """held = "ash2x"; setZone(); const on = Z.k; attach("bay1"); const outside = ask; attach("ash1"); const inside = ask.at; zoomOut(); return [on, outside, inside, Z];""",
+                 wide_tree(), {"tree-games.settings.v1": kept | {"trunkDown": False}})
+    assert again["result"] == [2, None, "ash1", None]
+    assert again["saved"]["tree-games.settings.v1"] == {"shuffle": False, "hideNames": False, "mathHints": False, "trunkDown": False, "near": 0}
 
 
 def test_a_bookmark_looks_and_reads_as_on_the_commons_page():

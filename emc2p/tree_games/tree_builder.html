@@ -139,7 +139,7 @@ details.help li { margin: 4px 0; }
 .dense .llw-bud { stroke-width: 1.2px; } .dense .llw-limb { stroke-width: .5px; }
 .dense2 .llw-bud { stroke-width: .7px; } .dense2 .llw-limb { stroke-width: .35px; }
 .zoomed .llw-bud { stroke-width: 3px; }
-/* With a focus, the wood outside it fades. */
+/* With a focus, or zoomed in on a held branch, the wood outside it fades. */
 .portrait.foc .llw-limb:not(.fo), .portrait.foc .llw-bud:not(.fo) { opacity: .32; }
 /* The review builder: wood that stood at the ref is bark, a change that was placed has a colour of its own, and a dashed twig is where a moved branch was. */
 .llw-limb.nw, .llw-bud.nw { fill: var(--new); stroke: var(--new); } .llw-limb.nw { stroke-width: 2.4px; } .llw-bud.nw { stroke-width: 5px; }
@@ -197,6 +197,12 @@ button.bmgo:hover, .bmrm:hover { background: var(--hover); }
 .many .line :focus-visible { outline-offset: -3px; }
 .ha { visibility: hidden; } .holding .ha { visibility: visible; }   /* said of a row only while something is held or moved; no row is laid out again for it */
 .line.moved { border-left: 5px solid var(--mine); } .line.flagged { border-color: var(--flag); border-left: 5px solid var(--flag); }
+/* Zoomed in on a held branch: a row that only leads there is slim, and no place to grow anything. */
+.line.slim { border-color: var(--edge); background: none; padding: 1px 8px 1px 14px; color: var(--soft); }
+.slim .t { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.many .line.slim { contain-intrinsic-size: auto 22px; }
+.nearby { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--soft); } .nearby b { color: var(--ink); }
+.plain[aria-disabled=true] { opacity: .55; cursor: default; }
 /* What stands first in a row: the arrow that opens it, where something hangs from it, the mark of its kind, and its level where the rows no longer step in. */
 .tw { flex: 0 0 44px; min-height: 44px; border: 0; background: none; border-radius: 9px 0 0 9px; color: var(--soft); padding: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
@@ -416,6 +422,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser, apart from the tree builder's. A branch that changes again comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
+        <li><b>Zoom in</b>, beside <b>Show me</b>, leaves only the branches within some steps of where the graph has the held one, and says how many those are. Press it again to come closer, or <b>Whole tree</b> to leave it. A step leads from a branch to the one it grows from, or back. The zoom stays on for the next branch.</li>
         <li><b>Bookmark</b> a branch with the ribbon on its row, or beside its question while it is held. <b>Bookmarks</b>, above the rows, lists them: press one to go to its row, or to pick it up where it is still in the pile. Those that the graph itself has are there from the start, and <b>Copy all</b> includes the ones you add or take off.</li>
       </ul> -->
       <!--NOT review--><ul>
@@ -431,6 +438,7 @@ body.dragging * { cursor: grabbing !important; }
         <li>Under <b>Settings</b>: <b>Trunk at the bottom</b> lets the rows grow upward as the drawing does, <b>Hide entity names</b> leaves out the names that give a place away (a copy always holds the full name), and <b>Shuffle the pile</b> mixes the branches within each kind.</li>
         <li>Progress and changes stay in this browser. A branch whose question or parent changes in the graph comes back to the pile, and a move, wording or flag of yours on it is set aside: it stays under <b>Your changes</b>, and in what <b>Copy all</b> copies, until you dismiss it.</li>
         <li>What was grown on a branch that comes back to the pile is kept. The branch lies in the pile as a <b>transplant</b>, what it carries waits off the tree, and growing the transplant again brings all of that back as it was, with your moves, wordings and flags on it.</li>
+        <li><b>Zoom in</b>, beside <b>Show me</b>, leaves only the branches within some steps of where the graph has the held one, and says how many those are. Press it again to come closer, or <b>Whole tree</b> to leave it. A step leads from a branch to the one it grows from, or back. The zoom stays on for the next branch.</li>
         <li><b>Bookmark</b> a branch with the ribbon on its row, or beside its question while it is held. <b>Bookmarks</b>, above the rows, lists them: press one to go to its row, or to pick it up where it is still in the pile. Those that the graph itself has are there from the start, and <b>Copy all</b> includes the ones you add or take off.</li>
       </ul><!--/NOT-->
     </details>
@@ -518,7 +526,7 @@ const COPY = svg18(`<g class="sheets"><rect x="6.5" y="6.5" width="9" height="9"
 // ---- settings, shared by the three pages: one choice holds on all of them ----
 const SKEY = "tree-games.settings.v1", opts = { shuffle: false, hideNames: false, mathHints: false, trunkDown: true };
 function readOpts() { try { const o = JSON.parse(localStorage.getItem(SKEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
-{ const o = readOpts(); for (const k of Object.keys(opts)) if (typeof o[k] === "boolean") opts[k] = o[k]; }
+{ const o = readOpts(); for (const k of Object.keys(opts)) if (typeof o[k] === "boolean") opts[k] = o[k]; if (Number.isInteger(o.near) && o.near > 0) opts.near = o.near; }   // ``near``: the steps the tree is zoomed in to, 0 for the whole tree; no other page reads it
 function saveOpts() { try { localStorage.setItem(SKEY, JSON.stringify({ ...readOpts(), ...opts })); } catch (e) { /* the choice holds for this sitting */ } }
 
 // ---- saved progress: per repository (in a review: per repository and ref), one entry per branch and mark, so a branch whose question or
@@ -881,6 +889,39 @@ function hint(at, spots) {
   const words = [a ? plural(a, "step") + " toward the trunk" : "", b ? plural(b, "step") + " away from the trunk" : ""].filter(Boolean).join(", then ") + `: a distance of ${a + b}`;
   return { text: lead + sym, html: lead + `<span class="mh" role="img" aria-label="${words}">${sym}</span>` };
 }
+// ---- zoomed in: only the branches of the tree within some steps of where the graph has the held one can be seen and pressed ----
+const NEAR = [6, 5, 4, 3, 2], FEW = 3;   // the steps on offer, and the fewest branches ever left: with one or two the zoom would tell the place
+let Z = null, far = null, zoneShown = null;
+function nearSizes(p) {   // how far each branch of the tree is from the nearest place of the held one, and how many are within each number of steps
+  if (far && far.p === p && far.tree === kidsNow(st)) return far;
+  const recs = st.par.get(p).filter(onTree), d = new Map(), n = {};
+  if (recs.length) for (const x of [st.id, ...st.at.keys()]) d.set(x, Math.min(...recs.map(r => { const s = steps(x, r); return s ? s[0] + s[1] : Infinity; })));
+  for (const k of NEAR) { n[k] = 0; for (const v of d.values()) if (v <= k) n[k]++; }
+  return far = { p, tree: kidsNow(st), d, n, all: 1 + st.at.size };
+}
+const nearOk = (f, k) => f.n[k] >= FEW && f.n[k] < f.all;
+function nearStep(f, want) { return want ? [...NEAR].reverse().find(k => k >= want && nearOk(f, k)) || null : null; }   // the step in force: the chosen one, or the next larger that leaves enough
+function nearNext(f, now) {   // the next step closer: from the whole tree the first that leaves at most half of it
+  const ks = NEAR.filter(k => nearOk(f, k) && (!now || k < now && f.n[k] < f.n[now]));
+  return (now ? null : ks.find(k => f.n[k] <= f.all / 2)) || ks[0] || null;
+}
+function setZone() {
+  Z = null; if (!held || !opts.near) return; const f = nearSizes(held), k = nearStep(f, opts.near); if (!k) return;
+  const set = new Set([...f.d.keys()].filter(x => f.d.get(x) <= k)), see = new Set(set);
+  for (const x of set) for (const a of chain(st, x)) { if (see.has(a) && !set.has(a)) break; see.add(a); }
+  Z = { k, set, see, key: held + ":" + k };
+}
+const nearText = () => `Within ${plural(Z.k, "step")}: ${brs(Z.set.size)}`;
+function zoomIn() {
+  const f = nearSizes(held), k = nearNext(f, Z && Z.k);
+  if (k) { opts.near = k; saveOpts(); say(""); render("near"); $("copied").textContent = nearText(); return; }
+  say(Z ? "This is as close as the zoom goes." : !f.d.size ? "Nothing to zoom in on yet: the graph has this on a branch that is still in the pile." : "Nothing to zoom in on yet: the tree is still small.", "wait"); render("near");
+}
+function zoomOut() { opts.near = 0; saveOpts(); say(""); render("near"); showZone(); $("copied").textContent = "The whole tree"; }
+// The page shows the trunk's end of the rows after a zoom, wherever the branch grows, so that where the page stands tells nothing.
+function showZone() { const t = $("tree"); if (t) t.scrollIntoView({ block: opts.trunkDown ? "end" : "start" }); }
+const slimRow = id => `<div class="line slim"><span class="sr">On the way, too far to grow it here: </span>${titleHtml(label(id))}</div>`;
+
 const hintKey = () => opts.trunkDown
   ? `With <b>Hints in shorthand</b> the distance is counted in steps: ↓ toward the trunk, ↑ away from it, and d is their sum. <span style="white-space:nowrap">d = 2 (↓1 ↑1)</span> is a neighbour on the same branch, <span style="white-space:nowrap">↑1</span> grows straight from the pressed branch.`
   : `With <b>Hints in shorthand</b> the distance is counted in steps: ↑ toward the trunk, ↓ away from it, and d is their sum. <span style="white-space:nowrap">d = 2 (↑1 ↓1)</span> is a neighbour on the same branch, <span style="white-space:nowrap">↓1</span> grows straight from the pressed branch.`;
@@ -899,11 +940,11 @@ const after = at => { const n = st.kidsOf(at).filter(c => inPile(st, c)).length;
   return !left(st) ? "" : n ? ` The graph has ${brs(n, "more ")} here.` : ""; };
 function press(at) { if (moving) doMove(st, moving, at); else attach(at); }
 function attach(at) {
-  const p = held; if (!p || st.at.has(p) || !onTree(at)) return;
+  const p = held; if (!p || st.at.has(p) || !onTree(at) || Z && !Z.set.has(at)) return;
   const spots = st.par.get(p);
   if (spots.includes(at)) { const back = hang(p, at); say(grown(back) + after(at) + back.came, "hit"); }
   else { ask = { p, at }; hot = new Set(); const h = hint(at, spots.filter(onTree)); say(h.text + " Press another branch, or:", "", h.html ? h.html + " Press another branch, or:" : ""); }
-  save(); render(fresh ? "nd:" + fresh : "put");
+  const went = Z && fresh; save(); render(fresh ? "nd:" + fresh : "put"); if (went) scrollToNode(went);
 }
 function putHere() {   // the player's own spot: the piece hangs there, as a move away from where the graph has it
   if (!ask || ask.p !== held) return;
@@ -1017,7 +1058,7 @@ function mountPortrait() {
     if (add.size) svg.insertAdjacentHTML("beforeend", LLW.render(w.L, { ...o, visible: add, fragment: true }));
     svg.setAttribute("aria-label", w.caption); setHtml(fig.node.querySelector("figcaption"), cap);
   } else { const t = document.createElement("template");
-    t.innerHTML = `<figure class="portrait${zoom && big ? " zoomed" : ""}${w.L.limbs.length > 1100 ? " dense2" : w.L.limbs.length > 500 ? " dense" : ""}${focus ? " foc" : ""}"><div class="scape" id="scape"><div class="land">` +
+    t.innerHTML = `<figure class="portrait${zoom && big ? " zoomed" : ""}${w.L.limbs.length > 1100 ? " dense2" : w.L.limbs.length > 500 ? " dense" : ""}${focus || Z ? " foc" : ""}"><div class="scape" id="scape"><div class="land">` +
       LLW.render(w.L, { ...o, visible: w.see, title: w.caption }) + `</div></div><figcaption>${cap}</figcaption></figure>`;
     fig = { key: w.key, node: t.content.firstChild }; }
   const svg = fig.node.querySelector("svg");
@@ -1040,7 +1081,7 @@ function paint(id) {
 function pressTree(svg, ev) {
   const m = svg.getScreenCTM(); if (!m || !drawn) return;
   const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
-  mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: drawn.see, radius: 26 / m.a });
+  mark = LLW.hit(drawn.L, pt.x, pt.y, { visible: Z ? Z.set : drawn.see, radius: 26 / m.a });
   if (mark && ghostOf(mark)) mark = LLW.pathTo(drawn.L, mark)[1];   // a dashed twig is no row: the branch it grew from is
   if (st && mark) { for (const x of chain(st, mark)) open.add(x); flash = mark; }
   render(); if (st && mark) scrollToNode(mark);
@@ -1050,7 +1091,8 @@ function pressTree(svg, ev) {
 const rowBtn = (cls, data, id, fk, name, title, body, more) => `<button class="rb ${cls}" data-${data}="${esc(id)}" data-fk="${fk}:${esc(id)}" aria-label="${esc(name)}" title="${esc(title)}"${more || ""}>${body}</button>`;
 // A row of the tree, without what grows from it. Nothing in it depends on what is held, so that picking a branch from the pile changes no row.
 function rowHtml(id, done, depth) {
-  const isRoot = !depth, n = N[id], l = label(id), ks = hung(st, id), gs = ghostsAt(st, id), isOpen = open.has(id), has = ks.length || gs.length;
+  if (Z && !Z.set.has(id)) return slimRow(id);
+  const isRoot = !depth, n = N[id], l = label(id), ks = hung(st, id), gs = ghostsAt(st, id), isOpen = open.has(id), has = !Z && (ks.length || gs.length);
   const lacks = st.kidsOf(id).filter(c => inPile(st, c)).length, fl = flagOf(st, id), mv = !isRoot && isMoved(st, id);
   const bad = !!moving && (id === moving || within(st, id, moving)), g = groupOf(n), level = depth ? ", level " + depth : "";
   const dp = depth ? `<span class="dp" title="Level ${depth} out from the mission">${depth}</span>` : "";
@@ -1099,20 +1141,20 @@ function syncList(ul, ids, ghostOf, done, depth, seen) {
   const lis = [];
   for (const id of ids) { const was = rows.get(id), r = syncRow(id, was && hot && !hot.has(id) && was.depth === depth ? was.own : rowHtml(id, done, depth), seen), li = r.li;
     if (r.depth == null) li.dataset.node = id; r.depth = depth;
-    const ks = hung(st, id), gs = ghostsAt(st, id);
-    if ((ks.length || gs.length) && open.has(id)) { if (!r.ul) r.ul = li.appendChild(document.createElement("ul")); syncList(r.ul, ks, id, done, depth + 1, seen); }
+    const ks = Z ? hung(st, id).filter(c => Z.see.has(c)) : hung(st, id), gs = Z && !Z.set.has(id) ? NONE : ghostsAt(st, id);   // zoomed in, every row is open
+    if ((ks.length || gs.length) && (Z || open.has(id))) { if (!r.ul) r.ul = li.appendChild(document.createElement("ul")); syncList(r.ul, ks, id, done, depth + 1, seen); }
     else if (r.ul) { r.ul.remove(); r.ul = null; }
     lis.push(li); }
-  if (ghostOf != null) for (const p of ghostsAt(st, ghostOf)) lis.push(syncRow("~" + p + "@" + ghostOf, ghostRow(p), seen).li);
+  if (ghostOf != null && !(Z && !Z.set.has(ghostOf))) for (const p of ghostsAt(st, ghostOf)) lis.push(syncRow("~" + p + "@" + ghostOf, ghostRow(p), seen).li);
   let at = ul.firstChild;
   for (const li of lis) { if (li === at) at = at.nextSibling; else ul.insertBefore(li, at); }
   while (at) { const next = at.nextSibling; at.remove(); at = next; }
 }
 function syncTree(done) {
   const ul = $("tree"), seen = new Set(), now = rowMarks();
-  if (hot && (moving || lastRow.moving)) hot = null;   // what is being moved shows on every row that grows from it
+  if (hot && (moving || lastRow.moving || lastRow.zone !== (Z && Z.key))) hot = null;   // what is being moved shows on every row that grows from it
   if (hot) for (const k of Object.keys(now)) { hot.add(now[k]); hot.add(lastRow[k]); }
-  syncList(ul, [st.id], null, done, 0, seen); lastRow = { ...now, moving }; hot = null;
+  syncList(ul, [st.id], null, done, 0, seen); lastRow = { ...now, moving, zone: Z && Z.key }; hot = null;
   if (rows.size > seen.size) for (const k of rows.keys()) if (!seen.has(k)) rows.delete(k);
   ul.classList.toggle("many", rows.size > MANY);
 }
@@ -1181,6 +1223,7 @@ function changesHtml() {
   return h + `</section>`;
 }
 function gotoPiece(c) {
+  if (Z && !Z.set.has(c.id)) { opts.near = 0; saveOpts(); }   // a row asked for by name shows, so the zoom ends
   for (const a of chain(st, c.id)) open.add(a); mark = c.id; flash = c.id; save(); render(); scrollToNode(c.id);
 }
 const changeNote = () => CH.length ? ` ${plural(CH.length, "change")} of yours ${CH.length === 1 ? "is" : "are"} listed by the count, to copy out.` : "";
@@ -1239,14 +1282,15 @@ function renderScene() {
   if (sc.__key !== st.key) { sc.__key = st.key; rows = new Map(); hot = null;
     sc.innerHTML = `<div id="shead"></div><div id="figslot"></div><div class="tools"><h3 id="ttitle"></h3><span id="bmbox"><button class="plain" id="bmbtn" data-bms="1" data-fk="bmbtn" aria-expanded="false" aria-controls="bmpanel"></button><div id="bmpanel" role="region" aria-label="Bookmarks" hidden></div></span><button class="plain" data-open="all" data-fk="openall">Open all</button><button class="plain" data-open="none" data-fk="opennone">Close all</button></div><ul class="tree" id="tree"></ul><div id="sgone"></div>`; }
   setHtml($("shead"), headHtml(size, rest) + (R ? reviewSign(size) : "") + (rest ? "" : doneHtml(size)));
-  $("shead").firstChild.classList.toggle("target", !!act);
-  const lit = focus ? drawnUnder(st, focus) : null;
-  portrait(st.key + ":" + st.ver + ":" + (focus || ""), limbScene(st).L, standingWithGhosts(st), x => (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (lit && (x === st.id || lit.has(x)) ? " fo" : ""),
+  $("shead").firstChild.classList.toggle("target", !!act && !(Z && !Z.set.has(st.id)));
+  const lit = Z ? Z.set : focus ? drawnUnder(st, focus) : null;
+  portrait(st.key + ":" + st.ver + ":" + (focus || "") + (Z ? ":" + Z.key : ""), limbScene(st).L, standingWithGhosts(st), x => (x === st.id ? "" : ghostOf(x) ? "gh" : R && st.T.has(x) ? "nw" : "") + (lit && (!Z && x === st.id || lit.has(x)) ? " fo" : ""),
     x => ghostOf(x) ? label(ghostOf(x)).title + ": where this branch grew before" : label(x).title,
     R ? (rest ? `${view.name} since ${R.ref}: what stood then is drawn as bark, and ${up} of ${plural(size, "change")} ${size === 1 ? "is" : "are"} placed.` : size ? `${view.name}, with all ${plural(size, "change")} since ${R.ref} placed.` : `${view.name}, the same as at ${R.ref}.`)
       : handsOutPart() ? (rest ? `${view.name} so far: ${st.at.size} of ${brs(st.pieces.length)} stand, ${up} of them grown by you.` : `${view.name}, whole: ${brs(st.pieces.length)}, ${up} of them grown by you.`)
       : rest ? `${view.name} so far: ${up} of ${brs(size)} grown.` : `${view.name}, whole: ${brs(size)}.`, "", marksOf(st, x => x, new Map()), stale(st));
-  setHtml($("ttitle"), R ? "The tree" : rest ? "The tree so far" : "The finished tree");
+  for (const b of document.querySelectorAll(".tools [data-open]")) b.hidden = !!Z;
+  setHtml($("ttitle"), Z ? `${Z.set.size} of ${brs(1 + st.at.size)}` : R ? "The tree" : rest ? "The tree so far" : "The finished tree");
   const tree = $("tree"); tree.classList.toggle("up", opts.trunkDown); tree.classList.toggle("holding", !!act);
   syncTree(done);
   if (R) setHtml($("sgone"), goneHtml());
@@ -1298,8 +1342,12 @@ function renderBar() {
       bmBtn(held, "bkh") + (more ? `<button class="hx" data-heldmore="1" data-fk="heldmore" aria-expanded="${heldMore}" aria-controls="hmore">${heldMore ? "Less ▴" : (RP[held] || {}).x ? "Diff ▾" : "More ▾"}<span class="sr"> about this branch</span></button>` : "") + `</div>` +
       `<div class="hmore" id="hmore">` + (l.name ? `<p class="ename">${esc(l.name)}</p>` : "") + (n.d ? `<p class="desc">${esc(n.d)}</p>` : "") + changeHtml(held, true) +
       (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Read the source ↗</a>` : "") + `</div></div>`;
-    acts = (ask && ask.p === held ? `<button class="build" data-put="1" data-fk="put">I'd grow it here</button>` : "") +
-      `<button class="plain" data-show="1" data-fk="show">Show me</button><button class="plain" data-drop="1" data-fk="drop">Put back</button>`; }
+    const f = opts.near ? nearSizes(held) : null, last = Z && !nearNext(f, Z.k);
+    acts = (Z ? `<p class="nearby">Within <b>${plural(Z.k, "step")}</b>: <b>${brs(Z.set.size)}</b></p>` : f && !f.d.size ? `<p class="nearby">No zoom: the graph has this on a branch that is still in the pile.</p>` : "") +
+      (ask && ask.p === held ? `<button class="build" data-put="1" data-fk="put">I'd grow it here</button>` : "") +
+      `<button class="plain" data-show="1" data-fk="show">Show me</button><button class="plain" data-drop="1" data-fk="drop">Put back</button>` +
+      `<button class="plain" data-near="in" data-fk="near"${last ? ' aria-disabled="true"' : ""}>${Z ? "Closer" : "Zoom in"}<span class="sr">${Z ? "" : " on the part of the tree where it grows"}</span></button>` +
+      (Z ? `<button class="plain" data-near="out" data-fk="nearout">Whole tree</button>` : ""); }
   $("heldacts").innerHTML = acts; $("held").innerHTML = h;
   const b = $("sheetbtn"); b.hidden = bar;
   const inF = focus ? focusTodo().filter(p => inPile(st, p)).length : 0;
@@ -1358,7 +1406,7 @@ function render(focus) {
   if (a && a.tagName === "BUTTON" && a.closest("#tree")) a.blur();
   const same = !!st && st.key === lastKey, y = scrollY, keep = same ? pinRow() : null; lastKey = st ? st.key : null;
   const was = $("scape"), at = was && was.scrollWidth > was.clientWidth ? [was.scrollLeft, was.scrollTop] : null;
-  wanted = null;
+  wanted = null; setZone();
   renderTop(); renderScene(); mountPortrait(); renderPile(); renderBms();
   const sc = $("scape");   // a drawing at full size stays where it was panned to; a new one starts at the middle of the tree
   if (sc && sc.scrollWidth > sc.clientWidth) { const to = at || [(sc.scrollWidth - sc.clientWidth) / 2, (sc.scrollHeight - sc.clientHeight) / 2]; sc.scrollLeft = to[0]; sc.scrollTop = to[1]; }
@@ -1366,6 +1414,7 @@ function render(focus) {
     if (el) { const by = el.getBoundingClientRect().top - keep.top; if (Math.abs(by) >= 1) scrollBy(0, by); } else if (scrollY !== y) scrollTo(0, y); }
   if (sheet && !wasSheet && ui) $("pbody").scrollTop = ui.scroll;
   wasSheet = sheet; fit();
+  if ((Z && Z.key) !== zoneShown) { zoneShown = Z && Z.key; if (Z) showZone(); }
   const want = focus || active, el = want && document.querySelector(`[data-fk="${CSS.escape(want)}"]`);
   if (el && !el.disabled) { el.focus({ preventScroll: !["here", "done"].includes(focus) }); if (want === "edit" && focus === "edit") el.select(); }
   fresh = null; flash = null;
@@ -1389,13 +1438,14 @@ function rise(most) { const by = wide.matches ? Math.min($("stage").getBoundingC
 let drag = null, press0 = null, quiet = 0;
 const tagEl = () => $("dragtag") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "dragtag" }));
 function dropAt(x, y) {
-  const el = document.elementFromPoint(x, y), line = el && el.closest(".tree [data-node] > .line:not(.ghost)"), head = el && !line && el.closest("[data-head]");
+  const el = document.elementFromPoint(x, y), line = el && el.closest(".tree [data-node] > .line:not(.ghost, .slim)"), head = el && !line && el.closest("[data-head]");
   const id = line ? line.parentNode.dataset.node : head ? st.id : null;
-  return id != null && (drag.kind === "pile" ? onTree(id) : canMove(st, drag.id, id) && st.at.get(drag.id) !== id) ? { id, el: line || head } : null;
+  return id != null && (drag.kind === "pile" ? onTree(id) && !(Z && !Z.set.has(id)) : canMove(st, drag.id, id) && st.at.get(drag.id) !== id) ? { id, el: line || head } : null;
 }
 function dragStart(kind, id, x, y) {
   press0 = null; drag = { kind, id, x, y, over: null, raf: 0 }; editing = null; ask = null; heldMore = false;
-  if (kind === "pile") { held = id; moving = null; setSheet(false); say("Drop it on the branch it grows from."); }
+  if (kind === "pile") { held = id; moving = null; setSheet(false); say("Drop it on the branch it grows from.");
+    const was = Z && Z.key; setZone(); if ((Z && Z.key) !== was) { hot = null; zoneShown = Z && Z.key; renderScene(); mountPortrait(); showZone(); } }   // the rows are those near the branch that is dragged
   else { moving = id; held = null; say("Drop it on the branch it should grow from.");
     const li = document.querySelector(`.tree [data-node="${CSS.escape(id)}"]`); if (li) for (const el of li.querySelectorAll(".line")) el.classList.add("no"); }
   const tree = document.querySelector("ul.tree"); if (tree) tree.classList.add("holding");
@@ -1454,6 +1504,7 @@ document.addEventListener("click", ev => {
   else if (d.at) { if (held || moving) press(d.at); else { detail = detail === d.at ? null : d.at; hot = new Set(); render(); } }
   else if (d.toggle) { if (open.has(d.toggle)) open.delete(d.toggle); else open.add(d.toggle); hot = new Set([d.toggle]); render(); }
   else if (d.open) { if (d.open === "all") openAll(); else open = new Set([st.id]); render(); }
+  else if (d.near) { if (held) d.near === "in" ? zoomIn() : zoomOut(); }
   else if (d.put) putHere();
   else if (d.show) showMe();
   else if (d.drop) { const p = held, m = moving; held = null; moving = null; ask = null; heldMore = false; if (!m) hot = new Set(); say(""); render(m ? "mv:" + m : "pc:" + p); }
