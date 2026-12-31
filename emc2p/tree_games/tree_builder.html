@@ -240,6 +240,7 @@ body.dragging * { cursor: grabbing !important; }
 .tg { display: inline-block; font: 650 11px/1.45 system-ui, sans-serif; letter-spacing: .02em; padding: 0 6px; margin: 2px 4px 0 0; border-radius: 8px; border: 1.5px solid currentColor; white-space: nowrap; color: var(--soft); }
 .tg.new { color: var(--add); } .tg.moved { color: var(--wait); } .tg.reworded { color: var(--wood); } .tg.code { color: var(--ink); }
 .was { margin: 4px 0 0; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; } .was b { color: var(--ink); font-weight: 600; }
+.told { margin: 6px 0 0; overflow-wrap: anywhere; }
 .df { margin: 6px 0 0; }
 .df summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 .df summary::-webkit-details-marker { display: none; } .df summary::before { content: "▸"; color: var(--soft); } .df[open] > summary::before { content: "▾"; }
@@ -741,7 +742,7 @@ function diffHtml(key, x, more, openFirst, what) {
 // What a review adds to what is told of a piece: how it was before, and its diff.
 function changeHtml(id, openFirst) { const e = RP[id]; if (!e) return "";
   const was = (e.was || []).map(o => label(o).title);
-  return (e.wq ? `<p class="was">Asked before: <b>${esc(e.wq)}</b></p>` : "") + (was.length ? `<p class="was">Grew before on: <b>${was.map(esc).join("</b>, <b>")}</b></p>` : "") +
+  return (e.s ? `<p class="told"><b>What changed:</b> ${esc(e.s)}</p>` : "") + (e.wq ? `<p class="was">Asked before: <b>${esc(e.wq)}</b></p>` : "") + (was.length ? `<p class="was">Grew before on: <b>${was.map(esc).join("</b>, <b>")}</b></p>` : "") +
     diffHtml(id, e.x, e.m, openFirst, e.r.includes("code") || e.r.includes("new") ? "Diff" : "What was said before"); }
 function openAll() { open = new Set([st.id, ...st.at.keys()]); }
 

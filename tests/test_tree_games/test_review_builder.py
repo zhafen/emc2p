@@ -212,7 +212,20 @@ def test_a_piece_carries_the_diff_of_its_own_lines(repo):
     assert "x" not in pieces["new_branch"]
 
 
-def test_a_long_diff_is_cut_and_says_by_how_much(repo):
+def test_a_note_is_kept_beside_the_diff_and_changes_no_mark(repo):
+    plain = _review(repo)["review"]["pieces"]
+    noted = treehouse.build_review_data(how_now(), [repo], "base", how_then(), notes={"load": "It ends in a slash."})["review"]["pieces"]
+    assert noted["load"] == {**plain["load"], "s": "It ends in a slash."}
+    assert {i: p for i, p in noted.items() if i != "load"} == {i: p for i, p in plain.items() if i != "load"}
+
+
+def test_a_small_change_keeps_its_whole_diff(repo):
+    data = _review(repo)
+    assert "m" not in data["review"]["pieces"]["fresh"] and data["review"]["repos"]["demo"]["cut"]["more"] == 0
+
+
+def test_a_long_diff_is_cut_and_says_by_how_much(repo, monkeypatch):
+    monkeypatch.setattr(treehouse, "DIFF_LINES", (60, 40))
     data = _review(repo)
     fresh, cut = data["review"]["pieces"]["fresh"], data["review"]["repos"]["demo"]["cut"]
     lines = fresh["x"].split("\n")

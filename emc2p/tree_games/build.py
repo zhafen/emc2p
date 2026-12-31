@@ -52,7 +52,7 @@ SLICES = 48  # most slices in one silhouette
 CODE_KINDS = {"function", "class", "variable", "call"}
 MAX_TEXT = 420  # longest description put in the page, in characters; only a first paragraph is used
 BRANCH_TEXT, BUD_TEXT = 300, 160  # the same for the tree builder, whose page holds every node: a branch, a bud
-DIFF_LINES = (60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
+DIFF_LINES = (1000, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
 
@@ -614,7 +614,7 @@ def gone_pieces(old: dict, new: dict, names: set[str]) -> dict[str, list[str]]:
 
 
 def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", old_how: dict | None = None,
-                      commits: dict[str, str] | None = None) -> dict:
+                      commits: dict[str, str] | None = None, notes: dict[str, str] | None = None) -> dict:
     """The tree builder's data (:func:`build_tree_data`) with a ``review`` block, which turns the page
     into the review builder: all that is the same as at the git ref ``since`` stands from the start,
     and the pile of a repository holds only the branches that differ. The mission's children stand
@@ -623,6 +623,7 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
     ``commits`` names the commit to compare each repository with, where one ref does not fit all of
     them; ``since`` is then only what the page calls that time. A repository without a tree of its
     own is compared too: its code is what branches of another repository's tree stand for.
+    ``notes`` says in words what changed, per node that differs; the page shows it above the diff.
 
     - ``ref``, and ``how``: whether a how tree of that time was given (``old_how``). Without one only code is compared.
     - ``repos``: per repository the ``commit`` the ref names there and ``cut``, what :func:`cut_diffs`
@@ -632,7 +633,8 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
     - ``pieces``: per node that differs, ``r`` the reasons (``new``, ``moved``, ``reworded``,
       ``described`` from :func:`how_changes`; ``code`` from :func:`code_changes`), ``h`` a mark of all
       of that and the diff, ``x`` the diff and ``m`` the lines left out of it, ``was`` the old parents
-      of a moved piece that the page knows, ``wq`` the old question of a reworded piece.
+      of a moved piece that the page knows, ``wq`` the old question of a reworded piece, ``s`` its note.
+      A note is no part of the mark, so rewording one takes no progress away.
     - ``gone``: per repository, the pieces that are no longer in the tree, each with its old name,
       question, description, file and parent, and the text it had.
 
@@ -685,6 +687,8 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
             piece["x"] = text
         if more:
             piece["m"] = more
+        if (notes or {}).get(node_id):
+            piece["s"] = notes[node_id]
         if "moved" in why:
             piece["was"] = [p for p in was.get(node_id, ()) if p in data["nodes"]]
         if "reworded" in why:
