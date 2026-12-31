@@ -8508,3 +8508,19 @@ denaizens:
               long-term bodies. Metabolism is how the bodies are powered. Reproduction is how the bodies and the identities are
               created. Body creation sits under the long-term bodies, with how their material is decided and used below it. All
               but interaction are open. The talk-length question moved under story_sim_denaizens too.
+session_checkin_hook_removed:
+    - description: The periodic scope check-in that interrupted Claude Code sessions, and its removal.
+    - topic:
+          prompt: The check-in hook still prompts, though it was meant to be gone. Remove it and merge that.
+          prompt_time: '2026-12-31T21:30:00Z'
+          response: >
+              Removed from iacs for every session and merged to main (iacs PR 121). Before, it had only been turned off under
+              /orchestrate, and only on a branch. Older branches keep it until they take in main.
+inside_peach_tea_home:
+    - description: The player's first look around their new home in Shore.
+    - topic:
+          prompt: Look around and describe in full detail what I see, and have ChatGPT render it.
+          prompt_time: '2026-12-31T21:33:00Z'
+          response: >
+              Told on the Story tab of Shore's viewer with a picture, peach_tea_home_inside, drawn over a block model made from the
+              world's own positions, in version 3b of our style. The view through the window is made up.
