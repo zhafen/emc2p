@@ -8524,3 +8524,13 @@ inside_peach_tea_home:
           response: >
               Told on the Story tab of Shore's viewer with a picture, peach_tea_home_inside, drawn over a block model made from the
               world's own positions, in version 3b of our style. The view through the window is made up.
+character_prompts_say_orientation:
+    - description: What a character's prompt says about whom they are drawn to.
+    - topic:
+          prompt: >
+              A character's sexual orientation should be in their prompt, since that decides how they act. Check privately that
+              Montague's fits how they have behaved, change it if not, and don't tell the user either way.
+          prompt_time: '2026-12-31T22:23:00Z'
+          response: >
+              Added to every character's persona card (story_simulator/character.py). Montague's was reviewed; the outcome is kept
+              from the user, who plays beside them. Don't mention it.
