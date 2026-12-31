@@ -8243,6 +8243,15 @@ clothes_in_the_data:
           response: >
               Rendered for ChatGPT to redraw: story-simulator/docs/images/scenes/shore_first_sight.png. The sky, far land and sea are
               the Allsides explorer's, and the settler and Anhes's ring are plain stand-ins at their recorded places.
+    - topic:
+          prompt: What could a high-resolution style for the characters look like?
+          prompt_time: '2026-12-31T12:20:00Z'
+          response: >
+              A starting point, to be changed: ChatGPT drew Montague at first and now in six styles (anime, Studio Ghibli, Pixar,
+              Avatar the Last Airbender, Arcane, and Cartoon Saloon's storybook films), in story-simulator/docs/images/styles.
+    - question:
+          value: Which of the six drafts does the high-resolution style start from?
+          status: open
     - parent: first_world_allsides
 simulation_workflow_graph:
     - topic:
