@@ -165,6 +165,8 @@ a background general-purpose agent with a self-contained prompt that states:
 
 Then:
 
+- Tag the topic with `- agent_working: <what the agent is doing>` when an agent
+  starts on it, and remove the tag when its result is recorded there.
 - Agents working at the same time get separate files; give overlapping files to
   one agent or sequence them.
 - Never predict or report results before the completion notification arrives.

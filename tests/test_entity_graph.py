@@ -1411,6 +1411,24 @@ def test_work_state_styles_colour_by_current_state_only():
     assert 'data-state-badge="in review"' in html and '"label": "In review"' in html
 
 
+def test_an_agent_working_tag_shows_beside_the_topics_name_and_has_a_filter(tmp_path):
+    from emc2p.entity_graph import registry_to_tree, render_tree_html
+    from emc2p.registrar import Registrar
+
+    f = tmp_path / "topics.yaml"
+    f.write_text("colours:\n    - question:\n          value: Which one?\n          status: open\n"
+                 "    - agent_working: Comparing two palettes\nshapes:\n    - question:\n          value: Round?\n          status: open\n")
+    tree = registry_to_tree(Registrar.from_manifest([str(f)]).registry, root=["colours", "shapes"])
+    data = _page_data(render_tree_html(tree, "T"))
+    nodes = {n["name"]: n for n in data["nodes"].values()}
+    assert nodes["colours"]["badges"] == [dict(text="agent working", tone="pending", count=1)]
+    assert nodes["shapes"]["badges"] == [] and nodes["shapes"]["tone"] is None
+    row = nodes["colours"]["components"]["agent_working"][0]
+    assert row["value"] == "Comparing two palettes"
+    assert data["component_styles"][row["_style"]]["label"] == "Agent working"
+    assert {"type": "agent_working", "label": "Agent working", "filter": "only"} in data["rules"]
+
+
 def test_image_rows_carry_their_file_as_a_data_uri(tmp_path):
     from emc2p.entity_graph import registry_to_tree
     from emc2p.entity_graph.source_links import add_images

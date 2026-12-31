@@ -29,6 +29,7 @@ tabs:
     rules:
       - {type: question, when: {status: [open, null]}, emphasise: open question}
       - {type: work_state, when: {value: in review, _past: null}, label: In review, filter: only, tone: good}
+      - {type: agent_working, label: Agent working, filter: only}
   - diff: integration-2026-12-23
     since: main
     repo: emc2p

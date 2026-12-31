@@ -73,6 +73,8 @@ DEFAULT_STYLES = [
     {"type": "topic", "when": {"response": None}, "tone": "pending", "label": "No response yet"},
     {"type": "solution", "when": {"selected": [False, None]}, "tone": "quiet", "label": "Not selected", "badge": "not selected"},
     {"type": "solution", "when": {"selected": True}, "tone": "good", "label": "✓ Selected", "badge": "✓ selected"},
+    {"type": "agent_working", "tone": "pending", "label": "Agent working", "badge": "agent working", "order": -55,
+     "open": True, "labels": {"value": ""}},
     # How far along something is (time_dimension'd, so only its latest row is current; older ones are marked _past).
     {"type": "work_state", "order": -60, "labels": {"value": "state"}},
     {"type": "work_state", "when": {"value": "in review"}, "tone": "good", "label": "✓ In review",
@@ -96,6 +98,7 @@ DEFAULT_RULES = [
     {"type": "definition", "label": "Component types", "filter": "only", "flat": True},
     {"type": "work_state", "when": {"value": "in review", "_past": None}, "label": "In review", "filter": "only", "tone": "good"},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
+    {"type": "agent_working", "label": "Agent working", "filter": "only"},
 ]
 
 

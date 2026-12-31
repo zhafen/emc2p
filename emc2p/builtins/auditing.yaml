@@ -242,6 +242,22 @@ topic:
               type: str
               nullable: true
 
+agent_working:
+    - description: >
+          A tag on an entity -- typically a discussion topic -- that an
+          agent is working on right now. Its value says briefly what the
+          agent is doing, such as which question it is answering. Add it
+          when the agent starts and take it away once the result is
+          recorded, so an entity without one has no agent at work. It says
+          nothing about how far along the entity is: that is
+          ((work_state)).
+    - component_type
+    - field:
+          value:
+              description: What the agent is working on, in a few words.
+              type: str
+              nullable: true
+
 work_state:
     - description: >
           How far along an entity is: a piece of work, a candidate
