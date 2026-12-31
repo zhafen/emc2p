@@ -8466,3 +8466,28 @@ gamified_review:
               organized pile to build from.
           prompt_time: '2026-12-30T13:46:00Z'
           response: null
+combat_and_daily_timescales:
+    - description: How fights and daily life share one world, and what the player gains from playing in it.
+    - topic:
+          prompt: Did the work to integrate Concordia with the physics simulation go through?
+          prompt_time: '2026-12-31T16:29:00Z'
+          response: >
+              Partly. Concordia runs live play, but the six combat and energy tools are reachable only from the MCP server and
+              tests, not from the playthrough server, so nothing has used up energy in Shore or Allsides. The user is holding off
+              on connecting them.
+    - topic:
+          prompt: Start on character progression and loot, from the how questions already there.
+          prompt_time: '2026-12-31T16:29:00Z'
+          response: >
+              Three open questions in a chain: story_sim_incentives > story_sim_power_progression > story_sim_equipment_upgrades.
+              Suggested, not decided: move gear directly under rewards, since a gift like Montague's tailcoat rewards without
+              adding power.
+    - topic:
+          prompt: >
+              Add a new how: how do we handle different timescales for combat and for daily activities? A combat mode is one
+              possible solution, and the one to focus on.
+          prompt_time: '2026-12-31T16:43:00Z'
+          response: >
+              Added to story-simulator's how graph as an open question, story_sim_timescales, under
+              story_sim_event_driven_simulation, with story_sim_combat_mode as the candidate in focus. Undecided: what starts and
+              ends the mode, whom it covers, and what happens to everyone else meanwhile.
