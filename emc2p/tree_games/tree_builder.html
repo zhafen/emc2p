@@ -41,7 +41,7 @@
   --shade: rgb(9 10 20 / .2);
   --wall-0: light-dark(#d7b594, #884b2b); --wall-1: light-dark(#73bed3, #3c5e8b); --wall-2: light-dark(#df84a5, #752438); --wall-3: light-dark(#819796, #394a50);
   --wall-4: light-dark(#ad7757, #4d2b32); --wall-5: light-dark(#c65197, #402751); --wall-x: light-dark(#c7cfcc, #577277);
-  --wall-edge: light-dark(#341c27, #a8b5b2); --dark: light-dark(#394a50, #10141f); --lit: light-dark(#e8c170, #e8c170); --road: light-dark(#e7d5b3, #4d2b32);
+  --wall-edge: light-dark(#341c27, #a8b5b2); --dark: light-dark(#394a50, #10141f); --lit: light-dark(#e8c170, #e8c170);
   --add: light-dark(#25562e, #a8ca58); --add-bg: light-dark(rgb(117 167 67 / .28), rgb(70 130 50 / .36)); --del-bg: light-dark(rgb(207 87 60 / .22), rgb(165 48 48 / .4));
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -166,19 +166,18 @@ details.help li { margin: 4px 0; }
 .views button { min-height: 34px; min-width: 48px; padding: 2px 12px; border: 0; background: none; font-size: 14px; } .views button:hover { background: var(--hover); }
 .views button[aria-pressed=true] { background: var(--go); color: var(--go-ink); font-weight: 650; } .views button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 @media (pointer: coarse) { .views button { min-height: 44px; } }
-.city .llw-limb, .llw-plank { fill: var(--bark); stroke: var(--bark); stroke-width: .7px; vector-effect: non-scaling-stroke; }
+.city .llw-limb { fill: var(--bark); stroke: var(--bark); stroke-width: .7px; vector-effect: non-scaling-stroke; }
 .city .llw-bud { stroke-width: 1px; }
-.llw-road { fill: none; stroke: var(--road); stroke-width: 1.3px; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; pointer-events: none; }
 .w0 { --w: var(--wall-0); } .w1 { --w: var(--wall-1); } .w2 { --w: var(--wall-2); } .w3 { --w: var(--wall-3); } .w4 { --w: var(--wall-4); } .w5 { --w: var(--wall-5); } .wx { --w: var(--wall-x); }
 .llw-wall { fill: var(--w, var(--wall-x)); stroke: var(--wall-edge); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .dense .llw-wall { stroke-width: .7px; } .dense2 .llw-wall { stroke-width: .5px; } .zoomed .llw-wall { stroke-width: 1.2px; }
 .llw-door { fill: var(--dark); } .llw-win { fill: var(--dark); } .llw-win.llw-lit { fill: var(--lit); }
-.portrait.foc .llw-building:not(.fo), .portrait.foc .llw-plank:not(.fo), .portrait.foc .llw-road:not(.fo), .portrait.foc .llw-building.fo .llw-lit:not(.fo) { opacity: .32; }
+.portrait.foc .llw-building:not(.fo), .portrait.foc .llw-building.fo .llw-lit:not(.fo) { opacity: .32; }
 .llw-building.nw { --dark: light-dark(#151d28, #10141f); } .llw-building.nw .llw-wall { fill: var(--new); } .llw-win.llw-lit.nw { fill: var(--lit); stroke: var(--new); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
 .llw-building.mv .llw-wall { stroke: var(--mine); stroke-width: 3px; } .llw-win.llw-lit.mv { fill: var(--mine); }
 .llw-building.fl .llw-wall { stroke: var(--flag); stroke-width: 3px; } .llw-win.llw-lit.fl { fill: var(--flag); }
 .llw-building.llw-hi .llw-wall { stroke: var(--path); stroke-width: 3px; } .llw-win.llw-lit.llw-hi { fill: var(--sky-low); stroke: var(--path); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.city .llw-limb.nw { fill: var(--new); stroke: var(--new); } .city .llw-limb.llw-hi, .llw-plank.llw-hi { fill: var(--path); stroke: var(--path); }
+.city .llw-limb.nw { fill: var(--new); stroke: var(--new); } .city .llw-limb.llw-hi { fill: var(--path); stroke: var(--path); }
 .llw-win.llw-new { transform-box: fill-box; transform-origin: center; }
 .portrait figcaption { row-gap: 0; } .portrait figcaption .hoods { order: 1; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 12px; padding: 0 0 4px; font-size: 12.5px; }
 .hoods i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; background: var(--w); border: 1px solid var(--wall-edge); } .hoods span { flex: 0 1 auto !important; padding: 0 !important; overflow-wrap: anywhere; }
@@ -1155,7 +1154,7 @@ let fig = null, wanted = null; const wide = matchMedia("(min-width: 980px)");
 function portrait(key, L, see, classOf, labelOf, caption, note, marks, late) { wanted = { key: key + (isCity() ? "^" : "") + (zoom ? "+" : ""), L, see, classOf, labelOf, caption, note, marks, late, city: isCity() }; }
 function mountPortrait() {
   const dock = $("dock"), slot = wide.matches ? dock : $("figslot"), w = wanted; if (!slot || !w) { drawn = null; dock.replaceChildren(); return; }
-  const parts = w.L.limbs.length + w.L.buildings.length, big = parts > 120, o = { fresh, classOf: w.classOf, label: w.labelOf, roads: w.city };
+  const parts = w.L.limbs.length + w.L.buildings.length, big = parts > 120, o = { fresh, classOf: w.classOf, label: w.labelOf };
   const cap = (w.late ? `<div class="stale"><span>${plural(w.late, "change")} of yours not drawn yet.</span><button class="build relay" data-relay="1" data-fk="relay">Rerender</button></div>` : "") +
     `<span>${esc(w.caption)}${w.note ? ` <b>${esc(w.note)}</b>` : ""}</span>` + (w.city ? hoodKey(cityScene(st), w.see) : "") +
     (big ? `<button class="plain zoom" data-zoom="1" data-fk="zoom" aria-pressed="${zoom}">${zoom ? "Fit the tree" : "Full size"}</button>` : "");

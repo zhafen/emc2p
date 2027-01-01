@@ -20,7 +20,7 @@ MODULE = Path(__file__).resolve().parents[2] / "emc2p" / "tree_games" / "llw_tre
 SCRIPT = r"""
 const LLW = require(process.argv[process.argv.length - 1]);
 const file = (id, floors, rooms) => ({ id, file: { floors: Array.from({ length: floors || 0 }, (_, i) => Array.from({ length: rooms || 1 }, (_, j) => `${id}.${i}.${j}`)) } });
-// a town: branches that end in rows of files, one branch without any file, one file with nothing inside
+// a town: branches that carry files, one branch without any file, one file with nothing inside
 const town = () => ({ id: "root", children: [
   { id: "a", children: [file("a1", 1), file("a2", 3, 4), file("a3", 24, 2), { id: "a-sub", children: [file("as1", 2), file("as2", 5)] }] },
   { id: "b", children: [file("b1", 1), file("b2", 99), file("b3", 0), file("b4", 9), file("b5", 4)] },
@@ -50,7 +50,7 @@ out.svgPart = LLW.render(out.wood, { visible: new Set(["root", "heavy", "h1", "h
 out.svgList = LLW.render(out.wood, { visible: ["root", "heavy", "h1", "h1b", "mid"], label }) === out.svgPart;
 out.svgPred = LLW.render(out.wood, { visible: id => ["root", "heavy", "h1", "h1b", "mid"].includes(id), label }) === out.svgPart;
 out.svgHi = LLW.render(out.wood, { highlight: "h1b", fresh: "h1b", classOf: id => id === "h1b" ? "f" : "" });
-out.svgTownPart = LLW.render(out.town, { visible: ["root", "a", "a2", "a2.1.0", "b"], highlight: "a2", roads: true, classOf: id => id === "a2.1.0" ? "f" : "" });
+out.svgTownPart = LLW.render(out.town, { visible: ["root", "a", "a2", "a2.1.0", "b"], highlight: "a2", classOf: id => id === "a2.1.0" ? "f" : "" });
 out.svgPaper = LLW.render(out.tiny, { palette: { paper: "var(--sky)", wood: "#123456", highlight: "red;}<x" }, style: true });
 out.svgBare = LLW.render(out.tiny);
 out.svgAdd = LLW.render(out.wood, { visible: ["h1a"], fragment: true });
@@ -64,7 +64,7 @@ const b2 = out.town.buildings[out.town.housesAt.b2], a2 = out.town.buildings[out
 out.hitDoor = LLW.hit(out.town, b2.x, b2.y - 2);
 out.hitWindow = LLW.hit(out.town, ...at); out.hitCoarse = LLW.hit(out.town, ...at, { fine: 1000 });
 out.hitDark = LLW.hit(out.town, ...at, { visible: ["root", "a", "a2", "a2.1.0"] }); out.hitOnlyHouse = LLW.hit(out.town, ...at, { visible: ["root", "a", "a2"] });
-// many files on many branches that start close to each other: the rows only stand clear once they have made room
+// many files on many branches that start close to each other: the buildings only stand clear once the limbs have made room
 out.crowd = LLW.layout({ id: "root", children: Array.from({ length: 12 }, (_, i) => ({ id: "k" + i, children: [...Array.from({ length: 5 }, (_, j) => file(`k${i}f${j}`, (i * j) % 30, 3)),
   { id: "m" + i, children: Array.from({ length: 4 }, (_, j) => file(`m${i}f${j}`, 0)) }] })) }, { leaves: "buildings" });
 // the outlines of files: tiny, with one wide line among narrow ones, far too long and wide, and with more rooms on a floor than fit well
@@ -72,6 +72,12 @@ const shaped = (id, shape, floors, rooms) => { const f = file(id, floors, rooms)
 out.shapes = LLW.layout({ id: "root", children: [shaped("one", [1, 3]), shaped("blank", [2, 0, 0], 1, 6), shaped("steps", [300, 90, 20, 60, 10], 6, 3), shaped("huge", [90000, 5, 9999, 40, 70], 60, 6), file("plain", 0), file("tall", 30, 2)] }, { leaves: "buildings" });
 const st = out.shapes.buildings[out.shapes.housesAt.steps], foot = [st.x - st.w / 2, st.y - 1];
 out.hitFoot = [LLW.hit(out.shapes, foot[0] + 5, foot[1]), LLW.hit(out.shapes, foot[0] + st.w - 1, foot[1], { radius: 0 }), LLW.hit(out.shapes, foot[0] + st.w - 1, st.steps[0].y + 1, { visible: ["steps"] })];
+// limbs that carry many: one building on the trunk, which goes on; a wide fan on one limb; and folders in folders with files at each level
+const deep = (d, side) => ({ id: "d" + d + side, children: [file(`d${d}${side}f`, d), file(`d${d}${side}g`, 2), ...(d ? [deep(d - 1, side + "l"), deep(d - 1, side + "r")] : [])] });
+out.perches = LLW.layout({ id: "root", children: [file("lone", 4), { id: "fan", children: Array.from({ length: 30 }, (_, i) => file("fan" + i, i % 7)) }, deep(3, "")] }, { leaves: "buildings" });
+out.stump = LLW.layout({ id: "root", children: [file("only", 2)] }, { leaves: "buildings" });
+const some = (...ids) => LLW.render(out.town, { visible: ["root", "b", ...ids] }).match(/data-id="b" d="([^"]+)"/)[1];
+out.reach = [some(), some("b1"), some("b1", "b5"), some("b5")].map(d => d.split("C").length);
 out.hashes = ["a", "b", "a"].map(id => LLW.hash(id, "skew"));
 console.log(JSON.stringify(out));
 """
@@ -118,39 +124,69 @@ def test_a_hash_of_the_id_stands_in_for_chance(out):
     assert first == again != other and 0 <= first < 1 and 0 <= other < 1
 
 
-def test_buildings_in_a_row_keep_a_gap_and_never_overlap(out):
-    town = out["town"]
-    gap = out["defaults"]["buildingGap"] * town["unit"]
-    rows = {}
-    for house in town["buildings"]:
-        rows.setdefault(house["parent"], []).append(house)
-    assert {k: len(v) for k, v in rows.items()} == {"a": 3, "a-sub": 2, "b": 5, "c": 2}
-    for houses in rows.values():
-        assert len({h["y"] for h in houses}) == 1  # one level row
-        houses.sort(key=lambda h: h["x"])
-        for left, right in zip(houses, houses[1:]):
-            assert (right["x"] - right["w"] / 2) - (left["x"] + left["w"] / 2) >= gap - 0.02
+CITIES = ["town", "crowd", "shapes", "perches", "stump"]
 
 
-@pytest.mark.parametrize("name", ["town", "crowd"])
-def test_rows_of_different_branches_do_not_overlap_either(out, name):
-    """No building hides another, so that each can be seen and pressed: rows that would overlap make room, whatever the tree."""
-    town, rows = out[name], {}
-    assert town["rounds"] < out["defaults"]["apartMost"] and (name == "town" or town["rounds"] > 1)
-    for h in town["buildings"]:
-        box = rows.setdefault(h["parent"], [h["x"] - h["w"] / 2, h["y"] - h["h"], h["x"] + h["w"] / 2, h["y"]])
-        box[:] = [min(box[0], h["x"] - h["w"] / 2), min(box[1], h["y"] - h["h"]), max(box[2], h["x"] + h["w"] / 2), max(box[3], h["y"])]
-    boxes = list(rows.values())
+def _edge_of_limb(limb, x):
+    """The upper edges of the stretches of a limb at ``x``, from the points of their curves and the widths there."""
+    for stand in limb["stands"]:
+        points = [stand["p"][i:i + 2] for i in range(0, len(stand["p"]), 6)]
+        for (a, b), (wa, wb) in zip(zip(points, points[1:]), zip(stand["w"], stand["w"][1:])):
+            if min(a[0], b[0]) <= x <= max(a[0], b[0]) and a[0] != b[0]:
+                t = (x - a[0]) / (b[0] - a[0])
+                yield a[1] + t * (b[1] - a[1]) - (wa + t * (wb - wa)) / 2
+
+
+@pytest.mark.parametrize("name", CITIES)
+def test_every_building_stands_on_the_limb_of_its_branch(out, name):
+    """On the limb itself, at either foot: not above it, and sunk by little enough that the door is in full view."""
+    limbs = _limbs(out[name])
+    for house in out[name]["buildings"]:
+        for foot in (house["x"] - house["w"] / 2 + 0.1, house["x"] + house["w"] / 2 - 0.1):
+            sunk = [house["y"] - edge for edge in _edge_of_limb(limbs[house["parent"]], foot)]
+            assert any(0 <= by <= 4 for by in sunk)
+    for limb in limbs.values():  # each building of a limb has a place on it, and nothing else does
+        assert sorted(i for stand in limb["stands"] for i in stand["houses"]) == sorted(h["id"] for h in out[name]["buildings"] if h["parent"] == limb["id"])
+        for stand in limb["stands"]:
+            assert len(stand["w"]) == stand["lead"] + 2 * len(stand["houses"]) + 2 and len(stand["p"]) == 6 * len(stand["w"]) - 4
+
+
+@pytest.mark.parametrize("name", CITIES)
+def test_no_building_covers_another(out, name):
+    """So each can be seen and pressed: neighbours on a limb keep a gap, and limbs that would overlap make room, whatever the tree."""
+    city, gap = out[name], out["defaults"]["buildingGap"] * out[name]["unit"]
+    assert city["rounds"] < out["defaults"]["apartMost"] and (name != "crowd" or city["rounds"] > 1)
+    boxes = [(h["x"] - h["w"] / 2, h["y"] - h["h"], h["x"] + h["w"] / 2, h["y"]) for h in city["buildings"]]
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
             assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+    for stand in (stand for limb in city["limbs"] for stand in limb["stands"]):
+        houses = sorted((city["buildings"][city["housesAt"][i]] for i in stand["houses"]), key=lambda h: h["x"])
+        assert all((right["x"] - right["w"] / 2) - (left["x"] + left["w"] / 2) >= gap - 0.02 for left, right in zip(houses, houses[1:]))
 
 
-def test_a_row_sits_at_the_tip_of_the_branch_that_holds_the_files(out):
-    town, limbs = out["town"], _limbs(out["town"])
-    for row in town["rows"]:
-        tip = limbs[row["id"]]["p"][6:]
-        assert row["y"] == tip[1] and row["x0"] <= tip[0] <= row["x1"]
+def test_a_limb_carries_many_buildings_and_the_trunk_carries_one_on_a_bough(out):
+    limbs = _limbs(out["perches"])
+    fan, = limbs["fan"]["stands"]
+    assert len(fan["houses"]) == 30 and not fan["lead"] and fan["p"][:2] == limbs["fan"]["p"][6:]  # the limb goes on as the stretch they stand on
+    bough, = limbs["root"]["stands"]
+    assert bough["houses"] == ["lone"] and bough["lead"]
+    trunk = limbs["root"]["p"]
+    assert min(trunk[1], trunk[7]) < bough["p"][1] < max(trunk[1], trunk[7])  # out of the side of the trunk, which goes on
+    only, = _limbs(out["stump"])["root"]["stands"]
+    assert only["houses"] == ["only"] and not only["lead"]
+
+
+def test_a_limb_reaches_as_far_as_what_stands_on_it(out):
+    bare, first, last, alone = out["reach"]
+    assert bare < first < last == alone  # so a bare limb does not tell how much is still to come
+
+
+def test_there_are_no_roads_and_no_platforms(out):
+    page = MODULE.with_name("tree_builder.html").read_text()
+    for text in (MODULE.read_text(), page, out["svgTown"]):
+        assert not re.search(r"llw-(road|plank)|--road", text)
+    assert "dash" not in MODULE.read_text() and "rows" not in out["town"]
 
 
 def test_nothing_below_a_file_is_drawn_among_buildings(out):
@@ -162,7 +198,7 @@ def test_nothing_below_a_file_is_drawn_among_buildings(out):
 
 def test_among_buds_every_node_is_a_limb_and_every_leaf_ends_in_a_bud(out):
     wood = out["wood"]
-    assert wood["buildings"] == [] and wood["rows"] == [] and len(wood["limbs"]) == 17
+    assert wood["buildings"] == [] and not any(limb["stands"] for limb in wood["limbs"]) and len(wood["limbs"]) == 17
     kids = _kids(wood)
     assert {limb["id"] for limb in wood["limbs"] if limb["bud"]} == {limb["id"] for limb in wood["limbs"] if limb["id"] not in kids}
     assert _limbs(wood)["root"]["weight"] == 11 and _limbs(wood)["heavy"]["weight"] == 6  # weight is the number of leaves
@@ -196,21 +232,24 @@ def test_the_heaviest_child_carries_straight_on(out):
             assert [k["rank"] for k in kids] == list(range(len(kids)))
             assert all(a["weight"] >= b["weight"] for a, b in zip(kids, kids[1:]))
             first, up = kids[0], limbs[parent]["p"]
+            if limbs[parent].get("early"):  # the way on is back past the buildings, so the first leaves the limb before those
+                continue
+            for stand in limbs[parent]["stands"]:
+                up = up if stand["lead"] else stand["p"][-8:]  # from where the buildings on the limb end
             assert first["p"][:2] == up[6:] and first["heading"] == limbs[parent]["heading"]
             # leaves along the parent's heading: the first stretch runs on from the parent's last
             ax, ay, bx, by = up[6] - up[4], up[7] - up[5], first["p"][2] - first["p"][0], first["p"][3] - first["p"][1]
-            # unless the first had to make room, and aims at where the row on it stands
+            # unless the first had to make room, and aims at where the buildings on it stand
             assert first["moved"] or abs(ax * by - ay * bx) <= 0.02 * (abs(ax) + abs(ay)) * (abs(bx) + abs(by)) and ax * bx + ay * by > 0
             for side in kids[1:]:
                 turn = abs(side["heading"] - limbs[parent]["heading"])
                 assert 31 - 4.01 <= turn <= 31 + 14 + 4.01 or abs(side["heading"]) == out["defaults"]["maxHeading"]
 
 
-def test_only_limbs_that_end_in_a_row_make_room(out):
+def test_only_limbs_that_carry_buildings_make_room(out):
     assert not any(limb["moved"] for limb in out["wood"]["limbs"])
     for name in ("town", "crowd"):
-        rows = {row["id"] for row in out[name]["rows"]}
-        assert {limb["id"] for limb in out[name]["limbs"] if limb["moved"]} <= rows
+        assert all(limb["stands"] for limb in out[name]["limbs"] if limb["moved"])
 
 
 def test_each_level_is_four_fifths_of_the_level_below(out):
@@ -315,12 +354,10 @@ def test_what_is_visible_never_moves_anything(out):
     town = out["svgTownPart"]
     assert box(town) == box(out["svgTown"])
     assert re.findall(r'<g class="llw-building[^"]*" data-id="([^"]+)"', town) == ["a2"] and town.count("llw-door") == 1
-    assert out["svgTown"].count('class="llw-building') == 12 and out["svgTown"].count("llw-plank") == 4
-    assert town.count("llw-plank") == 1  # a deck only under what stands
+    assert out["svgTown"].count('class="llw-building') == 12
     assert re.findall(r'<path class="(llw-win [^"]*)" data-id="([^"]+)"', town) == [("llw-win llw-lit f", "a2.1.0")]
     dark, = re.findall(r'<path class="llw-win" d="([^"]+)"', town)
     assert dark.count("M") == 11 and "a2.0.0" not in town  # what is not there yet is dark and has no name
-    assert "llw-road" in town and "llw-road" not in out["svgTown"]
 
 
 def test_the_svg_names_each_piece_and_escapes_what_the_caller_writes(out):

@@ -91,7 +91,7 @@ page-variants:
               emc2p.tree_games.__init__: A new package with two browser games on a how graph.
               emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep. The drawing can show the tree as a city of buildings shaped like their files. Start from, near the top, leads to the pages that start at a commit instead of the ground.
               emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile. Changes that are placed are listed, to go to and read again. Start from, near the top, leads to the other commits that were built, and to the ground.
-              emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city, the same way every time for the same tree. In the city a file is a building with the outline of its lines, and a door that a person fits through is always at the bottom left.
+              emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city, the same way every time for the same tree. In the city a file is a building with the outline of its lines, and a door that a person fits through is always at the bottom left. The buildings stand along the limb of the branch they grow from.
               emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories, one from the ground and one for each commit to start from.
               tree_games.build.main: New command line that writes a page for the ground and for each --since, which can be repeated.
               tree_games.build.embed: New function that puts the data, the drawing script, the links, the choice of starts and the page's name into a template.
@@ -268,7 +268,9 @@ page-variants:
               test_review_builder.how_then: New test data, the how graph before the changes.
               test_review_builder.make_repo: New test data, a small repository with one commit and later edits.
               test_the_code_may_be_in_a_repository_without_a_tree_of_its_own: New test for a graph in one repository and code in another.
-              test_llw_tree.test_rows_of_different_branches_do_not_overlap_either: New test that no building hides another, also in a crowded tree.
+              test_llw_tree.test_no_building_covers_another: New test that no building hides another, on one limb or on two, also in a crowded tree.
+              test_llw_tree.test_every_building_stands_on_the_limb_of_its_branch: New test that each building stands on its limb, neither above it nor deep in it.
+              test_llw_tree._edge_of_limb: New helper that finds the upper edge of a limb at a given place.
               tests.test_tree_games.test_tree_data: New tests of the data of the tree builder.
               tests.test_tree_games.test_pull_request: New tests of a review across two repositories, one with the graph and one with the code.
               test_pull_request._read: New helper that reads the manifests of a test as a tree, without a registry.
