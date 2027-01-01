@@ -5,7 +5,7 @@ the server that lets the page follow.
 Components
 ----------
 - how: How are the command line and the browser held to one set of rules?
-- how_parent: emc2p.tree_games.rules
+- how_parent: tree_games.rules
 """
 
 import json

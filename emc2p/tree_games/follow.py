@@ -8,7 +8,7 @@ what the player changes on it: places go through :meth:`emc2p.tree_games.rules.G
 Components
 ----------
 - how: How does the page in a browser keep step with moves made by command?
-- how_parent: emc2p.tree_games.moves
+- how_parent: tree_games.moves
 """
 
 from __future__ import annotations
