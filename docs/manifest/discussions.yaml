@@ -5671,6 +5671,26 @@ tree_builder:
           response: >
               Done. The rows start at the mission and grow downward. Trunk at the bottom is still under Settings. The
               old default had been saved with other choices, so what was saved for it is no longer read.
+    - topic:
+          prompt: >
+              Remove the dotted road lines from the city, and stand the buildings along their parent branch, not on a
+              platform at its end.
+          prompt_time: '2027-01-01T16:34:00Z'
+          response: >
+              Done. Limbs look like branches, and the buildings stand upright along the limb of their parent. Where a
+              limb is steep or is the trunk, its buildings stand on side arms of it.
+    - topic:
+          prompt: >
+              Why is there no single parent for how users, AI or human, access what is recorded?
+          prompt_time: '2027-01-01T16:47:00Z'
+          response: >
+              The how graph gives no reason. It has AI access and the viewers for people as separate branches of
+              emc2p_function.
+    - question:
+          value: Should a branch on how people and AI access what is recorded be added below emc2p_function?
+          suggestion: Yes, with the AI and viewer branches below it. The mission already speaks of people and AI together.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
