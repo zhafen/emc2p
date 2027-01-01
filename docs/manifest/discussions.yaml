@@ -8574,3 +8574,11 @@ day_and_night_in_allsides:
               measured value for weathered bare rock was found. The explorer now has a slider for it, 44% to begin with (it was 60%).
               Whatever it is set to, the light landing on all ground averages midday on Earth; before, only what the ground gave off did,
               so that the ground got 1.4 times midday. The average was kept over the median, so that a few places may be much brighter.
+    - topic:
+          prompt: Can Shore city and the person in the Allsides explorer stand where the row of houses is now, without the city reaching into the sea?
+          prompt_time: '2027-01-01T15:58:00Z'
+          response: >
+              Yes. The person stands at the row of houses and the city's middle 550 m straight inland of it, so the nearest tower is 86 m
+              behind the houses and the lowest 38 m above the sea. The ground tilts 11 degrees there, against 7 before. The city is only
+              in the explorer: in the save Shore it doesn't exist yet, so far it is the four houses. Open: whether the walking map in the World
+              Viewer, still centred on the city's old place, should be centred on the houses.
