@@ -8560,7 +8560,7 @@ day_and_night_in_allsides:
               redone. As the far colours keep their own hours, Shore's midnight is no longer nearly dark: about a fifth of noon's light.
     - topic:
           prompt: Why isn't the light in the Allsides explorer more concentrated around the bands that give it off?
-          prompt_time: '2027-01-01T16:28:00Z'
+          prompt_time: '2027-01-01T15:25:00Z'
           response: >
               Mostly because the bands lie in the ground and there are so many of them. Flat ground beside a band doesn't face it, so it
               gets its light from bands elsewhere, overhead included. 11% of all ground glows, and the rock sends 60% of the light on, so
