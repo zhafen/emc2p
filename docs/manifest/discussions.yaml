@@ -5648,6 +5648,22 @@ tree_builder:
               what changed and its diff, then Previous and Next for the others. Before the end, a Placed switch above
               the pile lists those already on the tree. The drawing's caption now says in plain words what its colors
               mean.
+    - topic:
+          prompt: >
+              In the city, can buildings have the shape of their files, not symmetric, with a door at the bottom left that a
+              person can always go through?
+          prompt_time: '2027-01-01T16:10:00Z'
+          response: >
+              Yes. The left wall is straight and the right side follows the line lengths of the file, in up to 12 steps.
+              Every door is at the bottom left, the same size, and taller than a person. Small files get a ground floor
+              that fits it.
+    - topic:
+          prompt: >
+              Can the tree always be built from the ground up to the current ref, or from a given ref to the current one?
+          prompt_time: '2027-01-01T16:15:00Z'
+          response: >
+              Yes. Start from, above the tree, offers the ground and each ref the pages were built with, and every start
+              keeps its own progress. A page can't read git, so another ref is added by building with --since REF.
 
 how_graph:
     - work_state:
