@@ -8544,3 +8544,10 @@ day_and_night_in_allsides:
               and fade together once every 24 hours, brightest at noon, faintest at midnight. Shore's world time 0 is 08:00, a first guess
               that fits its first two days and its last two; some hours told in between don't fit. Open: whether each colour has an hour of
               its own.
+    - topic:
+          prompt: Can each colour pulse at its own pace, derived from its wavelength, with a utility that gives the brightness at a world time?
+          prompt_time: '2027-01-01T02:20:00Z'
+          response: >
+              Yes, apps/cosmic_web/sky_clock.py in story-simulator. 1 minute at 380 nm, 24 hours at white (565 nm), 1440 days at 750 nm, on a
+              log scale. Cream, Shore's colour, takes about 52 hours, ice 10, apricot 385. Not yet in the world: open is which door sets
+              the shared first peak.
