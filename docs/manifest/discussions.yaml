@@ -8551,3 +8551,10 @@ day_and_night_in_allsides:
               Yes, apps/cosmic_web/sky_clock.py in story-simulator, on a log scale: 1 minute at 380 nm and 24 hours for cream, Shore's
               colour (first tried with 24 hours for white, which gave Shore a day of 52). Ice takes 5.4 hours, white 12, apricot 147. All
               peaked together at world time 0, which makes that noon in Shore. It is in the world.
+    - topic:
+          prompt: Can the light in the distance have other colours than cream, drawn at random, while most of Shore's light stays cream?
+          prompt_time: '2027-01-01T03:09:00Z'
+          response: >
+              Yes. Ground within 50 km, which gives 58% of Shore's light, stays cream; beyond, regions of about 25 km get one of the
+              seven colours from a fixed random draw. The Allsides explorer shows it, and both pictures of the first sight of Shore were
+              redone. As the far colours keep their own hours, Shore's midnight is no longer nearly dark: about a fifth of noon's light.
