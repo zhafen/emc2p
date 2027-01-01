@@ -5724,6 +5724,15 @@ tree_builder:
               the change views and the PR size hook considered for it.
           answer: null
           status: open
+    - question:
+          value: >
+              Is the how question of emc2p_result_checking, "How are an AI's outcomes judged?", wrong? In play the user
+              said it seems so, and would have grown the branch on emc2p_data_pipeline.
+          suggestion: >
+              Say that a test does the judging, for example "How does a test judge what an AI wrote?". As it stands, the
+              question can be read as checking any data that an AI writes.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
