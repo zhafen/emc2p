@@ -8592,3 +8592,12 @@ characters_in_front:
               Without a row, characters and what they wear are in layer 1 and everything else in 0; within a layer, depth decides as before.
               Somebody behind a house now shows whole, so they can look as if they stood on its roof. Loose things in the air pass
               behind characters unless given layer 1.
+things_where_they_were:
+    - description: Where the World Viewer draws houses and things that have been moved.
+    - topic:
+          prompt: Can the World Viewer show the homes where they stood at the time picked on the slider?
+          prompt_time: '2027-01-01T17:45:00Z'
+          response: >
+              Yes. Only people were followed through time before; homes, shrines and furniture were always drawn at their latest place.
+              Now everything that has ever been elsewhere is drawn where it was, and glides while it moves if a velocity was recorded.
+              Things somebody carried by hand jump to their new place.
