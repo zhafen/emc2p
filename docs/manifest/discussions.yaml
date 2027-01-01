@@ -5701,6 +5701,29 @@ tree_builder:
           suggestion: Try each one on the page. So far they were only tested in local copies.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Playing the tree builder takes too long for a full, proper code review. How can a review focus in more?
+          prompt_time: '2027-01-01T17:02:00Z'
+          response: >
+              Open. Six of 980 branches were grown in the first stretch of play by voice. The user keeps playing it
+              in the background, but does not see it as the way to review code in full. The how graph has no branch
+              for code review as a whole, only pieces of it: emc2p_review_builder, emc2p_change_views and
+              emc2p_pr_size_hook, each under a different parent.
+    - question:
+          value: How should a code review focus in, so that it fits the time there is?
+          suggestion: >
+              Start from what a branch changed, not from the whole tree, and walk through only the changes that need
+              a person's judgment, the riskiest first. List the rest with a sentence each.
+          answer: null
+          status: open
+    - question:
+          value: Where should a how branch for code review grow, and what belongs below it?
+          suggestion: >
+              Below emc2p_quality, asking how a person reviews changes in the time there is, with the review builder,
+              the change views and the PR size hook considered for it.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
