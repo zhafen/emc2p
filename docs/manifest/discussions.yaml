@@ -5733,6 +5733,26 @@ tree_builder:
               question can be read as checking any data that an AI writes.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Claude plays the tree builder by controlling its page in the browser. Is that heavy on usage, and would an
+              MCP server be better?
+          prompt_time: '2027-01-01T17:12:00Z'
+          response: >
+              Measured in this session's log. Placing a branch and picking up the next took 3 model calls, which reread
+              about 700,000 tokens between them, added about 4,400 and wrote about 700. So the cost is mostly the
+              conversation being reread, now about 240,000 tokens per call, and not the page's output. One MCP tool that
+              places a branch and returns the verdict and the next one would need 2 calls, about a third less. A fresh
+              session starts near 110,000 tokens, which saves about half without building anything. Both together
+              would save an estimated 70 percent. The server would also have to keep the progress and the rules outside
+              the page, and the page would have to follow along.
+    - question:
+          value: Should the tree builder get an MCP server for playing by voice?
+          suggestion: >
+              Not yet. First play in a fresh session with the steps in the page batched. Build the server if playing by
+              voice becomes regular.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
