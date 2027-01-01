@@ -8566,3 +8566,11 @@ day_and_night_in_allsides:
               gets its light from bands elsewhere, overhead included. 11% of all ground glows, and the rock sends 60% of the light on, so
               half of all ground gets within about 14% of the same light. The explorer also works light out in steps of about 1 km and
               draws no glare, so it can't show a pool of light on a slope right beside a band.
+    - topic:
+          prompt: How much light does limestone really reflect, and can the rock in the Allsides explorer pass on less than 60%?
+          prompt_time: '2027-01-01T15:45:00Z'
+          response: >
+              Fresh crushed limestone was measured at about 44%, and an engineering table gives 50 to 70% for it as a building stone; no
+              measured value for weathered bare rock was found. The explorer now has a slider for it, 44% to begin with (it was 60%).
+              Whatever it is set to, the light landing on all ground averages midday on Earth; before, only what the ground gave off did,
+              so that the ground got 1.4 times midday. The average was kept over the median, so that a few places may be much brighter.
