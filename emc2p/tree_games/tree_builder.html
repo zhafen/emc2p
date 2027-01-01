@@ -583,16 +583,22 @@ function saveOpts() { try { localStorage.setItem(SKEY, JSON.stringify({ ...readO
 // ``b`` holds per repository the bookmarks that differ from the graph's own: 1 for one the player added, 0 for one taken off, with the name of the branch.
 // Nothing the player wrote is deleted because the graph changed: ``w`` holds, for each change of the player's, what the graph said when it was
 // made, ``x`` per repository the changes that were set aside when their branch changed, and ``d`` a wording that is still being typed. ----
-let saved = { v: {}, repo: null, limb: {}, focus: {}, f: {}, e: {}, m: {}, seed: {}, w: {}, x: {}, d: null }, memoryOnly = false, older = false;
-try { const s = JSON.parse(localStorage.getItem(KEY) || "null"), bag = x => x && typeof x === "object" ? x : {};
+let saved = null, memoryOnly = false, older = false;
+// Served by emc2p.tree_games.follow, the page has ``FOLLOW``: a file holds the progress then, not the browser. See "following a file" below.
+const FOLLOW = window.FOLLOW || null;
+function readSaved(text) {
+  saved = { v: {}, repo: null, limb: {}, focus: {}, f: {}, e: {}, m: {}, seed: {}, w: {}, x: {}, d: null };
+  const s = JSON.parse(text || "null"), bag = x => x && typeof x === "object" ? x : {};
   older = !!s && !s.w;   // saved before ``w`` was kept: whether a branch was grown where the graph had it then is not known
   if (s && typeof s.v === "object" && s.v) saved = { v: s.v, repo: s.repo || null, limb: bag(s.limb), focus: bag(s.focus), f: bag(s.f), e: bag(s.e), m: bag(s.m), seed: bag(s.seed), w: bag(s.w), x: bag(s.x), d: s.d && typeof s.d === "object" ? s.d : null };
   if (s && s.b && typeof s.b === "object") saved.b = s.b;
   if (s && s.old && typeof s.old === "object") saved.old = s.old;
-  if (s && R) saved.gone = s.gone; }
-catch (e) { memoryOnly = true; }
+  if (s && R) saved.gone = s.gone;
+}
+try { readSaved(FOLLOW ? JSON.stringify(FOLLOW.saved) : localStorage.getItem(KEY)); }
+catch (e) { memoryOnly = true; if (!saved) readSaved(null); }
 if (R && (!saved.gone || typeof saved.gone !== "object")) saved.gone = {};
-function save() { snap(); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { memoryOnly = true; } }
+function save() { snap(); try { if (FOLLOW) send(); else localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { memoryOnly = true; } }
 const bagOf = (bag, key, make) => bag[key] || (make ? bag[key] = {} : {});
 const keyOf = r => r.name + (R ? "@" + R.ref : "");   // what a repository's progress is kept under
 // Until a repository was one tree, progress was kept per big branch (a child of the mission), under "repository/big branch". Those bags are
@@ -1424,7 +1430,7 @@ function renderTop() {
   setHtml($("tally"), `<span><b>${up}</b> of ${total} ${R ? "changes placed" : "branches grown"} in ${esc(view.name)}</span>` + (handsOutPart() ? `<span><b>${st.at.size - up}</b> stood from the start</span>` : "") + (W ? `<span><b>${W}</b> waiting on a transplant</span>` : "") +
     (CH.length || SA.length ? `<button class="plain" data-chopen="tally" data-fk="chtally" aria-expanded="${chOpen}">${[CH.length && plural(CH.length, "change") + " of yours", SA.length && SA.length + " set aside"].filter(Boolean).join(" · ")}</button>` : "") +
     (G ? `<span><b>${goneSeen()}</b> of ${G} gone seen</span>` : "") + (info.commit ? `<span>since ${esc(R.ref)}, commit ${esc(info.commit)}</span>` : "") +
-    (memoryOnly ? `<span>Progress can't be saved in this browser.</span>` : ""));
+    (memoryOnly ? `<span>${FOLLOW ? "Nothing is saved right now: the program that serves this page does not answer." : "Progress can't be saved in this browser."}</span>` : ""));
   setHtml($("changes"), changesHtml());
   for (const el of document.querySelectorAll("[data-opt]")) el.checked = opts[el.dataset.opt];
   for (const el of document.querySelectorAll(".hintkey")) setHtml(el, hintKey());
@@ -1596,6 +1602,7 @@ function render(focus) {
   const want = focus || active, el = want && document.querySelector(`[data-fk="${CSS.escape(want)}"]`);
   if (el && !el.disabled) { el.focus({ preventScroll: !["here", "done"].includes(focus) }); if (want === "edit" && focus === "edit") el.select(); }
   fresh = null; flash = null;
+  if (FOLLOW) send();   // what is held
 }
 function scrollToNode(id) {
   const el = document.querySelector(`[data-node="${CSS.escape(id)}"] > .line`);
@@ -1774,11 +1781,71 @@ document.addEventListener("focusin", ev => { if (bmOpen && !ev.target.closest("#
 wide.addEventListener("change", () => { if (st) render(); });
 if (window.ResizeObserver) new ResizeObserver(fit).observe($("phead"));
 
+// ---- following a file: the page was served together with a progress file, which commands change too (emc2p/tree_games/moves.py). What the
+// player changes here is sent as the difference to what the file is known to hold (``FOLLOW.saved``), and what comes back, or is found when
+// the page asks, takes the place of what the page had. Nothing of this runs in a page opened any other way. ----
+const WHOLE = ["repo", "limb", "focus", "f", "e", "seed", "x", "d", "b", "old", "gone"], copyOf = x => JSON.parse(JSON.stringify(x));
+let sending = false;
+// ``v`` and ``m`` go entry by entry, null for one that is gone; the rest whole. ``w`` goes along but is no reason to send: the file's side notes moves too.
+function unsent(from, to) {
+  const out = {}, text = x => JSON.stringify(x ?? null), bare = x => x && typeof x === "object" && !Object.keys(x).length ? null : x;
+  for (const bag of ["v", "m"]) for (const key of new Set([...Object.keys(from[bag] || {}), ...Object.keys(to[bag] || {})])) {
+    const a = (from[bag] || {})[key] || {}, b = (to[bag] || {})[key] || {};
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (text(a[k]) !== text(b[k])) ((out[bag] ||= {})[key] ||= {})[k] = b[k] ?? null; }
+  for (const k of WHOLE) if (text(bare(from[k])) !== text(bare(to[k]))) out[k] = to[k] ?? null;
+  if (text(from.held) !== text(to.held)) out.held = to.held ?? null;
+  return Object.keys(out).length ? { ...out, w: to.w } : null;
+}
+const mine = () => ({ ...saved, held });
+function lost(on) { if (memoryOnly !== on) { memoryOnly = on; if (st) renderTop(); } }   // the page says that nothing is kept, until the server answers again
+async function send() {
+  if (sending) return; sending = true;
+  try {
+    for (let change; (change = unsent(FOLLOW.saved, mine()));) {
+      const sent = copyOf(mine()), got = await fetch("progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
+      if (!got.ok) throw new Error(got.status);
+      const next = await got.json(); FOLLOW.saved = sent;
+      if (!unsent(sent, mine())) { if (!busyHere()) takeIn(next); else FOLLOW.rev = null; }
+    }
+    lost(false);
+  } catch (e) { console.error(e); lost(true); }
+  sending = false;
+}
+// While the player drags or types, the page is not drawn again; the file is asked once more afterwards.
+const busyHere = () => { const a = document.activeElement, d = a && a.dataset || {}; return !!(drag || press0 || editing != null || d.note || d.gnote || d.editbox); };
+function takeIn(next) {
+  if (next.page !== FOLLOW.page) { location.reload(); return; }   // the page was built again
+  const same = !unsent(mine(), next.saved), had = new Set(st.at.keys()), was = held; FOLLOW.rev = next.rev; FOLLOW.saved = next.saved;
+  if (same) return;
+  readSaved(JSON.stringify(next.saved)); if (R && !saved.gone) saved.gone = {};
+  if (saved.repo !== view.name) pickRepo(saved.repo);
+  else { rebuild(st); st.sorted = null; focus = st.F.has(saved.focus[view.name]) ? saved.focus[view.name] : null;
+    if (moving && !onTree(moving)) moving = null; if (read != null && !onTree(read)) read = null; }
+  held = next.saved.held ?? null; if (held) moving = null; if (ask && !onTree(ask.at)) ask = null;
+  if (held !== was) { ask = null; heldMore = false; say(held ? "Now press the branch on the tree this one grows from." : ""); }
+  const up = [...st.at.keys()].filter(p => !had.has(p)), put = up.filter(p => st.T.has(p));
+  if (up.length <= BIG) for (const p of up) for (const a of chain(st, p)) open.add(a);   // what a command grew is in sight, as what is grown here
+  if (put.length === 1) { fresh = put[0]; say("Grown." + (held ? " Now press the branch on the tree the next one grows from." : ""), "hit"); }
+  hot = null; setZone(); zoneShown = Z && Z.key;   // the window stays where it is, also zoomed in
+  render();
+}
+async function follow() {
+  try {
+    if (sending || busyHere()) return;
+    if (unsent(FOLLOW.saved, mine())) { await send(); return; }
+    const got = await fetch(`progress?${FOLLOW.page}.${FOLLOW.rev}`); if (!got.ok) throw new Error(got.status);
+    const next = got.status === 200 ? await got.json() : null; lost(false);
+    if (next && !sending && !busyHere() && !unsent(FOLLOW.saved, mine())) takeIn(next);   // nothing was done here while the answer was on its way
+  } catch (e) { console.error(e); lost(true); }
+  finally { setTimeout(follow, 500); }
+}
+
 if (D.repos.length) {
   try { mergeBigBranches(); } catch (e) { /* what is saved stays as it was */ }
   if (older) { const now = saved.repo; for (const r of D.repos) { pickRepo(r.name); snap(); } saved.repo = now; older = false; }   // once: every repository's changes get what the graph says with them
-  pickRepo(saved.repo); const draft = takeDraft(); save(); render(); if (st.at.size > st.first.length) toStart();
+  pickRepo(saved.repo); const draft = takeDraft(); if (FOLLOW) held = FOLLOW.saved.held ?? null; save(); render(); if (st.at.size > st.first.length) toStart();
   const box = draft && document.querySelector("[data-editbox]"); if (box) { box.focus({ preventScroll: true }); box.setSelectionRange(box.value.length, box.value.length); scrollToNode(editing); }
+  if (FOLLOW) follow();
 }
 else $("scene").innerHTML = `<p class="desc">No tree: none of the repositories has a mission in the how tree.</p>`;
 </script>
