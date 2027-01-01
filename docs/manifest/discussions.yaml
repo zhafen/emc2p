@@ -5691,6 +5691,16 @@ tree_builder:
           suggestion: Yes, with the AI and viewer branches below it. The mission already speaks of people and AI together.
           answer: null
           status: open
+    - question:
+          value: How should the middle of a fully grown city be untangled?
+          suggestion: Spread the heaviest limbs further apart before placing buildings. Many limbs now cross behind them.
+          answer: null
+          status: open
+    - question:
+          value: Do the Start from links work on the page itself?
+          suggestion: Try each one on the page. So far they were only tested in local copies.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
@@ -7823,6 +7833,26 @@ handoffs:
                 claude.ai/artifact/UBojTGMvrh6sz2EsWruaLs, Shore World Viewer claude.ai/artifact/RBNdn94kTBWWd3rQcZtTWs, Settler: Pick a Look
                 claude.ai/artifact/55uYnbR33DBmzRXhoZ5jsr, Commons claude.ai/artifact/V1NkBggu4k671yAh1ZyBpk. Commons build: emc2p CLAUDE.md
                 (needs a full build in a fresh container; after that --reuse claude/agents-of-glass-how-tree).
+    - topic:
+          prompt: 'Handoff: tree-builder. Where does the tree builder stand after January 1, 2027, and what is next?'
+          prompt_time: '2027-01-01T16:50:00Z'
+          response: >
+              WHERE THINGS STAND. The work is on the branch page-variants, which is pushed and has no pull request.
+              Start from it, not from main or integration-2026-12-23, which lack the tree builder. What was done and
+              what is open is in the tree_builder subject. What comes up in play goes there too.
+
+              THE PAGE. Private: https://claude.ai/artifact/LfdyY6q9drVPrvyaWZm2Qf. Update that one, never make a
+              second, and read its current version first. Push first, since the build reads origin/page-variants. Then
+              run `uv run python apps/branch_review/build.py page-variants --out build/latest` and put index.html,
+              review.html and review-3f9f9d4.html from build/latest/page-variants on the page together. --since REF
+              adds another start. apps/branch_review/reviews.yaml needs a sentence for each changed branch; the build
+              lists those without one. Don't rename the browser storage keys: progress is saved under them.
+
+              NEXT. Play the tree builder by voice, from the ground, starting over. Claude is the game master: read one
+              piece at a time with its note and a few possible parents, the user says where it goes, and Claude says
+              whether the graph agrees and keeps track. Nothing has to be placed in a browser. Keep it short enough to
+              listen to, and give no answers away. When the user questions how the graph is organized, add it to the
+              tree_builder subject as an open question and go on playing. Change the graph later.
 
 shore_world:
     - parent: world_model
