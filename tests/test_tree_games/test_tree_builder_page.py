@@ -215,9 +215,16 @@ def test_the_chosen_zoom_is_kept_with_the_settings_and_starts_off(tmp_path):
     kept = first["saved"]["tree-games.settings.v1"]
     assert kept["near"] == 2
     again = play(tmp_path, """held = "ash2x"; setZone(); const on = Z.k; attach("bay1"); const outside = ask; attach("ash1"); const inside = ask.at; zoomOut(); return [on, outside, inside, Z];""",
-                 wide_tree(), {"tree-games.settings.v1": kept | {"trunkDown": False}})
+                 wide_tree(), {"tree-games.settings.v1": kept | {"trunkLow": False}})
     assert again["result"] == [2, None, "ash1", None]
-    assert again["saved"]["tree-games.settings.v1"] == {"shuffle": False, "hideNames": False, "mathHints": False, "trunkDown": False, "near": 0}
+    assert again["saved"]["tree-games.settings.v1"] == {"shuffle": False, "hideNames": False, "mathHints": False, "trunkLow": False, "near": 0}
+
+
+def test_the_trunk_is_at_the_top_unless_chosen_otherwise(tmp_path):
+    for saved, low in (({}, False), ({"trunkDown": True}, False), ({"trunkLow": True}, True)):  # trunkDown was saved without being chosen
+        out = play(tmp_path, "return [opts.trunkLow, hintKey()];", wide_tree(), {"tree-games.settings.v1": saved})
+        other = play(tmp_path, f"opts.trunkLow = {str(not low).lower()}; return hintKey();", wide_tree())
+        assert out["result"][0] is low and out["result"][1] != other["result"]
 
 
 def city_data() -> dict:

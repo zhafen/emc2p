@@ -5664,6 +5664,13 @@ tree_builder:
           response: >
               Yes. Start from, above the tree, offers the ground and each ref the pages were built with, and every start
               keeps its own progress. A page can't read git, so another ref is added by building with --since REF.
+    - topic:
+          prompt: >
+              Make the trunk at the top the default, not the trunk at the bottom.
+          prompt_time: '2027-01-01T16:31:00Z'
+          response: >
+              Done. The rows start at the mission and grow downward. Trunk at the bottom is still under Settings. The
+              old default had been saved with other choices, so what was saved for it is no longer read.
 
 how_graph:
     - work_state:

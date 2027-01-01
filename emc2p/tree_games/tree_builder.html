@@ -494,7 +494,7 @@ body.dragging * { cursor: grabbing !important; }
       <label class="focus"><span>Focus</span><select id="focus" data-fk="focus"></select></label>
       <div class="opts">
         <label><input type="checkbox" id="ready"><span>Only branches whose parent is on the tree</span></label>
-        <label><input type="checkbox" id="trunk" data-opt="trunkDown"><span>Trunk at the bottom</span></label>
+        <label><input type="checkbox" id="trunk" data-opt="trunkLow"><span>Trunk at the bottom</span></label>
         <label><input type="checkbox" id="hide" data-opt="hideNames"><span>Hide entity names</span></label>
         <label><input type="checkbox" id="math" data-opt="mathHints"><span>Hints in shorthand</span></label>
         <label><input type="checkbox" id="shuffle" data-opt="shuffle"><span>Shuffle the pile</span></label>
@@ -572,7 +572,7 @@ const PENCIL = svg18(`<path d="M3 15l.7-3.2 8.5-8.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1
 const COPY = svg18(`<g class="sheets"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"/><path d="M11.5 6.5V4A1.5 1.5 0 0 0 10 2.5H4A1.5 1.5 0 0 0 2.5 4v6A1.5 1.5 0 0 0 4 11.5h2.5"/></g><path class="tick" d="M3.5 9.5l3.5 3.5 7.500-8"/>`);
 
 // ---- settings, shared by the pages: one choice holds on all of them ----
-const SKEY = "tree-games.settings.v1", opts = { shuffle: false, hideNames: false, mathHints: false, trunkDown: true };
+const SKEY = "tree-games.settings.v1", opts = { shuffle: false, hideNames: false, mathHints: false, trunkLow: false };   // trunkLow was trunkDown, on by default and saved with any other choice, so what is saved under that name is not read
 function readOpts() { try { const o = JSON.parse(localStorage.getItem(SKEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
 { const o = readOpts(); for (const k of Object.keys(opts)) if (typeof o[k] === "boolean") opts[k] = o[k]; if (Number.isInteger(o.near) && o.near > 0) opts.near = o.near; if (o.view === "city") opts.view = "city"; }   // ``view``: how the drawing shows the tree, as a tree unless it says ``city``; ``near``: the steps the tree is zoomed in to, 0 for the whole tree; no other page reads it
 function saveOpts() { try { localStorage.setItem(SKEY, JSON.stringify({ ...readOpts(), ...opts })); } catch (e) { /* the choice holds for this sitting */ } }
@@ -934,7 +934,7 @@ function hint(at, spots) {
   if (!opts.mathHints) return { text: lead + VERDICT[judge(at, spots)](at) };
   let best = null; for (const s of spots) { const x = steps(at, s); if (x && (!best || x[0] + x[1] < best[0] + best[1])) best = x; }
   if (!best) return { text: lead + "∉ this tree" };
-  const [a, b] = best, T = opts.trunkDown ? "↓" : "↑", O = opts.trunkDown ? "↑" : "↓", sym = `d = ${a + b} (${[a ? T + a : "", b ? O + b : ""].filter(Boolean).join(" ")})`;
+  const [a, b] = best, T = opts.trunkLow ? "↓" : "↑", O = opts.trunkLow ? "↑" : "↓", sym = `d = ${a + b} (${[a ? T + a : "", b ? O + b : ""].filter(Boolean).join(" ")})`;
   const words = [a ? plural(a, "step") + " toward the trunk" : "", b ? plural(b, "step") + " away from the trunk" : ""].filter(Boolean).join(", then ") + `: a distance of ${a + b}`;
   return { text: lead + sym, html: lead + `<span class="mh" role="img" aria-label="${words}">${sym}</span>` };
 }
@@ -968,7 +968,7 @@ function zoomIn() {
 }
 function zoomOut() { opts.near = 0; saveOpts(); say(""); render("near"); showZone(); $("copied").textContent = "The whole tree"; }
 // The page shows the trunk's end of the rows after a zoom, wherever the branch grows, so that where the page stands tells nothing.
-function showZone() { const t = $("tree"); if (t) t.scrollIntoView({ block: opts.trunkDown ? "end" : "start" }); }
+function showZone() { const t = $("tree"); if (t) t.scrollIntoView({ block: opts.trunkLow ? "end" : "start" }); }
 // ---- where the rows start: at the mission, or, far out, at a branch nearer to the one the reader is on ----
 // ``base`` is that branch (null: the mission). It moves only when a row is opened, gone to or picked up, never while the page scrolls or a drag
 // lasts, and is not kept with the progress. ``look`` is the branch the reader has just acted on, until the next drawing.
@@ -995,13 +995,13 @@ let pin = null;   // the row that was pressed, which keeps its place in the wind
 function wayRow(id, depth) {
   const l = label(id), more = hung(st, id).length - 1, bad = !!moving && (id === moving || within(st, id, moving));
   return `<div class="line slim path${id === mark ? " mark" : ""}${ask && ask.at === id ? " ask" : ""}${bad ? " no" : ""}" style="--d:${depth}">` +
-    `<button class="tw" data-base="${esc(id)}" data-fk="tw:${esc(id)}" title="${depth ? "Start the rows here" : "The whole tree"}"><span class="ar" aria-hidden="true">${opts.trunkDown ? "↧" : "↥"}</span><span class="dp" aria-hidden="true">${depth}</span><span class="sr">Start the rows here: ${esc(l.title)}, level ${depth}</span></button>` +
+    `<button class="tw" data-base="${esc(id)}" data-fk="tw:${esc(id)}" title="${depth ? "Start the rows here" : "The whole tree"}"><span class="ar" aria-hidden="true">${opts.trunkLow ? "↧" : "↥"}</span><span class="dp" aria-hidden="true">${depth}</span><span class="sr">Start the rows here: ${esc(l.title)}, level ${depth}</span></button>` +
     `<button class="nd" data-at="${esc(id)}" data-fk="nd:${esc(id)}"${bad ? ' aria-disabled="true"' : ""}><span class="tx"><span class="sr">On the way, level ${depth}: </span><span class="sr ha">${bad ? "can't grow here: " : "grow here: "}</span>${titleHtml(l)}</span>` +
     (depth ? more ? `<span class="lack" title="Other branches that grow from here, out of sight for now">+${more}</span>` : "" : `<span class="lack">whole tree</span>`) + `</button></div>`;
 }
 const slimRow = (id, depth) => `<div class="line slim"${depth == null ? "" : ` style="--d:${depth}"`}><span class="sr">On the way, too far to grow it here: </span>${titleHtml(label(id))}</div>`;
 
-const hintKey = () => opts.trunkDown
+const hintKey = () => opts.trunkLow
   ? `With <b>Hints in shorthand</b> the distance is counted in steps: ↓ toward the trunk, ↑ away from it, and d is their sum. <span style="white-space:nowrap">d = 2 (↓1 ↑1)</span> is a neighbour on the same branch, <span style="white-space:nowrap">↑1</span> grows straight from the pressed branch.`
   : `With <b>Hints in shorthand</b> the distance is counted in steps: ↑ toward the trunk, ↓ away from it, and d is their sum. <span style="white-space:nowrap">d = 2 (↑1 ↓1)</span> is a neighbour on the same branch, <span style="white-space:nowrap">↓1</span> grows straight from the pressed branch.`;
 
@@ -1215,7 +1215,7 @@ function rowHtml(id, done, depth) {
   const lacks = st.kidsOf(id).filter(c => inPile(st, c)).length, fl = flagOf(st, id), mv = !isRoot && isMoved(st, id);
   const bad = !!moving && (id === moving || within(st, id, moving)), g = groupOf(n), level = depth ? ", level " + depth : "";
   const dp = depth ? `<span class="dp" title="Level ${depth} out from the mission">${depth}</span>` : "";
-  const lead = `<span class="lead"><span class="ar" aria-hidden="true">${has ? isOpen ? opts.trunkDown ? "▴" : "▾" : "▸" : ""}</span>${icon(g, true)}</span>`;
+  const lead = `<span class="lead"><span class="ar" aria-hidden="true">${has ? isOpen ? opts.trunkLow ? "▴" : "▾" : "▸" : ""}</span>${icon(g, true)}</span>`;
   let h = `<div class="line${isRoot ? " root" : depth === 1 ? " first" : ""}${id === focus ? " infocus" : ""}${mv ? " moved" : ""}${fl ? " flagged" : ""}${id === fresh ? " new" : ""}${ask && ask.at === id ? " ask" : ""}${bad ? " no" : ""}${id === mark ? " mark" : ""}${id === flash ? " flash" : ""}">` +
     (has ? `<button class="tw" data-toggle="${esc(id)}" data-fk="tw:${esc(id)}" aria-expanded="${isOpen}">${lead}<span class="sr">${isOpen ? "Close" : "Open"} ${esc(l.title)}${level}</span>${dp}</button>`
       : `<span class="tw">${lead}${depth ? `<span class="sr">Level ${depth}</span>` : ""}${dp}</span>`);
@@ -1412,7 +1412,7 @@ function renderScene() {
       : rest ? `${view.name} so far: ${up} of ${brs(size)} grown.` : `${view.name}, whole: ${brs(size)}.`, "", marksOf(st, x => x, new Map()), stale(st));
   for (const b of document.querySelectorAll(".tools [data-open]")) b.hidden = !!Z;
   setHtml($("ttitle"), Z ? `${Z.set.size} of ${brs(1 + st.at.size)}` : R ? "The tree" : rest ? "The tree so far" : "The finished tree");
-  const tree = $("tree"); tree.classList.toggle("up", opts.trunkDown); tree.classList.toggle("holding", !!act);
+  const tree = $("tree"); tree.classList.toggle("up", opts.trunkLow); tree.classList.toggle("holding", !!act);
   syncTree(done);
   if (R) setHtml($("sgone"), goneHtml());
 }
@@ -1572,7 +1572,7 @@ function renderPile() {
 function pinRow(own) {
   const line = own != null && document.querySelector(`.tree [data-node="${CSS.escape(own)}"] > .line`), at = line && line.getBoundingClientRect();
   if (at && at.bottom > 0 && at.top < innerHeight) return { id: own, top: at.top };
-  const els = $("tree") ? $("tree").getElementsByClassName("line") : [], up = opts.trunkDown, past = r => up ? r.top < innerHeight : r.bottom > 0;
+  const els = $("tree") ? $("tree").getElementsByClassName("line") : [], up = opts.trunkLow, past = r => up ? r.top < innerHeight : r.bottom > 0;
   let lo = 0, hi = els.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (past(els[mid].getBoundingClientRect())) hi = mid; else lo = mid + 1; }
   if (lo >= els.length) return null; const r = els[lo].getBoundingClientRect();
@@ -1604,7 +1604,7 @@ function scrollToNode(id) {
 }
 // Where a tree is first shown: at the card of the mission, or, with the trunk at the bottom, at the row of the mission, the lowest of the tree.
 function toStart() {
-  const root = opts.trunkDown && st && document.querySelector(".tree > [data-node] > .line");
+  const root = opts.trunkLow && st && document.querySelector(".tree > [data-node] > .line");
   if (root) { const r = root.getBoundingClientRect(), low = innerHeight - (getComputedStyle($("pile")).position === "fixed" && !$("pile").hidden ? $("phead").offsetHeight : 0) - 84;   // clear of the edge where a drag scrolls the page
     if (r.bottom > low) scrollBy(0, r.bottom - low); else rise(r.top - 8); return; }
   const top = $("scene").getBoundingClientRect().top; if (top < 0) window.scrollBy(0, top - 8); else rise(top);

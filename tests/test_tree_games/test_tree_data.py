@@ -325,7 +325,7 @@ def test_the_tree_builder_scores_nothing_and_keeps_the_players_changes():
     for said in ("I'd grow it here", "Show me", "Transplanted", "waiting on a transplant", "Rerender", "Copy all", "Your changes", "Flag this"):
         assert said in page
     assert "wrong spot" not in page  # a flag gives no reason of its own: its note does
-    for key in ("tree-builder.v1", "review-builder.v1", "tree-games.settings.v1", "shuffle", "hideNames", "mathHints", "trunkDown"):
+    for key in ("tree-builder.v1", "review-builder.v1", "tree-games.settings.v1", "shuffle", "hideNames", "mathHints", "trunkLow"):
         assert key in page
 
 
