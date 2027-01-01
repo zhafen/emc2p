@@ -8611,3 +8611,16 @@ dinner_agenda:
               What makes a home? What gets built next, and where? Where do supplies come from? Left off are which work is worth doing,
               what the people need before they can work, and whether anyone knows where Allsides comes from. Combat, rewards and engine questions
               are kept for the user and Claude.
+crossing_to_shore:
+    - description: How the gods and the player get from the gods' home to Shore and back.
+    - topic:
+          prompt: How do the gods use Anhes's ring to cross over, as opposed to the door Instes set up?
+          prompt_time: '2027-01-01T21:07:00Z'
+          response: >
+              They don't. It was a slip in the arrival at the dinner, now put right: the four came out of Instes's doorway. People and gods
+              alike cross only by her door, and the shrines carry voices and gifts.
+    - question:
+          value: Do the gods come to Shore by Instes's door, or can Anhes draw people along his thread?
+          suggestion: Instes's door, the only way across set up so far.
+          answer: Instes's door.
+          status: answered
