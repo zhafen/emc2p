@@ -8558,3 +8558,11 @@ day_and_night_in_allsides:
               Yes. Ground within 50 km, which gives 58% of Shore's light, stays cream; beyond, regions of about 25 km get one of the
               seven colours from a fixed random draw. The Allsides explorer shows it, and both pictures of the first sight of Shore were
               redone. As the far colours keep their own hours, Shore's midnight is no longer nearly dark: about a fifth of noon's light.
+    - topic:
+          prompt: Why isn't the light in the Allsides explorer more concentrated around the bands that give it off?
+          prompt_time: '2027-01-01T16:28:00Z'
+          response: >
+              Mostly because the bands lie in the ground and there are so many of them. Flat ground beside a band doesn't face it, so it
+              gets its light from bands elsewhere, overhead included. 11% of all ground glows, and the rock sends 60% of the light on, so
+              half of all ground gets within about 14% of the same light. The explorer also works light out in steps of about 1 km and
+              draws no glare, so it can't show a pool of light on a slope right beside a band.
