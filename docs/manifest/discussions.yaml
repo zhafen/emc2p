@@ -5766,6 +5766,13 @@ tree_builder:
               how something is typed, and for emc2p_registry_storage, which asks how data is kept and queried.
           answer: null
           status: open
+    - question:
+          value: Should emc2p_data_model hold only components, as a plain list? The user said so in play.
+          suggestion: >
+              Yes. emc2p_registry_storage then needs another parent, since it is about keeping and querying tables. Keep
+              groups such as emc2p_planning_schema only where a flat list would have too many children for the how rules.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
