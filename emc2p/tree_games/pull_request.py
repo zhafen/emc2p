@@ -41,15 +41,15 @@ def review_base(repo: Path, reviewed: str, onto: str = "origin/main", head: str 
     return git(repo, "merge-base", f"{merges[-1]}^1", head) if merges else git(repo, "rev-parse", reviewed)
 
 
-def copy_at(repo: Path, commit: str, beside: Path) -> Path:
-    """A copy of ``repo`` at ``commit`` in the folder ``beside``, under the same name. Nothing is written in ``repo``.
+def copy_at(repo: Path, commit: str, beside: Path, name: str | None = None) -> Path:
+    """A copy of ``repo`` at ``commit`` in the folder ``beside``, under the same name unless ``name`` is another. Nothing is written in ``repo``.
 
     Components
     ----------
     - how: How is a repository read as of any commit while the checkout stays put?
     - how_parent: emc2p.tree_games.pull_request.pull_request_data
     """
-    place = beside / repo.name
+    place = beside / (name or repo.name)
     git(repo, "clone", "--quiet", "--shared", "--no-checkout", str(repo), str(place))
     git(place, "checkout", "--quiet", "--detach", commit)
     git(place, "remote", "set-url", "origin", git(repo, "remote", "get-url", "origin"))  # links lead to GitHub

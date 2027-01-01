@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Build the tree games: one-page browser games in which a how tree is grown back, branch by branch.
 
-    uv run python -m emc2p.tree_games.build OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF] [--since-how OLD.json]
+    uv run python -m emc2p.tree_games.build OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF [--since-how OLD.json]] ...
 
 HOW.json is the joined how tree (apps/entity_graph/build_how_tree.py writes it when OUT ends in
 ``.json``). A REPO_DIR's name is the first part of each ``location`` in the tree (``repo/package/module.py``).
 
-Two pages are written into OUT_DIR, each with a link to the other: ``index.html``, the tree
-builder, in which the player grows every branch, twig and bud below a repository's mission back
-where each belongs, and ``review.html``, the review builder. Both are tree_builder.html with
+A page is written into OUT_DIR for each point to start from, and "Start from" on each leads to the others
+(:func:`write_starts`): ``index.html``, the tree builder, from the ground, in which the player grows every
+branch, twig and bud below a repository's mission back where each belongs, and the review builder for
+each ``--since``, ``review.html`` for the first. All are tree_builder.html with
 the data put in; the game itself and the saved progress live there. The page draws the tree as a tree or
 as a city, with files as buildings, by llw_tree.js, which is put into the page. ``tree_city.html`` and
 ``treehouse.html``, names of an earlier page that placed files only, are written too and forward to the tree builder.
@@ -16,9 +17,10 @@ Standard library only.
 
 The review builder is the tree builder's page with other data, for code review: the tree as it was at
 a git ref stands, and only what differs since then lies in the pile (:func:`build_review_data`). The
-ref is ``--since REF``, by default each repository's ``origin/main``. The code at the ref is read
+ref is ``--since REF``, by default each repository's ``origin/main``; it can be given several times. The code at the ref is read
 with ``git show``, so no checkout is touched. The how tree at the ref is passed in as
-``--since-how OLD.json``, written by the same command from a checkout of the ref. Without ``--since-how`` only the code is compared.
+``--since-how OLD.json``, written by the same command from a checkout of the ref, the first for the
+first ``--since`` and so on. Without ``--since-how`` only the code is compared.
 
 Components
 ----------
@@ -35,13 +37,16 @@ import hashlib
 import html
 import json
 import re
+import shlex
 import subprocess
 import sys
+from itertools import zip_longest
 from pathlib import Path
 
 TREE_TEMPLATE = Path(__file__).resolve().with_name("tree_builder.html")
 DRAWING = TREE_TEMPLATE.with_name("llw_tree.js")  # what draws the tree; goes in where a template says /*LLW*/
 LINKS = {"tree": "index.html", "review": "review.html"}  # the pages, the one to land on first, by the name each has in the links of the other (<!--OTHER name ... -->)
+GROUND = "The ground"  # the name of the start at which only the mission and its children stand
 FORWARDS = {"tree_city.html": "index.html", "treehouse.html": "index.html"}  # pages that are no more: the old address leads on
 CODE_KINDS = {"function", "class", "variable", "call"}
 BRANCH_TEXT, BUD_TEXT = 300, 160  # longest description put in the page, in characters, of a branch and of a bud; only a first paragraph is used
@@ -615,7 +620,7 @@ def _wrap(text: str | None, width: int = 88) -> str:
 
 
 def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None = None, variant: str | None = None,
-          title: str | None = None) -> None:
+          title: str | None = None, starts: str = "") -> None:
     """Put the data into a template and write the page.
 
     - ``others`` maps the names of other pages to their file names. A link to another page waits in
@@ -624,6 +629,8 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
     - ``variant`` picks one of the pages a template holds. ``<!--ONLY name ... -->`` is turned on
       in the page of that name and dropped from the others; what stands between ``<!--NOT name-->``
       and ``<!--/NOT-->`` is dropped from the page of that name and stays in the others.
+    - ``starts`` is the choice of where the tree starts (:func:`starts_html`), which goes in where the
+      template says ``<!--STARTS-->``. Without it the page offers none.
     - ``title`` replaces the name of the page, in its title and its heading.
     - Where the template says ``/*LLW*/``, the code that draws the tree (llw_tree.js) goes in,
       written so that nothing of the code can end the script element.
@@ -643,12 +650,74 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
     if title:
         name, title = re.search(r"<title>(.*?)</title>", page)[1], html.escape(title)
         page = re.sub(rf"(<title>|</svg>){re.escape(name)}(\s*</)", lambda m: m[1] + title + m[2], page)
+    page = page.replace("<!--STARTS-->", starts)
     if "/*LLW*/" in page:  # before the data goes in, so no text of the data is taken for the mark
         page = page.replace("/*LLW*/", DRAWING.read_text().replace("</", "<\\/").replace("<!--", "<\\u0021--"))
-    if others:
+    if others is not None:
         page = re.sub(r"<!--OTHER (\w+) (.*?) -->", lambda m: re.sub(r'href="[^"]*"', f'href="{others[m[1]]}"', m[2])
                       if m[1] in others else "", page, flags=re.S)
     out.write_text(page.replace("/*DATA*/", text))
+
+
+def start_files(refs: list[str]) -> dict[str, str]:
+    """The file of the page for each git ref to start from: LINKS's review page for the first, and one named after the ref for any other.
+
+    Components
+    ----------
+    - how: How does each start get an address of its own?
+    - how_parent: emc2p.tree_games.build.write_starts
+    """
+    files: dict[str, str] = {}
+    for ref in dict.fromkeys(refs):
+        stem = LINKS["review"].removesuffix(".html") + ("-" + re.sub(r"[^A-Za-z0-9._]+", "-", ref).strip("-") if files else "")
+        again = sum(re.fullmatch(re.escape(stem) + r"(~\d+)?\.html", file, re.I) is not None for file in files.values())  # a/b and a-b
+        files[ref] = f"{stem}~{again + 1}.html" if again else f"{stem}.html"
+    return files
+
+
+def starts_html(pages: list[dict], here: str, end: str, command: str) -> str:
+    """The choice of where the tree starts: each of ``pages`` by its ``name``, as a link to its ``file`` but for the one
+    that is ``here``, then the ``end`` that all of them lead up to, and the ``command`` that builds one more.
+
+    Components
+    ----------
+    - how: How does a player choose between the ground and a git ref to start from?
+    - how_parent: emc2p.tree_games.build.write_starts
+    """
+    items = "".join(f'<li><a href="{html.escape(p["file"])}">{html.escape(p["name"])}</a></li>' if p["file"] != here else
+                    f'<li><span aria-current="page">{html.escape(p["name"])}</span></li>' for p in pages)
+    return (f'<nav class="starts" aria-label="Start from"><b>Start from</b><ul>{items}</ul><p>Up to {html.escape(end)}. Each start keeps its own progress.</p>'
+            f'<details><summary>Another start</summary><p>A page offers only the starts it was built with. This adds one: <code>{html.escape(command)}</code></p></details></nav>')
+
+
+def write_starts(pages: list[dict], out: Path, end: str, command: str) -> list[Path]:
+    """Write one page into ``out`` for each point to start from, every one with the choice between all of them.
+
+    Each of ``pages`` has the ``name`` of the start, the ``file`` to write, the ``data``, from :func:`build_tree_data`
+    or :func:`build_review_data`, and maybe a ``title``. ``end`` and ``command`` are as for :func:`starts_html`.
+
+    Components
+    ----------
+    - how: How does one build offer several points to start the tree from?
+    - how_parent: emc2p.tree_games.build.main
+    """
+    for page in pages:
+        embed(TREE_TEMPLATE, page["data"], out / page["file"], variant="review" if "review" in page["data"] else None, others={},
+              title=page.get("title"), starts=starts_html(pages, page["file"], end, command))
+    return [out / page["file"] for page in pages]
+
+
+def end_ref(repo: Path, ref: str = "HEAD") -> str:
+    """What a reader calls a commit: its branch, without the name of the remote, and the short commit. Empty where there is none.
+
+    Components
+    ----------
+    - how: How does a page say up to which commit the tree goes?
+    - how_parent: emc2p.tree_games.build.write_starts
+    """
+    commit = _git(repo, "rev-parse", "--short", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip()
+    branch = _git(repo, "rev-parse", "--abbrev-ref", ref).stdout.strip().removeprefix("origin/")
+    return commit and (f"{branch} at {commit}" if branch not in ("", "HEAD") else f"commit {commit}")
 
 
 def forward(to: str, out: Path) -> None:
@@ -674,7 +743,7 @@ def forward(to: str, out: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Read the how tree and the repositories, write the page.
+    """Read the how tree and the repositories, write a page for each point to start from.
 
     Components
     ----------
@@ -682,35 +751,47 @@ def main(argv: list[str] | None = None) -> None:
     - how_parent: tree_games.build
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("out", type=Path, help=f"the directory for the pages, {' and '.join(LINKS.values())}")
+    parser.add_argument("out", type=Path, help=f"the directory for the pages, {', '.join(LINKS.values())} and one more for each further --since")
     parser.add_argument("how", type=Path, help="the how tree, as JSON")
     parser.add_argument("repos", type=Path, nargs="+", help="repository directories, named as in the tree")
     parser.add_argument("--grow", metavar="NAME", help="everything stands in the tree builder but what grows below the branch of this name")
-    parser.add_argument("--since", metavar="REF", default="origin/main",
-                        help="the git ref whose tree stands at the start of the review builder (default: origin/main)")
-    parser.add_argument("--since-how", metavar="OLD.json", type=Path,
-                        help="the how tree as it was at that ref; without it the review builder compares code only")
+    parser.add_argument("--since", metavar="REF", action="append",
+                        help="a git ref whose tree stands at the start of a review builder (default: origin/main); repeat it for more points to start from")
+    parser.add_argument("--since-how", metavar="OLD.json", type=Path, action="append", default=[],
+                        help="the how tree as it was at that ref, in the order of --since; without it the review builder compares code only")
     args = parser.parse_args(argv)
+    given = args.since or ["origin/main"]
+    if len(args.since_how) > len(given):
+        parser.error("there are more --since-how than --since")
+    since: dict[str, Path | None] = {}
+    for ref, old in zip_longest(given, args.since_how):
+        since.setdefault(ref, old)
     how = json.loads(args.how.read_text())
     args.out.mkdir(parents=True, exist_ok=True)
-    others = lambda me: {name: file for name, file in LINKS.items() if name != me}
     for old_name, to in FORWARDS.items():
         forward(to, args.out / old_name)
-    tree, out = build_tree_data(how, args.repos, args.grow), args.out / LINKS["tree"]
-    embed(TREE_TEMPLATE, tree, out, others("tree"))
+    tree, files = build_tree_data(how, args.repos, args.grow), start_files(given)
+    pages = [dict(name=GROUND, file=LINKS["tree"], data=tree)]
+    for ref, old in since.items():
+        review = build_review_data(how, args.repos, ref, json.loads(old.read_text()) if old else None)
+        if ref != given[0]:  # the first keeps its progress where it was when there was only one
+            review["review"]["id"] = ref
+        pages.append(dict(name=ref, file=files[ref], data=review))
+    ends = {Path(repo).resolve().name: end_ref(repo) for repo in args.repos}
+    end = ", ".join(f"{name}: {ref}" for name, ref in ends.items() if ref) or "the files as they are"
+    command = f"python -m emc2p.tree_games.build … {shlex.join(part for ref in since for part in ('--since', ref))} --since REF"
+    outs = write_starts(pages, args.out, end, command)
     pile = lambda v: [b for b in v["branches"] if b not in {*v["first"], *v.get("stands", ())}]
     piles = "; ".join(f"{v['name']} {len(pile(v))}" for v in tree["repos"])
-    print(f"wrote {out}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {out.stat().st_size // 1024} kB")
-    old = json.loads(args.since_how.read_text()) if args.since_how else None
-    review, out = build_review_data(how, args.repos, args.since, old), args.out / LINKS["review"]
-    embed(TREE_TEMPLATE, review, out, others("review"), variant="review")
-    block = review["review"]
-    differs = lambda v: sum(p in block["pieces"] for p in pile(v))
-    piles = "; ".join(f"{v['name']} {differs(v)} branches to place, {len(block['gone'].get(v['name'], ()))} gone" for v in review["repos"])
-    cuts = "; ".join(f"{name} {a['cut']['lines']} lines, which leaves {a['cut']['more']} lines of {a['cut']['pieces']} branches out"
-                     if "cut" in a else f"{name} has no {args.since}" for name, a in block["repos"].items())
-    print(f"wrote {out}: since {args.since}{'' if old else ', code only'}: {piles}, {out.stat().st_size // 1024} kB")
-    print(f"  a diff is cut to {DIFF_WIDTH} characters a line and to: {cuts}")
+    print(f"wrote {outs[0]}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {outs[0].stat().st_size // 1024} kB")
+    for (ref, old), page, out in zip(since.items(), pages[1:], outs[1:]):
+        review, block = page["data"], page["data"]["review"]
+        differs = lambda v: sum(p in block["pieces"] for p in pile(v))
+        piles = "; ".join(f"{v['name']} {differs(v)} branches to place, {len(block['gone'].get(v['name'], ()))} gone" for v in review["repos"])
+        cuts = "; ".join(f"{name} {a['cut']['lines']} lines, which leaves {a['cut']['more']} lines of {a['cut']['pieces']} branches out"
+                         if "cut" in a else f"{name} has no {ref}" for name, a in block["repos"].items())
+        print(f"wrote {out}: since {ref}{'' if old else ', code only'}: {piles}, {out.stat().st_size // 1024} kB")
+        print(f"  a diff is cut to {DIFF_WIDTH} characters a line and to: {cuts}")
 
 
 if __name__ == "__main__":

@@ -327,6 +327,47 @@ def test_the_build_writes_the_review_builder_beside_the_tree_builder(repo, tmp_p
     assert _embedded(pages["review.html"]) == json.loads(json.dumps(games.build_review_data(how_now(), [repo], "base", how_then())))
 
 
+def _choice(page):
+    """What "Start from" on a page says: the start the page is, and the address of each other by name."""
+    nav, = re.findall(r'<nav class="starts".*?</nav>', page, re.S)
+    here, = re.findall(r'<span aria-current="page">([^<]+)</span>', nav)
+    return here, {name: file for file, name in re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav)}, nav
+
+
+def test_every_page_offers_each_start_and_marks_its_own(repo, tmp_path):
+    _git(repo, "tag", "later/one", "base")
+    build_pages(repo, tmp_path / "pages", "--since", "later/one")
+    files = {"The ground": "index.html", "base": "review.html", "later/one": "review-later-one.html"}
+    pages = {name: (tmp_path / "pages" / file).read_text() for name, file in files.items()}
+    for name, page in pages.items():
+        here, others, nav = _choice(page)
+        assert here == name and others == {n: f for n, f in files.items() if n != name}
+        assert "--since base --since later/one --since REF</code>" in nav and re.search(r"Up to demo: \S+ at [0-9a-f]{7,}\.", nav)
+        assert page.index("<nav") < page.index('id="scene"')  # above the tree
+    ground, first, more = (_embedded(page) for page in pages.values())
+    assert "review" not in ground and "id" not in first["review"] and more["review"]["id"] == "later/one"  # so the progress of each is kept apart
+    assert (first["review"]["how"], more["review"]["how"], more["review"]["ref"]) == (True, False, "later/one")
+    assert first["nodes"] == more["nodes"] == ground["nodes"]  # all lead up to the same tree
+
+
+def test_a_page_built_without_starts_offers_none(tmp_path):
+    games.embed(games.TREE_TEMPLATE, {}, tmp_path / "page.html", {"review": "elsewhere.html"})
+    page = (tmp_path / "page.html").read_text()
+    assert "<nav" not in page and "<!--STARTS" not in page and '<a href="elsewhere.html">' in page
+
+
+def test_starts_have_files_of_their_own_and_names_cannot_break_the_page():
+    assert list(games.start_files(["main", "a/b", "a-b", "a/b", "v1.0"]).values()) == ["review.html", "review-a-b.html", "review-a-b~2.html", "review-v1.0.html"]
+    nav = games.starts_html([dict(name="<b>", file="index.html"), dict(name="x&y", file="o.html")], "index.html", "<i>", "a < b")
+    assert "&lt;b&gt;" in nav and "x&amp;y" in nav and "<i>" not in nav and "a &lt; b" in nav
+
+
+def test_more_old_trees_than_starts_is_an_error(repo, tmp_path):
+    (tmp_path / "now.json").write_text(json.dumps(how_now()))
+    with pytest.raises(SystemExit):
+        games.main([str(tmp_path), str(tmp_path / "now.json"), str(repo), "--since-how", "a.json", "--since-how", "b.json"])
+
+
 def test_a_diff_cannot_end_or_hide_the_end_of_the_script_element(repo, tmp_path):
     build_pages(repo, tmp_path / "pages")
     page = (tmp_path / "pages" / "review.html").read_text()

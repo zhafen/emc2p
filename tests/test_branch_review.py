@@ -110,3 +110,31 @@ def test_the_page_has_its_own_name_groups_and_saved_progress(repo, tmp_path):
     page = named.read_text()
     assert "<title>Demo &amp; more</title>" in page and "</svg>Demo &amp; more" in page and "</svg>Review builder" not in page
     assert '"review-builder.v1" + (R.id ? "." + R.id : "")' in page
+
+
+def test_one_build_starts_from_the_ground_from_the_base_and_from_any_ref(repo, tmp_path, monkeypatch, capsys):
+    run = lambda *args: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.org", *args], check=True, capture_output=True)
+    run("checkout", "-q", "-b", "work")
+    run("commit", "-qa", "--no-verify", "-m", "more")
+    run("remote", "add", "origin", "https://github.com/someone/demo.git")
+    run("tag", "early", "base")
+    run("commit", "-q", "--no-verify", "--allow-empty", "-m", "end")
+    monkeypatch.setattr(branch_review, "tree_at", lambda repo, commit, beside: (branch_review.copy_at(repo, commit, beside), _how()))
+    monkeypatch.setattr(branch_review, "REPO", repo)
+    one = dict(title="Demo changes", base="main", head="work", since="main, before", starts={"early": "the early days"},
+               groups=[dict(title="All", changes={"core.Box": "It is bigger."})])
+    pages = branch_review.gather("work", one, repo, ["work~1", "early"])
+    assert [(p["name"], p["file"]) for p in pages] == [("The ground", "index.html"), ("main, before", "review.html"),
+                                                       ("the early days", "review-early.html"), ("work~1", "review-work-1.html")]
+    ground, first, early, late = (page["data"] for page in pages)
+    assert "review" not in ground and [d["review"]["id"] for d in (first, early, late)] == ["demo.work", "demo.work.early", "demo.work.work~1"]
+    assert first["review"]["groups"] == ["All", branch_review.REST] and first["review"]["pieces"]["Box"]["s"] == "It is bigger."
+    assert "groups" not in early["review"] and early["review"]["pieces"].keys() == first["review"]["pieces"].keys() and not late["review"]["pieces"]
+    assert "no sentence on what changed: demo.core" in capsys.readouterr().out
+    with pytest.raises(subprocess.CalledProcessError):
+        branch_review.gather("work", one, repo, ["nowhere"])
+
+
+def test_saved_progress_goes_by_the_main_checkout_in_any_worktree(repo, tmp_path):
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(tmp_path / "elsewhere")], check=True, capture_output=True)
+    assert branch_review.repo_name(tmp_path / "elsewhere") == branch_review.repo_name(repo) == "demo"

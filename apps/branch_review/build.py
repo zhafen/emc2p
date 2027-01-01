@@ -1,13 +1,16 @@
-"""Build a page to review one branch of this repository, as a tree to grow back.
+"""Build the pages to walk through one branch of this repository, as a tree to grow back.
 
-Usage: uv run python apps/branch_review/build.py [BRANCH] [--out DIR] [--head REF]
+Usage: uv run python apps/branch_review/build.py [BRANCH] [--out DIR] [--head REF] [--since REF] ...
 
-BRANCH is a key of reviews.yaml, next to this script, by default the first one. The page is
-the review builder of emc2p.tree_games: the how tree as it was where the branch left its base
+BRANCH is a key of reviews.yaml, next to this script, by default the first one. Each page starts at
+another point and ends at the head of the branch, and "Start from" on each leads to the others.
+index.html starts from the ground: the tree builder of emc2p.tree_games, with the whole tree to grow.
+review.html is the review builder: the how tree as it was where the branch left its base
 stands, and every branch of the tree that differs since then lies in the pile, with a sentence
 on what changed and the lines that differ. The pile is in the groups of reviews.yaml, main
-features first. Both ends are read from copies of the commits as last fetched, so no checkout
-moves. DIR/BRANCH/index.html is written (DIR is build/reviews by default). What reviews.yaml
+features first. There is such a page, grouped by kind and without sentences, for every further
+REF too, those under ``starts`` in reviews.yaml and those of ``--since``. All commits are read from copies of the commits as last fetched, so no checkout
+moves. The pages are written into DIR/BRANCH (DIR is build/reviews by default). What reviews.yaml
 leaves out, and changed files that no branch of the tree stands for, are printed.
 
 Components
@@ -19,6 +22,7 @@ Components
 import argparse
 import json
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -46,6 +50,17 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
+def repo_name(repo: Path) -> str:
+    """The name of the folder of the main checkout, also from another worktree: what the tree and the saved progress go by.
+
+    Components
+    ----------
+    - how: How does a build from any worktree keep the reader's saved progress?
+    - how_parent: apps.branch_review.build.tree_at
+    """
+    return Path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")).parent.name
+
+
 def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
     """A copy of ``repo`` at ``commit`` in the folder ``beside``, and the how tree of that copy.
 
@@ -54,7 +69,7 @@ def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
     - how: How is the how tree of any commit built without moving a checkout?
     - how_parent: apps.branch_review.build.gather
     """
-    place, out = copy_at(repo, commit, beside), beside / "how.json"
+    place, out = copy_at(repo, commit, beside, repo_name(repo)), beside / "how.json"
     paths = [("py:" if p.startswith("py:") else "") + f"{place.name}/{p.removeprefix('py:')}" for p in HOW]
     subprocess.run([sys.executable, str(REPO / "apps/entity_graph/build_how_tree.py"), str(out), "--builtins",
                     f"{place.name}/emc2p/builtins", "emc2p_mission", *paths], cwd=beside, check=True, stdout=subprocess.DEVNULL)
@@ -130,53 +145,88 @@ def find(nodes: dict, key: str) -> str:
     return found[0]
 
 
-def gather(name: str, one: dict, repo: Path = REPO) -> dict:
-    """The page's data for one entry of reviews.yaml.
+def review(one: dict, now: Path, how: dict, old: dict | None, base: str, since: str, changed: list[str], sentences: bool) -> dict:
+    """The review builder's data from the commit ``base`` to the copy ``now``, with the how trees of both. With
+    ``sentences`` the pile has the groups and sentences of ``one``, and what those leave out is printed.
 
     Components
     ----------
     - how: How do sentences and groups reach the pile?
-    - how_parent: apps.branch_review.build
+    - how_parent: apps.branch_review.build.gather
     """
-    head = git(repo, "rev-parse", one["head"])
-    base = git(repo, "merge-base", one["base"], head)
-    with tempfile.TemporaryDirectory() as tmp:
-        sides = [Path(tmp).resolve() / side for side in ("old", "new")]
-        for side in sides:
-            side.mkdir()
-        with ThreadPoolExecutor() as both:
-            (_, old), (now, how) = both.map(lambda commit, side: tree_at(repo, commit, side), (base, head), sides)
-        changed = git(now, "diff", "--no-renames", "--name-only", base, head).splitlines()
-        old, how = with_files(old, now.name), with_files(how, now.name, changed, one.get("folders", ()))
-        add_unplaced(how, old, now, base)
-        ids = {find(how["nodes"], key): (group["title"], text) for group in one["groups"] for key, text in group["changes"].items()}
-        data = games.build_review_data(how, [now], one["since"], old, {now.name: base}, {i: text for i, (_, text) in ids.items()})
-        empty = {file for file in changed if (now / file).is_file() and not (now / file).read_bytes().strip()}
-    block, nodes = data["review"], how["nodes"]
-    titles = [group["title"] for group in one["groups"]]
+    how, then = with_files(how, now.name, changed, one.get("folders", ())), old and with_files(old, now.name)
+    add_unplaced(how, then or dict(nodes={}), now, base)
+    nodes, groups = how["nodes"], one["groups"] if sentences else []
+    ids = {find(nodes, key): (group["title"], text) for group in groups for key, text in group["changes"].items()}
+    data = games.build_review_data(how, [now], since, then, {now.name: base}, {i: text for i, (_, text) in ids.items()})
+    block, titles = data["review"], [group["title"] for group in groups]
+    if not sentences:
+        return data
     for i, piece in block["pieces"].items():
         piece["g"] = titles.index(ids[i][0]) if i in ids else len(titles)
         if i not in ids:
             print(f"no sentence on what changed: {(nodes[i].get('path') or '').partition(':')[2]}")
     for i in ids.keys() - block["pieces"].keys():
         print(f"has a sentence, but nothing changed: {nodes[i]['name']}")
-    block |= dict(id=f"{now.name}.{name}", title=one["title"], groups=[*titles, REST])
+    block["groups"] = [*titles, REST]
     shown = {item.get("f", "") for items in block["gone"].values() for item in items}
     for node in (nodes[i] for i in block["pieces"]):
         shown |= {file.partition("::")[0] for file in node.get("files") or [node.get("location") or ""]}
     shown = {file.removeprefix(now.name + "/") for file in shown} | shown
     for file in changed:  # what the how graph itself is made of shows as branches that are new, moved or reworded
-        if file not in empty and not file.startswith(HOW[0]) and not any(file == s or file.startswith(s + "/") for s in shown if s):
+        if (now / file).is_file() and not (now / file).read_bytes().strip():
+            continue
+        if not file.startswith(HOW[0]) and not any(file == s or file.startswith(s + "/") for s in shown if s):
             print(f"on no branch: {file}")
     return data
 
 
-def main(argv: list[str] | None = None) -> None:
-    """Write the page of one review.
+def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> list[dict]:
+    """The pages of one entry of reviews.yaml, as :func:`emc2p.tree_games.build.write_starts` takes them: from the
+    ground, from where the branch left its base, and from each ref under ``starts`` and in ``since``. Raises
+    CalledProcessError for a ref that is no commit.
 
     Components
     ----------
-    - how: How is the page of a review written from the command line?
+    - how: How is every start of one branch built from copies of the commits?
+    - how_parent: apps.branch_review.build
+    """
+    head = git(repo, "rev-parse", one["head"])
+    base = git(repo, "merge-base", one["base"], head)
+    names = {str(ref): text for ref, text in (one.get("starts") or {}).items()}
+    names = {base: one["since"]} | names | {ref: ref for ref in since if ref not in names}
+    commits = {ref: git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}") for ref in names}
+    files = games.start_files(list(names))
+
+    def side(commit: str) -> tuple[Path, dict | None]:
+        (beside := Path(tmp).resolve() / commit).mkdir()
+        try:
+            return tree_at(repo, commit, beside)
+        except subprocess.CalledProcessError:
+            if commit in (head, base):
+                raise
+            print(f"no how tree at {commit[:9]}, so only code is compared from there")
+            return beside, None
+
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
+        trees = dict(zip(distinct := dict.fromkeys([head, *commits.values()]), pool.map(side, distinct)))
+        now, how = trees[head]
+        pages = [dict(name=games.GROUND, file=games.LINKS["tree"], title=f"Tree builder: {now.name}",
+                      data=games.build_tree_data(with_files(how, now.name), [now]))]
+        for ref, text in names.items():
+            changed = git(now, "diff", "--no-renames", "--name-only", commits[ref], head).splitlines()
+            data = review(one, now, how, trees[commits[ref]][1], commits[ref], text, changed, ref == base)
+            data["review"] |= dict(id=f"{now.name}.{name}" + ("" if ref == base else f".{ref}"), title=one["title"])
+            pages.append(dict(name=text, file=files[ref], title=one["title"], data=data))
+    return pages
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Write the pages of one review.
+
+    Components
+    ----------
+    - how: How are the pages of a review written from the command line?
     - how_parent: apps.branch_review.build
     """
     reviews = yaml.safe_load((HERE / "reviews.yaml").read_text())
@@ -184,15 +234,19 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("branch", nargs="?", default=next(iter(reviews)), choices=list(reviews))
     parser.add_argument("--out", type=Path, default=REPO / "build/reviews")
     parser.add_argument("--head", metavar="REF", help="the end of the branch, such as HEAD for commits not pushed yet, instead of the one in reviews.yaml")
+    parser.add_argument("--since", metavar="REF", action="append", default=[], help="one more commit to start from, beside those in reviews.yaml; can be repeated")
     args = parser.parse_args(argv)
     one = reviews[args.branch] | ({"head": args.head} if args.head else {})
-    data, out = gather(args.branch, one), args.out / args.branch / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    games.embed(games.TREE_TEMPLATE, data, out, variant="review", title=one["title"])
-    block = data["review"]
-    counts = [sum(p["g"] == g for p in block["pieces"].values()) for g in range(len(block["groups"]))]
-    print(f"wrote {out} ({out.stat().st_size // 1024} kB): {len(block['pieces'])} changed branches, {sum(map(len, block['gone'].values()))} gone")
-    print("; ".join(f"{title} {n}" for title, n in zip(block["groups"], counts) if n))
+    pages, out = gather(args.branch, one, since=args.since), args.out / args.branch
+    out.mkdir(parents=True, exist_ok=True)
+    command = shlex.join(["uv", "run", "python", "apps/branch_review/build.py", args.branch, *(part for ref in args.since for part in ("--since", ref)), "--since", "REF"])
+    for page, file in zip(pages, games.write_starts(pages, out, games.end_ref(REPO, one["head"]), command)):
+        block = page["data"].get("review")
+        print(f"wrote {file} ({file.stat().st_size // 1024} kB), from {page['name']}: " + (
+            f"{len(block['pieces'])} changed branches, {sum(map(len, block['gone'].values()))} gone" if block else f"{len(page['data']['nodes'])} branches"))
+        if block and "groups" in block:
+            counts = [sum(p["g"] == g for p in block["pieces"].values()) for g in range(len(block["groups"]))]
+            print("; ".join(f"{title} {n}" for title, n in zip(block["groups"], counts) if n))
 
 
 if __name__ == "__main__":

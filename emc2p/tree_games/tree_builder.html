@@ -70,6 +70,11 @@ header.top h1 svg { vertical-align: -6px; margin-right: 6px; }
 header.top p { margin: 6px 0 0; color: var(--soft); max-width: 62ch; }
 header.top p.other { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 4px 0 0; max-width: none; } .other:empty { display: none; }
 .other a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; text-underline-offset: 3px; color: var(--ink); }
+/* Where the tree starts: the ground, or a commit whose tree stands. Each start is a page of its own. */
+.starts { margin: 12px 0 0; } .starts > b { font-size: 15px; } .starts ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; } .starts li { max-width: 100%; }
+.starts a, .starts span { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 6px 16px; border: 2px solid var(--line); border-radius: 10px; background: var(--plank); color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.starts a:hover { background: var(--hover); } .starts span { background: var(--go); border-color: var(--go); color: var(--go-ink); }
+.starts p { font-size: 14px; } .starts summary { min-height: 32px; width: fit-content; padding: 6px 0; font-size: 14px; cursor: pointer; } .starts details p { margin: 0; } .starts code { font: 13px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .repos { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .repos button { min-height: 44px; padding: 6px 16px; border-radius: 22px; border: 2px solid var(--line); background: var(--plank); font-weight: 600; }
 .repos button[aria-pressed=true] { background: var(--go); border-color: var(--go); color: var(--go-ink); }
@@ -438,6 +443,7 @@ body.dragging * { cursor: grabbing !important; }
     <p id="stands" hidden></p><!--/NOT-->
 <!--ONLY review     <p>The tree stands as it was at an earlier commit. Everything that differs since then lies in a pile, with its diff. Grow each change on the branch it answers, and move, reword or flag what looks wrong. The review is done when the pile is empty and every gone branch is ticked.</p> -->
     <p class="other"><!--OTHER tree <a href="index.html">The tree builder: grow every branch of the tree ›</a> --><!--OTHER review <a href="review.html">The review builder: grow only what changed since a git ref ›</a> --></p>
+    <!--STARTS-->
     <ul class="repos" id="repos" aria-label="Repository"></ul>
     <p class="tally" id="tally"></p>
     <div id="changes"></div>

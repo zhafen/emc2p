@@ -2,12 +2,15 @@
 # `base` and `head` are git refs as last fetched: the tree stands as it was where `head` left `base`, which the
 # page calls `since`. `groups` are the headings of the pile, in order, and `changes` says in a sentence what
 # changed in a branch of the how graph, named by the end of its path. What is left out goes under "Everything else"
-# and is printed by the build. `folders` lists folders to show by a list of changed files, not line by line.
+# and is printed by the build. `starts` names further commits to start from, each with the words for it on the page;
+# these get a page without sentences. `folders` lists folders to show by a list of changed files, not line by line.
 page-variants:
     title: "Tree builder: emc2p changes"
     base: origin/main
     head: origin/page-variants
     since: main, before these changes
+    starts:
+        3f9f9d4: 28 December, before the tree games
     folders: [docs/manifest, emc2p/entity_graph/math]
     groups:
         - title: "Write log: record, take back, rewind"
