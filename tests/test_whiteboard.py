@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is the drawing of free boxes checked?
-- how_parent: emc2p.entity_graph.whiteboard
+- how_parent: emc2p.entity_graph.whiteboard.read_board
 """
 import pytest
 

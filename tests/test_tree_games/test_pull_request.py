@@ -4,7 +4,7 @@ git repository (``plans``) whose branches stand for files in another (``bakery``
 Components
 ----------
 - how: How is a review across two repositories checked?
-- how_parent: emc2p.tree_games.pull_request
+- how_parent: emc2p.tree_games.pull_request.pull_request_data
 """
 import subprocess
 
