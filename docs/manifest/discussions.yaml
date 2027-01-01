@@ -5024,6 +5024,18 @@ workflow:
               main). Created integration-2026-12-23 from origin/main and
               merged the branch at 38770b1 (merge 5d2749e, clean, pushed).
               The audit-rule subagent's later commits need merging again.
+    - question:
+          value: Should emc2p itself cap sqlglot at 30.17.0?
+          suggestion: Yes, a fresh emc2p install crashes with sqlglot 30.41.0.
+          answer: Yes. Done, and merged into integration-2026-12-23 (a6ce942).
+          status: answered
+    - topic:
+          prompt: >
+              Merge the emc2p work into integration-2026-12-23 and build pages from that branch.
+          prompt_time: '2026-12-23T15:45:00Z'
+          response: >
+              Merged (ed76052, all non-live tests passing). A page now reopens where the reader left off. The new "not
+              selected" badge is kept off solutions with no recorded decision, such as those only marked required.
     - topic:
           prompt: Clone the repository zhafen/stories into this session.
           prompt_time: '2026-12-24T17:20:00Z'
@@ -5238,6 +5250,29 @@ workflow:
               It only said to delegate when asked or when a task was sizeable. The skill now says to split a request into
               independent parts and give each sizeable one to its own agent in parallel by default, keeping the conversation,
               design, topics, publishing and play with the orchestrator.
+    - topic:
+          prompt: >
+              Can the orchestrate skill work on repositories other than the ones in its description?
+          prompt_time: '2026-12-28T14:00:00Z'
+          response: >
+              Yes, on any group of repositories. It reads the topics file, the build command and the page's address
+              from the CLAUDE.md of the group's home repository. Merged into integration-2026-12-23 (a6ce942).
+    - topic:
+          prompt: >
+              Launching subagents seems to have become more restrictive. Where does that rule come from, and can it be
+              removed?
+          prompt_time: '2026-12-29T20:44:09Z'
+          response: >
+              The rule was in Claude Code's own description of its Agent tool, not in any of the user's files, so it
+              could not be deleted. A saved memory now says to launch subagents freely without being asked each time.
+              No Anthropic news about a tighter rule was found.
+    - topic:
+          prompt: >
+              Move the tree builder work to a subagent, and distribute other work among subagents as necessary.
+          prompt_time: '2026-12-31T14:41:13Z'
+          response: >
+              A subagent finished the tree builder comment. The topic check went to another one, while the page layout
+              was tested.
 
 commons_page:
     - work_state:
@@ -5331,6 +5366,21 @@ commons_page:
               localStorage per page title, and reopen there when the page
               loads without a hash. Patch prepared for how_tree.html; applied
               once the date/note subagent finishes editing that file.
+    - topic:
+          prompt: >
+              Build node bookmarking, and add a copy button next to a node's name that copies its entity path.
+          prompt_time: '2026-12-23T16:53:00Z'
+          response: >
+              Done in the viewer and merged into integration-2026-12-23. Bookmarks cover every how graph and topics
+              tab, are listed beside the search box, and are kept in each reader's own browser.
+    - topic:
+          prompt: >
+              Show each entity as a container of components in one common format, with styling that components can
+              change and entities follow. Add a copy button to each component that copies entity_id#component_index.
+          prompt_time: '2026-12-23T20:00:00Z'
+          response: >
+              Done in the viewer. Styling comes from a list of rules, and a page's own build can add more. The index
+              counts from 0 in the entity's YAML list, across all component types.
     - topic:
           prompt: >
               Yes, definitely back on the topics page. And critically, um, try and organize
@@ -5428,6 +5478,177 @@ commons_page:
               Closed god_design, naming, world_model and llm_research. A subagent is evaluating rare
               row deletion in emc2p (hard delete, a soft retraction mark, rewind-to-time, or the status
               quo plus a documented restore), prompted by the restore-based rewind of the gods' turns.
+    - topic:
+          prompt: >
+              Show the how graph as a diff, with what a pull request changes relative to main.
+          prompt_time: '2026-12-30T14:05:00Z'
+          response: >
+              A tab named after the branch marks each part of the how graph whose files the pull request touches, with
+              the lines that changed.
+    - topic:
+          prompt: >
+              Bring that diff in line with the one on the Commons page.
+          prompt_time: '2026-12-30T14:40:00Z'
+          response: >
+              Done, by moving to a newer page builder (3f9f9d4). The tab compares the how graph as it was when the
+              code was at main with the one now, so it also shows added parts, old descriptions and moved files.
+    - topic:
+          prompt: >
+              Is a plain how graph tab needed beside the diff?
+          prompt_time: '2026-12-30T14:55:00Z'
+          response: >
+              No. One tab, named after the branch, holds the whole graph and marks every change since main. "Changes
+              only" narrows it, and open questions are a filter beside it.
+    - topic:
+          prompt: >
+              Add a desktop layout that uses the width for topics and how graphs, and a view of the open branches.
+          prompt_time: '2026-12-31T13:06:00Z'
+          response: >
+              Both done, on the page-variants branch. In a window at least 1000 pixels wide, each level is a column of
+              cards, left to right, with the open entity beside them; arrow keys move through them and a button goes
+              back to the single column. The Open branches tab lists what isn't merged in each repository, the longest
+              open first. A branch counts as open since the first commit made on it, because git doesn't record when a
+              branch was made.
+    - topic:
+          prompt: >
+              The ratio is weird: in a wide window the page is mostly empty space. Make better use of it.
+          prompt_time: '2026-12-31T14:54:39Z'
+          response: >
+              In a wide window, what is below the open entity now fills the page as cards side by side. Only the
+              levels above the open entity are columns.
+    - topic:
+          prompt: >
+              Are the topics checked against the chat, so that every prompt has at least one topic? Run the topic
+              auditor on another topics file.
+          prompt_time: '2026-12-31T14:56:38Z'
+          response: >
+              The script works on any topics file, and found a topic near the time of every prompt it read, but
+              skipped one spoken message. It only compares times, so the prompts were also compared by meaning, which
+              found topics that were missing.
+    - topic:
+          prompt: >
+              Work on the problems the topic check found.
+          prompt_time: '2026-12-31T15:00:14Z'
+          response: >
+              Done, on the page-variants branch. The script now reads what was only said on a voice call, ignores its
+              own source, tells long prompts with the same start apart, and lists prompts that are only near a topic
+              in time, to check by meaning.
+    - topic:
+          prompt: >
+              Don't show the individual nodes expanded unless I click on them.
+          prompt_time: '2026-12-31T15:00:47Z'
+          response: >
+              Done. The cards show only the name and question; what is in one shows when it is opened.
+    - topic:
+          prompt: >
+              Add a whiteboard tab to Commons for simple visuals of what is being talked about, with one box per
+              thing. Each box is an entity. Boxes are grouped by nearness, not snapped into place.
+          prompt_time: '2026-12-31T18:45:01Z'
+          response: >
+              Done. The Whiteboard tab draws a manifest of its own, with one entity per box, each at a free position.
+    - topic:
+          prompt: >
+              Can topics that an agent is working on carry a tag?
+          prompt_time: '2026-12-31T19:03:51Z'
+          response: >
+              Yes. An agent_working component on a topic shows "agent working" beside its name, says what the agent is
+              doing, and has a filter. It goes on when an agent starts and comes off when the result is recorded.
+
+tree_builder:
+    - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
+    - topic:
+          prompt: >
+              Where are variants of the tree builder and the Commons made?
+          prompt_time: '2026-12-31T13:01:00Z'
+          response: >
+              On the branch page-variants, started from integration-2026-12-23. The tree builder's code moved there
+              (9868c83). A project that uses it keeps its own how graph, topics and the scripts that feed them to the
+              pages, and pins the emc2p version. Merging page-variants into another branch is a separate choice, not
+              made yet.
+    - topic:
+          prompt: >
+              A flag doesn't always mean "may be in the wrong spot".
+          prompt_time: '2026-12-31T13:22:00Z'
+          response: >
+              Changed (8116bf8). In the games a flag now only says that something needs a look, and its note says
+              what.
+    - topic:
+          prompt: >
+              Can everything outside one branch be assembled from the start?
+          prompt_time: '2026-12-31T13:32:00Z'
+          response: >
+              Yes (23cc52c). A build can name a branch to grow: the rest of the tree then stands from the start, and
+              the pile holds only what is below that branch.
+    - topic:
+          prompt: >
+              Why does the tree builder say fewer branches are grown than it looks like?
+          prompt_time: '2026-12-31T14:37:24Z'
+          response: >
+              The count left out the branches that stand from the start, which are drawn as well. The caption now says
+              how many stand, and how many of them the player grew.
+    - topic:
+          prompt: >
+              Collapse the pile's instructions and settings, and move the relevant settings to the settings up top.
+          prompt_time: '2026-12-31T14:39:14Z'
+          response: >
+              The instruction line goes once a branch is grown. Focus, "Only branches whose parent is on the tree" and
+              Reshuffle are under Settings. The pile keeps the word filter, and one short line with a way back while
+              it is narrowed.
+    - topic:
+          prompt: >
+              Can branches be bookmarked in the tree builder, as in the Commons?
+          prompt_time: '2026-12-31T21:20:00Z'
+          response: >
+              Yes. Each row and the held branch have a bookmark button, and a Bookmarks list goes to a row or picks
+              the branch up from the pile. Bookmarks the how graph comes with are there from the start. Changes go out
+              with Copy all. The five small buttons of a row now take less width than the four did.
+    - topic:
+          prompt: >
+              With many possible branches, can the tree zoom in to within some steps of where one grows?
+          prompt_time: '2026-12-31T21:30:00Z'
+          response: >
+              Yes. While a branch is held, Zoom in leaves only the branches within 4, 3 or 2 steps (up to 6 in a
+              larger tree) of where the graph has it, and says how many. It never leaves fewer than three, marks none,
+              and stays on for the next branch until Whole tree is pressed.
+    - topic:
+          prompt: >
+              Can the treehouse builder become a tree city, with files as buildings and functions as floors?
+          prompt_time: '2026-12-31T21:32:00Z'
+          response: >
+              Yes, it is now the Tree city builder. The tree stays the big picture. A file is a building; each
+              top-level function or class is a floor, in the order of the file, and methods are rooms on that floor,
+              one level and no deeper. Files without functions get floors from headings or top-level keys. Folders are
+              neighbourhoods, big branches the main roads, and imports the streets, drawn for the building you are in.
+              Files are placed first, then their floors, and a floor that is in has light. Zoom in flies down to the
+              last few buildings. Left for later: placing rooms, and all streets at once.
+    - topic:
+          prompt: >
+              Why does the tree builder seem to show more children per parent than allowed?
+          prompt_time: '2026-12-31T21:50:00Z'
+          response: >
+              Mostly the rows. They stopped stepping in after a few levels, so deep branches looked like siblings. Now
+              every level steps in. In narrow windows the rows start at a branch near the one you open, with the way
+              there from the mission above or below them as slim rows to press.
+    - topic:
+          prompt: >
+              Can the city be just a different view of the tree builder?
+          prompt_time: '2026-12-31T22:00:00Z'
+          response: >
+              Yes. The tree builder's drawing has a switch, Tree or City, in the main game and in the review builder.
+              It shows the same state either way, and switching changes nothing else. A branch that stands for a file
+              is a building, and folders color the neighborhoods. In a graph with no branches for functions, the
+              buildings are low houses. This supersedes the separate Tree city builder: its page is gone, and its old
+              addresses lead to the tree builder.
+    - topic:
+          prompt: >
+              Can the review builder go through the changes again once everything is placed?
+          prompt_time: '2026-12-31T22:39:00Z'
+          response: >
+              Yes. When the pile is empty, its panel lists every change. Press one to go to it in the tree and read
+              what changed and its diff, then Previous and Next for the others. Before the end, a Placed switch above
+              the pile lists those already on the tree. The drawing's caption now says in plain words what its colors
+              mean.
+
 how_graph:
     - work_state:
           value: in progress
