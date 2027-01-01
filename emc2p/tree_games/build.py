@@ -127,6 +127,35 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
     return entry
 
 
+def game_tree(tree: dict, graph: str, mission: str) -> dict:
+    """A how graph that names its files with ``source_file``, as the games read it, with ``mission`` as the one mission.
+
+    ``tree`` is from ``emc2p.entity_graph.registry_to_tree``, and ``graph`` is the name of the repository the graph
+    is in. Paths start with it, and locations with the repository of the file, which a ``source_file`` names before
+    a colon (``app:src/main.py``). A branch that names files is of the kind ``file``. One that names none has no
+    location, since the graph's own file says nothing of that branch alone. Raises ValueError when not exactly one
+    entity is named ``mission``.
+
+    Components
+    ----------
+    - how: How does a graph kept apart from the code say which files each branch stands for?
+    - how_parent: emc2p.tree_games.build.build_tree_data
+    """
+    nodes = {}
+    for i, node in sorted(tree["nodes"].items(), key=lambda item: item[1]["path"] or ""):  # the same order in every build
+        files = [row["value"].replace(":", "/", 1) for row in node["components"].get("source_file", [])]
+        nodes[i] = dict(name=node["name"], kind="file" if files else "concept", question=node.get("question"),
+                        description=node.get("description"), location=files[0] if files else None, files=files,
+                        path=f"{graph}/{node['path']}", children=list(node["children"]), source_url=node.get("source_url"))
+        if "bookmark" in node["components"]:  # starts bookmarked, as on the Commons page
+            nodes[i]["components"] = {"bookmark": node["components"]["bookmark"]}
+    found = [i for i, node in nodes.items() if node["name"] == mission]
+    if len(found) != 1:
+        raise ValueError(f"{len(found)} entities are named {mission}, not one")
+    nodes["games"] = dict(name="how graph", kind="concept", question=None, path=None, location=None, files=[], children=found)
+    return dict(root="games", nodes=nodes)
+
+
 def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> dict:
     """Everything the tree builder's page needs. For each repository in the tree, one tree: ``root``
     its mission, ``first`` the mission's children, which stand from the start as the mission does,

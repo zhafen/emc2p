@@ -1,0 +1,54 @@
+file_info:
+    - description: >
+          The component types of the whiteboard. A drawing needs no change here.
+    - file_info
+
+box_title:
+    - description: The bold first line of a box. An entity with one is a box.
+    - field:
+          value:
+              description: The title.
+              type: str
+
+box_line:
+    - description: One more line of text in a box, in the order given.
+    - field:
+          value:
+              description: The text.
+              type: str
+
+box_status:
+    - description: What a box says in color, always in words too.
+    - field:
+          value:
+              description: The words.
+              type: str
+          tone:
+              description: The page's color for it.
+              type: str
+              isin: [good, pending, attention, quiet]
+
+group_label:
+    - description: A small label with no box around it, above boxes that sit together.
+    - field:
+          value:
+              description: The label.
+              type: str
+
+position:
+    - description: Where the center of a box or label sits on the board, in pixels from its top left.
+    - field:
+          x:
+              description: Pixels from the left.
+              type: int
+          y:
+              description: Pixels from the top.
+              type: int
+
+connects_to:
+    - description: A line from this box to another one, center to center, drawn behind the boxes.
+    - parent: directed_relation
+    - field:
+          value:
+              description: The other box.
+              type: entity_ref

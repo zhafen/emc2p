@@ -28,11 +28,11 @@ from pathlib import Path
 import yaml
 
 from emc2p.tree_games import build as games
+from emc2p.tree_games.pull_request import REST, copy_at
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 HOW = ("docs/how_graph", "py:emc2p", "py:apps", "py:scripts", "py:tests")  # what the how graph of this repository is built from
-REST = "Everything else"
 
 
 def git(repo: Path, *args: str) -> str:
@@ -54,10 +54,7 @@ def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
     - how: How is the how tree of any commit built without moving a checkout?
     - how_parent: apps.branch_review.build.gather
     """
-    place, out = beside / REPO.name, beside / "how.json"
-    git(repo, "clone", "--quiet", "--shared", "--no-checkout", str(repo), str(place))
-    git(place, "checkout", "--quiet", "--detach", commit)
-    git(place, "remote", "set-url", "origin", git(repo, "remote", "get-url", "origin"))  # links lead to GitHub
+    place, out = copy_at(repo, commit, beside), beside / "how.json"
     paths = [("py:" if p.startswith("py:") else "") + f"{place.name}/{p.removeprefix('py:')}" for p in HOW]
     subprocess.run([sys.executable, str(REPO / "apps/entity_graph/build_how_tree.py"), str(out), "--builtins",
                     f"{place.name}/emc2p/builtins", "emc2p_mission", *paths], cwd=beside, check=True, stdout=subprocess.DEVNULL)
