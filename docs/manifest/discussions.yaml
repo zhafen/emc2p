@@ -5755,6 +5755,17 @@ tree_builder:
               an MCP server would only wrap the same functions.
           answer: null
           status: open
+    - question:
+          value: >
+              Should every how question from emc2p_data_model downward be phrased as how something is recorded? In play
+              the user said so, after looking for emc2p_discussion_tracking on the visualization and data pipeline
+              branches first.
+          suggestion: >
+              Yes, for the branches that define kinds of facts, for example "How are open questions and discussed topics
+              recorded?" for emc2p_discussion_tracking. Decide separately for the branches on field types, which now ask
+              how something is typed, and for emc2p_registry_storage, which asks how data is kept and queried.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
