@@ -8534,3 +8534,13 @@ character_prompts_say_orientation:
           response: >
               Added to every character's persona card (story_simulator/character.py). Montague's was reviewed; the outcome is kept
               from the user, who plays beside them. Don't mention it.
+day_and_night_in_allsides:
+    - description: How time of day shows in a world without a sun.
+    - topic:
+          prompt: How do people tell the time in Shore? There should be a day and night cycle, with the coloured bands pulsing. Add it if it isn't there.
+          prompt_time: '2027-01-01T01:12:00Z'
+          response: >
+              It wasn't there. Added as story_sim_day_night, with the picked answer story_sim_day_night_pulse: all the glowing bands swell
+              and fade together once every 24 hours, brightest at noon, faintest at midnight. Shore's world time 0 is 08:00, a first guess
+              that fits its first two days and its last two; some hours told in between don't fit. Open: whether each colour has an hour of
+              its own.
