@@ -8548,6 +8548,6 @@ day_and_night_in_allsides:
           prompt: Can each colour pulse at its own pace, derived from its wavelength, with a utility that gives the brightness at a world time?
           prompt_time: '2027-01-01T02:20:00Z'
           response: >
-              Yes, apps/cosmic_web/sky_clock.py in story-simulator. 1 minute at 380 nm, 24 hours at white (565 nm), 1440 days at 750 nm, on a
-              log scale. Cream, Shore's colour, takes about 52 hours, ice 10, apricot 385. Not yet in the world: open is which door sets
-              the shared first peak.
+              Yes, apps/cosmic_web/sky_clock.py in story-simulator, on a log scale: 1 minute at 380 nm and 24 hours for cream, Shore's
+              colour (first tried with 24 hours for white, which gave Shore a day of 52). Ice takes 5.4 hours, white 12, apricot 147. All
+              peaked together at world time 0, which makes that noon in Shore. It is in the world.
