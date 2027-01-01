@@ -8582,3 +8582,13 @@ day_and_night_in_allsides:
               behind the houses and the lowest 38 m above the sea. The ground tilts 11 degrees there, against 7 before. The city is only
               in the explorer: in the save Shore it doesn't exist yet, so far it is the four houses. Open: whether the walking map in the World
               Viewer, still centred on the city's old place, should be centred on the houses.
+characters_in_front:
+    - description: What covers what in the World Viewer's scene.
+    - topic:
+          prompt: Can character sprites always end up in front in the World Viewer, stored as a component?
+          prompt_time: '2027-01-01T16:26:00Z'
+          response: >
+              Yes, as story_sim_rule_characters_drawn_in_front. The component drawing_layer holds a whole number, higher in front.
+              Without a row, characters and what they wear are in layer 1 and everything else in 0; within a layer, depth decides as before.
+              Somebody behind a house now shows whole, so they can look as if they stood on its roof. Loose things in the air pass
+              behind characters unless given layer 1.
