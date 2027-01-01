@@ -5749,8 +5749,10 @@ tree_builder:
     - question:
           value: Should the tree builder get an MCP server for playing by voice?
           suggestion: >
-              Not yet. First play in a fresh session with the steps in the page batched. Build the server if playing by
-              voice becomes regular.
+              Not a server yet. The user's idea is a set of plain tools that a server could call later, since they will
+              be edited along the way. Start with functions and a command that place a branch, give the verdict or hint,
+              name the next branch and save the progress to a file. Claude can run that now, edits apply at once, and
+              an MCP server would only wrap the same functions.
           answer: null
           status: open
 
