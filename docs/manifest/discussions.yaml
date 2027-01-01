@@ -8601,3 +8601,13 @@ things_where_they_were:
               Yes. Only people were followed through time before; homes, shrines and furniture were always drawn at their latest place.
               Now everything that has ever been elsewhere is drawn where it was, and glides while it moves if a velocity was recorded.
               Things somebody carried by hand jump to their new place.
+dinner_agenda:
+    - description: What Peach Tea and the gods talk about at the dinner in Shore, picked from story-simulator's open questions.
+    - topic:
+          prompt: Which of our open topics and open how-graph questions should be on the agenda for the dinner?
+          prompt_time: '2027-01-01T20:20:00Z'
+          response: >
+              Five items, in the user's order. What do we owe one another (Owzek's item)? Who will live here (denaizens: bodies, power and identity)?
+              What makes a home? What gets built next, and where? Where do supplies come from? Left off are which work is worth doing,
+              what the people need before they can work, and whether anyone knows where Allsides comes from. Combat, rewards and engine questions
+              are kept for the user and Claude.
