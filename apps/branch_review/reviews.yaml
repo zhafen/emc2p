@@ -89,13 +89,20 @@ page-variants:
         - title: "Tree games"
           changes:
               emc2p.tree_games.__init__: A new package with two browser games on a how graph.
-              emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep. The drawing can show the tree as a city.
-              emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile. Changes that are placed are listed, to go to and read again.
-              emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city with files as buildings, the same way every time for the same tree.
-              emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories.
-              tree_games.build.main: New command line that writes both pages.
-              tree_games.build.embed: New function that puts the data, the drawing script, the links and the page's name into a template.
-              tree_games.build.build_tree_data: New function that gathers the tree builder's data, one tree and one pile for each repository.
+              emc2p_tree_builder: New page on which a player grows a whole how graph back from a pile of loose branches, can bookmark any of them, and can zoom in on where one grows. Every level of the rows steps in, however deep. The drawing can show the tree as a city of buildings shaped like their files. Start from, near the top, leads to the pages that start at a commit instead of the ground.
+              emc2p_review_builder: The same page for code review, in which only what changed since a commit is in the pile. Changes that are placed are listed, to go to and read again. Start from, near the top, leads to the other commits that were built, and to the ground.
+              emc2p_tree_drawing: New script that draws the tree in both pages, as a tree or as a city, the same way every time for the same tree. In the city a file is a building with the outline of its lines, and a door that a person fits through is always at the bottom left.
+              emc2p.tree_games.build: New command that builds the pages from a how graph and the repositories, one from the ground and one for each commit to start from.
+              tree_games.build.main: New command line that writes a page for the ground and for each --since, which can be repeated.
+              tree_games.build.embed: New function that puts the data, the drawing script, the links, the choice of starts and the page's name into a template.
+              tree_games.build.build_tree_data: New function that gathers the tree builder's data, one tree and one pile for each repository, with the outline of each file.
+              tree_games.build.file_outlines: New function that reads the files that the city draws and gives each building its outline.
+              tree_games.build.outline: New function that sums up the line lengths of a file in at most twelve steps.
+              tree_games.build.game_tree: New function that reads a how graph that is kept apart from the code it is about.
+              tree_games.build.write_starts: New function that writes one page for each point to start from, every one with the choice between all of them.
+              tree_games.build.starts_html: New function that makes the Start from control, with the present start marked and the last commit named.
+              tree_games.build.start_files: New function that gives the page of each commit a file name of its own.
+              tree_games.build.end_ref: New helper that names the branch and commit at which all the pages end.
               tree_games.build.tree_branches: New function that collects everything below a mission.
               tree_games.build.tree_node: New function that packs a branch into few characters, since a page can hold thousands.
               tree_games.build.build_review_data: New function that adds to the tree what changed since a commit, why, and the lines that differ.
@@ -111,14 +118,21 @@ page-variants:
               tree_games.build.cut_diffs: New function that shortens long diffs until the page is small enough.
               tree_games.build.gone_pieces: New function that lists the branches that left the tree.
               tree_games.build.forward: New function that writes a page which only leads to the tree builder, for old links.
-              apps.branch_review.build: New command that builds the page you are looking at, from the two ends of a branch and a list of sentences.
+              emc2p.tree_games.pull_request: New module for reviewing a pull request when the how graph is in another repository than the code.
+              pull_request.pull_request_data: New function that turns the two ends of a pull request into a pile with notes and groups.
+              pull_request.review_base: New function that finds where a branch started, also after the branch was merged.
+              pull_request.copy_at: New function that copies a repository at a commit, so that no checkout moves. The copy can have another name.
+              pull_request.without_new: New function that works out the tree of the time before by leaving out the branches whose files are all new.
+              apps.branch_review.build: New command that builds the page you are looking at and those of the other starts, from the two ends of a branch and a list of sentences.
               branch_review.build.tree_at: New function that copies the repository at a commit and builds the how graph of that copy.
+              branch_review.build.repo_name: New helper that finds the same repository name from any worktree, so that saved progress is found again.
               branch_review.build.with_files: New function that lists every file a branch of the tree stands for.
               branch_review.build.add_unplaced: New function that shows changed tests and helpers with the file or class around them when they have no branch.
-              branch_review.build.gather: New function that puts the sentences and groups on the changed branches.
+              branch_review.build.gather: New function that builds every start of a branch, from the ground, from main and from any other commit.
+              branch_review.build.review: New function that compares the branch with one commit and puts the sentences and groups on what changed.
               branch_review.build.find: New function that finds the one branch of the tree that a short key means.
               branch_review.build.git: New helper that runs git and raises an error when it fails.
-              branch_review.build.main: New command line, with the branch to review and the folder to write to.
+              branch_review.build.main: New command line, with the branch to review, the folder to write to and further commits to start from.
         - title: "Graph viewer: styles, pictures, math"
           changes:
               emc2p_viewer_pages: The viewer page now shows each component as a box with filters above, and its data viewer is a script that other pages can use.
@@ -142,6 +156,9 @@ page-variants:
               registry_view.save_sources: Moved here from the same script. It picks the files that hold a save's current state.
               registry_view.top_level_keys: Moved here from the same script. It finds the outermost entities of a save.
               apps.entity_graph.build_registry_tree: The script is now a thin command line over that module, with a new option that hides rows.
+              emc2p.entity_graph.whiteboard: New module for a page of boxes placed freely, drawn from a manifest.
+              whiteboard.read_board: New function that reads the boxes, labels and lines of a drawing from a manifest.
+              whiteboard.render_board: New function that turns a drawing into a page in the style of the Commons page.
               registry_to_tree: Each node now has its full path to copy, and entities without children can stand at the top.
               entity_graph.__init__._root_ids: The function now has its own place in the how graph. Its code is the same.
               entity_graph.__init__._attach_components: A node now holds all its components, with their position in the file, instead of leaving some types out.
@@ -239,17 +256,23 @@ page-variants:
               test_registry_to_tree_roots_include_childless_entities_with_subtitle_rows: New test that a topic without subtopics still shows.
               tests.test_infra_tower: New tests of the tower's import links.
               tests.test_open_branches: New tests of the list of open branches, on a small repository.
+              tests.test_whiteboard: New tests of what a small drawing becomes, and of what stops the build.
               tests.test_topic_audit: New tests of the topic auditor.
               tests.test_topics_interval_hook: New tests of the hook that reminds of a stale topics page.
               tests.test_tree_games.test_llw_tree: New tests of the drawing of the tree.
+              test_llw_tree.test_a_building_has_the_outline_of_its_file: New test that the right side follows the lines, no building is symmetric, and windows stay inside.
+              test_llw_tree._edge: New helper that measures how far a building reaches at a given height.
               tests.test_tree_games.test_review_builder: New tests of what stands and what is in the pile of a review.
-              test_review_builder.build_pages: New helper that builds both pages for a test.
+              test_review_builder.build_pages: New helper that builds the pages for a test.
+              test_review_builder._choice: New helper that reads the Start from control of a page.
               test_review_builder.how_now: New test data, the how graph after the changes.
               test_review_builder.how_then: New test data, the how graph before the changes.
               test_review_builder.make_repo: New test data, a small repository with one commit and later edits.
               test_the_code_may_be_in_a_repository_without_a_tree_of_its_own: New test for a graph in one repository and code in another.
               test_llw_tree.test_rows_of_different_branches_do_not_overlap_either: New test that no building hides another, also in a crowded tree.
               tests.test_tree_games.test_tree_data: New tests of the data of the tree builder.
+              tests.test_tree_games.test_pull_request: New tests of a review across two repositories, one with the graph and one with the code.
+              test_pull_request._read: New helper that gives the test tree and checks which manifest files it was asked to read.
               test_tree_data._how: New test data, a small how graph.
               test_tree_data._tree_how: New test data, the same graph with the odd cases the tree builder must handle.
               tests.test_tree_games.test_tree_builder_page: New tests that run the script of the tree builder's page without a browser.
@@ -258,7 +281,7 @@ page-variants:
               test_tree_builder_page.city_data: New test data, a file with a class and functions, a folder and a lone function, for the city.
               test_tree_builder_page.deep_tree: New test data, a tree of thirteen levels, for the indent of the rows.
               test_tree_builder_page.wide_tree: New test data, a wider tree in which one branch is loose, for the zoom.
-              tests.test_branch_review: New tests of the command that builds this page.
+              tests.test_branch_review: New tests of the command that builds these pages, with every start of a branch.
               tests.test_dataflows.test_human_validated_examples: Only the help text changed, so that it names no other project.
               test_a_write_accuracy_misfire_records_passed_false: Only the help text changed, so that it names no other project.
               TestIterToolCalls: Only the help text changed, so that it names no other project.
