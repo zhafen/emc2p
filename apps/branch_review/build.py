@@ -108,7 +108,7 @@ def add_unplaced(how: dict, old: dict, now: Path, base: str) -> None:
     Components
     ----------
     - how: How do changed tests and helpers without a branch still reach the reviewer?
-    - how_parent: apps.branch_review.build.gather
+    - how_parent: apps.branch_review.build.review
     """
     at = {node["location"]: node for node in how["nodes"].values() if node.get("location")}
     at |= {f"{now.name}/{file.removesuffix('::')}": node for node in how["nodes"].values() for file in node.get("files", ()) if "::" in file}
@@ -136,7 +136,7 @@ def find(nodes: dict, key: str) -> str:
     Components
     ----------
     - how: How does a short key in the settings point at one branch?
-    - how_parent: apps.branch_review.build.gather
+    - how_parent: apps.branch_review.build.review
     """
     ends = {i: (node.get("path") or "").partition(":")[2] for i, node in nodes.items()}
     found = [i for i, end in ends.items() if end == key or end.endswith("." + key)] or [i for i in nodes if nodes[i]["name"] == key]

@@ -158,7 +158,7 @@ def file_outlines(nodes: dict, packed: dict, repos: list[Path]) -> dict[str, lis
 
     Components
     ----------
-    - how: Where does the city get the shape of each building from?
+    - how: How does the city get the shape of each building?
     - how_parent: emc2p.tree_games.build.build_tree_data
     """
     texts, owns, found = {}, {}, {}
@@ -664,7 +664,7 @@ def start_files(refs: list[str]) -> dict[str, str]:
 
     Components
     ----------
-    - how: How does each start get an address of its own?
+    - how: How does the page of each start get a separate address?
     - how_parent: emc2p.tree_games.build.write_starts
     """
     files: dict[str, str] = {}
@@ -686,8 +686,8 @@ def starts_html(pages: list[dict], here: str, end: str, command: str) -> str:
     """
     items = "".join(f'<li><a href="{html.escape(p["file"])}">{html.escape(p["name"])}</a></li>' if p["file"] != here else
                     f'<li><span aria-current="page">{html.escape(p["name"])}</span></li>' for p in pages)
-    return (f'<nav class="starts" aria-label="Start from"><b>Start from</b><ul>{items}</ul><p>Up to {html.escape(end)}. Each start keeps its own progress.</p>'
-            f'<details><summary>Another start</summary><p>A page offers only the starts it was built with. This adds one: <code>{html.escape(command)}</code></p></details></nav>')
+    return (f'<nav class="starts" aria-label="Start from"><b>Start from</b><ul>{items}</ul><p>Up to {html.escape(end)}. Each start keeps its own progress. Only the starts built into this page are listed.</p>'
+            f'<details><summary>Add another</summary><p>Build the pages again with <code>{html.escape(command)}</code>, where REF is a commit, branch or tag.</p></details></nav>')
 
 
 def write_starts(pages: list[dict], out: Path, end: str, command: str) -> list[Path]:

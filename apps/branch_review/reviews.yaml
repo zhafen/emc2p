@@ -264,7 +264,6 @@ page-variants:
               test_llw_tree._edge: New helper that measures how far a building reaches at a given height.
               tests.test_tree_games.test_review_builder: New tests of what stands and what is in the pile of a review.
               test_review_builder.build_pages: New helper that builds the pages for a test.
-              test_review_builder._choice: New helper that reads the Start from control of a page.
               test_review_builder.how_now: New test data, the how graph after the changes.
               test_review_builder.how_then: New test data, the how graph before the changes.
               test_review_builder.make_repo: New test data, a small repository with one commit and later edits.
@@ -272,7 +271,7 @@ page-variants:
               test_llw_tree.test_rows_of_different_branches_do_not_overlap_either: New test that no building hides another, also in a crowded tree.
               tests.test_tree_games.test_tree_data: New tests of the data of the tree builder.
               tests.test_tree_games.test_pull_request: New tests of a review across two repositories, one with the graph and one with the code.
-              test_pull_request._read: New helper that gives the test tree and checks which manifest files it was asked to read.
+              test_pull_request._read: New helper that reads the manifests of a test as a tree, without a registry.
               test_tree_data._how: New test data, a small how graph.
               test_tree_data._tree_how: New test data, the same graph with the odd cases the tree builder must handle.
               tests.test_tree_games.test_tree_builder_page: New tests that run the script of the tree builder's page without a browser.

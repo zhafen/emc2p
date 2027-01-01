@@ -327,20 +327,18 @@ def test_the_build_writes_the_review_builder_beside_the_tree_builder(repo, tmp_p
     assert _embedded(pages["review.html"]) == json.loads(json.dumps(games.build_review_data(how_now(), [repo], "base", how_then())))
 
 
-def _choice(page):
-    """What "Start from" on a page says: the start the page is, and the address of each other by name."""
-    nav, = re.findall(r'<nav class="starts".*?</nav>', page, re.S)
-    here, = re.findall(r'<span aria-current="page">([^<]+)</span>', nav)
-    return here, {name: file for file, name in re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav)}, nav
-
-
 def test_every_page_offers_each_start_and_marks_its_own(repo, tmp_path):
+    def choice(page):  # what "Start from" says: the start the page is, and the address of each other by name
+        nav, = re.findall(r'<nav class="starts".*?</nav>', page, re.S)
+        here, = re.findall(r'<span aria-current="page">([^<]+)</span>', nav)
+        return here, {name: file for file, name in re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav)}, nav
+
     _git(repo, "tag", "later/one", "base")
     build_pages(repo, tmp_path / "pages", "--since", "later/one")
     files = {"The ground": "index.html", "base": "review.html", "later/one": "review-later-one.html"}
     pages = {name: (tmp_path / "pages" / file).read_text() for name, file in files.items()}
     for name, page in pages.items():
-        here, others, nav = _choice(page)
+        here, others, nav = choice(page)
         assert here == name and others == {n: f for n, f in files.items() if n != name}
         assert "--since base --since later/one --since REF</code>" in nav and re.search(r"Up to demo: \S+ at [0-9a-f]{7,}\.", nav)
         assert page.index("<nav") < page.index('id="scene"')  # above the tree
