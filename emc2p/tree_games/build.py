@@ -46,7 +46,7 @@ FORWARDS = {"tree_city.html": "index.html", "treehouse.html": "index.html"}  # p
 CODE_KINDS = {"function", "class", "variable", "call"}
 BRANCH_TEXT, BUD_TEXT = 300, 160  # longest description put in the page, in characters, of a branch and of a bud; only a first paragraph is used
 MARK_TEXT = 420  # the same for the words of a bookmark
-OUTLINE_STEPS, OUTLINE_WIDTH = 12, 100  # the outline of a file, drawn as a building: at most this many steps, and the characters past which a line counts as no longer
+OUTLINE_STEPS, OUTLINE_WIDTH = 12, 90  # the outline of a file, drawn as a building: at most this many steps, and the characters past which a line counts as no longer
 DIFF_LINES = (1000, 850, 700, 550, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
@@ -131,7 +131,7 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
 def outline(text: str | None) -> list[int] | None:
     """The shape of a text as a code minimap shows it, for a building of that shape: the number of lines, then the
     width of each step from the top down, in characters. A step stands for an equal share of the lines and is as wide
-    as seven in ten of those that are not blank, but never wider than OUTLINE_WIDTH. None for what has no lines to measure.
+    as the middle one of those that are not blank, but never wider than OUTLINE_WIDTH. None for what has no lines to measure.
 
     Components
     ----------
@@ -144,7 +144,7 @@ def outline(text: str | None) -> list[int] | None:
     n = len(lines)
     steps = min(n, OUTLINE_STEPS, 2 + n // 10)
     parts = (sorted(filter(None, lines[i * n // steps:(i + 1) * n // steps])) or [0] for i in range(steps))
-    return [n, *(min(OUTLINE_WIDTH, part[(len(part) - 1) * 7 // 10]) for part in parts)]
+    return [n, *(min(OUTLINE_WIDTH, part[len(part) // 2]) for part in parts)]
 
 
 def file_outlines(nodes: dict, packed: dict, repos: list[Path]) -> dict[str, list[int]]:

@@ -40,7 +40,7 @@ var DEFAULTS = {
   maxHeading: 88,        // degrees from straight up no limb aims past
   buildingGap: 0.25,     // between neighbours in a row, in building widths
   buildingWidth: 40,
-  towerMin: 40, towerMax: 190, linesMax: 1500, shapeMax: 100,   // the body of a building grows with the root of the lines, up to linesMax; a step of shapeMax characters is buildingWidth wide
+  towerMin: 40, towerMax: 190, linesMax: 1500, shapeMax: 90,   // the body of a building grows with the root of the lines, up to linesMax; a step of shapeMax characters is buildingWidth wide
   floorsMax: 24, towerNarrow: 0.62, towerSmall: 0.5,    // without a shape: the body grows with log(floors); width of a building with few windows, and of a ``small`` one, as a share of buildingWidth
   windowsMax: 100,       // a building with this many windows is as wide as any
   person: 9, doorWidth: 6.5, doorHeight: 12, doorInset: 3,   // the height of a person, which every door is above; all doors are the same, as far from the left wall
