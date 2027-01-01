@@ -255,6 +255,28 @@ def test_a_folder_is_told_from_a_file(repo):
     assert nodes["core"]["h"] == _tree()["nodes"]["core"]["h"]
 
 
+def test_an_outline_follows_the_lines_and_stays_small():
+    text = "\n".join(["x" * 300] * 50 + ["y = 1"] * 50 + ["\t" + "z" * 36, ""] * 50)
+    lines, *steps = games.outline(text)
+    assert lines == 199 and len(steps) == games.OUTLINE_STEPS
+    assert steps[0] == games.OUTLINE_WIDTH and steps[4] == 5 and steps[-1] == 40  # capped, and blank lines don't count
+    assert games.outline("x = 1\n") == [1, 5] and games.outline("a\n\n\nbcd\n") == [4, 1, 3]
+    assert [games.outline(t) for t in (None, "", "\n \n", "\0PNG")] == [None] * 4
+
+
+def test_each_building_has_the_outline_of_its_text_in_the_checkout(repo):
+    how = _tree_how()
+    how["nodes"]["page"]["location"] = "pkg"  # a folder, and a function that hangs on it
+    how["nodes"]["page"]["children"] = ["const"]
+    (repo / "pkg/shared.py").write_bytes(b"\0\1")
+    nodes = games.build_tree_data(how, [repo])["nodes"]
+    assert nodes["core"]["o"] == games.outline(FILES["pkg/core.py"]) and nodes["helpers"]["o"] == [1, 5]
+    assert {i for i, node in nodes.items() if "o" in node} == {"core", "helpers", "test_core"}  # a window has none, nor has what can't be read
+    how["nodes"]["run"]["location"] = "demo/pkg/core.py::load"  # a function on a branch without a file stands alone, in its own shape
+    assert games.build_tree_data(how, [repo])["nodes"]["run"]["o"] == [2, 11, 22]
+    assert all("o" not in node for node in _tree()["nodes"].values())
+
+
 def test_the_tree_builders_page_meets_the_rules_for_a_published_page(tmp_path):
     games.embed(games.TREE_TEMPLATE, {}, tmp_path / "page.html")
     page = (tmp_path / "page.html").read_text()

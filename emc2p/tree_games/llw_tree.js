@@ -11,6 +11,9 @@
      "buds"       every node is a limb, and a node without children ends in a bud;
      "buildings"  a node with ``file`` is a building in a row at the tip of the parent limb, and
                   nothing below such a node is drawn; a node without any building below is a bare twig.
+                  ``shape`` is the outline of the file: the number of lines, then the width of each step of
+                  the building in characters, from the top down. The left wall is straight, with the door at
+                  the bottom; the steps make the right side. Without ``shape`` the building is a plain one.
                   ``floors`` lists from the top what is inside: each floor is a row of windows, and each
                   window stands for one id. A building without floors is a low house; a ``small`` one is narrow.
    Colours are the caller's: render() writes classes only (LLW.CSS holds the rules, each colour a
@@ -37,10 +40,11 @@ var DEFAULTS = {
   maxHeading: 88,        // degrees from straight up no limb aims past
   buildingGap: 0.25,     // between neighbours in a row, in building widths
   buildingWidth: 40,
-  towerMin: 40, towerMax: 190, floorsMax: 24,   // the body of a building grows with log(floors); beyond floorsMax each floor adds rowMin
-  towerNarrow: 0.62, towerSmall: 0.5,    // width of a building with few windows, and of a ``small`` one, as a share of buildingWidth
+  towerMin: 40, towerMax: 190, linesMax: 1500, shapeMax: 100,   // the body of a building grows with the root of the lines, up to linesMax; a step of shapeMax characters is buildingWidth wide
+  floorsMax: 24, towerNarrow: 0.62, towerSmall: 0.5,    // without a shape: the body grows with log(floors); width of a building with few windows, and of a ``small`` one, as a share of buildingWidth
   windowsMax: 100,       // a building with this many windows is as wide as any
-  lobby: 11, rowMin: 7.5,   // the storey with the door; the least height of a floor
+  person: 9, doorWidth: 6.5, doorHeight: 12, doorInset: 3,   // the height of a person, which every door is above; all doors are the same, as far from the left wall
+  lobby: 16, slim: 15, rowMin: 7.5,   // the storey with the door, and the least width of a step, which the door fits in; the least height of a floor; beyond that each floor adds as much
   twigLoad: 10, houseLoad: 100,   // "buildings": what a twig without a building weighs, where a building weighs as much as its height; the load of a usual building
   twigWeight: 0.2,       // "buildings": what such a twig counts for among leaves, so bare twigs stay short
   apartSideways: 3, sidewaysFor: 10,   // in the first rounds a row goes sideways although that is up to so many times as far as up: a wider crown, not a taller one
@@ -57,28 +61,38 @@ var RAD = Math.PI / 180;
 function r2(v) { return Math.round(v * 100) / 100; }
 function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-// A building standing with the middle of the base at x, y: a plain body with a lobby, a row of windows for each floor and a roof chosen by hash.
+// A building standing with the middle of the base at x, y: a straight left wall with the door at the bottom, a right side in steps that follow
+// the lines of the file, a row of windows for each floor and a roof chosen by hash, higher on the left. Nothing reaches beyond the widest step.
 function tower(id, x, y, file, o) {
   o = o || DEFAULTS;
-  var floors = file.floors || [], n = floors.length, all = 0, i, j;
+  var floors = file.floors || [], n = floors.length, all = 0, shape = file.shape, i, j, body, wide;
   for (i = 0; i < n; i++) all += floors[i].length;
-  var w = o.buildingWidth * (file.small ? o.towerSmall : o.towerNarrow + (1 - o.towerNarrow) * clamp(Math.log(1 + all) / Math.log(1 + o.windowsMax), 0, 1)), a = w / 2;
-  var body = !n ? o.towerMin * (0.55 + 0.25 * hash(id, "low")) : o.towerMin + (o.towerMax - o.towerMin) * clamp(Math.log(n) / Math.log(o.floorsMax), 0, 1);
-  body = Math.max(body, o.lobby + n * o.rowMin);
-  var t = y - body, kind = n < 40 ? [0, 0, 1, 4][Math.floor(hash(id, "roof") * 4)] : 1 + Math.floor(hash(id, "roof") * 5);
-  var roof = [[[a + 2, 0], [0, -13], [-a - 2, 0]],                                                                    // a cottage
-    [[a + 1.5, 0], [a + 1.5, -4], [-a - 1.5, -4], [-a - 1.5, 0]],                                                     // a parapet
-    [[a * 0.62, 0], [a * 0.62, -8], [-a * 0.62, -8], [-a * 0.62, 0]],                                                 // set back
-    [[a * 0.5, 0], [1.4, -8], [0.8, -19], [-0.8, -19], [-1.4, -8], [-a * 0.5, 0]],                                    // a spire
-    [[a, -11]],                                                                                                       // a slope
-    [[-a * 0.05, 0], [-a * 0.05, -8], [-a * 0.35, -13], [-a * 0.65, -8], [-a * 0.65, 0]]][kind];                      // a water tank
-  var pts = [x + a, y, x + a, t], top = 0, windows = [], high = (body - o.lobby) / (n || 1), gap = 2, side = 4;
-  for (i = 0; i < roof.length; i++) { pts.push(x + roof[i][0], t + roof[i][1]); top = Math.min(top, roof[i][1]); }
-  pts.push(x - a, t, x - a, y);
-  for (i = 0; i < n; i++) { var k = floors[i].length, ww = (w - 2 * side - (k - 1) * gap) / k, wh = Math.min(high * 0.56, 9);
-    for (j = 0; j < k; j++) windows.push({ id: String(floors[i][j]), x: r2(x - a + side + j * (ww + gap)), y: r2(t + i * high + (high - wh) / 2), w: r2(ww), h: r2(wh), top: r2(t + i * high), high: r2(high) }); }
-  return { id: id, x: r2(x), y: r2(y), w: r2(w), h: r2(body - top), body: r2(body), windows: windows, outline: pts.map(r2), door: { x: r2(x - 3.5), y: r2(y - 8), w: 7, h: 8 } };
+  if (shape) { body = o.towerMax * Math.sqrt(Math.min(1, shape[0] / o.linesMax));
+    wide = shape.slice(1).map(function (c) { return o.slim + (o.buildingWidth - o.slim) * clamp(c / o.shapeMax, 0, 1); }); }
+  else { body = !n ? o.towerMin * (0.55 + 0.25 * hash(id, "low")) : o.towerMin + (o.towerMax - o.towerMin) * clamp(Math.log(n) / Math.log(o.floorsMax), 0, 1);
+    var full = o.buildingWidth * (file.small ? o.towerSmall : o.towerNarrow + (1 - o.towerNarrow) * clamp(Math.log(1 + all) / Math.log(1 + o.windowsMax), 0, 1));
+    wide = [Math.max(o.slim, full * 0.7), full, full]; }
+  body = Math.max(body, o.lobby * 1.25, o.lobby + n * o.rowMin);
+  var w = Math.max.apply(null, wide), left = x - w / 2, t = y - body, high = (body - o.lobby) / (n || 1), m = wide.length, steps = [];
+  for (i = 0; i < m; i++) { var at = body * i / m;   // with floors enough a step starts where a floor does
+    steps.push({ y: t + (n >= m ? Math.min(n, Math.round(at / high)) * high : at), w: wide[i] }); }
+  var widthAt = function (a, b) { var least = w; for (var s = 0; s < m; s++) if (steps[s].y < b && (s === m - 1 ? y : steps[s + 1].y) > a) least = Math.min(least, steps[s].w); return least; };
+  var r = wide[0], roof = [[[0, -9]],                                   // a slope
+    [[r, -3], [r * 0.45, -3], [r * 0.45, -10], [0, -10]],               // a parapet and a house for the stairs
+    [[r * 0.3, -12], [0, -7]],                                          // a ridge off the middle
+    [[r * 0.35, 0], [r * 0.35, -5], [4.6, -5], [4, -17], [3, -17], [2.4, -5], [0, -5]]][Math.floor(hash(id, "roof") * 4)];   // a mast
+  var pts = [], top = 0, windows = [];
+  for (i = m - 1; i >= 0; i--) pts.push(left + wide[i], i === m - 1 ? y : steps[i + 1].y, left + wide[i], steps[i].y);
+  for (i = 0; i < roof.length; i++) { pts.push(left + roof[i][0], t + roof[i][1]); top = Math.min(top, roof[i][1]); }
+  pts.push(left, y);
+  for (i = 0; i < n; i++) { var k = floors[i].length, wh = Math.min(high * 0.56, 9), wy = t + i * high + (high - wh) / 2, room = widthAt(wy, wy + wh);
+    var side = Math.min(4, room * 0.12), gap = Math.min(2, room * 0.25 / k), ww = (room - 2 * side - (k - 1) * gap) / k;
+    for (j = 0; j < k; j++) windows.push({ id: String(floors[i][j]), x: r2(left + side + j * (ww + gap)), y: r2(wy), w: r2(ww), h: r2(wh), top: r2(t + i * high), high: r2(high) }); }
+  return { id: id, x: r2(x), y: r2(y), w: r2(w), h: r2(body - top), body: r2(body), steps: steps.map(function (s) { return { y: r2(s.y), w: r2(s.w) }; }), windows: windows, outline: pts.map(r2),
+    door: { x: r2(left + o.doorInset), y: r2(y - o.doorHeight), w: o.doorWidth, h: o.doorHeight } };
 }
+// How far to the right of its left wall a building reaches at the height y.
+function reach(h, y) { var i = h.steps.length - 1; while (i && h.steps[i].y > y) i--; return h.steps[i].w; }
 
 function layout(tree, opts) {
   var o = {}, k;
@@ -90,7 +104,7 @@ function layout(tree, opts) {
     var n = { id: String(t.id), parent: parent, depth: depth, kids: [], files: [], w: 0, load: 0 }, ch = t.children || [], i, c;
     for (i = 0; i < ch.length; i++) {
       c = ch[i];
-      if (houses && c.file) { var h = tower(String(c.id), 0, 0, c.file, o).h; n.files.push({ id: String(c.id), h: h, file: c.file }); n.w++; n.load += h; }
+      if (houses && c.file) { var b = tower(String(c.id), 0, 0, c.file, o); n.files.push({ id: b.id, w: b.w, file: c.file }); n.w++; n.load += b.h; }
       else { var kid = make(c, n, depth + 1); n.kids.push(kid); n.w += kid.w; n.load += kid.load; }
     }
     if (!n.w) { n.w = houses ? o.twigWeight : 1; n.leaf = true; n.load = houses ? o.twigLoad : 1; }
@@ -133,9 +147,9 @@ function layout(tree, opts) {
     }
     if (n.files.length) {   // the row at the tip, level, as long as the buildings and the gaps between need; the limb that carries on passes through a gap in the middle
       var m = n.files.length, hole = n.kids.length ? limb.w1 + 2 * gap : 0, half = hole ? Math.ceil(m / 2) : m;
-      var length = m * bw + (m - 1) * gap + (hole ? hole - gap : 0), x = x3 - length / 2, row = { id: n.id, depth: n.depth, y: y3, x0: x, x1: x + length, thick: Math.max(2, Math.min(7, width * 0.6)), items: [] };
+      var length = n.files.reduce(function (sum, f) { return sum + f.w; }, 0) + (m - 1) * gap + (hole ? hole - gap : 0), x = x3 - length / 2, row = { id: n.id, depth: n.depth, y: y3, x0: x, x1: x + length, thick: Math.max(2, Math.min(7, width * 0.6)), items: [] };
       for (i = 0; i < m; i++) { if (hole && i === half) x += hole - gap;
-        var tw = tower(n.files[i].id, x + bw / 2, y3, n.files[i].file, o); tw.parent = n.id; row.items.push(tw); x += bw + gap; }
+        var tw = tower(n.files[i].id, x + n.files[i].w / 2, y3, n.files[i].file, o); tw.parent = n.id; row.items.push(tw); x += n.files[i].w + gap; }
       rows.push(row);
     }
     return limb;
@@ -252,13 +266,13 @@ function render(L, opts) {
     inner + "</svg>";
 }
 
-// The drawn piece nearest a point of the drawing (in the units of the viewBox), within ``radius``; a building under the point wins, and in
+// The drawn piece nearest a point of the drawing (in the units of the viewBox), within ``radius``; a building under the point wins, within its outline, and in
 // that building the nearest window with light on the floor under the point, unless the floors are lower than ``fine``.
 function hit(L, x, y, opts) {
   opts = opts || {};
   var see = tester(opts.visible), best = null, most = opts.radius == null ? Infinity : opts.radius * opts.radius, i, j, t;
   for (i = L.buildings.length - 1; i >= 0; i--) { var h = L.buildings[i], near = null, far = Infinity;
-    if (Math.abs(x - h.x) > h.w / 2 || y > h.y || y < h.y - h.h) continue;
+    if (x < h.x - h.w / 2 || x > h.x - h.w / 2 + reach(h, y) || y > h.y || y < h.y - h.h) continue;
     for (j = 0; j < h.windows.length; j++) { var w = h.windows[j], off = Math.abs(x - w.x - w.w / 2);
       if (y >= w.top && y < w.top + w.high && w.high >= (opts.fine || 0) && off < far && see(w.id)) { far = off; near = w.id; } }
     if (near !== null) return near;

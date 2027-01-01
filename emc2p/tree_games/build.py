@@ -46,6 +46,7 @@ FORWARDS = {"tree_city.html": "index.html", "treehouse.html": "index.html"}  # p
 CODE_KINDS = {"function", "class", "variable", "call"}
 BRANCH_TEXT, BUD_TEXT = 300, 160  # longest description put in the page, in characters, of a branch and of a bud; only a first paragraph is used
 MARK_TEXT = 420  # the same for the words of a bookmark
+OUTLINE_STEPS, OUTLINE_WIDTH = 12, 100  # the outline of a file, drawn as a building: at most this many steps, and the characters past which a line counts as no longer
 DIFF_LINES = (1000, 850, 700, 550, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
@@ -127,6 +128,54 @@ def tree_node(node: dict, parents: list[str], files: dict[str, int], bases: dict
     return entry
 
 
+def outline(text: str | None) -> list[int] | None:
+    """The shape of a text as a code minimap shows it, for a building of that shape: the number of lines, then the
+    width of each step from the top down, in characters. A step stands for an equal share of the lines and is as wide
+    as seven in ten of those that are not blank, but never wider than OUTLINE_WIDTH. None for what has no lines to measure.
+
+    Components
+    ----------
+    - how: How is the shape of a file kept in a few numbers?
+    - how_parent: emc2p.tree_games.build.file_outlines
+    """
+    lines = [] if not text or "\0" in text else [len(line.expandtabs(4).rstrip()) for line in text.splitlines()]
+    if not any(lines):
+        return None
+    n = len(lines)
+    steps = min(n, OUTLINE_STEPS, 2 + n // 10)
+    parts = (sorted(filter(None, lines[i * n // steps:(i + 1) * n // steps])) or [0] for i in range(steps))
+    return [n, *(min(OUTLINE_WIDTH, part[(len(part) - 1) * 7 // 10]) for part in parts)]
+
+
+def file_outlines(nodes: dict, packed: dict, repos: list[Path]) -> dict[str, list[int]]:
+    """:func:`outline` of each node of the page (``packed``) that the city draws as a building: of its file as it is in the checkout, or of its
+    own lines where it is a function, class or variable that hangs on a branch without a file. What has no text to read is left out.
+
+    Components
+    ----------
+    - how: Where does the city get the shape of each building from?
+    - how_parent: emc2p.tree_games.build.build_tree_data
+    """
+    texts, owns, found = {}, {}, {}
+    loose = {c for node in packed.values() if "f" not in node or "s" in node for c in node["c"]}
+    for node_id, entry in packed.items():
+        file, _, symbol = (nodes[node_id].get("location") or "").partition("::")
+        if not file or entry["k"] in CODE_KINDS and node_id not in loose:  # the others of these are windows
+            continue
+        if file not in texts:
+            path = next((p for repo in repos for p in (Path(repo).parent / file, Path(repo) / file) if p.is_file()), None)
+            texts[file] = path and path.read_text(errors="replace")
+        text = texts[file]
+        if symbol and text:
+            if file not in owns:
+                owns[file] = own_sources(text) or {}
+            text = owns[file].get(symbol)
+        shape = outline(text)
+        if shape:
+            found[node_id] = shape
+    return found
+
+
 def game_tree(tree: dict, graph: str, mission: str) -> dict:
     """A how graph that names its files with ``source_file``, as the games read it, with ``mission`` as the one mission.
 
@@ -162,7 +211,7 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
     ``branches`` all that grows below the mission at any depth (those of ``first`` among them), and
     ``stop`` the missions of other repositories in reach. Whatever of ``branches`` is not in
     ``first`` is the one pile of the repository. For every node in reach: what :func:`tree_node`
-    keeps, and ``s`` where its file is a folder. A repository's own mission is expanded; another's is one branch.
+    keeps, ``s`` where its file is a folder, and ``o``, the :func:`outline` of what the city draws as a building. A repository's own mission is expanded; another's is one branch.
 
     ``grow`` names one branch: then the pile of its repository holds only what grows below it, at
     any depth. That branch is ``only``, and all the others that stand are listed in ``stands``.
@@ -202,6 +251,8 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
         entry["c"] = [c for c in entry["c"] if c in packed]
         if "f" in entry and folder[entry["f"]]:
             entry["s"] = 1
+    for node_id, shape in file_outlines(nodes, packed, repos).items():
+        packed[node_id]["o"] = shape
     return dict(repos=views, nodes=packed, files=list(files), bases=list(bases))
 
 

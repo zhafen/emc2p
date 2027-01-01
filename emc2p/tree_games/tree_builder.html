@@ -453,7 +453,7 @@ body.dragging * { cursor: grabbing !important; }
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
-        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building, and the functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. Buildings that stood already are plain, and a changed one that was placed has the colour of the changes.</li>
+        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building in the shape of that file: taller for more lines, and as wide at each height as the lines there are long. The functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. Buildings that stood already are plain, and a changed one that was placed has the colour of the changes.</li>
         <li>What grows unchanged from a changed branch comes along when that branch is grown. A moved branch leaves a faded row, and a dashed twig in the drawing, where it grew before, until it is grown at its new place.</li>
         <li><b>Placed</b>, above the pile, lists the changes that are on the tree, and once the pile is empty that list takes its place. Press one to go to it and read its diff again, then <b>Previous</b> and <b>Next</b> for the others.</li>
         <li>Branches that left the tree can't be grown. They are listed below the tree with the lines that went, each with a <b>Seen</b> tick and a flag.</li>
@@ -472,7 +472,7 @@ body.dragging * { cursor: grabbing !important; }
         <li class="hintkey"></li>
         <li>Any branch on the tree can be changed: <b>move</b> it by dragging its handle, or press the handle and then the new branch (in a narrow window, press the row first); <b>reword</b> its question with the pencil; <b>flag</b> it with one press when it needs a look, and add a note if wanted. What grows from a branch moves along.</li>
         <li>The drawing keeps its shape while branches are moved, and <b>Rerender</b> draws the tree anew. <b>Your changes</b>, by the count, lists every move, wording, flag and bookmark of yours, each with an undo, and <b>Copy all</b> copies them as text to hand to whoever keeps the graph.</li>
-        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building, and the functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. A colour stands for a folder.</li>
+        <li><b>Tree</b> and <b>City</b>, on the drawing, show the same tree in two ways, and nothing else changes. In the city a branch that stands for a file is a building in the shape of that file: taller for more lines, and as wide at each height as the lines there are long. The functions and classes grown on it are windows with light: a floor for each function, and one for a class with a window for each method. A dark window is one that is still in the pile. A colour stands for a folder.</li>
         <li><b>Only branches whose parent is on the tree</b>, under <b>Settings</b>, leaves out the branches whose parent in the graph is still in the pile; a count on each row of the tree says how many branches the graph grows straight from it that are still in the pile.</li>
         <li>The small button at the end of a row copies the reference of that branch.</li>
         <li>Far out, the rows start at a branch near the one you open or go to, not at the mission. The slim rows before them are <b>the way there</b> from the mission. Press one to start from it, and the first one for the whole tree. With a branch in hand, press its words to grow the branch on it, or the arrow to start from it.</li>
@@ -1106,7 +1106,7 @@ function limbScene(s) {   // in a review, each place a moved piece left is a twi
 }
 // ---- the city: the same drawn tree, in which a branch that stands for a file (not a folder) is a building. Every function, class or variable that
 // grows from a building, at any depth, is a window in it: a floor each, or for the members of a class one floor (several where they are many), the
-// class first. One that grows from a branch without a file is a small house of its own. What else grows from a building, such as another file, grows
+// class first. One that grows from a branch without a file is a small house of its own. The outline is that of the file (``o``, where the build could read it). What else grows from a building, such as another file, grows
 // from a limb that ends at the building; that limb is named "^" and the building. Which windows there are never changes, so nothing moves. ----
 const CITY = "^", bare = id => id[0] === CITY ? id.slice(1) : id, ROOMS = 6, isCity = () => opts.view === "city";
 const isBuilding = id => { const n = N[id]; return !!CODE[n.k] || isFile(n) && n.f != null && !n.s; };
@@ -1119,7 +1119,7 @@ function cityScene(s) {
     const inside = (y, own) => { for (const c of kids.get(y)) if (!CODE[N[c].k]) out.push(grown(c)); else { const member = own && N[c].k !== "class", floor = member ? own : [c];
       if (member) own.push(c); else floors.push(floor); out.push(...twigs(c)); inside(c, N[c].k === "class" ? floor : null); } };
     const own = N[x].k === "class" ? [] : null; if (own) floors.push(own); inside(x, own);
-    const file = { floors: floors.flatMap(f => { const rows = []; for (let i = 0; i < f.length; i += ROOMS) rows.push(f.slice(i, i + ROOMS)); return rows; }), small: !!CODE[N[x].k] };
+    const file = { floors: floors.flatMap(f => { const rows = []; for (let i = 0; i < f.length; i += ROOMS) rows.push(f.slice(i, i + ROOMS)); return rows; }), small: !!CODE[N[x].k], shape: N[x].o };
     return out.length ? { id: CITY + x, children: [{ id: x, file }, ...out] } : { id: x, file }; }
   const L = LLW.layout(wood(s.id), { leaves: "buildings" }); LAYS.set(key, { L, hoods: hoodsOf(L) }); return LAYS.get(key);
 }

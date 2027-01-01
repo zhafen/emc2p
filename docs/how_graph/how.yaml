@@ -628,7 +628,8 @@ emc2p_review_builder:
 emc2p_tree_drawing:
     - description: >
           The same tree always gets the same drawing, with buds at the ends or
-          with buildings: a file is a building, and a window in the building
+          with buildings: a file is a building with the outline of that file,
+          always with a door at the bottom left, and a window in the building
           is a function or class in that file.
     - source_file: emc2p/tree_games/llw_tree.js
     - how: How is a hierarchy drawn as a bare winter tree or a city?

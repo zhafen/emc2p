@@ -67,6 +67,11 @@ out.hitDark = LLW.hit(out.town, ...at, { visible: ["root", "a", "a2", "a2.1.0"] 
 // many files on many branches that start close to each other: the rows only stand clear once they have made room
 out.crowd = LLW.layout({ id: "root", children: Array.from({ length: 12 }, (_, i) => ({ id: "k" + i, children: [...Array.from({ length: 5 }, (_, j) => file(`k${i}f${j}`, (i * j) % 30, 3)),
   { id: "m" + i, children: Array.from({ length: 4 }, (_, j) => file(`m${i}f${j}`, 0)) }] })) }, { leaves: "buildings" });
+// the outlines of files: tiny, with one wide line among narrow ones, far too long and wide, and with more rooms on a floor than fit well
+const shaped = (id, shape, floors, rooms) => { const f = file(id, floors, rooms); f.file.shape = shape; return f; };
+out.shapes = LLW.layout({ id: "root", children: [shaped("one", [1, 3]), shaped("blank", [2, 0, 0], 1, 6), shaped("steps", [300, 90, 20, 60, 10], 6, 3), shaped("huge", [90000, 5, 9999, 40, 70], 60, 6), file("plain", 0), file("tall", 30, 2)] }, { leaves: "buildings" });
+const st = out.shapes.buildings[out.shapes.housesAt.steps], foot = [st.x - st.w / 2, st.y - 1];
+out.hitFoot = [LLW.hit(out.shapes, foot[0] + 5, foot[1]), LLW.hit(out.shapes, foot[0] + st.w - 1, foot[1], { radius: 0 }), LLW.hit(out.shapes, foot[0] + st.w - 1, st.steps[0].y + 1, { visible: ["steps"] })];
 out.hashes = ["a", "b", "a"].map(id => LLW.hash(id, "skew"));
 console.log(JSON.stringify(out));
 """
@@ -231,7 +236,7 @@ def test_a_limb_grows_with_the_share_of_the_parents_leaves(out):
 
 def test_a_building_grows_with_the_log_of_the_floors_and_then_by_the_floor(out):
     heights, d = out["heights"], out["defaults"]
-    assert heights[0] == d["towerMin"] and heights == sorted(set(heights)) and heights[4] == pytest.approx(d["towerMax"] + 1, abs=1)
+    assert heights[0] == d["towerMin"] and heights == sorted(set(heights)) and heights[3] < d["towerMax"] < heights[4] == d["lobby"] + 24 * d["rowMin"]
     assert heights[6] == d["lobby"] + 99 * d["rowMin"]  # none of the floors is left out or shares a row
 
 
@@ -245,6 +250,40 @@ def test_a_building_has_a_window_for_each_id_inside(out):
         xs, ys = house["outline"][::2], house["outline"][1::2]
         assert max(ys) == house["y"] and min(ys) == pytest.approx(house["y"] - house["h"], abs=0.02) and max(xs) - min(xs) <= house["w"] + 4.1
         assert all(left < w["x"] and w["x"] + w["w"] < right and top <= w["y"] and w["y"] + w["h"] < house["door"]["y"] for w in house["windows"])
+
+
+def _edge(house, y):
+    """How far right of its left wall the outline of a building reaches just at ``y``, by the walls of the outline."""
+    points = list(zip(house["outline"][::2], house["outline"][1::2]))
+    return max(a[0] for a, b in zip(points, points[1:]) if a[0] == b[0] and min(a[1], b[1]) <= y <= max(a[1], b[1])) - (house["x"] - house["w"] / 2)
+
+
+def test_a_building_has_the_outline_of_its_file(out):
+    """The left wall is straight and the right side follows the lines, so a building is not symmetric. Windows stay inside."""
+    houses, d = {h["id"]: h for h in out["shapes"]["buildings"]}, out["defaults"]
+    steps = [s["w"] for s in houses["steps"]["steps"]]
+    assert len(steps) == 4 and steps[0] > steps[2] > steps[1] > steps[3] >= d["slim"]
+    assert houses["huge"]["steps"][1]["w"] == d["buildingWidth"] and houses["huge"]["body"] <= d["lobby"] + 60 * d["rowMin"]
+    assert houses["one"]["body"] < houses["steps"]["body"] < houses["huge"]["body"]
+    for house in houses.values():
+        left, xs, ys = house["x"] - house["w"] / 2, house["outline"][::2], house["outline"][1::2]
+        assert min(xs) == pytest.approx(left, abs=0.02) and max(xs) == pytest.approx(left + house["w"], abs=0.02)
+        middle = {(round(2 * house["x"] - x, 1), round(y, 1)) for x, y in zip(xs, ys)}
+        assert middle != {(round(x, 1), round(y, 1)) for x, y in zip(xs, ys)}  # its mirror image is another shape
+        for w in house["windows"]:
+            assert left < w["x"] and w["w"] > 1 and all(w["x"] + w["w"] < left + _edge(house, y) for y in (w["y"], w["y"] + w["h"]))
+    assert out["hitFoot"] == ["steps", None, "steps"]  # beside a narrow foot nothing of the building is pressed
+
+
+def test_every_door_is_at_the_bottom_left_and_a_person_fits_through(out):
+    d = out["defaults"]
+    assert d["doorHeight"] > d["person"] and d["lobby"] > d["doorHeight"]
+    for name in ("town", "crowd", "shapes"):
+        for house in out[name]["buildings"]:
+            door, left = house["door"], house["x"] - house["w"] / 2
+            assert (door["w"], door["h"]) == (d["doorWidth"], d["doorHeight"])
+            assert door["x"] - left == pytest.approx(d["doorInset"], abs=0.02) and door["y"] + door["h"] == pytest.approx(house["y"], abs=0.02)
+            assert house["body"] > door["h"] and door["x"] + door["w"] < left + min(s["w"] for s in house["steps"])
 
 
 def test_another_id_changes_only_what_the_hash_decides(out):

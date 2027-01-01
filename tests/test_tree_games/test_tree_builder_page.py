@@ -250,6 +250,17 @@ def test_the_city_draws_the_same_tree_with_files_as_buildings(tmp_path):
     assert set(got["hoods"]) == {"pkg", "lib", "docs"}
 
 
+def test_a_building_takes_the_outline_in_the_data_and_does_without(tmp_path):
+    data = city_data()
+    ask = """return cityScene(st).L.buildings.map(b => [b.id, b.steps.length, b.door.x - b.x + b.w / 2]);"""
+    plain = {i: steps for i, steps, _ in play(tmp_path, ask, data)["result"]}
+    shaped = next(iter(plain))
+    data["nodes"][shaped]["o"] = [80, 30, 90, 10, 60, 20]
+    out = play(tmp_path, ask, data)["result"]
+    assert set(plain.values()) == {3} and {i: steps for i, steps, _ in out} == plain | {shaped: 5}
+    assert len({round(inset, 1) for *_, inset in out}) == 1
+
+
 def test_only_what_is_grown_shows_in_the_city(tmp_path):
     out = play(tmp_path, """opts.view = "city"; const see = () => [...standingWithGhosts(st)].sort(), one = see(); hang("a", "work"); hang("Box", "a");
         const two = see(), svg = LLW.render(cityScene(st).L, { visible: standingWithGhosts(st), label: x => label(bare(x)).title }); return { one, two, svg };""", city_data())
