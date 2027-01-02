@@ -23,7 +23,7 @@ Library: `parse_trace()`/`render_html()`.
 Components
 ----------
 - how: How is a live session's trace read and shown?
-- how_parent: emc2p_live_testing_kit
+- how_parent: emc2p.testing.__init__
 """
 
 from __future__ import annotations

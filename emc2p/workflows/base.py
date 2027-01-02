@@ -11,7 +11,7 @@ action can later back an MCP tool unchanged.
 Components
 ----------
 - how: How does an agent learn what each stage accepts and run the stages through a single call?
-- how_parent: workflows.__init__
+- how_parent: emc2p.workflows.__init__
 """
 
 from __future__ import annotations

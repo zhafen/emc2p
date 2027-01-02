@@ -9,7 +9,7 @@ the next call. `CreativeProcess` is the template for creative work
 Components
 ----------
 - how: How does an agent get told what to do at the moment a task needs judgment that code can't supply?
-- how_parent: emc2p_agentic_workflows
+- how_parent: emc2p_ai_access
 """
 
 from emc2p.workflows.base import Step, WorkflowAction, arg
