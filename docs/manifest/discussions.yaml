@@ -5801,6 +5801,15 @@ tree_builder:
               Yes, as one more start of the tree builder, The bare city, on the branch city-review (f785be4), which has
               how-graph-all-code merged in. 172 ideas stand, and 78 code files and 56 test files are to place, each with all
               its functions and classes, documented or not. Code comes first. It can be played from the command line too.
+    - question:
+          value: >
+              Should apps/branch_review/build.py, which builds the pages for reviewing a branch, be under emc2p_how_graph at
+              all? In play the user looked for it on emc2p_change_views first, then on emc2p_drilldown_trees.
+          suggestion: >
+              No. It answers how a reader walks through code changes, and the tree is only the means. Move it with
+              emc2p_review_builder to the branch for code review, if that one is made, and otherwise to emc2p_change_views.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
