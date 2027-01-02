@@ -5580,7 +5580,8 @@ commons_page:
               The user's rule: a how graph without a git ref has the player build the entire tree, and one with a git ref
               just the changes since that ref.
               Building the entire tree means placing the files in the right location, not every function, so it opens the city
-              version. A plain emc2p how graph tab, without a ref, is drafted on the branch as the place to start that from.
+              version. The Commons gets a plain emc2p how graph tab, without a ref, while the user is building a whole tree;
+              it can be turned off.
     - question:
           value: For a how graph with a git ref, should the player also place whole changed files, rather than each changed function?
           suggestion: >
@@ -5588,6 +5589,15 @@ commons_page:
               functions would show inside each file.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Progress in the tree builder must be saved across mobile and desktop. Does the integrated browser keep it, or is the
+              artifact database needed?
+          prompt_time: '2027-01-02T18:18:00Z'
+          response: >
+              The database is needed: the pages save in the browser's own storage, which stays on one device. In progress on the
+              branch commons-tree-builder: progress is kept per person in the artifact database, existing progress is merged
+              in, and the browser's storage remains as a fallback. To be tested on both devices once published.
 
 tree_builder:
     - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
