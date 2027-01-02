@@ -8574,6 +8574,15 @@ gamified_review:
           suggestion: >
               Yes, a visible one of about 0.15 to 0.25 s, which is what the measured punch times leave over, so that a strike can be
               reacted to. Nothing has been worked out yet for how blocks and dodges would use it.
+          answer: >
+              No. The energy for a strike has to be saved up already, and that takes the time. Saving a punch's 138 J at 900 W and driving
+              it at 1500 W takes 0.25 s together, within the measured 0.22 to 0.36 s.
+          status: answered
+    - question:
+          value: Should a strike be paid wholly from the store, or may the refill during the swing help pay for it?
+          suggestion: >
+              Wholly from the store, as now. Otherwise a bare strike needs only 86 J saved instead of 216 J, and a fighter with an empty
+              store can still strike at 900 W.
           answer: null
           status: open
 combat_and_daily_timescales:
