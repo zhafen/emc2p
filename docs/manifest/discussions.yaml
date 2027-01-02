@@ -8554,13 +8554,26 @@ gamified_review:
     - question:
           value: How fast can a fighter put energy into motion, the spend rate, and is it one value for everything?
           suggestion: >
-              One rate for everybody at the normal store, about 3000 W to start with. Then a cane swing keeps nearly today's time (0.13 s)
-              but carries 393 J, set by its mass and reach rather than chosen.
+              One maximum for everybody at the normal store, 1500 W, fitted to measured strike speeds and sprint times.
           answer: null
           status: open
     - question:
           value: Should constant power replace the hops as the default for movement in the rules and the code?
           suggestion: Yes, once the spend rate is settled, with the hops kept as the simulation behind it.
+          answer: null
+          status: open
+    - topic:
+          prompt: Can the maximum spend rate be fitted to the real values in the reference data?
+          prompt_time: '2027-01-02T03:48:00Z'
+          response: >
+              Yes, about 1500 W. Strike speeds give a median of 1340 W, sprint times 1540 W, and measured sprint and cycling peak power
+              1210 to 2250 W. Strike durations don't fit (26 to 220 W), because most of a punch's 0.22 to 0.36 s is windup; the drive
+              alone takes 0.09 s at 1500 W. How far strikes travel and how much mass a kick moves are assumed. The explorer now uses 1500 W.
+    - question:
+          value: Should a strike have a windup before its drive?
+          suggestion: >
+              Yes, a visible one of about 0.15 to 0.25 s, which is what the measured punch times leave over, so that a strike can be
+              reacted to. Nothing has been worked out yet for how blocks and dodges would use it.
           answer: null
           status: open
 combat_and_daily_timescales:
