@@ -8493,9 +8493,16 @@ gamified_review:
               The code's walk instead holds one pace, T = D/v, at most 4 m/s from rest with 600 J.
     - question:
           value: Should walk follow the agreed hop model, speeding up over the trip, instead of holding one pace?
-          suggestion: Yes for sprints in a fight, where 10 m would take about 1.95 s instead of 2.55 s; a steady pace is fine for daily life.
+          suggestion: Yes for sprints in a fight, where 10 m would take about 1.85 s instead of 2.55 s; a steady pace is fine for daily life.
           answer: null
           status: open
+    - topic:
+          prompt: Can the Jump explorer come back, to compare general movement with our hops?
+          prompt_time: '2027-01-02T02:34:00Z'
+          response: >
+              Yes, the Jump explorer (https://claude.ai/artifact/QYM9iyXemyDDnLDuQMGp4s) now compares three modes: hops with the whole
+              store forward, the general rule (one even push to the goal) and the steady pace of walk. From rest with 600 J, 10 m takes
+              1.85 s, 5.0 s and 2.5 s; only walk stops at the goal.
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
