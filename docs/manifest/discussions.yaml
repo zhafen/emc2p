@@ -5587,8 +5587,10 @@ commons_page:
           suggestion: >
               Yes. It matches the whole tree, and a review of every changed piece is long (463 pieces since main). The changed
               functions would show inside each file.
-          answer: null
-          status: open
+          answer: >
+              Yes, whole files with a git ref too. What is placed is a setting for the AI agent that builds the graph, not one of
+              the page's options for the user.
+          status: answered
     - topic:
           prompt: >
               Progress in the tree builder must be saved across mobile and desktop. Does the integrated browser keep it, or is the
