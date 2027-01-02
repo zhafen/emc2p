@@ -319,7 +319,7 @@ def test_the_build_writes_the_review_builder_beside_the_tree_builder(repo, tmp_p
     for name, page in pages.items():
         assert page.startswith("<!DOCTYPE html>") and "/*DATA*/" not in page
         assert not re.search(r"<!--(OTHER|ONLY|NOT|/NOT)", page)
-        assert sorted(re.findall(r'<a href="([^"]+\.html)"', page)) == sorted(set(pages) - {name})  # a link to each other page
+        assert sorted(re.findall(r'<a href="([^"]+\.html)"', page)) == sorted({*pages, "city.html"} - {name})  # a link to each other page
     assert "<title>Tree builder</title>" in pages["index.html"] and "Review builder" not in pages["index.html"]
     assert "<title>Review builder</title>" in pages["review.html"] and "<title>Tree builder</title>" not in pages["review.html"]
     assert "review" not in _embedded(pages["index.html"])
@@ -335,14 +335,14 @@ def test_every_page_offers_each_start_and_marks_its_own(repo, tmp_path):
 
     _git(repo, "tag", "later/one", "base")
     build_pages(repo, tmp_path / "pages", "--since", "later/one")
-    files = {"The ground": "index.html", "base": "review.html", "later/one": "review-later-one.html"}
+    files = {"The ground": "index.html", "base": "review.html", "later/one": "review-later-one.html", "The bare city": "city.html"}
     pages = {name: (tmp_path / "pages" / file).read_text() for name, file in files.items()}
     for name, page in pages.items():
         here, others, nav = choice(page)
         assert here == name and others == {n: f for n, f in files.items() if n != name}
         assert "--since base --since later/one --since REF</code>" in nav and re.search(r"Up to demo: \S+ at [0-9a-f]{7,}\.", nav)
         assert page.index("<nav") < page.index('id="scene"')  # above the tree
-    ground, first, more = (_embedded(page) for page in pages.values())
+    ground, first, more, _ = (_embedded(page) for page in pages.values())
     assert "review" not in ground and "id" not in first["review"] and more["review"]["id"] == "later/one"  # so the progress of each is kept apart
     assert (first["review"]["how"], more["review"]["how"], more["review"]["ref"]) == (True, False, "later/one")
     assert first["nodes"] == more["nodes"] == ground["nodes"]  # all lead up to the same tree

@@ -9,7 +9,8 @@ review.html is the review builder: the how tree as it was where the branch left 
 stands, and every branch of the tree that differs since then lies in the pile, with a sentence
 on what changed and the lines that differ. The pile is in the groups of reviews.yaml, main
 features first. There is such a page, grouped by kind and without sentences, for every further
-REF too, those under ``starts`` in reviews.yaml and those of ``--since``. All commits are read from copies of the commits as last fetched, so no checkout
+REF too, those under ``starts`` in reviews.yaml and those of ``--since``. On city.html every idea stands
+and only whole files are to place. All commits are read from copies of the commits as last fetched, so no checkout
 moves. The pages are written into DIR/BRANCH (DIR is build/reviews by default). What reviews.yaml
 leaves out, and changed files that no branch of the tree stands for, are printed.
 
@@ -32,6 +33,7 @@ from pathlib import Path
 import yaml
 
 from emc2p.tree_games import build as games
+from emc2p.tree_games import city
 from emc2p.tree_games.pull_request import REST, copy_at
 
 HERE = Path(__file__).resolve().parent
@@ -183,8 +185,8 @@ def review(one: dict, now: Path, how: dict, old: dict | None, base: str, since: 
 
 def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> list[dict]:
     """The pages of one entry of reviews.yaml, as :func:`emc2p.tree_games.build.write_starts` takes them: from the
-    ground, from where the branch left its base, and from each ref under ``starts`` and in ``since``. Raises
-    CalledProcessError for a ref that is no commit.
+    ground, from where the branch left its base, from each ref under ``starts`` and in ``since``, and with every idea
+    standing. Raises CalledProcessError for a ref that is no commit.
 
     Components
     ----------
@@ -218,6 +220,7 @@ def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> li
             data = review(one, now, how, trees[commits[ref]][1], commits[ref], text, changed, ref == base)
             data["review"] |= dict(id=f"{now.name}.{name}" + ("" if ref == base else f".{ref}"), title=one["title"])
             pages.append(dict(name=text, file=files[ref], title=one["title"], data=data))
+        pages.append(dict(name=city.CITY, file=city.FILE, title=f"City review: {now.name}", data=city.build_city_data(with_files(how, now.name), [now])))
     return pages
 
 
@@ -243,7 +246,8 @@ def main(argv: list[str] | None = None) -> None:
     for page, file in zip(pages, games.write_starts(pages, out, games.end_ref(REPO, one["head"]), command)):
         block = page["data"].get("review")
         print(f"wrote {file} ({file.stat().st_size // 1024} kB), from {page['name']}: " + (
-            f"{len(block['pieces'])} changed branches, {sum(map(len, block['gone'].values()))} gone" if block else f"{len(page['data']['nodes'])} branches"))
+            f"{len(block['pieces'])} changed branches, {sum(map(len, block['gone'].values()))} gone" if block
+            else city.city_counts(page["data"]) if "city" in page["data"] else f"{len(page['data']['nodes'])} branches"))
         if block and "groups" in block:
             counts = [sum(p["g"] == g for p in block["pieces"].values()) for g in range(len(block["groups"]))]
             print("; ".join(f"{title} {n}" for title, n in zip(block["groups"], counts) if n))

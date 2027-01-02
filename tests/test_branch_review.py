@@ -125,9 +125,9 @@ def test_one_build_starts_from_the_ground_from_the_base_and_from_any_ref(repo, t
                groups=[dict(title="All", changes={"core.Box": "It is bigger."})])
     pages = branch_review.gather("work", one, repo, ["work~1", "early"])
     assert [(p["name"], p["file"]) for p in pages] == [("The ground", "index.html"), ("main, before", "review.html"),
-                                                       ("the early days", "review-early.html"), ("work~1", "review-work-1.html")]
-    ground, first, early, late = (page["data"] for page in pages)
-    assert "review" not in ground and [d["review"]["id"] for d in (first, early, late)] == ["demo.work", "demo.work.early", "demo.work.work~1"]
+                                                       ("the early days", "review-early.html"), ("work~1", "review-work-1.html"), ("The bare city", "city.html")]
+    ground, first, early, late, bare = (page["data"] for page in pages)
+    assert "review" not in ground and "city" not in ground and bare["city"] and [d["review"]["id"] for d in (first, early, late)] == ["demo.work", "demo.work.early", "demo.work.work~1"]
     assert first["review"]["groups"] == ["All", branch_review.REST] and first["review"]["pieces"]["Box"]["s"] == "It is bigger."
     assert "groups" not in early["review"] and early["review"]["pieces"].keys() == first["review"]["pieces"].keys() and not late["review"]["pieces"]
     assert "no sentence on what changed: demo.core" in capsys.readouterr().out

@@ -13,6 +13,7 @@ each ``--since``, ``review.html`` for the first. All are tree_builder.html with
 the data put in; the game itself and the saved progress live there. The page draws the tree as a tree or
 as a city, with files as buildings, by llw_tree.js, which is put into the page. ``tree_city.html`` and
 ``treehouse.html``, names of an earlier page that placed files only, are written too and forward to the tree builder.
+``city.html`` is one more start, on which every idea stands and only whole files are to place (:mod:`emc2p.tree_games.city`).
 Standard library only.
 
 The review builder is the tree builder's page with other data, for code review: the tree as it was at
@@ -627,8 +628,8 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
       the template in a comment (``<!--OTHER name ... -->``) and is turned on, with the file name as
       its target, when the name is among them; the links to pages not among them are dropped.
     - ``variant`` picks one of the pages a template holds. ``<!--ONLY name ... -->`` is turned on
-      in the page of that name and dropped from the others; what stands between ``<!--NOT name-->``
-      and ``<!--/NOT-->`` is dropped from the page of that name and stays in the others.
+      in the page of that name and dropped from the others; what stands between ``<!--NOT name-->``, which
+      may hold several names, and ``<!--/NOT-->`` is dropped from the pages of those names and stays in the others.
     - ``starts`` is the choice of where the tree starts (:func:`starts_html`), which goes in where the
       template says ``<!--STARTS-->``. Without it the page offers none.
     - ``title`` replaces the name of the page, in its title and its heading.
@@ -646,7 +647,7 @@ def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None =
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     page = template.read_text()
     page = re.sub(r"<!--ONLY (\w+) (.*?) -->\n?", lambda m: m[2] + "\n" if m[1] == variant else "", page, flags=re.S)
-    page = re.sub(r"<!--NOT (\w+)-->(.*?)<!--/NOT-->", lambda m: "" if m[1] == variant else m[2], page, flags=re.S)
+    page = re.sub(r"<!--NOT ([\w ]+)-->(.*?)<!--/NOT-->", lambda m: "" if variant in m[1].split() else m[2], page, flags=re.S)
     if title:
         name, title = re.search(r"<title>(.*?)</title>", page)[1], html.escape(title)
         page = re.sub(rf"(<title>|</svg>){re.escape(name)}(\s*</)", lambda m: m[1] + title + m[2], page)
@@ -693,8 +694,8 @@ def starts_html(pages: list[dict], here: str, end: str, command: str) -> str:
 def write_starts(pages: list[dict], out: Path, end: str, command: str) -> list[Path]:
     """Write one page into ``out`` for each point to start from, every one with the choice between all of them.
 
-    Each of ``pages`` has the ``name`` of the start, the ``file`` to write, the ``data``, from :func:`build_tree_data`
-    or :func:`build_review_data`, and maybe a ``title``. ``end`` and ``command`` are as for :func:`starts_html`.
+    Each of ``pages`` has the ``name`` of the start, the ``file`` to write, the ``data``, from :func:`build_tree_data`,
+    :func:`build_review_data` or :func:`emc2p.tree_games.city.build_city_data`, and maybe a ``title``. ``end`` and ``command`` are as for :func:`starts_html`.
 
     Components
     ----------
@@ -702,7 +703,7 @@ def write_starts(pages: list[dict], out: Path, end: str, command: str) -> list[P
     - how_parent: emc2p.tree_games.build.main
     """
     for page in pages:
-        embed(TREE_TEMPLATE, page["data"], out / page["file"], variant="review" if "review" in page["data"] else None, others={},
+        embed(TREE_TEMPLATE, page["data"], out / page["file"], variant=next((kind for kind in ("review", "city") if kind in page["data"]), None), others={},
               title=page.get("title"), starts=starts_html(pages, page["file"], end, command))
     return [out / page["file"] for page in pages]
 
@@ -760,6 +761,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--since-how", metavar="OLD.json", type=Path, action="append", default=[],
                         help="the how tree as it was at that ref, in the order of --since; without it the review builder compares code only")
     args = parser.parse_args(argv)
+    from emc2p.tree_games import city  # which builds on this module
     given = args.since or ["origin/main"]
     if len(args.since_how) > len(given):
         parser.error("there are more --since-how than --since")
@@ -777,6 +779,7 @@ def main(argv: list[str] | None = None) -> None:
         if ref != given[0]:  # the first keeps its progress where it was when there was only one
             review["review"]["id"] = ref
         pages.append(dict(name=ref, file=files[ref], data=review))
+    pages.append(dict(name=city.CITY, file=city.FILE, data=city.build_city_data(how, args.repos)))
     ends = {Path(repo).resolve().name: end_ref(repo) for repo in args.repos}
     end = ", ".join(f"{name}: {ref}" for name, ref in ends.items() if ref) or "the files as they are"
     command = f"python -m emc2p.tree_games.build … {shlex.join(part for ref in since for part in ('--since', ref))} --since REF"
@@ -792,6 +795,7 @@ def main(argv: list[str] | None = None) -> None:
                          if "cut" in a else f"{name} has no {ref}" for name, a in block["repos"].items())
         print(f"wrote {out}: since {ref}{'' if old else ', code only'}: {piles}, {out.stat().st_size // 1024} kB")
         print(f"  a diff is cut to {DIFF_WIDTH} characters a line and to: {cuts}")
+    print(f"wrote {outs[-1]}: {city.city_counts(pages[-1]['data'])}, {outs[-1].stat().st_size // 1024} kB")
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ class Game:
     the page's: ``held``, the branch in hand, and ``log``, the placements in order, for :meth:`undo`.
 
     ``at`` maps each branch on the tree to the one it grows from, ``todo`` lists the branches there are to grow.
+    With ``city`` in the data (:mod:`emc2p.tree_games.city`) those are whole files, which go on ideas only.
     Raises ValueError when the page has no tree.
 
     Components
@@ -44,7 +45,8 @@ class Game:
         self.data, self.nodes, self.files, self.saved, review = data, data["nodes"], data["files"], saved, data.get("review")
         self.review, self.pieces = review, review["pieces"] if review else {}
         self.root, self.branches, self.first = self.view["root"], self.view["branches"], self.view["first"]
-        self.key = self.view["name"] + (f"@{review['ref']}" if review else "")
+        self.city = bool(data.get("city"))
+        self.key = self.view["name"] + (f"@{review['ref']}" if review else "~city" if self.city else "")
         self.known = set(self.branches)
         stop, stands = set(self.view["stop"]), set(self.view.get("stands", ()))
         self.todo = [p for p in self.branches if p not in self.first and p not in stands and (not review or p in self.pieces)]
@@ -84,6 +86,16 @@ class Game:
         - how_parent: emc2p.tree_games.rules.Game.note
         """
         return f"{branch}#{self.nodes[branch]['h']}" + (f"~{self.pieces[branch]['h']}" if branch in self.pieces else "")
+
+    def takes(self, branch: str) -> bool:
+        """Whether anything can be put on a branch: in the city only on an idea, so that a building stays whole.
+
+        Components
+        ----------
+        - how: How is a place for a file told from another file, or from code in one?
+        - how_parent: emc2p.tree_games.rules.Game.put
+        """
+        return not self.city or self.nodes[branch]["k"] == "concept"
 
     def _spot(self, at: str | None, piece: str) -> bool:
         return at is not None and at != piece and (at == self.root or at in self.known)
@@ -195,6 +207,33 @@ class Game:
                 queue.extend(new)
         return [p for p in self.pile() if (below is None or p in below) and any(map(self.stands, self.parents[p]))]
 
+    def following(self, last: str | None) -> str | None:
+        """The building to pick up after ``last``, in the order of the build and then from its start again, or None
+        when all are placed. No test comes before every other file is placed.
+
+        Components
+        ----------
+        - how: How does a review go through the files in one order, tests last?
+        - how_parent: emc2p.tree_games.rules.Game.ready
+        """
+        pile = self.ready() or self.pile()
+        pile = [p for p in pile if "t" not in self.nodes[p]] or pile
+        if not pile:
+            return None
+        rank = {p: i for i, p in enumerate(self.todo)}
+        return next((p for p in pile if rank[p] > rank.get(last, -1)), pile[0])
+
+    def tested(self) -> list[tuple[str, int, int]]:
+        """What the buildings are, how many of these are placed, and how many there are: the code files, then the test files.
+
+        Components
+        ----------
+        - how: How does a reviewer know when only tests are left?
+        - how_parent: emc2p.tree_games.rules.Game.grown
+        """
+        parts = [(name, [p for p in self.todo if ("t" in self.nodes[p]) == test]) for name, test in (("code files", False), ("test files", True))]
+        return [(name, sum(p in self.at for p in mine), len(mine)) for name, mine in parts]
+
     def chain(self, branch: str) -> list[str]:
         """The branches from a branch down to the mission, as the tree stands.
 
@@ -246,14 +285,14 @@ class Game:
 
     def put(self, piece: str, at: str) -> None:
         """Grow a branch on another, or move it there with all that hangs on it, whatever the graph says.
-        Raises ValueError where nothing can grow: on itself, on what grows from it, or on no branch of the tree.
+        Raises ValueError where nothing can grow: on itself, on what grows from it, on no branch of the tree, or in the city on a building.
 
         Components
         ----------
         - how: How does a branch get a new place that is kept?
         - how_parent: emc2p.tree_games.rules.Game
         """
-        if piece not in self.known or not self._spot(at, piece) or piece in self.chain(at):
+        if piece not in self.known or not self._spot(at, piece) or piece in self.chain(at) or not self.takes(at) or self.city and self.nodes[piece]["k"] in CODE:
             raise ValueError("a branch can't grow there")
         bag, key, entry = ("v", self.mark(piece), {"a": at}) if piece in self.grows else ("m", self.change_mark(piece), at)
         if bag == "m" and self.parents[piece] == [at]:
