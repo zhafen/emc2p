@@ -8624,3 +8624,17 @@ crossing_to_shore:
           suggestion: Instes's door, the only way across set up so far.
           answer: Instes's door.
           status: answered
+private_thoughts:
+    - description: How the characters an AI plays keep what they think from one turn to the next.
+    - topic:
+          prompt: Can the characters' working notes be saved, as part of their memories?
+          prompt_time: '2027-01-02T16:14:00Z'
+          response: >
+              Yes, from the next turn on. Every answer now carries a private thought, kept as a thought of its own, and its thinker is shown
+              the latest twelve again. What they want to keep for good they turn into a memory. Nobody else gets either: not the host of the
+              turn, and not the World Viewer. Thoughts from before this were never written down, so they can't be brought back.
+    - question:
+          value: Should private thoughts be part of the memory component, or a component of their own?
+          suggestion: Their own, since they pile up fast, with the ones worth keeping made into memories.
+          answer: A component of their own.
+          status: answered
