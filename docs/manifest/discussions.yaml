@@ -5579,6 +5579,15 @@ commons_page:
               from one how tree, and what the two pages still do twice will be listed.
               The user's rule: a how graph without a git ref has the player build the entire tree, and one with a git ref
               just the changes since that ref.
+              Building the entire tree means placing the files in the right location, not every function, so it opens the city
+              version. A plain emc2p how graph tab, without a ref, is drafted on the branch as the place to start that from.
+    - question:
+          value: For a how graph with a git ref, should the player also place whole changed files, rather than each changed function?
+          suggestion: >
+              Yes. It matches the whole tree, and a review of every changed piece is long (463 pieces since main). The changed
+              functions would show inside each file.
+          answer: null
+          status: open
 
 tree_builder:
     - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
