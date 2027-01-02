@@ -95,7 +95,55 @@ def flagged_component_type_names(components: dict, flag_column: str) -> set[str]
     return set(flagged.join(entity_id, flagged.entity_id == entity_id.value).display_key.execute())
 
 
-def candidate_entity_ids(user_path: str, entity_id_table: pd.DataFrame) -> list[str]:
+def undocumented_ids(*registries) -> set[str]:
+    """Ids of the entities tagged ``undocumented`` in any of `registries` (each a Registry, its dict of component tables, or None).
+
+    Components
+    ----------
+    - how_parent: candidate_entity_ids
+    """
+    out: set[str] = set()
+    for registry in registries:
+        table = getattr(registry, "_components", registry or {}).get("undocumented")
+        if table is not None:
+            out |= set(table.to_pandas()["entity_id"])
+    return out
+
+
+def entity_matcher(entity_id_table: pd.DataFrame, undocumented: set[str] = frozenset()):
+    """`candidate_entity_ids` for many references to one table: a function from a reference to its candidates.
+
+    The columns are read out once, as plain lists, so resolving every call
+    and import in a code base takes a moment rather than a minute.
+
+    Components
+    ----------
+    - how: How do thousands of references get matched quickly?
+    - how_parent: resolve_paths.components_with_resolved_paths
+    """
+    values = entity_id_table["value"].tolist()
+    known, tiers = set(values), ([], [])
+    aliases, paths = (entity_id_table[c].tolist() if c in entity_id_table.columns else [None] * len(values)
+                      for c in ("display_alias", "path"))
+    for value, alias, path in zip(values, aliases, paths):
+        tiers[value in undocumented].append((value, alias, path if isinstance(path, str) else ""))
+
+    def match(user_path: str) -> list[str]:
+        if user_path in known:
+            return [value for value in values if value == user_path]
+        for tier in tiers:
+            found = ([value for value, alias, _ in tier if isinstance(alias, str) and alias == user_path]
+                     or [value for value, _, path in tier if user_path in path])
+            if found:
+                return found
+        return []
+
+    return match
+
+
+def candidate_entity_ids(
+    user_path: str, entity_id_table: pd.DataFrame, undocumented: set[str] = frozenset()
+) -> list[str]:
     """Return the entity ID(s) `user_path` identifies.
 
     Tries three resolutions in order, from most to least exact, each one
@@ -120,16 +168,14 @@ def candidate_entity_ids(user_path: str, entity_id_table: pd.DataFrame) -> list[
     3. Every entity ID whose full `path` contains `user_path` as a
        substring.
 
+    `undocumented` holds the ids of code entities that nothing was written
+    about (see `undocumented_ids`). They are candidates only when no other
+    entity is one, in resolutions 2 and 3 alike: there are many, often
+    named after what they test or wrap, so a written reference would
+    otherwise turn ambiguous each time somebody adds a helper or a test.
+
     Components
     ----------
     - how: How is a written reference matched to entities?
     """
-    hash_matches = entity_id_table.loc[entity_id_table["value"] == user_path, "value"].tolist()
-    if hash_matches:
-        return hash_matches
-    if "display_alias" in entity_id_table.columns:
-        alias_matches = entity_id_table.loc[entity_id_table["display_alias"] == user_path, "value"].tolist()
-        if alias_matches:
-            return alias_matches
-    mask = entity_id_table["path"].str.contains(user_path, regex=False)
-    return entity_id_table.loc[mask, "value"].tolist()
+    return entity_matcher(entity_id_table, undocumented)(user_path)

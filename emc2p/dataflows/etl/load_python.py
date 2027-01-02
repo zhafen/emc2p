@@ -145,9 +145,9 @@ class _BodyCollector(ast.NodeVisitor):
     """Collects call/import targets made directly in a node's own body.
 
     Does not descend into nested function/class definitions -- those get
-    their own entity (if they qualify) and their own extraction via the
-    outer ``_walk`` recursion, so their calls/imports must not double up
-    onto an ancestor's.
+    their own entity (unless inside a function and undocumented) and their
+    own extraction via the outer ``_walk`` recursion, so their
+    calls/imports must not double up onto an ancestor's.
 
     Components
     ----------
@@ -226,12 +226,11 @@ def _make_components(
     ``emc2p.dataflows.etl.export_manifest``), since it lives in a Python
     source file rather than a standalone YAML file.
 
-    Whether this construct qualifies as an entity at all is still decided
-    purely by docstring/``__iacs__``/components_yaml, matching
-    ``_extract_entities``'s existing rule -- ``calls``/``imports`` are only
-    ever appended to an entity that already qualifies for another reason,
-    never enough on their own to conjure one up (which would turn every
-    undocumented helper function into a graph node).
+    None means the source states nothing about this construct: no
+    docstring, ``__iacs__`` or Components section. ``calls``/``imports``
+    don't count, since they are read off the code rather than stated.
+    Whether such a construct is an entity all the same is up to
+    ``_extract_entities``, which records it with `_undocumented`.
 
     Each ``calls`` entry carries its own 0-indexed ``seq`` (``calls``'s
     first-occurrence position in the source, see ``_collect_body``) rather
@@ -264,46 +263,76 @@ def _make_components(
     return components
 
 
+def _undocumented(calls: list[str], imports: list[str]) -> list:
+    """The components of a construct the source states nothing about: the ``undocumented`` tag, then its calls and imports.
+
+    Components
+    ----------
+    - how_parent: emc2p_docstring_parsing
+    """
+    return [
+        {"undocumented": None},
+        *({"calls": {"value": target, "seq": seq}} for seq, target in enumerate(calls)),
+        *({"imports": target} for target in imports),
+    ]
+
+
+def _definitions(stmts: list):
+    """Yield the classes and functions `stmts` define in their own scope, those inside ``if``/``try``/``with``/loop blocks included.
+
+    Components
+    ----------
+    - how_parent: emc2p_python_reading
+    """
+    for node in stmts:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield node
+        else:
+            yield from _definitions([
+                child for child in ast.iter_child_nodes(node)
+                if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
+            ])
+
+
 def _extract_entities(tree: ast.Module, module_name: str) -> dict:
     """Walk an AST module and return a flat entity-first dict.
 
     Entity keys are fully-qualified dotted names within the module
     (e.g. ``emc2p.dataflows.etl.load_manifest.MyClass.my_method``).
-    Only constructs with a docstring or ``__iacs__`` assignment are included;
-    such an entity also gets ``calls``/``imports`` components for whatever
-    it calls/imports directly in its own body (see ``_collect_body``).
+    Every class, function and method is included, with ``calls``/``imports``
+    components for whatever it calls/imports directly in its own body (see
+    ``_collect_body``). One with no docstring, ``__iacs__`` or Components
+    section also gets the ``undocumented`` tag, which is how a reader or
+    page tells it apart. Two kinds of construct are still entities only
+    when documented: one nested inside a function, which is part of how that
+    function works, and a module that defines no class or function, such
+    as an empty ``__init__.py``.
+
+    When one name is defined several times (a property and its setter, a
+    fallback in an ``except``), the last documented definition stands for
+    it, else the first.
     """
     entities: dict = {}
 
-    calls, imports = _collect_body(tree.body)
-    components = _make_components(
-        ast.get_docstring(tree), _find_iacs_meta(tree.body), calls, imports
-    )
-    if components is not None:
-        entities[module_name] = components
+    def _add(node, qual: str, required: bool) -> None:
+        calls, imports = _collect_body(node.body)
+        comps = _make_components(
+            ast.get_docstring(node), _find_iacs_meta(node.body), calls, imports
+        )
+        if comps is not None:
+            entities[qual] = comps
+        elif required and qual not in entities:
+            entities[qual] = _undocumented(calls, imports)
 
-    def _walk(stmts: list, prefix: str) -> None:
-        for node in stmts:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+    def _walk(stmts: list, prefix: str, in_function: bool) -> None:
+        for node in stmts if in_function else _definitions(stmts):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 qual = f"{prefix}.{node.name}"
-                calls, imports = _collect_body(node.body)
-                comps = _make_components(
-                    ast.get_docstring(node), _find_iacs_meta(node.body), calls, imports
-                )
-                if comps is not None:
-                    entities[qual] = comps
-                _walk(node.body, qual)
-            elif isinstance(node, ast.ClassDef):
-                qual = f"{prefix}.{node.name}"
-                calls, imports = _collect_body(node.body)
-                comps = _make_components(
-                    ast.get_docstring(node), _find_iacs_meta(node.body), calls, imports
-                )
-                if comps is not None:
-                    entities[qual] = comps
-                _walk(node.body, qual)
+                _add(node, qual, required=not in_function)
+                _walk(node.body, qual, in_function or not isinstance(node, ast.ClassDef))
 
-    _walk(tree.body, module_name)
+    _add(tree, module_name, required=any(True for _ in _definitions(tree.body)))
+    _walk(tree.body, module_name, in_function=False)
     return entities
 
 
@@ -362,9 +391,9 @@ def raw_entity_first_data(
 ) -> dict:
     """Extract entity-first dicts from parsed ASTs, keyed by file identifier.
 
-    Extracts entities from modules, classes, and functions that have a
-    docstring or ``__iacs__`` metadata. Entity keys are fully-qualified
-    dotted names derived from the file identifier (e.g.
+    Extracts an entity from every module, class and function, documented
+    or not (see ``_extract_entities`` for the few exceptions). Entity keys
+    are fully-qualified dotted names derived from the file identifier (e.g.
     ``emc2p.dataflows.etl.load_manifest.raw_entity_first_data``).
 
     Parameters

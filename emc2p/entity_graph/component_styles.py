@@ -36,6 +36,8 @@ tree's ``rules`` key, else `DEFAULT_RULES`. A rule matches by ``type`` and
 - ``filter``: a switch named ``label``. ``only`` keeps the matching nodes
   and those above them; ``hide`` drops a node once every component of the
   type, there and below, matches. ``on`` starts the switch on, and ``tone`` colors it.
+- ``own``: a ``hide`` filter drops only nodes that match themselves, once
+  everything below them matches too, and the cards' counts leave them out.
 - ``flat``: an ``only`` filter lists its matches directly, without the nodes above them.
 - ``emphasise``: the singular noun matches are counted by, in the
   ``attention`` tone: on their node, every node above, the view's tab, and
@@ -86,10 +88,11 @@ DEFAULT_STYLES = [
     {"type": "work_state", "when": {"value": "new"}, "label": "New"},
     {"type": "work_state", "when": {"_past": True}, "tone": None, "badge": None, "hint": None,
      "label": "Earlier state", "order": -55},
+    {"type": "undocumented", "tone": "quiet", "label": "Undocumented", "badge": "undocumented", "order": 40},
     {"type": ["how_parent", "calls", "imports"], "order": 50, "open": False},
 ]
 
-_RULE_KEYS = {"type", "when", "label", "filter", "on", "tone", "emphasise", "bold", "flat"}
+_RULE_KEYS = {"type", "when", "label", "filter", "on", "tone", "emphasise", "bold", "flat", "own"}
 # A rule whose type a tree doesn't hold does nothing, so one list serves every view.
 DEFAULT_RULES = [
     {"type": "change", "label": "Changes only", "filter": "only"},
@@ -99,6 +102,7 @@ DEFAULT_RULES = [
     {"type": "work_state", "when": {"value": "in review", "_past": None}, "label": "In review", "filter": "only", "tone": "good"},
     {"type": "question", "when": {"status": ["open", None]}, "label": "Open questions", "filter": "only"},
     {"type": "agent_working", "label": "Agent working", "filter": "only"},
+    {"type": "undocumented", "label": "Hide undocumented", "filter": "hide", "own": True, "on": True},
 ]
 
 
@@ -150,6 +154,8 @@ def check_styles(rules: list[dict], view_rules: list[dict] = ()) -> None:
             raise ValueError(f"a filter needs a label in view rule {rule}")
         if rule.get("flat") and rule.get("filter") != "only":
             raise ValueError(f"only an `only` filter can be flat, in view rule {rule}")
+        if rule.get("own") and rule.get("filter") != "hide":
+            raise ValueError(f"only a `hide` filter can be own, in view rule {rule}")
         if rule.get("emphasise") and rule["type"] in ("change", "definition", "*"):
             raise ValueError(f"only components can be emphasised, in view rule {rule}")
 

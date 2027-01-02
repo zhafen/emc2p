@@ -45,7 +45,8 @@ how_parent:
           up the how graph, toward the mission. Python entities (modules,
           classes, functions) declare it in their docstring's Components
           section; when they don't, their parent in the how graph defaults
-          to the module or class that contains them. An entity may have
+          to the module or class that contains them, and a module's to
+          what stands for its file or folder. An entity may have
           several (the graph is a DAG, never a cycle).
     - parent: directed_relation
     - field:
@@ -73,6 +74,18 @@ source_file:
                   can't tell from the path alone.
               type: str
               nullable: true
+
+undocumented:
+    - description: >
+          Marks a class, function, method or module that is in the registry
+          because the code has it, while the source says nothing about it:
+          no docstring, no ``__iacs__``. Set by the Python loader, never by
+          hand; writing a docstring removes it. Such an entity has a place
+          in the how graph (inside what contains it) without asking for
+          attention, so pages may fold or filter it, the how rules don't
+          count it, and a reference resolves to it only when no other
+          entity matches.
+    - component_type
 
 image:
     - description: >

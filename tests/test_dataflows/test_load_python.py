@@ -115,7 +115,7 @@ class TestRawEntityFirstData:
         result = _load({"bad.py": "def (:\n"})
         assert result == {}
 
-    def test_entries_without_docstring_or_iacs_produce_no_entities(self):
+    def test_entries_that_define_and_state_nothing_produce_no_entities(self):
         result = _load({"empty.py": "x = 1\n"})
         assert result == {}
 
@@ -487,7 +487,7 @@ class TestCallsAndImportsAsComponents:
         # in use -- Bar() constructs a Bar, so it's excluded.
         src = 'def foo():\n    Bar()\n'
         entities = _all_entities(_load({"mod.py": src}))
-        assert entities == {}
+        assert entities["mod.foo"] == [{"undocumented": None}]
 
     def test_constructor_call_alongside_a_real_call_only_the_real_one_is_kept(self):
         src = (
@@ -502,10 +502,10 @@ class TestCallsAndImportsAsComponents:
         calls_values = [c["calls"]["value"] for c in entities[key] if "calls" in c]
         assert calls_values == ["baz"]
 
-    def test_entity_with_only_calls_has_no_description(self):
+    def test_function_with_only_calls_has_no_description(self):
         src = 'def foo():\n    bar()\n'
         entities = _all_entities(_load({"mod.py": src}))
-        assert entities == {}
+        assert entities["mod.foo"] == [{"undocumented": None}, {"calls": {"value": "bar", "seq": 0}}]
 
     def test_undocumented_function_calls_do_not_leak_onto_module_entity(self):
         """A module-level __iacs__ still creates the module entity
@@ -523,7 +523,7 @@ class TestCallsAndImportsAsComponents:
         mod_key = next(k for k in entities if k.endswith("mod"))
         assert {"solution of": "req"} in entities[mod_key]
         assert not any("calls" in c for c in entities[mod_key])
-        assert not any(k.endswith(".foo") for k in entities)
+        assert {"calls": {"value": "bar", "seq": 0}} in entities["mod.foo"]
 
 
 class TestFunctionEntity:
@@ -545,10 +545,59 @@ class TestFunctionEntity:
         key = next(k for k in entities if k.endswith(".foo"))
         assert {"solution of": "req"} in entities[key]
 
-    def test_function_without_docstring_excluded(self):
-        src = 'def foo():\n    pass\n'
+
+class TestUndocumentedCode:
+    """Code is an entity whether or not anybody wrote about it, and the ``undocumented`` tag says which is which.
+
+    Components
+    ----------
+    - how_parent: emc2p_python_entity_tests
+    """
+
+    SRC = (
+        "import os\n\n\n"
+        "class Shelf:\n    def add(self):\n        os.getcwd()\n\n"
+        "    def take(self):\n        \"\"\"Take one.\"\"\"\n\n\n"
+        "def test_shelf():\n    pass\n"
+    )
+
+    def test_every_class_function_method_and_test_is_an_entity(self):
+        entities = _all_entities(_load({"mod.py": self.SRC}))
+        assert set(entities) == {"mod", "mod.Shelf", "mod.Shelf.add", "mod.Shelf.take", "mod.test_shelf"}
+        tagged = {k for k, comps in entities.items() if {"undocumented": None} in comps}
+        assert tagged == set(entities) - {"mod.Shelf.take"}
+        assert {"calls": {"value": "os.getcwd", "seq": 0}} in entities["mod.Shelf.add"]
+        assert {"imports": "os"} in entities["mod"]
+
+    def test_iacs_or_components_alone_count_as_documented(self):
+        src = (
+            'def a():\n    __iacs__ = {"solution of": "req"}\n\n\n'
+            'def b():\n    """\n    Components\n    ----------\n    - how_parent: x\n    """\n'
+        )
         entities = _all_entities(_load({"mod.py": src}))
-        assert not any(k.endswith(".foo") for k in entities)
+        assert entities["mod.a"] == [{"solution of": "req"}] and entities["mod.b"] == [{"how_parent": "x"}]
+
+    def test_functions_inside_functions_need_a_docstring(self):
+        src = (
+            'def outer():\n    def bare():\n        pass\n\n'
+            '    def told():\n        """Told."""\n\n'
+            '    class Inner:\n        def method(self):\n            pass\n'
+        )
+        assert set(_all_entities(_load({"mod.py": src}))) == {"mod", "mod.outer", "mod.outer.told"}
+
+    def test_definitions_inside_blocks_are_found(self):
+        src = (
+            "try:\n    import fast\nexcept ImportError:\n    def slow():\n        pass\n"
+            "if True:\n    class Here:\n        pass\n"
+        )
+        assert set(_all_entities(_load({"mod.py": src}))) == {"mod", "mod.slow", "mod.Here"}
+
+    def test_an_undocumented_redefinition_does_not_hide_the_documented_one(self):
+        src = (
+            'class A:\n    @property\n    def x(self):\n        """The x."""\n\n'
+            '    @x.setter\n    def x(self, value):\n        pass\n'
+        )
+        assert _all_entities(_load({"mod.py": src}))["mod.A.x"] == [{"description": "The x."}]
 
 
 class TestClassEntity:

@@ -68,6 +68,28 @@ def repo(tmp_path):
 
 # ---- the tree builder: every node below a mission's children is a branch to grow back ----
 
+
+def test_undocumented_code_is_left_out_and_what_it_holds_stays():
+    """The pile holds no code without a docstring, and nothing else changes its place by that.
+
+    Components
+    ----------
+    - how: How is the size of the pile kept from growing with every small test?
+    - how_parent: emc2p.tree_games.build.documented_tree
+    """
+    how, bare = _how(), {"undocumented": [{"value": ""}]}
+    nodes = how["nodes"]
+    nodes["core"]["children"] += ["box", "lone"]
+    nodes["box"] = _node("Box", "class", ["size", "fill"], components=bare)
+    nodes["size"] = _node("size", "function", location="demo/pkg/core.py::Box.size")
+    nodes["fill"] = _node("fill", "function", components=bare)
+    nodes["lone"] = _node("lone", "function", components=bare)
+    kept = games.documented_tree(how)
+    assert kept["nodes"].keys() == nodes.keys() - {"box", "fill", "lone"}
+    assert kept["nodes"]["core"]["children"] == ["core_fn", "core_group", "size"]
+    assert nodes["core"]["children"][-1] == "lone"  # the tree given is left as it was
+
+
 def _tree_how():
     """The tree above, with what the tree builder has to cope with: the other repository's mission
     hanging inside this one, a candidate without a question, and a variable stand-in."""

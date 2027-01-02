@@ -65,7 +65,7 @@ const DataViewer = (() => {
   const meets = (row, when) => Object.entries(when || {}).every(([f, want]) => [].concat(want).includes(row[f] === '' ? null : row[f] ?? null));
   // For the selected labels `ON`: every filter with the nodes it matches (`hits`), the matches of the selection
   // (MATCH), and what stays visible, those and their ancestors (SHOWN); both null when nothing narrows the view.
-  // `narrow(keep)` gives the same for the selected rules that `keep` accepts.
+  // `narrow(keep)` gives the same for the selected rules that `keep` accepts. DROPPED are the nodes an `own` hide filter drops.
   function filterState(N, ROOT, rules, ON, pathTo, rows = (id, type) => rowsOf(N[id], type)) {
     const ids = Object.keys(N).filter(id => id !== ROOT), above = list => new Set([...list].flatMap(pathTo));
     const any = rules.some(r => r.type === '*'), named = rules.filter(r => r.filter && r.type !== '*');
@@ -74,13 +74,13 @@ const DataViewer = (() => {
     const filters = [...named, ...types.map(type => ({ type, label: type, filter: 'only' }))]
       .map(r => ({ ...r, hits: new Set(ids.filter(id => rows(id, r.type).some(row => meets(row, r.when)))), some: ids.some(id => rows(id, r.type).length) }));
     const narrow = (keep = () => true) => {
-      const on = filters.filter(r => ON.has(r.label) && keep(r)), only = on.filter(r => r.filter === 'only'), gone = new Set();
+      const on = filters.filter(r => ON.has(r.label) && keep(r)), only = on.filter(r => r.filter === 'only'), gone = new Set(), DROPPED = new Set();
       on.filter(r => r.filter === 'hide').forEach(r => {
-        const left = above(ids.filter(id => !r.hits.has(id) && rows(id, r.type).length));
-        above(r.hits).forEach(id => left.has(id) || gone.add(id));
+        const left = above(ids.filter(id => !r.hits.has(id) && (r.own || rows(id, r.type).length)));
+        (r.own ? r.hits : above(r.hits)).forEach(id => { if (!left.has(id)) { gone.add(id); if (r.own) DROPPED.add(id); } });
       });
       const MATCH = only.length ? new Set(ids.filter(id => !gone.has(id) && only.every(r => r.hits.has(id)))) : null;
-      return { MATCH, SHOWN: MATCH ? above(MATCH) : gone.size ? new Set(ids.filter(id => !gone.has(id))) : null };
+      return { MATCH, DROPPED, SHOWN: MATCH ? above(MATCH) : gone.size ? new Set(ids.filter(id => !gone.has(id))) : null };
     };
     return { ids, any, filters, narrow, ...narrow() };
   }

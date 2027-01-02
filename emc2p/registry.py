@@ -19,7 +19,7 @@ import ibis
 import pandas as pd
 import pyarrow as pa
 
-from .utils import candidate_entity_ids
+from .utils import candidate_entity_ids, undocumented_ids
 
 _TABLE_META_COLS = {"entity_id", "component_index", "modifier"}
 
@@ -1406,9 +1406,10 @@ class Registry:
             self._components["entity_id"].to_pandas()
             if "entity_id" in self._components else pd.DataFrame(columns=["value"])
         )
+        undocumented = undocumented_ids(self)
         resolved: set[str] = set()
         for alias in aliases:
-            candidates = candidate_entity_ids(alias, entity_id_df)
+            candidates = candidate_entity_ids(alias, entity_id_df, undocumented)
             if not candidates:
                 warnings.warn(f"{alias!r} in `aliases` matched no entity.")
             elif len(candidates) > 1:
@@ -1836,7 +1837,7 @@ class Registry:
         if "entity_id" not in self._components:
             return None
         entity_id_df = self._components["entity_id"].to_pandas()
-        candidates = candidate_entity_ids(entity_ref, entity_id_df)
+        candidates = candidate_entity_ids(entity_ref, entity_id_df, undocumented_ids(self))
         return candidates[0] if len(candidates) == 1 else None
 
     def view_entity(self, entity_id: str, format: str = "markdown") -> str:
