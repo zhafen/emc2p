@@ -5824,7 +5824,8 @@ tree_builder:
               Yes, one module for it that both pages use, and keep the two pages apart, since one is for looking things up
               and the other for learning and reviewing. Compare code as the tree builder does, by each function's own text.
           answer: >
-              Yes, do it now. A subagent is combining it on the branch shared-change-finding, and the play goes on meanwhile.
+              Yes. Done on the branch shared-change-finding (930a4d3), in emc2p/tree_changes.py, and merged into city-review.
+              Saved "Viewed" checks and game progress keep working. Modules and whole files now show their diff in the change views.
           status: answered
     - topic:
           prompt: >
@@ -5832,9 +5833,22 @@ tree_builder:
               the drill-down trees as neighbors hosted on it.
           prompt_time: '2027-01-02T14:49:16Z'
           response: >
-              Agreed, and next in line for the subagent that is combining the change-finding code, on the branch
-              commons-branch. It came up in play over where apps/entity_graph/build_commons.py goes, which waits for this.
-              Change views are to move below the Commons too, and the code shared by all views stays below visualization.
+              Done on the branch commons-branch (6760f4e), and merged into city-review. emc2p_commons has the how graph, the
+              drill-down trees, the change views and the pages with several views below it, and build_commons.py. The code shared by
+              all views stays below visualization. A new drill-down tree gets a tab on the Commons by default.
+    - question:
+          value: Which of the views not on the Commons should get a tab there?
+          suggestion: >
+              The tree builder with its review and city pages first, since it is in use now. Then the entity graph view. Leave out
+              the whiteboard, and the how graph of iacs until it is needed.
+          answer: null
+          status: open
+    - question:
+          value: Should change views also show code that changed while its how graph entry did not?
+          suggestion: >
+              Yes, behind a filter. The review builder counts those (17 nodes since main) and the change views don't.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
