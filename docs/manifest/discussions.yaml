@@ -5778,8 +5778,9 @@ tree_builder:
           prompt_time: '2027-01-02T13:32:00Z'
           response: >
               No. Every class, function and method belongs in it, tests included, even if nobody pays attention to them.
-              Today about 1,070 of 1,800 are left out for having no docstring, about 990 of them in tests. A subagent is
-              adding them by rule on the branch how-graph-all-code. Functions inside other functions stay out for now.
+              About 1,070 of 1,800 were left out for having no docstring, most of them in tests. Now they are in (a15a76b, on the branch
+              how-graph-all-code), tagged undocumented and hidden on the how graph page until a switch is turned on. The
+              tree builder leaves them out of its pile. Functions inside other functions are in only if documented.
     - topic:
           prompt: How can the code be reviewed without going through 1,025 branches, or more once every test is in?
           prompt_time: '2027-01-02T13:32:00Z'
@@ -5797,9 +5798,9 @@ tree_builder:
               on the branches?
           prompt_time: '2027-01-02T13:35:42Z'
           response: >
-              Being built by a subagent on the branch city-review, as one more start of the tree builder. All ideas stand,
-              and the pile holds only files, each with its functions and classes in it. That is about 130 pieces instead of
-              1,025. Code files come first and test files after them.
+              Yes, as one more start of the tree builder, The bare city, on the branch city-review (f785be4), which has
+              how-graph-all-code merged in. 172 ideas stand, and 78 code files and 56 test files are to place, each with all
+              its functions and classes, documented or not. Code comes first. It can be played from the command line too.
 
 how_graph:
     - work_state:
