@@ -5858,6 +5858,19 @@ tree_builder:
               drill-down trees, how checks and change views. A subagent is moving each group to its own file on the
               branch split-entity-graph, and the init file stays as a thin front door so imports keep working. In the
               tree city review the file went back in the pile until then.
+    - topic:
+          prompt: >
+              Add a validation check that the how graph's tree structure matches the actual file structure.
+          prompt_time: '2027-01-02T17:12:00Z'
+          response: >
+              A subagent is building it on the branch how-structure-check. It starts from three comparisons: whether a file's
+              functions sit together in the graph, whether a folder's files share a branch, and whether folders or files of the
+              same name sit near each other. It only reports at first and does not fail the how audit.
+    - question:
+          value: Should a mismatch between the how graph and the file structure fail the how audit, or only be reported?
+          suggestion: Only report until the first findings have been looked through, then decide.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
