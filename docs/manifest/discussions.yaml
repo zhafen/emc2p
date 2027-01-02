@@ -8503,6 +8503,20 @@ gamified_review:
               Yes, the Jump explorer (https://claude.ai/artifact/QYM9iyXemyDDnLDuQMGp4s) now compares three modes: hops with the whole
               store forward, the general rule (one even push to the goal) and the steady pace of walk. From rest with 600 J, 10 m takes
               1.85 s, 5.0 s and 2.5 s; only walk stops at the goal.
+    - topic:
+          prompt: Can one polynomial force, set by the power over the distance covered, move like the hops for some exponent gamma?
+          prompt_time: '2027-01-02T03:08:00Z'
+          response: >
+              Yes, about. F = F0 (t/T)^gamma gives x = D (t/T)^(gamma+2); with power times time as the energy, averaged over the distance,
+              T = ((gamma+2)^2 m D^2 / (2P))^(1/3). Gamma = -0.83 fits the hops' speed best over 2 to 20 m, within 7 to 26%. Counting the
+              starting store too fits better (gamma = -0.79, 8 to 12%) but T has no short form. Both are in the Jump explorer. Tried, not a rule.
+    - question:
+          value: Should one polynomial force replace the hops as the rule for travel, and with the starting store counted or not?
+          suggestion: >
+              Yes, with the store counted, since without it short trips come out too slow and gamma drifts with the distance. Trips of
+              10 m and more then overdraw the store on the way, so those need a cap or splitting.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
