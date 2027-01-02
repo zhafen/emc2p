@@ -5791,6 +5791,15 @@ tree_builder:
               a folded branch is opened only when its code changed since the last review, a check flags it, or the player asks.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Can a review be played as the tree city, with every branch grown and the buildings whole, but not yet placed
+              on the branches?
+          prompt_time: '2027-01-02T13:35:42Z'
+          response: >
+              Being built by a subagent on the branch city-review, as one more start of the tree builder. All ideas stand,
+              and the pile holds only files, each with its functions and classes in it. That is about 130 pieces instead of
+              1,025. Code files come first and test files after them.
 
 how_graph:
     - work_state:
