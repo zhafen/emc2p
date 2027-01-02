@@ -14,7 +14,7 @@ reused, stops the build with its error; none is ever left out.
 Components
 ----------
 - how: How do separately built hierarchies end up behind one switch, with none forgotten?
-- how_parent: emc2p_multi_view_pages
+- how_parent: emc2p_commons
 - source_file: apps/entity_graph/commons.yaml
 """
 import argparse

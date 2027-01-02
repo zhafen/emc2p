@@ -1,5 +1,7 @@
 # The Commons page: its title, its search text, and its tabs in order. Built by build_commons.py.
 #
+# This is where the views of these projects live: a new drill-down tree gets a tab here by default, rather than a page of its own.
+#
 # A tab has a `name` and the command that builds it, run from the emc2p checkout with the three
 # repositories side by side; {out} is the file to write. A tab with `diff: BRANCH` instead shows what that
 # branch changed in the how graph and is named after the branch; `diff: .` is the branch checked out, with its

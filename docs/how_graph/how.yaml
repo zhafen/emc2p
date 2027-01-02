@@ -117,13 +117,22 @@ emc2p_visualization:
     - how: How do people see what's recorded?
     - how_parent: emc2p_function
 
+emc2p_commons:
+    - description: >
+          One published page with a tab for each view: conversation topics, the
+          how graph with each branch's changes, a world registry, open
+          branches, a tower of the code. A new drill-down tree of this project gets a tab here by
+          default, by an entry in apps/entity_graph/commons.yaml, not a page apart.
+    - how: How does a reader find everything about a project in one place?
+    - how_parent: emc2p_visualization
+
 emc2p_how_graph:
     - description: >
           Every entity answers a how question and names the entity it
           serves, from the mission down to single functions, across every
           project built on emc2p.
     - how: How does a project explain why each piece exists, all the way up to the project's mission?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_commons
 
 # ---------------------------------------------------------------------------
 # Quality
@@ -604,11 +613,11 @@ emc2p_entity_graph_view:
 emc2p_drilldown_trees:
     - description: Any hierarchy as a drill-down page, from Python or the command line.
     - how: How can any hierarchy be browsed one level at a time?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_commons
 emc2p_multi_view_pages:
     - description: Several separately built hierarchies on one page.
     - how: How can separately built hierarchies sit one switch apart?
-    - how_parent: emc2p_drilldown_trees
+    - how_parent: emc2p_commons
 emc2p_tree_builder:
     - description: >
           The mission and its first children stand; every other branch lies in
@@ -638,7 +647,7 @@ emc2p_tree_drawing:
 emc2p_change_views:
     - description: Two versions of a hierarchy overlaid, with per-change review checks.
     - how: How does a reader see what moved between two versions?
-    - how_parent: emc2p_visualization
+    - how_parent: emc2p_commons
 emc2p_change_code_views:
     - description: Each change tied to its code lines, inline and on GitHub.
     - how: How does a reader get from a change to the code lines behind the change?
