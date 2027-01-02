@@ -8515,8 +8515,8 @@ gamified_review:
           suggestion: >
               Yes, with the store counted, since without it short trips come out too slow and gamma drifts with the distance. Trips of
               10 m and more then overdraw the store on the way, so those need a cap or splitting.
-          answer: null
-          status: open
+          answer: No. The hops stay the rule for travel; the power law is not meant to replace them.
+          status: answered
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
