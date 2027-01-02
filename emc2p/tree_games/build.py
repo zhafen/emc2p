@@ -802,7 +802,7 @@ def main(argv: list[str] | None = None) -> None:
         if ref != given[0]:  # the first keeps its progress where it was when there was only one
             review["review"]["id"] = ref
         pages.append(dict(name=ref, file=files[ref], data=review))
-    pages.append(dict(name=city.CITY, file=city.FILE, data=city.build_city_data(how, args.repos)))
+    pages.append(dict(name=city.CITY, file=city.FILE, data=city.build_city_data(whole, args.repos)))
     ends = {Path(repo).resolve().name: end_ref(repo) for repo in args.repos}
     end = ", ".join(f"{name}: {ref}" for name, ref in ends.items() if ref) or "the files as they are"
     command = f"python -m emc2p.tree_games.build … {shlex.join(part for ref in since for part in ('--since', ref))} --since REF"

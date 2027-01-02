@@ -119,7 +119,12 @@ def test_one_build_starts_from_the_ground_from_the_base_and_from_any_ref(repo, t
     run("remote", "add", "origin", "https://github.com/someone/demo.git")
     run("tag", "early", "base")
     run("commit", "-q", "--no-verify", "--allow-empty", "-m", "end")
-    monkeypatch.setattr(branch_review, "tree_at", lambda repo, commit, beside: (branch_review.copy_at(repo, commit, beside), _how()))
+    def whole():
+        how = _how()
+        how["nodes"]["core"]["children"] = [*how["nodes"]["core"]["children"], "lone"]
+        how["nodes"]["lone"] = _node("test_box", "demo/core.py:demo.core.test_box") | dict(components={"undocumented": [{"value": ""}]})
+        return how
+    monkeypatch.setattr(branch_review, "tree_at", lambda repo, commit, beside: (branch_review.copy_at(repo, commit, beside), whole()))
     monkeypatch.setattr(branch_review, "REPO", repo)
     one = dict(title="Demo changes", base="main", head="work", since="main, before", starts={"early": "the early days"},
                groups=[dict(title="All", changes={"core.Box": "It is bigger."})])
@@ -127,6 +132,8 @@ def test_one_build_starts_from_the_ground_from_the_base_and_from_any_ref(repo, t
     assert [(p["name"], p["file"]) for p in pages] == [("The ground", "index.html"), ("main, before", "review.html"),
                                                        ("the early days", "review-early.html"), ("work~1", "review-work-1.html"), ("The bare city", "city.html")]
     ground, first, early, late, bare = (page["data"] for page in pages)
+    named = lambda data: [node["n"] for node in data["nodes"].values()]
+    assert "test_box" in named(bare) and not any("test_box" in named(d) for d in (ground, first, early, late))
     assert "review" not in ground and "city" not in ground and bare["city"] and [d["review"]["id"] for d in (first, early, late)] == ["demo.work", "demo.work.early", "demo.work.work~1"]
     assert first["review"]["groups"] == ["All", branch_review.REST] and first["review"]["pieces"]["Box"]["s"] == "It is bigger."
     assert "groups" not in early["review"] and early["review"]["pieces"].keys() == first["review"]["pieces"].keys() and not late["review"]["pieces"]

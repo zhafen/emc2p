@@ -64,8 +64,7 @@ def repo_name(repo: Path) -> str:
 
 
 def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
-    """A copy of ``repo`` at ``commit`` in the folder ``beside``, and the how tree of that copy, without undocumented
-    code: a change to that code shows with what is around it (:func:`add_unplaced`).
+    """A copy of ``repo`` at ``commit`` in the folder ``beside``, and the how tree of that copy, undocumented code included.
 
     Components
     ----------
@@ -76,7 +75,7 @@ def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
     paths = [("py:" if p.startswith("py:") else "") + f"{place.name}/{p.removeprefix('py:')}" for p in HOW]
     subprocess.run([sys.executable, str(REPO / "apps/entity_graph/build_how_tree.py"), str(out), "--builtins",
                     f"{place.name}/emc2p/builtins", "emc2p_mission", *paths], cwd=beside, check=True, stdout=subprocess.DEVNULL)
-    return place, games.documented_tree(json.loads(out.read_text()))
+    return place, json.loads(out.read_text())
 
 
 def with_files(how: dict, repo: str, changed: list[str] = (), whole: list[str] = ()) -> dict:
@@ -187,7 +186,8 @@ def review(one: dict, now: Path, how: dict, old: dict | None, base: str, since: 
 def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> list[dict]:
     """The pages of one entry of reviews.yaml, as :func:`emc2p.tree_games.build.write_starts` takes them: from the
     ground, from where the branch left its base, from each ref under ``starts`` and in ``since``, and with every idea
-    standing. Raises CalledProcessError for a ref that is no commit.
+    standing. Only the last has undocumented code, as floors of its files; on the others a change to such code shows
+    with what is around it (:func:`add_unplaced`). Raises CalledProcessError for a ref that is no commit.
 
     Components
     ----------
@@ -213,7 +213,9 @@ def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> li
 
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
         trees = dict(zip(distinct := dict.fromkeys([head, *commits.values()]), pool.map(side, distinct)))
-        now, how = trees[head]
+        now, whole = trees[head]
+        trees = {commit: (place, tree and games.documented_tree(tree)) for commit, (place, tree) in trees.items()}
+        how = trees[head][1]
         pages = [dict(name=games.GROUND, file=games.LINKS["tree"], title=f"Tree builder: {now.name}",
                       data=games.build_tree_data(with_files(how, now.name), [now]))]
         for ref, text in names.items():
@@ -221,7 +223,7 @@ def gather(name: str, one: dict, repo: Path = REPO, since: list[str] = ()) -> li
             data = review(one, now, how, trees[commits[ref]][1], commits[ref], text, changed, ref == base)
             data["review"] |= dict(id=f"{now.name}.{name}" + ("" if ref == base else f".{ref}"), title=one["title"])
             pages.append(dict(name=text, file=files[ref], title=one["title"], data=data))
-        pages.append(dict(name=city.CITY, file=city.FILE, title=f"City review: {now.name}", data=city.build_city_data(with_files(how, now.name), [now])))
+        pages.append(dict(name=city.CITY, file=city.FILE, title=f"City review: {now.name}", data=city.build_city_data(with_files(whole, now.name), [now])))
     return pages
 
 
