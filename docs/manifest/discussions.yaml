@@ -8584,7 +8584,8 @@ gamified_review:
               Wholly from the store, as now. Otherwise a bare strike needs only 87 J saved instead of 216 J, and a fighter with an empty
               store can still strike at 900 W.
           answer: >
-              Wholly from the store. Travel still counts the refill along the way.
+              The refill helps pay, as it does for travel. What limits a strike is the maximum spend rate; it is too short for the refill
+              to matter much. (First answered the other way, and corrected the same night.)
           status: answered
     - topic:
           prompt: Before assembling the constant-power rules as tools, how is the existing setup arranged to use Concordia?
@@ -8641,9 +8642,9 @@ gamified_review:
           response: >
               Next, the tools are assembled carefully together, probably with the tree builder, which the user has to finish merging
               first. Nothing is signed off or built; the rules and the game code are as they were.
-              Decided so far. Movement runs at constant power, with the hops kept as the simulation behind it. Travel counts the 900 W
-              refill along the way; strikes are paid wholly from the store and have no windup. There is a maximum spend rate, 1500 W
-              from the fit to the reference data. Characters answer in free text and the host runs the tools. The six existing tools stay.
+              Decided so far. Movement runs at constant power, with the hops kept as the simulation behind it. The 900 W refill counts
+              during every action, strikes included, and the maximum spend rate, 1500 W from the fit to the reference data, is what limits
+              how fast a strike is. Strikes have no windup. Characters answer in free text and the host runs the tools. The six existing tools stay.
               To start from, in story-simulator: docs/combat/rules.md, docs/combat/tools_checklist.md (each rule against its tool, with
               the gaps), the constant-power part of docs/combat/jumping_movement.md, and the Jump explorer.
     - topic:
