@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from ..utils import undocumented_ids
 from .component_styles import styled_tree
 
 TEMPLATE_PATH = Path(__file__).parent / "template.html"
@@ -250,8 +251,7 @@ def _place_definitions(definitions: set, info: dict, comps: dict, parent_of: dic
 
     dirs = {tag: Path(d).resolve() for tag, d in _BUILTINS_DIRS}
     by_key = {(d["file"], d["key"]): i for i, d in info.items()}
-    stand_ins = [(loc.strip("/"), i) for i, c in comps.items() if i in info and i in parent_of
-                 for r in c.get("source_file", []) if (loc := _clean(r.get("value"))) and "::" not in loc]
+    stand_ins = _stand_ins(info, comps, parent_of)
     for i in sorted(definitions - set(parent_of), key=lambda i: (info[i]["key"].count("."), info[i]["path"])):
         file, parts = info[i]["file"], info[i]["key"].split(".")
         above = [by_key.get((file, ".".join(parts[:n]))) for n in range(len(parts) - 1, 0, -1)]
@@ -259,11 +259,60 @@ def _place_definitions(definitions: set, info: dict, comps: dict, parent_of: dic
         if holder is None:
             tag, _, stem = file.partition(".")
             path = str(dirs[tag] / f"{stem}.yaml") if tag in dirs else os.path.abspath(file)
-            near = [(len(loc), len(os.path.commonprefix([path, os.path.abspath(info[s]["file"])])), s)
-                    for loc, s in stand_ins if f"/{loc}/" in f"{path}/"]
-            holder = max(near)[2] if near else None
+            holder = _nearest_stand_in(path, stand_ins, info)
         if holder is not None:
             parent_of[i] = [(holder, None)]
+
+
+def _stand_ins(info: dict, comps: dict, parent_of: dict) -> list[tuple[str, str]]:
+    """``(path, entity)`` for each placed entity that names a whole file or folder with ``source_file``.
+
+    Components
+    ----------
+    - how_parent: __init__._place_definitions
+    """
+    return [(loc.strip("/"), i) for i, c in comps.items() if i in info and i in parent_of
+            for r in c.get("source_file", []) if (loc := _clean(r.get("value"))) and "::" not in loc]
+
+
+def _nearest_stand_in(path: str, stand_ins: list[tuple[str, str]], info: dict) -> str | None:
+    """The one of `stand_ins` whose file or folder holds the absolute `path` most closely, preferring one of `path`'s own project.
+
+    Components
+    ----------
+    - how_parent: __init__._place_definitions
+    """
+    near = [(len(loc), len(os.path.commonprefix([path, os.path.abspath(info[s]["file"])])), s)
+            for loc, s in stand_ins if f"/{loc}/" in f"{path}/"]
+    return max(near)[2] if near else None
+
+
+def _place_modules(undocumented: set, info: dict, comps: dict, parent_of: dict) -> None:
+    """Give each Python module with no parent one in `parent_of` where there is one, so what it contains isn't cut off.
+
+    That is the stand-in for its file or for the nearest folder holding it.
+    A module of `undocumented` takes the package module (``__init__.py``)
+    of a folder above it when that is nearer. A documented one doesn't: a
+    file whose author forgot its ``how_parent`` should still show up as
+    having no place (`how_coverage`).
+
+    Components
+    ----------
+    - how: How does code in a file that names no parent still reach the mission?
+    - how_parent: __init__.registry_to_how_tree
+    """
+    stand_ins = _stand_ins(info, comps, parent_of)
+    modules = {os.path.abspath(d["file"]): i for i, d in info.items()
+               if d["file"].endswith(".py") and d["key"] == _py_module(d["key"], d["file"])}
+    for i in sorted(set(modules.values()) - set(parent_of), key=lambda i: info[i]["path"]):
+        path = Path(os.path.abspath(info[i]["file"]))
+        for spot in (path, *path.parents):
+            package = modules.get(str(spot / "__init__.py")) if i in undocumented else None
+            here = [(loc, s) for loc, s in stand_ins if f"{spot}".endswith(f"/{loc}")]
+            holder = _nearest_stand_in(str(spot), here, info) or (package if package != i else None)
+            if holder is not None:
+                parent_of[i] = [(holder, None)]
+                break
 
 
 def _root_ids(info: dict, root) -> list:
@@ -295,7 +344,10 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
     that contains it, as does a stand-in for a Python variable (one whose
     ``source_file`` is ``path.py::Name``). The definition of a component
     type falls back to what it is nested in, or its file's stand-in, and
-    names its type under ``defines``. Children keep registry row order. ``test``
+    names its type under ``defines``. Code nobody has documented is in the
+    tree by the same rules, with an ``undocumented`` component to tell it
+    apart. A module falls back to what stands for its file or folder
+    (`_place_modules`). Children keep registry row order. ``test``
     components (``source`` = a test, ``value`` = what it tests) and
     ``tests`` components (owned by the test, ``value`` = what it tests;
     hand-written) become each node's ``tests`` list; the hand-written ones
@@ -355,6 +407,7 @@ def registry_to_how_tree(registry, root: str | None = None) -> dict:
             parent_of[i] = [(best, None)]
     definitions = _definitions(registry, info)
     _place_definitions(definitions, info, comps, parent_of)
+    _place_modules(undocumented_ids(registry), info, comps, parent_of)
     # Validation links: inferred ``test`` rows (source = test) and hand-written
     # ``tests`` components owned by the test itself (e.g. from its docstring).
     tests_of: dict = {}
@@ -675,6 +728,17 @@ def _name_stems(node: dict, prefixes: tuple[str, ...]) -> set[str]:
     return {_stem(w) for w in _words(name) if w not in _HOW_STOPWORDS}
 
 
+def is_undocumented(node: dict) -> bool:
+    """Whether a tree's `node` is code in the graph only because the code has it (its ``undocumented`` component).
+
+    Components
+    ----------
+    - how: How is code that nobody has written about told apart from the rest?
+    - how_parent: __init__.audit_how_tree
+    """
+    return "undocumented" in (node.get("components") or {})
+
+
 def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     """Check `tree` (from `registry_to_how_tree`) against the rules relating a node to its neighbours.
 
@@ -691,6 +755,10 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
     node, asked or not, when a limit is given (`audit_how` passes the
     registry's own); skipped when `max_children` is None.
 
+    Neither rule looks at a child tagged ``undocumented``, nor at a module
+    that names no ``how_parent`` and so hangs from its folder's stand-in:
+    nobody chose its name as an answer or its place among the others.
+
     Names are compared without their project prefix, taken from each root
     (``acme_mission`` -> ``acme_``). Returns one dict per violation:
     ``id``, ``name``, ``question``, ``rule`` and ``detail``.
@@ -705,9 +773,11 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
                             key=len, reverse=True))
     out = []
     for i, n in nodes.items():
-        if max_children is not None and i != tree["root"] and len(n["children"]) > max_children:
+        children = [c for c in n["children"] if not is_undocumented(nodes[c]) and not (
+            nodes[c].get("kind") == "module" and "how_parent" not in nodes[c].get("components", {"how_parent": []}))]
+        if max_children is not None and i != tree["root"] and len(children) > max_children:
             out.append(dict(id=i, name=n["name"], question=n.get("question"), rule="max_children",
-                            detail=f"{len(n['children'])} children > {max_children}"))
+                            detail=f"{len(children)} children > {max_children}"))
         q = n.get("question")
         if not q:
             continue
@@ -718,7 +788,7 @@ def audit_how_tree(tree: dict, max_children: int | None = None) -> list[dict]:
 
         if named(_name_stems(n, prefixes)):
             out.append(dict(id=i, name=n["name"], question=q, rule="self_reference", detail=n["name"]))
-        for c in n["children"]:
+        for c in children:
             if named(_name_stems(nodes[c], prefixes)):
                 out.append(dict(id=i, name=n["name"], question=q, rule="child_reference", detail=nodes[c]["name"]))
     return out

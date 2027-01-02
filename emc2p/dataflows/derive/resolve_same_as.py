@@ -13,7 +13,7 @@ import ibis
 import pandas as pd
 
 from ...registry import Registry
-from ...utils import candidate_entity_ids
+from ...utils import candidate_entity_ids, undocumented_ids
 
 
 def same_as_resolved_registry(registry: Registry, existing_registry: Registry = None) -> Registry:
@@ -69,6 +69,7 @@ def same_as_resolved_registry(registry: Registry, existing_registry: Registry = 
     else:
         combined_entity_df = new_entity_df
 
+    undocumented = undocumented_ids(registry, existing_registry)
     rebase_map: dict[str, str] = {}
     for _, row in same_as_df.iterrows():
         owner = row["entity_id"]
@@ -87,10 +88,8 @@ def same_as_resolved_registry(registry: Registry, existing_registry: Registry = 
                     f"same_as on {owner!r} has neither `value` nor "
                     "`target_entity_id` set."
                 )
-            candidates = [
-                c for c in candidate_entity_ids(str(path_text), combined_entity_df)
-                if c != owner
-            ]
+            others = combined_entity_df[combined_entity_df["value"] != owner]
+            candidates = candidate_entity_ids(str(path_text), others, undocumented)
             if len(candidates) != 1:
                 raise ValueError(
                     f"same_as on {owner!r} referencing {path_text!r} resolved "

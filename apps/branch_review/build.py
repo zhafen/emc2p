@@ -62,7 +62,8 @@ def repo_name(repo: Path) -> str:
 
 
 def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
-    """A copy of ``repo`` at ``commit`` in the folder ``beside``, and the how tree of that copy.
+    """A copy of ``repo`` at ``commit`` in the folder ``beside``, and the how tree of that copy, without undocumented
+    code: a change to that code shows with what is around it (:func:`add_unplaced`).
 
     Components
     ----------
@@ -73,7 +74,7 @@ def tree_at(repo: Path, commit: str, beside: Path) -> tuple[Path, dict]:
     paths = [("py:" if p.startswith("py:") else "") + f"{place.name}/{p.removeprefix('py:')}" for p in HOW]
     subprocess.run([sys.executable, str(REPO / "apps/entity_graph/build_how_tree.py"), str(out), "--builtins",
                     f"{place.name}/emc2p/builtins", "emc2p_mission", *paths], cwd=beside, check=True, stdout=subprocess.DEVNULL)
-    return place, json.loads(out.read_text())
+    return place, games.documented_tree(json.loads(out.read_text()))
 
 
 def with_files(how: dict, repo: str, changed: list[str] = (), whole: list[str] = ()) -> dict:

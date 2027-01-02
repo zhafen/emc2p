@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the tree games: one-page browser games in which a how tree is grown back, branch by branch.
 
-    uv run python -m emc2p.tree_games.build OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF [--since-how OLD.json]] ...
+    uv run python -m emc2p.tree_games.build OUT_DIR HOW.json REPO_DIR [REPO_DIR ...] [--since REF [--since-how OLD.json]] ... [--undocumented]
 
 HOW.json is the joined how tree (apps/entity_graph/build_how_tree.py writes it when OUT ends in
 ``.json``). A REPO_DIR's name is the first part of each ``location`` in the tree (``repo/package/module.py``).
@@ -208,6 +208,25 @@ def game_tree(tree: dict, graph: str, mission: str) -> dict:
         raise ValueError(f"{len(found)} entities are named {mission}, not one")
     nodes["games"] = dict(name="how graph", kind="concept", question=None, path=None, location=None, files=[], children=found)
     return dict(root="games", nodes=nodes)
+
+
+def documented_tree(how: dict) -> dict:
+    """The how tree without the code nobody has documented (nodes with an ``undocumented`` component), which a
+    player has nothing to go by to place. What is documented inside such a class hangs from what holds the class.
+
+    Components
+    ----------
+    - how: How does the pile stay free of code that asks nothing of a reader?
+    - how_parent: emc2p.tree_games.build.main
+    """
+    nodes = how["nodes"]
+    bare = {i for i, node in nodes.items() if "undocumented" in (node.get("components") or {})} - {how["root"]}
+
+    def kept(node_id: str) -> list[str]:
+        children = nodes[node_id].get("children", ())
+        return list(dict.fromkeys(c for child in children for c in (kept(child) if child in bare else [child])))
+
+    return {**how, "nodes": {i: {**node, "children": kept(i)} for i, node in nodes.items() if i not in bare}}
 
 
 def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> dict:
@@ -759,6 +778,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="a git ref whose tree stands at the start of a review builder (default: origin/main); repeat it for more points to start from")
     parser.add_argument("--since-how", metavar="OLD.json", type=Path, action="append", default=[],
                         help="the how tree as it was at that ref, in the order of --since; without it the review builder compares code only")
+    parser.add_argument("--undocumented", action="store_true",
+                        help="hand out the code without a docstring too, which is otherwise left out of the pages")
     args = parser.parse_args(argv)
     given = args.since or ["origin/main"]
     if len(args.since_how) > len(given):
@@ -766,14 +787,16 @@ def main(argv: list[str] | None = None) -> None:
     since: dict[str, Path | None] = {}
     for ref, old in zip_longest(given, args.since_how):
         since.setdefault(ref, old)
-    how = json.loads(args.how.read_text())
+    pick = (lambda tree: tree) if args.undocumented else documented_tree
+    whole = json.loads(args.how.read_text())
+    how = pick(whole)
     args.out.mkdir(parents=True, exist_ok=True)
     for old_name, to in FORWARDS.items():
         forward(to, args.out / old_name)
     tree, files = build_tree_data(how, args.repos, args.grow), start_files(given)
     pages = [dict(name=GROUND, file=LINKS["tree"], data=tree)]
     for ref, old in since.items():
-        review = build_review_data(how, args.repos, ref, json.loads(old.read_text()) if old else None)
+        review = build_review_data(how, args.repos, ref, pick(json.loads(old.read_text())) if old else None)
         if ref != given[0]:  # the first keeps its progress where it was when there was only one
             review["review"]["id"] = ref
         pages.append(dict(name=ref, file=files[ref], data=review))
@@ -784,6 +807,8 @@ def main(argv: list[str] | None = None) -> None:
     pile = lambda v: [b for b in v["branches"] if b not in {*v["first"], *v.get("stands", ())}]
     piles = "; ".join(f"{v['name']} {len(pile(v))}" for v in tree["repos"])
     print(f"wrote {outs[0]}: {len(tree['nodes'])} nodes, branches to grow: {piles}, {outs[0].stat().st_size // 1024} kB")
+    if not args.undocumented:
+        print(f"  left out: {len(whole['nodes']) - len(how['nodes'])} functions and classes without a docstring (--undocumented hands them out)")
     for (ref, old), page, out in zip(since.items(), pages[1:], outs[1:]):
         review, block = page["data"], page["data"]["review"]
         differs = lambda v: sum(p in block["pieces"] for p in pile(v))

@@ -5,13 +5,15 @@ Components
 - how: How do written references become links between entities?
 - how_parent: emc2p_reference_linking
 """
+from functools import cache
+
 import pandas as pd
 import ibis
 import ibis.expr.types as ir
 from hamilton.function_modifiers import extract_fields
 
 from ...registry import Registry
-from ...utils import candidate_entity_ids, dhash, flagged_component_type_names
+from ...utils import dhash, entity_matcher, flagged_component_type_names, undocumented_ids
 
 
 INPUT_COMPONENT_TYPES = ["field", "entity_id"]
@@ -130,6 +132,13 @@ def components_with_resolved_paths(
         parent_from_hierarchy.to_pandas().set_index("entity_id")["parent_eid"].to_dict()
     )
 
+    match = entity_matcher(entity_id_df, undocumented_ids(components))
+
+    @cache  # code names the same few targets over and over
+    def resolve_ref(ref: str) -> str | None:
+        candidates = match(ref)
+        return candidates[0] if len(candidates) == 1 else None
+
     result: dict = dict(components)
     for comp_type, field_names in fields_of_type_entity_ref.items():
         if comp_type not in result:
@@ -140,13 +149,12 @@ def components_with_resolved_paths(
             if field_name not in df.columns:
                 continue
 
-            def resolve(val, owner_entity_id, _df=entity_id_df):
+            def resolve(val, owner_entity_id):
                 if pd.isna(val) or val == "":
                     if implicit_parent_target:
                         return hierarchy_parent_by_entity.get(owner_entity_id)
                     return None
-                candidates = candidate_entity_ids(str(val), _df)
-                return candidates[0] if len(candidates) == 1 else None
+                return resolve_ref(str(val))
 
             df[f"{field_name}_eid"] = df.apply(
                 lambda row, _field_name=field_name: resolve(row[_field_name], row["entity_id"]),

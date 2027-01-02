@@ -407,6 +407,97 @@ def test_emc2p_how_graph_passes_audit():
     assert how_coverage(registry, tree, [repo]) == []
 
 
+@pytest.mark.slow
+def test_undocumented_code_is_in_the_how_tree_and_breaks_no_rule(tmp_path, monkeypatch):
+    """Classes, functions, methods and tests without a docstring hang from what contains them, an undocumented module too.
+
+    Components
+    ----------
+    - how: How is the place of code that says nothing checked?
+    - how_parent: __init__._place_modules
+    """
+    from emc2p.entity_graph import audit_how, is_undocumented, registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    monkeypatch.chdir(tmp_path)
+    files = {
+        "graph.yaml": """\
+            acme_mission:
+                - description: Root.
+            acme_checks:
+                - source_file: tests
+                - how: How is each test told apart?
+                - how_parent: acme_mission
+            """,
+        "pkg/__init__.py": """\
+            '''The package.
+
+            Components
+            ----------
+            - how: How does work get done?
+            - how_parent: acme_mission
+            '''
+            """,
+        "pkg/bare.py": "class Box:\n    def size(self):\n        '''Its size.'''\n\n    def _fill(self):\n        pass\n\n\ndef work():\n    pass\n",
+        "pkg/sub/__init__.py": "",
+        "pkg/sub/deep.py": "def dig():\n    pass\n",
+        # More tests than max_children, and one named after what the other file's docstring refers to.
+        "tests/test_bare.py": "".join(f"def test_{i}():\n    def inner():\n        pass\n\n\n" for i in range(7)) + "def test_work_helper():\n    pass\n",
+        "tests/test_told.py": "'''Told, but with no parent of its own.'''\n\n\ndef test_told():\n    pass\n",
+        "pkg/helper.py": "'''Helper.\n\nComponents\n----------\n- how: How do others join in?\n- how_parent: bare.work\n'''\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(textwrap.dedent(text))
+    registry = Registrar.from_manifest([p for p in files]).registry
+    tree, found = audit_how(registry, root="acme_mission")
+    nodes = tree["nodes"]
+    parents = {n["path"].split(":")[1]: sorted(nodes[p]["name"] for p in nodes if i in nodes[p]["children"]) for i, n in nodes.items()}
+    assert {k: v for k, v in parents.items() if "test_bare." not in k} == {
+        "acme_mission": [], "acme_checks": ["acme_mission"], "pkg.__init__": ["acme_mission"],
+        "pkg.bare": ["__init__"], "pkg.bare.Box": ["bare"], "pkg.bare.Box.size": ["Box"], "pkg.bare.Box._fill": ["Box"],
+        "pkg.bare.work": ["bare"], "pkg.helper": ["work"], "pkg.sub.deep": ["__init__"], "pkg.sub.deep.dig": ["deep"],
+        "tests.test_bare": ["acme_checks"], "tests.test_told": ["acme_checks"], "tests.test_told.test_told": ["test_told"],
+    }
+    assert sorted(k for k in parents if "test_bare." in k) == [*(f"tests.test_bare.test_{i}" for i in range(7)), "tests.test_bare.test_work_helper"]
+    documented = {n["name"] for n in nodes.values() if not is_undocumented(n)}
+    assert documented == {"acme_mission", "acme_checks", "__init__", "size", "helper", "test_told"}
+    assert found == []
+    assert registry_to_how_tree(registry)["nodes"].keys() >= nodes.keys()
+
+
+@pytest.mark.slow
+def test_every_definition_in_this_repo_is_in_the_how_tree(monkeypatch):
+    """Counted apart from the loader: each class, function and method in the syntax trees, but for what is inside a function.
+
+    Components
+    ----------
+    - how: How is the graph held to covering all code, tests included?
+    - how_parent: __init__.registry_to_how_tree
+    """
+    import ast
+    from pathlib import Path
+    from emc2p.entity_graph import registry_to_how_tree
+    from emc2p.registrar import Registrar
+
+    repo = Path(__file__).parents[1]
+    monkeypatch.chdir(repo)
+    files = sorted(str(p) for d in ("emc2p", "apps", "scripts", "tests") for p in Path(d).rglob("*.py"))
+
+    def names(node, above):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield f"{above}.{child.name}"
+                if isinstance(child, ast.ClassDef):
+                    yield from names(child, f"{above}.{child.name}")
+            else:
+                yield from names(child, above)
+
+    written = {f"{f}:{name}" for f in files for name in names(ast.parse(Path(f).read_text()), f[:-3].replace("/", "."))}
+    tree = registry_to_how_tree(Registrar.from_manifest(["docs/how_graph", *files]).registry, root="emc2p_mission")
+    assert len(written) > 1500 and written - {n.get("path") for n in tree["nodes"].values()} == set()
+
+
 def test_registry_to_tree_nests_topics_with_components_and_open_questions(tmp_path):
     from emc2p.entity_graph import registry_to_tree, render_tree_html
     from emc2p.registrar import Registrar
@@ -1075,6 +1166,33 @@ def test_data_viewer_shows_rows_as_of_a_time_collapsing_current_value_types():
     assert got["t9"]["position"] == [{"x": 2, "time": 5}] and len(got["t9"]["hit"]) == 2
     assert len(got["all9"]["position"]) == 2
     assert got["st"] == 2  # rock and tree hold a position
+
+
+def test_an_own_hide_filter_drops_only_what_matches_with_all_below():
+    """Undocumented code is hidden without taking along the documented code around and inside it.
+
+    Components
+    ----------
+    - how: How is a page kept from flooding with undocumented code?
+    - how_parent: emc2p.entity_graph.component_styles.styled_tree
+    """
+    from emc2p.entity_graph.component_styles import DEFAULT_RULES, check_styles
+
+    rule = next(r for r in DEFAULT_RULES if r["type"] == "undocumented")
+    assert rule["on"]
+    got = _run_data_viewer("""
+      const bare = {undocumented: [{value: ''}]}, N = {
+        r: {children: ['told', 'cls', 'lone']}, told: {children: ['f', 'g'], components: {description: [{value: 'd'}]}},
+        f: {children: [], components: bare}, g: {children: [], components: {}},
+        cls: {children: ['m', 'n'], components: bare}, m: {children: [], components: {}}, n: {children: [], components: bare},
+        lone: {children: ['x'], components: bare}, x: {children: [], components: bare}};
+      const rule = %s, ix = DataViewer.index(N, 'r');
+      const st = on => DataViewer.filterState(N, 'r', [rule], new Set(on), ix.pathTo);
+      console.log(JSON.stringify({on: [...st([rule.label]).SHOWN], off: st([]).SHOWN, dropped: [...st([rule.label]).DROPPED]}));""" % json.dumps(rule))
+    assert set(got["on"]) | {"r"} == {"r", "told", "g", "cls", "m"}
+    assert got["off"] is None and set(got["dropped"]) == {"f", "n", "lone", "x"}
+    with pytest.raises(ValueError, match="own"):
+        check_styles([], [{"type": "a", "label": "A", "filter": "only", "own": True}])
 
 
 def test_data_viewer_shows_a_retracted_row_only_with_all_history_and_marked():

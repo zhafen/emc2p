@@ -431,7 +431,7 @@ const DATA = JSON.parse(document.getElementById('data').textContent);
 const VIEWS = DATA.views || [{ label: null, tree: DATA }];
 const PAGES = DATA.pages || [];  // sibling pages (e.g. the infrastructure tower) shown as tabs that open them
 const SELECTED = VIEWS.map(w => new Set((w.tree.rules || []).filter(r => r.on).map(r => r.label)));  // per view, its selected filters
-let ON, SHOWN, FOUND, MATCH, BOLD, LIST;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes above a match of a bold rule, and with a flat filter on, the nodes to list directly
+let ON, SHOWN, FOUND, MATCH, DROPPED, BOLD, LIST;  // this view's: selected filters, cards shown, nodes search finds, matches, nodes a hide filter drops from the counts, nodes above a match of a bold rule, and with a flat filter on, the nodes to list directly
 // What a view's saved marks are kept under: its key, for a tab whose name changes, else its name.
 const viewName = v => VIEWS[v].key ?? VIEWS[v].label ?? '';
 let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, backStack = [], testedBy, memo, dmemo = {}, ALL, VKEY, VIEWED = {};
@@ -522,7 +522,7 @@ const climb = (id, up) => { const p = [id]; while (up[p[0]]) p.unshift(up[p[0]])
 document.getElementById('title').textContent = document.title;
 // Diff views: the added/removed/changed nodes below each node (each counted once), of those the filters other than
 // the change ones leave (MATCH), so the counts and their jumps stay within what is filtered to.
-const counted = id => !!N[id].change && (!MATCH || MATCH.has(id));
+const counted = id => !!N[id].change && (!MATCH || MATCH.has(id)) && !DROPPED.has(id);
 const CHG = ['added', 'removed', 'changed'];
 const changesBelow = id => dmemo[id] ??= (() => {
   const out = { added: new Set(), removed: new Set(), changed: new Set() };
@@ -633,7 +633,7 @@ const ruleRows = (id, type) => type === 'change' ? (N[id].change ? [{ value: N[i
   : type === 'definition' ? (N[id].defines ? [{ value: N[id].defines }] : []) : DataViewer.rowsOf(N[id], type);
 function applyFilter() {
   const rules = VIEWS[V].tree.rules || [], st = DataViewer.filterState(N, ROOT, rules, ON, pathTo, ruleRows);
-  SHOWN = st.SHOWN; LIST = rules.some(r => r.flat && ON.has(r.label)) ? st.MATCH : null; ({ MATCH, SHOWN: FOUND } = st.narrow(r => r.type !== 'change')); dmemo = {};
+  SHOWN = st.SHOWN; LIST = rules.some(r => r.flat && ON.has(r.label)) ? st.MATCH : null; ({ MATCH, DROPPED, SHOWN: FOUND } = st.narrow(r => r.type !== 'change')); dmemo = {};
   const bold = id => rules.some(r => r.bold && ruleRows(id, r.type).some(row => DataViewer.meets(row, r.when)));
   BOLD = new Set(Object.keys(N).filter(bold).flatMap(id => pathTo(id).slice(0, -1)));
   filterBar.innerHTML = DataViewer.filterBarHtml(st, ON, ROOT); filterBar.hidden = !filterBar.innerHTML;
@@ -824,6 +824,8 @@ addEventListener('storage', e => { if (e.key === BKEY || e.key === null) syncMar
 let path = [ROOT];
 const expanded = new Set();
 
+// How many nodes a node and what is below it come to, without those dropped.
+const sizeIn = id => !DROPPED.size ? sizeOf(id) : dmemo['size' + id] ??= KIDS[id].reduce((t, c) => t + sizeIn(c), DROPPED.has(id) ? 0 : 1);
 // The current node's kind, file and links; the file only when no component below names it.
 const metaHtml = n => { const loc = n.location && !listed(n, n.location) ? `<span class="loc">${esc(n.location)}</span>` : '';
   const h = kindBadge(n) + agesHtml(n) + loc + srcLink(n) + diffLink(n); return h && `<span class="meta">${h}</span>`; };
@@ -838,7 +840,7 @@ function cardHtml(id, d, open) {
     q: k.question, miss: !!MATCH && !MATCH.has(id),
     name: `${col ? markIcon(id) : ''}${esc(label(k))}${hv ? `<span class="hvcount" title="${hv} human-validated tests here or below"> ★${hv}</span>` : ''}` +
       `${t ? `<span class="tcount" title="${t} tests"> ✓${t}</span>` : ''}${badgesHtml(id)}${chgPill(k)}${dBadge(id)}`,
-    meta: meta ? `<span class="meta">${meta}</span>` : '', children: k.children.length, below: sizeOf(id) - 1, after: col ? '' : acts(id, viewBox(id)) });
+    meta: meta ? `<span class="meta">${meta}</span>` : '', children: k.children.filter(c => !DROPPED.has(c)).length, below: sizeIn(id) - 1, after: col ? '' : acts(id, viewBox(id)) });
 }
 // In a desktop window the pane shows what is below the current node side by side, as closed cards: what is in one shows
 // when it is opened. A node that is the only one at its level stands above the ones below it, so a chain of them
