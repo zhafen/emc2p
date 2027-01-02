@@ -45,7 +45,7 @@ written to YAML.
 Components
 ----------
 - how: How does a registry turn back into editable EC files?
-- how_parent: emc2p_export
+- how_parent: etl.__init__
 """
 
 from pathlib import Path

@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do Python modules, classes and functions become entities?
-- how_parent: emc2p_ingestion
+- how_parent: etl.__init__
 """
 
 import ast

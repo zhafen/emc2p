@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How are EC (YAML) files read?
-- how_parent: emc2p_ingestion
+- how_parent: etl.__init__
 """
 
 import yaml

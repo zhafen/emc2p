@@ -119,7 +119,7 @@ def entity_matcher(entity_id_table: pd.DataFrame, undocumented: set[str] = froze
     Components
     ----------
     - how: How do thousands of references get matched quickly?
-    - how_parent: resolve_paths.components_with_resolved_paths
+    - how_parent: utils.candidate_entity_ids
     """
     values = entity_id_table["value"].tolist()
     known, tiers = set(values), ([], [])
@@ -176,6 +176,6 @@ def candidate_entity_ids(
 
     Components
     ----------
-    - how: How is a written reference matched to entities?
+    - how: How is the target of a written reference found?
     """
     return entity_matcher(entity_id_table, undocumented)(user_path)

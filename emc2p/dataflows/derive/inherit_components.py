@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do child definitions get the fields parent definitions declare?
-- how_parent: emc2p_derivation
+- how_parent: derive.__init__
 """
 import pandas as pd
 import ibis

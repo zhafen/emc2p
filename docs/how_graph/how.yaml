@@ -75,25 +75,6 @@ emc2p_planning_schema:
     - how: How can any project record needs, candidate answers and decisions?
     - how_parent: emc2p_data_model
 
-emc2p_ingestion:
-    - description: >
-          Entity-centered (EC) YAML files, Python docstrings/``__iacs__``
-          metadata and CSV tables are flattened into component tables.
-    - how: How does authored data get into a registry?
-    - how_parent: emc2p_data_pipeline
-
-emc2p_derivation:
-    - description: >
-          Hamilton dataflows resolve references and same_as, inherit
-          fields, backfill times and validate every table against its schema.
-    - how: How does raw data become consistent and checked?
-    - how_parent: emc2p_data_pipeline
-
-emc2p_export:
-    - description: A registry is written back to EC files, one per original source file.
-    - how: How does data get back out as editable files?
-    - how_parent: emc2p_data_pipeline
-
 emc2p_access:
     - description: >
           The ways in to what a registry holds: Python code, AI models, and
@@ -387,11 +368,6 @@ emc2p_def_source_file:
 # ---------------------------------------------------------------------------
 
 # Function
-emc2p_data_pipeline:
-    - description: Loading, deriving and exporting, the round trip authored data takes.
-    - how: How does authored data become checked, stored and editable again?
-    - how_parent: emc2p_function
-
 emc2p_temporal_types:
     - description: The field types for instants and durations.
     - how: How are moments and spans typed?
@@ -411,13 +387,13 @@ emc2p_discussion_tracking:
     - how_parent: emc2p_planning_schema
 
 emc2p_dataflow_machinery:
-    - description: Finding, chaining, running and configuring the Hamilton dataflows.
-    - how: How are the steps found, chained, run and tuned?
-    - how_parent: emc2p_derivation
+    - description: Finding, running and configuring the Hamilton dataflows.
+    - how: How are the steps found, run and tuned?
+    - how_parent: emc2p.dataflows.__init__
 emc2p_reference_linking:
     - description: Written names and same_as targets resolved to entity ids.
     - how: How do written names turn into links between entities?
-    - how_parent: emc2p_derivation
+    - how_parent: derive.__init__
 
 emc2p_write_hygiene:
     - description: Mechanical checks and duplicate detection on what a model writes.

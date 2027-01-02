@@ -6,7 +6,7 @@ dictionaries, then runs the shared pipeline through to a Registry.
 Components
 ----------
 - how: How do authored files become queryable data?
-- how_parent: emc2p_ingestion
+- how_parent: etl.__init__
 """
 
 import re

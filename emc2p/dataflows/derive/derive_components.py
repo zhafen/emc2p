@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is everything implied by the raw data filled in?
-- how_parent: emc2p_derivation
+- how_parent: derive.__init__
 """
 from typing import Any
 

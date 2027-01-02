@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How are load, validate and derive chained into one pipeline?
-- how_parent: emc2p_dataflow_machinery
+- how_parent: emc2p.dataflows.__init__
 """
 from hamilton.function_modifiers import subdag, source
 
