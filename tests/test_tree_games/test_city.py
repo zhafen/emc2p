@@ -160,7 +160,7 @@ def test_nothing_goes_on_a_building_or_out_of_one(data, tmp_path):
                 game.put(piece, at)
     out = play(tmp_path, """held = "core"; attach("engine"); held = "helpers"; attach("first"); const said = message.text;
         return { said, ask, held, up: got(st), code: canMove(st, "first", "checks"), idea: canMove(st, "inner", "core"), building: canMove(st, "core", "checks") };""", data)["result"]
-    assert out == dict(said="A building goes on an idea, not on a file or on code in one. Press a branch.", ask=None, held="helpers", up=1, code=False, idea=False, building=True)
+    assert out == dict(said="A building goes on an idea or a package, not on a file or on code in one. Press a branch.", ask=None, held="helpers", up=1, code=False, idea=False, building=True)
 
 
 def test_page_and_python_agree(data, tmp_path):
@@ -231,3 +231,54 @@ def test_the_served_page_takes_only_places_on_ideas(data, tmp_path):
     mark = lambda p: f"{p}#{data['nodes'][p]['h']}"
     got = follow.snapshot(page, progress, dict(v={"demo~city": {mark("core"): {"a": "engine"}, mark("helpers"): {"a": "core"}}}, held="lonely"))
     assert got["saved"]["v"] == {"demo~city": {mark("core"): {"a": "engine"}}} and got["saved"]["held"] == "lonely"
+
+
+def _packages(tmp_path) -> dict:
+    """Packages in the place of ideas: ``kit`` has code and things below it, two are named ``deep``, one has nothing below it, and an idea names a file."""
+    how = _how()
+    nodes = how["nodes"]
+    package = lambda path, *children: _code(f"{path}/__init__.py", "", *children, question=f"What is in {path}?")
+    nodes["engine"]["children"] += ["kit", "bare"]
+    nodes["checks"]["children"] += ["tests_deep", "named"]
+    nodes |= {"kit": package("kit", "setup", "deep"), "setup": _code("kit/__init__.py", "setup", "tool"), "tool": _code("kit/tool.py", "", "turn"), "turn": _code("kit/tool.py", "turn"),
+              "deep": package("kit/deep", "under"), "under": _idea("demo_under", "low"), "low": _code("kit/deep/low.py"),
+              "bare": package("bare"), "tests_deep": package("tests/deep", "test_low"), "test_low": _code("tests/deep/test_low.py"),
+              "named": dict(_idea("demo_named"), location="pkg/__init__.py")}
+    for i in ("kit", "deep", "bare", "tests_deep", "tool", "low", "test_low"):
+        path = tmp_path / nodes[i]["location"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("def setup():\n    pass\n" if i == "kit" else "")
+    return city.build_city_data(how, [tmp_path / "demo"])
+
+
+def test_a_package_that_holds_others_stands_as_a_branch_and_loses_no_code(data, tmp_path):
+    packed = _packages(tmp_path)
+    on, nodes, view = _on(packed), packed["nodes"], packed["repos"][0]
+    stands, pile = {*view["first"], *view["stands"]}, [b for b in view["branches"] if b not in {*view["first"], *view["stands"]}]
+    assert {i: (nodes[i]["n"], nodes[i]["k"], on[i]) for i in ("kit", "deep", "tests_deep", "named")} == {
+        "kit": ("kit/", "concept", ["engine"]), "deep": ("deep/", "concept", ["kit"]), "tests_deep": ("deep/", "concept", ["checks"]), "named": ("demo_named", "concept", ["checks"])}
+    assert {"kit", "deep", "tests_deep", "named"} <= stands and on["tool"] == ["kit"] and on["under"] == ["deep"] and on["low"] == ["under"] and on["test_low"] == ["tests_deep"]
+    assert "bare" in pile and "init" in pile and nodes["bare"]["k"] == "module"  # nothing below it, and no question of its own
+    own = on["setup"][0]  # the building of the code in the package
+    assert nodes[own]["k"] == "module" and on[own] == ["kit"] and own in stands and own not in pile
+    code = {i for i, n in _how()["nodes"].items() if n["kind"] in ("function", "class")} | {"setup", "turn"}
+    for i in code:
+        while nodes[i]["k"] in ("function", "class"):
+            i = on[i][0]
+        assert nodes[i]["k"] in ("module", "file")
+    assert all(nodes[i]["h"] == data["nodes"][i]["h"] for i in data["nodes"])  # so the progress on everything else holds
+    assert "4 of them packages" not in city.city_counts(packed) and "3 of them packages, 10 code files and 2 test files to place" in city.city_counts(packed)
+
+
+def test_a_package_is_named_by_its_folder_in_the_commands_and_on_the_page(tmp_path):
+    packed, progress = _packages(tmp_path), tmp_path / "game.json"
+    with tools.opened(packed, progress) as game:
+        assert [tools.handle(game, b) for b in ("kit", "deep", "tests_deep")] == ["kit/", "kit/deep/", "tests/deep/"]
+        assert [tools.find(game, text, game.kids) for text in ("kit", "kit/deep", "tests/deep/")] == ["kit", "deep", "tests_deep"]
+    assert tools.place(packed, progress, "kit/", "kit/tool.py")["right"]
+    with pytest.raises(ValueError, match="stands from the start, on kit/"):
+        tools.next_piece(packed, progress, "kit/__init__.py")
+    out = play(tmp_path, """const own = st.kidsOf("kit").find(x => N[x].k === "module" && st.at.has(x)), say = x => { const l = label(x); return [l.title, l.sub, l.meta]; };
+        held = "tool"; attach("kit"); return [say("kit"), say("named"), say(own), onTree("tool"), isBuilding("kit"), isBuilding(own)];""", packed)["result"]
+    assert out == [["kit/", "What is in kit?", "package demo/kit"], ["demo_named", "How is demo_named done?", ""],
+                   ["kit/__init__.py", "", "demo/kit/__init__.py"], True, False, True]

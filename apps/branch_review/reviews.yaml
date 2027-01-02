@@ -221,7 +221,7 @@ page-variants:
               make_responder_fixture: Only the example in the help text changed, so that it names no other project.
         - title: "Tests"
           changes:
-              emc2p_write_log_tests: A new branch for the tests of the write log.
+              tests.ecs_system.__init__: A new branch for the tests of the registry, those of the write log among them.
               ecs_system.test_write_log: New tests for logging, retracting and rewinding.
               test_write_log.registry: New test data, a small registry with four entries in its log.
               test_write_log.TestWriteLog: New tests that every merge adds one entry with who, when and which rows.

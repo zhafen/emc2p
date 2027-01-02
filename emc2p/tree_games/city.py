@@ -1,6 +1,8 @@
 """The data of the tree builder's start "The bare city": every idea stands, and the pile holds whole buildings.
 
-An idea is an entity of the how tree that stands for no file and no code (kind ``concept``). A building is a file, or a
+An idea is an entity of the how tree that stands for no file and no code (kind ``concept``, also where its ``source_file``
+names one), or a package: an ``__init__.py`` that asks a how question of its own and has other files or ideas below it. A package
+takes the place of an idea, so it stands as a branch like one, under the name of its folder. A building is a file, or a
 folder that one entity stands for, with every function, class and method the graph knows in it. This start is for a code
 review, in which placing each function would take too long. The page is the tree builder's and draws the city by default.
 
@@ -11,6 +13,9 @@ ideas a building belongs. Where the graph says something else, :func:`city_tree`
 - An idea whose parent is a file or code stands on the nearest idea above that.
 - Code goes with the file it is written in, also where its ``how_parent`` is elsewhere, and a method with its class.
 - A file of which the graph knows only the code is a building too, on the ideas its code is on.
+- Code in the ``__init__.py`` of a package that stands as a branch is in a building of that file. It stands on the package from
+  the start, since there is nothing to decide: what is written there belongs to the package. Like any branch it can be moved.
+  Without such code there is no building, as the branch says all that the graph knows of the file.
 - A building without any idea above belongs on the mission, and so does an idea that nothing else holds up.
 
 Components
@@ -70,6 +75,28 @@ def written_in(node: dict, repos: list[Path]) -> tuple[str, str]:
     return _path_in(repos, file), symbol
 
 
+def _is_package(i: str, nodes: dict, places: dict[str, tuple[str, str]]) -> bool:
+    """Whether an entity is a package that holds other things: its ``__init__.py`` asks a question, and a file or an
+    idea is below it, straight or through code of the ``__init__.py``.
+
+    Components
+    ----------
+    - how: How is a folder that took the place of an idea told from a plain file?
+    - how_parent: emc2p.tree_games.city.city_tree
+    """
+    file, symbol = places[i]
+    if symbol or not file.endswith("/__init__.py") or not nodes[i].get("question"):
+        return False
+    todo = [i]
+    for x in todo:
+        for child in nodes[x].get("children", ()):
+            if child in places and places[child][0] != file:
+                return True
+            if child in places and child not in todo:
+                todo.append(child)
+    return False
+
+
 def _ideas_above(starts: Iterable[str], parents: dict[str, list[str]], ideas: set[str]) -> list[str]:
     """The ideas met first on every way from ``starts`` toward the trunk, ``starts`` among them.
 
@@ -102,7 +129,8 @@ def _order(names: Iterable[str], file: str, repos: list[Path]) -> list[str]:
 
 def city_tree(how: dict, repos: list[Path]) -> dict:
     """The how tree with ideas on ideas, files on ideas and code in the file it is written in, as the module says.
-    Every node keeps its id, so a flag on one means the same as at the other starts.
+    Every node keeps its id, so a flag on one means the same as at the other starts. ``stands`` lists the buildings of
+    the code in packages, each on its package.
 
     Components
     ----------
@@ -113,6 +141,11 @@ def city_tree(how: dict, repos: list[Path]) -> dict:
     nodes = {i: dict(node, children=[]) for i, node in how["nodes"].items()}
     places = {i: written_in(node, repos) for i, node in nodes.items()}
     missions = [c for c in how["nodes"][root]["children"] if c in nodes]
+    packages = {places[i][0]: i for i in nodes if _is_package(i, how["nodes"], places)}
+    for file, i in packages.items():
+        folder = file.removesuffix("/__init__.py")
+        nodes[i] |= dict(kind="concept", name=folder.rpartition("/")[2] + "/", location=folder)
+        places[i] = "", ""
     ideas = {i for i, (file, _) in places.items() if not file and i != root}
     files: dict[str, str] = {}
     code: dict[str, dict[str, str]] = {}
@@ -130,7 +163,7 @@ def city_tree(how: dict, repos: list[Path]) -> dict:
         files[file] = i = hashlib.sha1(f"file {file}".encode()).hexdigest()[:12]
         nodes[i] = dict(name=Path(file).stem, kind="module" if file.endswith(".py") else "file", question=None, description=None, location=file,
                         path=f"{file}:{file.removesuffix('.py').replace('/', '.')}", children=[], components={})
-        parents[i] = [p for member in code[file].values() for p in parents.get(member, ())]
+        parents[i] = [packages[file]] if file in packages else [p for member in code[file].values() for p in parents.get(member, ())]
 
     def mission_of(file: str) -> str:
         return next((m for m in missions if (nodes[m].get("path") or "").partition("/")[0] == file.partition("/")[0]), missions[0])
@@ -154,7 +187,7 @@ def city_tree(how: dict, repos: list[Path]) -> dict:
             nodes[members[around] if around else files[file]]["children"].append(i)
     nodes[root]["children"] = missions
     _hold_up(nodes, ideas, missions)
-    return dict(how, nodes=nodes)
+    return dict(how, nodes=nodes, stands=[files[file] for file in packages if file in files])
 
 
 def _hold_up(nodes: dict, ideas: set[str], missions: list[str]) -> None:
@@ -184,8 +217,8 @@ def _hold_up(nodes: dict, ideas: set[str], missions: list[str]) -> None:
 
 def build_city_data(how: dict, repos: list[Path]) -> dict:
     """The tree builder's data (:func:`emc2p.tree_games.build.build_tree_data`) for a city in which only the
-    buildings are to be placed: ``city`` is true, and in each repository ``first`` and ``stands`` hold all ideas and all code. So the pile holds the files,
-    in the order to pick them up: Python files, other files and last the tests, marked ``t``, each by path.
+    buildings are to be placed: ``city`` is true, and in each repository ``first`` and ``stands`` hold all ideas, all code and the
+    buildings of the code in packages. So the pile holds the other files, in the order to pick them up: Python files, other files and last the tests, marked ``t``, each by path.
 
     Components
     ----------
@@ -193,7 +226,8 @@ def build_city_data(how: dict, repos: list[Path]) -> dict:
     - how_parent: emc2p.tree_games.city
     """
     repos = [Path(repo).resolve() for repo in repos]
-    data = build_tree_data(city_tree(how, repos), repos)
+    tree = city_tree(how, repos)
+    data, placed = build_tree_data(tree, repos), set(tree["stands"])
     nodes, files = data["nodes"], data["files"]
     for node in nodes.values():
         if node["k"] in ("module", "file") and TEST.search(files[node["f"]].partition("/")[2]):
@@ -205,22 +239,23 @@ def build_city_data(how: dict, repos: list[Path]) -> dict:
         kinds["file"].sort(key=lambda b: ("t" in nodes[b], nodes[b]["k"] != "module", files[nodes[b]["f"]], b))
         view["first"] = [b for b in view["first"] if b in kinds["idea"]]
         view["branches"] = [*kinds["idea"], *kinds["file"], *kinds["code"]]
-        view["stands"] = [b for b in kinds["idea"] if b not in view["first"]] + kinds["code"]
+        view["stands"] = [b for b in kinds["idea"] if b not in view["first"]] + [b for b in kinds["file"] if b in placed] + kinds["code"]
     return data | dict(city=True)
 
 
 def city_counts(data: dict) -> str:
-    """What a build says of this start: the ideas that stand, and the buildings to place, code and tests apart.
+    """What a build says of this start: the branches that stand, ideas and packages, and the buildings to place, code and tests apart.
 
     Components
     ----------
     - how: How does whoever builds the city see what there is to place?
     - how_parent: emc2p.tree_games.city.build_city_data
     """
-    out = []
+    out, nodes = [], data["nodes"]
     for view in data["repos"]:
-        kinds = [(data["nodes"][b]["k"], "t" in data["nodes"][b]) for b in view["branches"]]
-        ideas, tests = sum(k == "concept" for k, _ in kinds), sum(t for _, t in kinds)
-        code = sum(k in ("module", "file") for k, _ in kinds) - tests
-        out.append(f"{view['name']} {ideas + 1} ideas standing, {code} code files and {tests} test files to place")
+        ideas = [b for b in view["branches"] if nodes[b]["k"] == "concept"]
+        packages = sum("s" in nodes[b] and nodes[b]["n"].endswith("/") for b in ideas)
+        pile = [b for b in view["branches"] if b not in {*view["first"], *view["stands"]}]
+        tests = sum("t" in nodes[b] for b in pile)
+        out.append(f"{view['name']} {len(ideas) + 1} branches standing, {packages} of them packages, {len(pile) - tests} code files and {tests} test files to place")
     return "; ".join(out)

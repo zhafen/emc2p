@@ -13,7 +13,7 @@ each ``--since``, ``review.html`` for the first. All are tree_builder.html with
 the data put in; the game itself and the saved progress live there. The page draws the tree as a tree or
 as a city, with files as buildings, by llw_tree.js, which is put into the page. ``tree_city.html`` and
 ``treehouse.html``, names of an earlier page that placed files only, are written too and forward to the tree builder.
-``city.html`` is one more start, on which every idea stands and only whole files are to place (:mod:`emc2p.tree_games.city`).
+``city.html`` is one more start, on which every idea and package stands and only whole files are to place (:mod:`emc2p.tree_games.city`).
 Standard library only.
 
 The review builder is the tree builder's page with other data, for code review: the tree as it was at

@@ -18,7 +18,7 @@ it, so only the first command needs it. That file is ``build/tree_game.json`` by
 page keeps in the browser, in the same form. A name can be given loosely ("dev tooling"), and as the end of a
 dotted path where several branches share it.
 
-On ``city.html`` (:mod:`emc2p.tree_games.city`) the pieces are whole files, named by path, and PARENT is an idea.
+On ``city.html`` (:mod:`emc2p.tree_games.city`) the pieces are whole files, named by path, and PARENT is an idea, or a package by its folder.
 ``next`` goes through the code files first and then the tests. Give that game a progress file of its own::
 
     uv run python -m emc2p.tree_games.moves --progress build/city.json --page PAGES/city.html next
@@ -123,6 +123,17 @@ def _file(game: Game, piece: str) -> str:
     return game.files[game.nodes[piece]["f"]].partition("/")[2]
 
 
+def _folder(game: Game, branch: str) -> str:
+    """The path in its repository of a package that stands as a branch in the city, and empty for any other branch.
+
+    Components
+    ----------
+    - how: How are two packages of one name told apart in print?
+    - how_parent: emc2p.tree_games.moves.handle
+    """
+    return game.source(branch).partition("/")[2].rstrip("/") if game.city and game.takes(branch) else ""
+
+
 def _flat(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
@@ -141,6 +152,10 @@ def handle(game: Game, branch: str) -> str:
     same = [b for b in everyone if b != branch and game.nodes[b]["n"] == name]
     if not same:
         return name
+    if _folder(game, branch):  # tests/testing/ and not testing.__init__
+        parts = _folder(game, branch).split("/")
+        tails = ("/".join(parts[-n:]) for n in range(1, len(parts) + 1))
+        return next((tail + "/" for tail in tails if not any(f"/{_folder(game, b)}".endswith("/" + tail) for b in same)), name)
     parts = _path(game, branch).split(".")
     for n in range(1, len(parts) + 1):
         tail = ".".join(parts[-n:])
@@ -169,9 +184,9 @@ def find(game: Game, text: str, among: Iterable[str]) -> str:
              lambda b: all(w in _flat(game.title(b)) for w in words),
              lambda b: all(w in _flat(_path(game, b)) for w in words)]
     if game.city:
-        file = lambda b: "" if game.takes(b) else "/" + _file(game, b).lower()
+        file = lambda b: "/".join(["", *filter(None, [_folder(game, b) if game.takes(b) else _file(game, b)])]).lower()
         tests[4:4] = [lambda b: _flat(name(b)).endswith(whole)]  # "ai access", without the name of the repository that ideas start with
-        tests[1:1] = [lambda b: file(b).endswith("/" + text.strip().lower()), lambda b: file(b) != "" and _flat(file(b).rpartition("/")[2]) == whole]
+        tests[1:1] = [lambda b: file(b).endswith("/" + text.strip().lower().rstrip("/")), lambda b: file(b) != "" and _flat(file(b).rpartition("/")[2]) == whole]
     for test in tests if words else ():
         hits = [b for b in _reachable(game) if test(b)]
         hits = [b for b in hits if b in among] or hits
@@ -277,7 +292,9 @@ def _why_not(game: Game, branch: str) -> str:
         return f"{name} comes back with {handle(game, game.waits[branch])}, which is in the pile"
     if branch in game.grows:
         return f"{name} is {'placed' if game.city else 'grown'} already, on {handle(game, game.at[branch])}"
-    return f"{name} is an idea, and only files are to place" if game.city else f"{name} is not one to grow"
+    if game.city:
+        return f"{name} is an idea, and only files are to place" if game.takes(branch) else f"{name} stands from the start, on {handle(game, game.at[branch])}"
+    return f"{name} is not one to grow"
 
 
 def state(data: dict, progress: Path, around: str | None = None, depth: int = 2) -> dict:

@@ -26,7 +26,7 @@ class Game:
     the page's: ``held``, the branch in hand, and ``log``, the placements in order, for :meth:`undo`.
 
     ``at`` maps each branch on the tree to the one it grows from, ``todo`` lists the branches there are to grow.
-    With ``city`` in the data (:mod:`emc2p.tree_games.city`) those are whole files, which go on ideas only.
+    With ``city`` in the data (:mod:`emc2p.tree_games.city`) those are whole files, which go on ideas and packages only.
     Raises ValueError when the page has no tree.
 
     Components
@@ -88,7 +88,7 @@ class Game:
         return f"{branch}#{self.nodes[branch]['h']}" + (f"~{self.pieces[branch]['h']}" if branch in self.pieces else "")
 
     def takes(self, branch: str) -> bool:
-        """Whether anything can be put on a branch: in the city only on an idea, so that a building stays whole.
+        """Whether anything can be put on a branch: in the city only on an idea or a package, so that a building stays whole.
 
         Components
         ----------

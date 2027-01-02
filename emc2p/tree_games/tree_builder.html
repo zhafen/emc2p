@@ -444,7 +444,7 @@ body.dragging * { cursor: grabbing !important; }
 <div class="wrap">
   <header class="top">
     <h1><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="var(--bark)" stroke-linecap="round"><path d="M17 33V15" stroke-width="4.500"/><path d="M17 20C12 17 8 15 5 9M17 16C21 13 25 12 29 6M17 15C16 10 16 6 14 2" stroke-width="2.600"/><path d="M9 14C7 14 5 15 3 17M24 12C27 12 29 13 31 15M15 8C18 7 20 5 21 3M8 14C8 11 9 9 10 6" stroke-width="1.500"/></svg><!--NOT review city-->Tree builder<!--/NOT--><!--ONLY city City review --><!--ONLY review Review builder --></h1>
-    <!--ONLY city <p>Every idea of the tree stands as a branch. The pile holds the files as whole buildings, with their functions and classes in them. Place each building on the idea it belongs to, code first and tests last. The graph behind it is a record, not the truth: keep a building where you would have it, and flag what looks wrong.</p> -->
+    <!--ONLY city <p>Every idea of the tree stands as a branch, and so does every package that holds other files. The pile holds the files as whole buildings, with their functions and classes in them. Place each building on the branch it belongs to, code first and tests last. The graph behind it is a record, not the truth: keep a building where you would have it, and flag what looks wrong.</p> -->
     <!--NOT review city--><p>The mission and the branches that grow straight from it stand. Everything further out lies in one pile. Grow each branch from the pile on the branch it answers, and the tree takes shape. The graph behind it is a record, not the truth: move, reword or flag what looks wrong.</p>
     <p id="stands" hidden></p><!--/NOT-->
 <!--ONLY review     <p>The tree stands as it was at an earlier commit. Everything that differs since then lies in a pile, with its diff. Grow each change on the branch it answers, and move, reword or flag what looks wrong. The review is done when the pile is empty and every gone branch is ticked.</p> -->
@@ -477,9 +477,9 @@ body.dragging * { cursor: grabbing !important; }
         <li><b>Bookmark</b> a branch with the ribbon on its row, or beside its name while it is held. <b>Bookmarks</b>, above the rows, lists them: press one to go to its row, or to pick it up where it is still in the pile. Those that the graph itself has are there from the start, and <b>Copy all</b> includes the ones you add or take off.</li>
       </ul> -->
       <!--ONLY city <ul>
-        <li>Every branch on the tree is an idea, most of them a "How …?" question. A building is a file, or a folder that the graph treats as one thing. The code files come first, and the test files after them, so you can stop before the tests.</li>
+        <li>Every branch on the tree is an idea with a "How …?" question, or a package, which answers one with a whole folder and goes by the name of that folder. A building is a file, or a folder that the graph treats as one thing. The code files come first, and the test files after them, so you can stop before the tests.</li>
         <li><b>Next building</b> picks up the next file in the order of the paths. Any other can be picked from the pile. While a building is held, its path, size, question and note are shown, and its floors: each function, and each class with its methods.</li>
-        <li>Press the row of the idea that the building belongs to, or drag it there. It lands whole. A file on a function or on another file of the graph belongs, here, on the nearest idea toward the trunk.</li>
+        <li>Press the row of the idea that the building belongs to, or drag it there. It lands whole. A file on a function or on another file of the graph belongs, here, on the nearest idea or package toward the trunk. What is written in the <code>__init__.py</code> of a package stands on that package from the start.</li>
         <li><b>Take it back</b> undoes the last placing: the building is in hand again.</li>
         <li>Nothing is scored. Where the graph has the building somewhere else, the page says how far from the pressed branch, never where. <b>I'd place it here</b> keeps it on the pressed branch all the same, as a move of yours. <b>Show me</b> places it where the graph has it.</li>
         <li>In the drawing a building has the shape of its file: taller for more lines, and as wide at each height as the lines there are long. Each window is a function or a method. A colour stands for a folder. <b>Tree</b> and <b>City</b> show the same in two ways.</li>
@@ -560,7 +560,7 @@ const pcs = (n, what) => C ? plural(n, (what || "") + "building") : brs(n, what)
 // With a ``review`` block in the data this page is the review builder: what is the same as at a git ref stands from the start, and only the
 // branches named in the block, those that differ, are in the pile. Without the block nothing below takes another path.
 const R = D.review || null, RP = R ? R.pieces : {};
-// With ``city`` in the data every idea stands from the start, and the pile holds whole files: code, marked as no test, and then the tests (``t``), in the
+// With ``city`` in the data every idea stands from the start, a package that holds others among them, and the pile holds whole files: code, marked as no test, and then the tests (``t``), in the
 // order of the build. What is written in a file is on the page as branches that stand with it, and only an idea takes anything. Without it nothing below takes another path.
 const C = !!D.city, isIdea = id => N[id].k === "concept", takes = id => !C || isIdea(id);
 const NOW = C ? "Now press the branch this building belongs on." : "Now press the branch on the tree this one grows from.";
@@ -571,7 +571,7 @@ const fkey = id => id + "#" + N[id].h + (RP[id] ? "~" + RP[id].h : "");   // wha
 const KEY = R ? "review-builder.v1" + (R.id ? "." + R.id : "") : C ? "city-review.v1" : "tree-builder.v1", PAGE = 50, BIG = 30, CODE = { function: 1, class: 1, variable: 1, call: 1 };
 const GROUPS = [["ask", "Branches that ask a question"], ["note", "Branches without a question"], ["module", "Python files"],
   ["file", "Branches that stand for files"], ["class", "Classes"], ["function", "Functions and methods"], ["variable", "Variables"]];
-const groupOf = n => n.k === "concept" ? (n.q ? "ask" : "note") : n.k === "call" ? "function" : GROUPS.some(g => g[0] === n.k) ? n.k : "note";
+const groupOf = n => n.k === "concept" ? srcOf(n) ? "file" : (n.q ? "ask" : "note") : n.k === "call" ? "function" : GROUPS.some(g => g[0] === n.k) ? n.k : "note";
 // The headings of the pile: the kinds, or in a review whose build sorted the changes by subject, those subjects.
 const HEADS = C ? [["code", "Code files"], ["tests", "Test files"]] : R && R.groups ? R.groups.map((title, i) => ["g" + i, title]) : GROUPS, headOf = p => C ? N[p].t ? "tests" : "code" : R && R.groups ? "g" + RP[p].g : groupOf(N[p]);
 const isFile = n => n.k === "module" || n.k === "file";
@@ -928,14 +928,14 @@ const KIND = { concept: "", module: "Python file", file: "stands for", class: "c
 // that a piece is, empty for a piece that is none, such as an idea or a function.
 const asFile = path => path.replace(/\/__init__\.py$/, "/"), tail = path => asFile(path).match(/[^/]*\/?$/)[0];
 const srcOf = n => { const src = n.p ? D.files[n.p[0]] : ""; return src.endsWith(".py") && n.p[1] === src.slice(0, -3).replaceAll("/", ".") ? src : n.k === "module" ? fileOf(n) : ""; };
-const nameTitle = n => tail(srcOf(n)) || n.n;
+const nameTitle = n => { const src = srcOf(n); return C && n.k === "module" && src.endsWith("/__init__.py") ? src.split("/").slice(-2).join("/") : tail(src) || n.n; };   // in the city the folder's name is that of the branch, and its __init__.py a building
 // How a piece is shown. ``title`` is its name, and ``sub`` under it the question, or the player's wording of that. ``words`` is that wording or else
 // the graph's own, which is ``orig``. With "Hide entity names" the words are the title and nothing stands under it, and the name of an entity that is
 // no file is left out: such a name often gives the place away. ``name`` is then what may still be shown of the name.
 function label(id, s) {
   const n = N[id], code = !!CODE[n.k], file = fileOf(n), mine = editOf(id, s), hide = opts.hideNames;
   const orig = n.q || (code ? n.n : n.k === "module" ? file || n.n : pretty(n.n)), words = mine || orig;
-  const where = view.stop.includes(id) ? "another repository's mission, as one branch" : n.k === "concept" ? "" : n.k === "module" ? (n.q || !hide ? file : "Python file")
+  const where = view.stop.includes(id) ? "another repository's mission, as one branch" : n.k === "concept" ? (!hide && srcOf(n) ? "package " + file : "") : n.k === "module" ? (n.q || !hide ? file : "Python file")
     : `${KIND[n.k] || n.k} ${file || "the code"}`;
   const name = hide && n.q && n.k !== "module" && isFile(n) ? n.n : "";
   return { title: hide ? words : nameTitle(n), sub: hide ? "" : mine || n.q || "", words, orig, mine: !!mine, mono: !hide || !mine && !n.q && (code || n.k === "module"), meta: [name, where].filter(Boolean).join(" · "), where, name };
@@ -1064,7 +1064,7 @@ const after = at => { const n = st.kidsOf(at).filter(c => inPile(st, c)).length;
 function press(at) { if (moving) doMove(st, moving, at); else attach(at); }
 function attach(at) {
   const p = held; if (!p || st.at.has(p) || !onTree(at) || Z && !Z.set.has(at)) return;
-  if (!takes(at)) { ask = null; hot = new Set(); say("A building goes on an idea, not on a file or on code in one. Press a branch."); render(); return; }
+  if (!takes(at)) { ask = null; hot = new Set(); say("A building goes on an idea or a package, not on a file or on code in one. Press a branch."); render(); return; }
   const spots = st.par.get(p);
   if (spots.includes(at)) { const back = hang(p, at); say(grown(back) + after(at) + back.came, "hit"); }
   else { ask = { p, at }; hot = new Set(); const h = hint(at, spots.filter(onTree)); say(h.text + " Press another branch, or:", "", h.html ? h.html + " Press another branch, or:" : ""); }
@@ -1091,7 +1091,7 @@ function place(s, p, q) {   // a piece on the tree hangs from another branch fro
 }
 function doMove(s, p, q) {
   moving = null;
-  if (!canMove(s, p, q)) say(C && !takes(q) ? "A building goes on an idea, not on a file or on code in one." : "A branch can't grow from itself, nor from what grows from it.");
+  if (!canMove(s, p, q)) say(C && !takes(q) ? "A building goes on an idea or a package, not on a file or on code in one." : "A branch can't grow from itself, nor from what grows from it.");
   else if (s.at.get(p) === q) say("It grows there already.");
   else { place(s, p, q); if (s === st) { open.add(q); fresh = p; }
     say(isMoved(s, p) ? `Moved. The graph has it on ${quoted(s.par.get(p), s)}.` : "Moved to where the graph has it.", "hit"); save(); }
