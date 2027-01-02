@@ -106,17 +106,9 @@ page-variants:
               tree_games.build.tree_branches: New function that collects everything below a mission.
               tree_games.build.tree_node: New function that packs a branch into few characters, since a page can hold thousands.
               tree_games.build.build_review_data: New function that adds to the tree what changed since a commit, why, and the lines that differ.
-              tree_games.build.how_changes: New function that finds the branches that are new, moved, reworded or described differently.
               tree_games.build.code_changes: New function that finds the branches whose own code or files differ.
-              tree_games.build.own_sources: New function that splits a Python file into the text of each function and class, so that a change counts only once.
-              tree_games.build._Snapshot: New class that reads files as of a commit without moving the checkout.
-              tree_games.build._Snapshot.rel: New method that finds a file whether or not its path starts with the repository's name.
-              tree_games.build._Snapshot.sources: New method that keeps the split-up text of a file, then and now.
-              tree_games.build._Snapshot.file_diff: New method that gives the diff of a file, or a summary for a folder.
-              tree_games.build._diff: New helper that makes a diff without line numbers.
               tree_games.build._wrap: New helper that breaks a paragraph into lines, so that a rewording shows as a small diff.
               tree_games.build.cut_diffs: New function that shortens long diffs until the page is small enough.
-              tree_games.build.gone_pieces: New function that lists the branches that left the tree.
               tree_games.build.forward: New function that writes a page which only leads to the tree builder, for old links.
               emc2p.tree_games.pull_request: New module for reviewing a pull request when the how graph is in another repository than the code.
               pull_request.pull_request_data: New function that turns the two ends of a pull request into a pile with notes and groups.
@@ -177,8 +169,6 @@ page-variants:
               apps.entity_graph.build_how_tree: The command can now use another version's builtins and puts pictures into the page.
               entity_graph.__init__.diff_trees: A different path alone no longer counts as a change.
               change_signature: The mark of a change now compares content only, without fields that a page adds for itself.
-              entity_graph.__init__._diff_value: New helper that gives the part of a field that counts in a comparison.
-              entity_graph.__init__._diff_rows: The function now has its own place in the how graph. Its code is the same.
               entity_graph.__init__._how_lines_only: The function now has its own place in the how graph. Its code is the same.
               apps.entity_graph.diff_trees: The help text names the new command build_commons.py.
         - title: "Topic auditor and agent instructions"
