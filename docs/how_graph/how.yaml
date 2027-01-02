@@ -159,6 +159,7 @@ emc2p_dev_tooling:
 emc2p_pre_commit_hook:
     - description: Runs the downstream-mentions and PR-size checks before each commit.
     - source_file: .githooks/pre-commit
+    - source_file: .githooks
     - how: How are the checks run automatically?
     - how_parent: emc2p_automatic_checks
 
@@ -178,11 +179,12 @@ emc2p_session_start_hook:
     - description: Enables the repo's git hooks in every fresh cloud session.
     - source_file: .claude/hooks/session-start.sh
     - how: How do the hooks survive a fresh container?
-    - how_parent: emc2p_ai_session_setup
+    - how_parent: emc2p_agent_setup
 
 emc2p_architecture_manifest:
-    - description: emc2p's own requirements, solutions, discussions and history.
+    - description: emc2p's own requirements, solutions, discussions and history, next to this how graph.
     - source_file: docs/manifest
+    - source_file: docs
     - how: How are requirements, decisions and history tracked?
     - how_parent: emc2p_dev_tooling
 

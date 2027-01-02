@@ -22,6 +22,7 @@ emc2p_agent_instructions:
 emc2p_agent_setup:
     - description: Claude Code settings and hooks.
     - source_file: .claude
+    - source_file: .claude/hooks
     - how: How do AI coding sessions in emc2p get permissions and hooks?
     - known_problem:
           value: When a cloud session's project is /home/user rather than a repo, the repo's .claude/settings.json hooks don't load, so the topics-interval Stop hook never fired in a voice session.
