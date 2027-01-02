@@ -5903,8 +5903,8 @@ tree_builder:
               In the tree, make the entity's alias the title and its how question the subtitle, as the how graph page does.
           prompt_time: '2027-01-02T17:53:00Z'
           response: >
-              In progress by a subagent on the branch tree-titles. It also makes folders that took the place of ideas, such as
-              dataflows, stand as branches in the tree city instead of being buildings to place.
+              Done, on the branch city-review. Folders that took the place of ideas, such as dataflows, now also stand as
+              branches in the tree city instead of being buildings to place.
 
 how_graph:
     - work_state:
