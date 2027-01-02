@@ -95,7 +95,7 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     """
     tree = {**tree, "views": [{**v, "tree": styled_tree(v["tree"])} for v in tree["views"]]} if "views" in tree \
         else styled_tree(tree)
-    data = json.dumps(tree, default=str).replace("</", "<\\/")
+    data = json.dumps(tree, default=str, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # "<!--" with "<script" in the data would swallow the page's own script
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(MATH_PLACEHOLDER, math_assets_html() if has_math(tree) else "", 1)
     html = html.replace(DATA_VIEWER_PLACEHOLDER, data_viewer_js(), 1).replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")

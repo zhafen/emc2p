@@ -77,7 +77,16 @@ def test_invalid_field_is_skipped():
 def test_render_embeds_data_and_escapes_script_close():
     html = render_graph_html(dict(nodes=[dict(id="x", name="</script>")], edges=[]))
     assert "/*__DATA__*/null" not in html
-    assert "<\\/script>" in html and '"id": "x"' in html
+    assert "\\u003c/script>" in html and '"id":"x"' in html
+
+
+def test_data_with_a_comment_and_a_script_tag_leaves_the_pages_own_script_alone():
+    # A browser that meets "<!--" and then "<script" inside a script reads on past its closing tag.
+    from emc2p.entity_graph import render_tree_html
+
+    html = render_tree_html({"root": "r", "nodes": {"r": dict(name="<!-- <script> </script>", question=None, children=[])}})
+    data = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1)
+    assert "<" not in data and json.loads(data)["nodes"]["r"]["name"] == "<!-- <script> </script>"
 
 
 def test_write_graph_json_vs_html(tmp_path):
@@ -1458,7 +1467,7 @@ def test_rich_text_typesets_math_with_temml_and_the_page_inlines_it_only_when_ne
     plain, rich = page("costs $5 or $10"), page("so $e_1^2$")
     assert "var temml" not in plain and "<!--__MATH__-->" not in plain and "font/woff2;base64" not in plain
     assert "var temml" in rich and "data:font/woff2;base64," in rich and rich.count("</script") == plain.count("</script") + 1
-    assert '"rich": ["prompt", "response"]' in rich
+    assert '"rich":["prompt","response"]' in rich
 
 
 def test_work_state_schema_keeps_a_history():
@@ -1526,7 +1535,7 @@ def test_work_state_styles_colour_by_current_state_only():
     html = render_tree_html(tree, "T")
     # Cards and path rows carry their state, which has its own colours, a filled pill, and a filter with a count.
     assert "data-state=\"${esc(N[id].state)}\"" in html and '[data-state="in review"] { --s: var(--ok)' in html
-    assert 'data-state-badge="in review"' in html and '"label": "In review"' in html
+    assert 'data-state-badge="in review"' in html and '"label":"In review"' in html
 
 
 def test_an_agent_working_tag_shows_beside_the_topics_name_and_has_a_filter(tmp_path):

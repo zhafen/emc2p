@@ -63,7 +63,7 @@ def render_graph_html(graph: dict) -> str:
     - how: How is the entity graph viewed?
     - how_parent: entity_graph.graph_view
     """
-    data = json.dumps(graph, default=str).replace("</", "<\\/")
+    data = json.dumps(graph, default=str, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # "<!--" with "<script" in the data would swallow the page's own script
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
 
 
