@@ -5874,6 +5874,16 @@ tree_builder:
           suggestion: Only report until the first findings have been looked through, then decide.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Can the how graph be made to fit the code, when appropriate, instead of forcing the code to fit the how graph?
+          prompt_time: '2027-01-02T18:00:00Z'
+          response: >
+              Yes. A subagent is drafting it on the branch how-graph-fits-code, which also holds the init file split and the
+              structure check. Only how entries change and no code moves. Where following a folder would make the graph say
+              something untrue, the present place stays and is listed with the reason. The first structure check found 23
+              folders with no how entry and 69 misplaced places in the code. Nothing is merged until the user has looked at
+              the draft.
 
 how_graph:
     - work_state:
