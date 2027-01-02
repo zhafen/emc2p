@@ -5577,6 +5577,8 @@ commons_page:
               In progress with the first item. Each how graph view gets the button, which opens the tree builder for that same
               graph, or the review when the view shows a branch's changes, and the builder leads back. Both are to be built
               from one how tree, and what the two pages still do twice will be listed.
+              The user's rule: a how graph without a git ref has the player build the entire tree, and one with a git ref
+              just the changes since that ref.
 
 tree_builder:
     - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
