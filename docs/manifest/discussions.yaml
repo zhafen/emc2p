@@ -5823,8 +5823,9 @@ tree_builder:
           suggestion: >
               Yes, one module for it that both pages use, and keep the two pages apart, since one is for looking things up
               and the other for learning and reviewing. Compare code as the tree builder does, by each function's own text.
-          answer: null
-          status: open
+          answer: >
+              Yes, do it now. A subagent is combining it on the branch shared-change-finding, and the play goes on meanwhile.
+          status: answered
 
 how_graph:
     - work_state:
