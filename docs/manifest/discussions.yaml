@@ -8604,8 +8604,9 @@ gamified_review:
           prompt_time: '2027-01-02T04:29:00Z'
           response: >
               Not for the answers, which are free text; only "continue:" lines are read out of them. What the host writes goes to declared
-              component types. An unknown type or a wrong layout is rejected, but a wrong value or missing field is let in and only noted in
-              invalid_field, which nothing in story-simulator reads. Nothing checks that the host recorded what its answer says.
+              component types. An unknown type or a wrong layout is rejected, but wrong values are let in. In a test, one outside its
+              allowed list was kept and noted in invalid_field, which nothing in story-simulator reads; text for a number became empty,
+              and a missing field stayed empty, neither noted. Nothing checks that the host recorded what its answer says.
     - question:
           value: Should a character's choice be a typed action that is checked, with free text beside it for speech and description?
           suggestion: >
@@ -8613,7 +8614,7 @@ gamified_review:
           answer: null
           status: open
     - question:
-          value: Should a registry write with a wrong value or a missing field be rejected, rather than let in and noted?
+          value: Should a registry write with a wrong value or a missing field be rejected, rather than let in?
           suggestion: Yes, for writes made during play, with a message saying what to correct.
           answer: null
           status: open
