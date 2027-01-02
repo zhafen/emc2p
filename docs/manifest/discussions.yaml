@@ -5558,8 +5558,8 @@ commons_page:
               Cleanup, first item: make the tree builder part of the emc2p Commons.
           prompt_time: '2027-01-02T18:14:00Z'
           response: >
-              In progress by a subagent on the branch commons-tree-builder: a tab on the Commons that opens the tree builder
-              with its review and city pages.
+              In progress by a subagent on the branch commons-tree-builder. First meant as a tab of its own, now a button on
+              the how graph (see the third item).
     - topic:
           prompt: >
               Cleanup, second item: the tree branches that buildings stand on don't need to be flat, as long as they can hold
@@ -5568,6 +5568,15 @@ commons_page:
           response: >
               In progress by a subagent on the branch sloped-branches: branches keep their natural slope and curve, and each
               building still stands upright on its branch.
+    - topic:
+          prompt: >
+              Cleanup, third item: how is the tree builder used properly without duplicating the how graph? For a given how
+              graph, that graph should be the main form, with a button that says "Build this tree".
+          prompt_time: '2027-01-02T18:15:00Z'
+          response: >
+              In progress with the first item. Each how graph view gets the button, which opens the tree builder for that same
+              graph, or the review when the view shows a branch's changes, and the builder leads back. Both are to be built
+              from one how tree, and what the two pages still do twice will be listed.
 
 tree_builder:
     - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
