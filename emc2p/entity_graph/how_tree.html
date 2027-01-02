@@ -439,7 +439,8 @@ let V = 0, N, ROOT, NOUN, ORDER, QNODES, parent, KIDS, LINKS, pathTo, sizeOf, ba
 // path and cards, search, copying a path. This page adds questions' badges, tests, diffs and bookmarks to it.
 const { esc, color, plural, reflow, firstPara, val } = DataViewer;
 const label = n => !n.location ? n.name
-  : n.kind === 'module' ? n.location.split('/').pop()
+  // A package goes by its folder's name, since every package's file is called __init__.py.
+  : n.kind === 'module' ? n.location.replace(/(?<=[^/])\/__init__\.py$/, '/').match(/[^/]*\/?$/)[0]
   // Stand-ins (variables, YAML definitions, calls, objects in another package): their real name.
   : (['variable', 'definition', 'call'].includes(n.kind) || /^\w+:(?!:)/.test(n.location)) && n.location.includes('::') ? n.location.split('::').pop()
   : n.name;
