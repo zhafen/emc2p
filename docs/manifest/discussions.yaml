@@ -7615,6 +7615,13 @@ turns_slow_and_many:
               A god's turn is two advances and a write, each saving the whole world once, about 4 s each, and about eight small
               writes of 1.7 s; the model takes 1 s. The first line anyone says wakes everyone in earshot. To be changed: one
               save a turn, fewer writes, and a line wakes only those it is relevant to.
+    - topic:
+          prompt: What makes writing an answer into the database take 10 s, and is it worth speeding up?
+          prompt_time: '2027-01-02T17:46:00Z'
+          response: >
+              About five writes of 2 s each, nearly all of it emc2p's full load and check; the database itself is about 6%. Writing known
+              rows straight to the database could save most of it, but would need a second, lighter set of checks. Decided: keep it as it is,
+              since 10 s isn't worth a change of that size and risk.
 
 ai_verbosity_litigation:
     - parent: ai_verbosity
