@@ -5884,6 +5884,8 @@ tree_builder:
               something untrue, the present place stays and is listed with the reason. The first structure check found 23
               folders with no how entry and 69 misplaced places in the code. Nothing is merged until the user has looked at
               the draft.
+              The user then widened it: combine the how graph and the code into one new form that makes the most sense, with
+              either side changing. The draft changes only the graph, and lists the code moves as a proposal.
 
 how_graph:
     - work_state:
