@@ -339,7 +339,7 @@ class Game:
         return None
 
     def title(self, branch: str, own: bool = True) -> str:
-        """What a branch is called on the page: the player's wording, its question, or else its name.
+        """The words of a branch, which the page shows under its name: the player's wording, its question, or else its name.
 
         Components
         ----------
@@ -351,6 +351,20 @@ class Game:
         file = self.files[node["f"]] if node["k"] == "module" and "f" in node else None
         return mine or node.get("q") or file or (node["n"] if node["k"] in CODE or node["k"] == "module" else node["n"].replace("_", " "))
 
+    def source(self, branch: str) -> str:
+        """The path of the Python file that a branch is, a package by its folder, and empty for a branch that is none.
+
+        Components
+        ----------
+        - how: How is a file named so that no other file has the same name?
+        - how_parent: emc2p.tree_games.rules.Game.note
+        """
+        node = self.nodes[branch]
+        path, entity = (self.files[node["p"][0]], node["p"][1]) if "p" in node else ("", "")
+        if not (path.endswith(".py") and entity == path.removesuffix(".py").replace("/", ".")):
+            path = self.files[node["f"]] if node["k"] == "module" and "f" in node else ""
+        return path.removesuffix("__init__.py") if path.endswith("/__init__.py") else path
+
     def note(self) -> None:
         """Keep with each change of the player's what the graph says there now, as the page does: once the graph
         has changed there, nothing else knows it.
@@ -360,7 +374,7 @@ class Game:
         - how: How does a player's change stay readable after the graph changes?
         - how_parent: emc2p.tree_games.rules.Game.put
         """
-        old, new, name = self.saved["w"].get(self.key, {}), {}, lambda x: self.nodes[x]["n"]
+        old, new, name = self.saved["w"].get(self.key, {}), {}, lambda x: self.source(x) or self.nodes[x]["n"]
         moved = [p for p, a in self.at.items() if a not in self.parents[p]]
         for p in dict.fromkeys(moved + [k.partition("#")[0] for bag in "ef" for k in self.saved[bag].get(self.key, {})]):
             if p not in self.parents and p != self.root:

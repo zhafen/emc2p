@@ -325,6 +325,12 @@ def _owner(node: dict) -> str:
     return path.partition("/")[0] if "/" in path else ""
 
 
+def _shown_name(node: dict) -> str:
+    """The name that the page shows for a node: a Python file by its file name, a package by its folder."""
+    file, name = node.get("location") or "", node.get("name") or ""
+    return re.search(r"[^/]*/?$", re.sub(r"/__init__\.py$", "/", file))[0] if node.get("kind") == "module" and file else name
+
+
 def cut_diffs(diffs: dict[str, list[str]], budget: int = DIFF_BUDGET) -> tuple[dict[str, tuple[str, int]], dict]:
     """Each diff as the text the page holds and the number of lines left out, and what was cut in all:
     ``lines`` and ``width``, the caps used, ``pieces``, how many diffs lost lines, ``more``, how many
@@ -369,7 +375,7 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
       of a moved piece that the page knows, ``wq`` the old question of a reworded piece, ``s`` its note.
       A note is no part of the mark, so rewording one takes no progress away.
     - ``gone``: per repository, the pieces that are no longer in the tree, each with its old name,
-      question, description, file and parent, and the text it had.
+      question, description, file, parent (``on`` its name, ``under`` its question) and the text it had.
 
     A caller may add ``id``, which keeps the progress of this review apart from that of any other
     page at the same address, and ``groups``, the titles under which the pile lists its pieces instead
@@ -447,7 +453,7 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
             text, more = cut.get("-" + node_id, ("", 0))
             above = [old["nodes"][p] for p in was.get(node_id, ())]
             item = dict(id=node_id, n=entry["n"], k=entry["k"], q=entry.get("q", ""), d=entry.get("d", ""), f=next(iter(files), ""),
-                        under=[p.get("question") or p.get("name") or "" for p in above], x=text, m=more,
+                        under=[p.get("question") or p.get("name") or "" for p in above], on=[_shown_name(p) for p in above], x=text, m=more,
                         h=hashlib.sha1(json.dumps([entry["h"], lost_text.get(node_id)]).encode()).hexdigest()[:8])
             gone[name].append({k: v for k, v in item.items() if v or k in ("id", "n", "k", "h")})
     data["review"] = dict(ref=since, how=bool(old_how), repos=about, pieces=pieces, gone=gone)

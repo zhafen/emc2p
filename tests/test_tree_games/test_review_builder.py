@@ -248,7 +248,7 @@ def test_pieces_that_left_the_tree_are_listed_with_what_went(repo):
     assert [g["id"] for g in gone["demo"]] == ["old_note", "old_fn"]
     note, fn = gone["demo"]
     assert fn["x"] == '-def old_fn():\n-    return "gone"' and fn["k"] == "function" and fn["n"] == "old_fn" and fn["f"] == "demo/pkg/core.py"
-    assert fn["under"] == ["How is core done?"]
+    assert fn["under"] == ["How is core done?"] and fn["on"] == ["core.py"]
     assert note["q"] == "How is demo_old_note done?" and note["under"] == ["How is demo_checks done?"] and "x" not in note
 
 

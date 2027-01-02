@@ -67,6 +67,42 @@ def play(tmp_path, moves: str, data: dict | None = None, saved: dict | None = No
     return dict(result=out["result"], saved={key: json.loads(value) for key, value in out["saved"].items()})
 
 
+def _named_data() -> dict:
+    # an idea, and under it a package with a question, a file without one, a method and a module that stands for another file
+    py = lambda path, name, kind="module", symbol="", **more: dict(_node(name, **more), kind=kind, question=None, location=f"demo/{path}" + (f"::{symbol}" if symbol else ""),
+                                                                   path=f"demo/{path}:demo.{path.removesuffix('.py').replace('/', '.')}" + (f".{symbol}" if symbol else ""))
+    nodes = {"root": _node("how graph", ["mission"]), "mission": _node("demo_mission", ["an_idea"]), "an_idea": _node("an_idea", ["pack", "plain", "fn", "page"]),
+             "pack": py("pkg/__init__.py", "__init__") | dict(question="Why a package?"), "plain": py("pkg/plain.py", "plain"),
+             "fn": py("pkg/plain.py", "go", "function", "Box.go") | dict(question="A way to go?"),
+             "page": py("pkg/page.py", "page", "file") | dict(question="Zebra page?", location="demo/pkg/page.html")}
+    nodes["root"]["path"] = None
+    return games.build_tree_data({"root": "root", "nodes": nodes}, [Path("demo")])
+
+
+def test_the_name_is_the_title_and_the_question_stands_under_it(tmp_path):
+    ids = '["an_idea", "pack", "plain", "fn", "page"]'
+    shown, kept, pile, tip = play(tmp_path, f"""const say = () => {ids}.map(x => [label(x).title, label(x).sub]), pile = sortedPile().map(x => x.l.title);
+        const shown = say(), tip = told(label("pack")), none = subHtml(label("plain")); opts.hideNames = true; st.sorted = null;
+        return [shown, say(), [pile, sortedPile().map(x => x.l.title)], [tip, none, told(label("fn"))]];""", _named_data())["result"]
+    assert shown == [["an_idea", "How is an_idea done?"], ["pkg/", "Why a package?"], ["plain.py", ""], ["Box.go", "A way to go?"], ["page.py", "Zebra page?"]]
+    # hidden, the question is the title and no name of an entity is left
+    assert kept == [["How is an_idea done?", ""], ["Why a package?", ""], ["demo/pkg/plain.py", ""], ["A way to go?", ""], ["Zebra page?", ""]]
+    assert pile == [["Box.go", "page.py", "pkg/", "plain.py"], ["A way to go?", "demo/pkg/plain.py", "Why a package?", "Zebra page?"]]
+    assert tip == ["pkg/: Why a package?", "", "A way to go?"]
+
+
+def test_a_players_wording_takes_the_place_of_the_question_and_not_of_the_name(tmp_path):
+    out = play(tmp_path, """editing = "an_idea"; commitEdit("My words?"); const l = label("an_idea"), row = rowHtml("an_idea", completeMap(st), 1);
+        attach("an_idea"); held = "plain"; attach("mission"); putHere(); held = "pack"; attach("mission"); putHere(); held = "fn"; attach("an_idea"); doMove(st, "fn", "pack");
+        const text = exportText(allChanges(), []); save(); editing = "an_idea"; commitEdit(""); return { l, row, text, back: label("an_idea") };""", _named_data())
+    l, row = out["result"]["l"], out["result"]["row"]
+    assert (l["title"], l["sub"], l["orig"], l["mine"]) == ("an_idea", "My words?", "How is an_idea done?", True)
+    assert '<span class="t code">an_<wbr>idea</span><span class="sb">My words?</span>' in row and "Your wording" in row
+    assert (out["result"]["back"]["sub"], out["result"]["back"]["mine"]) == ("How is an_idea done?", False)
+    assert "— move: from an_idea to demo/pkg/\n" in out["result"]["text"]  # a file by its path, since many packages have an __init__.py
+    assert 'reword: "How is an_idea done?" → "My words?"' in out["result"]["text"]
+
+
 def test_a_bookmark_component_reaches_the_page_and_changes_no_mark():
     nodes = tree_data()["nodes"]
     assert nodes["leaf_b"]["b"] == "No answer yet" and "b" not in nodes["leaf_a"]
