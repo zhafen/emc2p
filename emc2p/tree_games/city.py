@@ -26,7 +26,8 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from emc2p.tree_games.build import _parents, build_tree_data, own_sources
+from emc2p.tree_changes import own_sources, parents_of
+from emc2p.tree_games.build import build_tree_data
 
 CITY = "The bare city"  # the name of this start
 FILE = "city.html"  # the page of this start
@@ -108,7 +109,7 @@ def city_tree(how: dict, repos: list[Path]) -> dict:
     - how: How is the how tree rewired so that every file has a place on an idea?
     - how_parent: emc2p.tree_games.city.build_city_data
     """
-    root, parents = how["root"], _parents(how["nodes"])
+    root, parents = how["root"], parents_of(how["nodes"])
     nodes = {i: dict(node, children=[]) for i, node in how["nodes"].items()}
     places = {i: written_in(node, repos) for i, node in nodes.items()}
     missions = [c for c in how["nodes"][root]["children"] if c in nodes]

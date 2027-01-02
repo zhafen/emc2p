@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from ..tree_changes import FIELDS, CodeChanges, field_value, node_changes, parents_of
 from ..utils import undocumented_ids
 from .component_styles import styled_tree
 
@@ -968,39 +969,6 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
 
 
-_DIFF_FIELDS = ("question", "description", "note", "location", "components")
-
-
-def _diff_value(node: dict, field: str):
-    """A node's `field` as a diff compares it: components without their ``_`` keys, or the rows its other fields hold.
-
-    So a component that only moved in its entity's list is no change.
-
-    Components
-    ----------
-    - how_parent: __init__.diff_trees
-    """
-    if field != "components":
-        return node.get(field) or None
-    comps = {t: [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows if not r.get("_in_fields")]
-             for t, rows in (node.get("components") or {}).items()}
-    return {t: rows for t, rows in comps.items() if rows} or None
-
-
-def _tree_parents(tree: dict) -> dict:
-    """``{child: [parent, ...]}`` of a tree's nodes.
-
-    Components
-    ----------
-    - how_parent: emc2p_change_views
-    """
-    out: dict = {}
-    for i, n in tree["nodes"].items():
-        for c in n["children"]:
-            out.setdefault(c, []).append(i)
-    return out
-
-
 def change_signature(change: str, old_node: dict | None, new_node: dict | None,
                      old_parents=(), new_parents=()) -> str:
     """Return a short, stable hash of one node's change: its kind plus the node's old and new content.
@@ -1019,7 +987,7 @@ def change_signature(change: str, old_node: dict | None, new_node: dict | None,
     def side(n, parents):
         if n is None:
             return None
-        return {f: _diff_value(n, f) for f in _DIFF_FIELDS} | {"parents": sorted(parents)}
+        return {f: field_value(n, f) for f in FIELDS} | {"parents": sorted(parents)}
 
     blob = json.dumps([change, side(old_node, old_parents), side(new_node, new_parents)],
                       sort_keys=True, default=str)
@@ -1062,46 +1030,17 @@ def _add_diff_urls(nodes: dict, old: dict, new: dict) -> None:
                          + hashlib.sha256(path.encode()).hexdigest() + (f"{side}{line}" if side and line else ""))
 
 
-def _diff_rows(root: str, base: str, head: str, path: str) -> list[tuple[str, int, int, str]]:
-    """``(kind, old_line, new_line, text)`` for every line of ``git diff base head -- path``'s hunks.
-
-    `kind` is ``" "``, ``"+"`` or ``"-"``; a removed line's new_line is the new
-    line it sits before, and an added line's old_line the old line it sits before.
-
-    Components
-    ----------
-    - how_parent: __init__.add_inline_diffs
-    """
-    import subprocess
-
-    out = subprocess.run(["git", "-C", root, "diff", "--no-color", "-U3", base, head, "--", path],
-                         capture_output=True, text=True, check=False).stdout
-    rows, o, n = [], 0, 0
-    for line in out.splitlines():
-        m = re.match(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
-        if m:
-            o, n = int(m[1]), int(m[2])
-            rows.append(("@", o, n, ""))
-        elif not rows or line.startswith(("\\", "+++", "---")):
-            continue
-        elif line[:1] == "+":
-            rows.append(("+", o, n, line[1:])); n += 1
-        elif line[:1] == "-":
-            rows.append(("-", o, n, line[1:])); o += 1
-        else:
-            rows.append((" ", o, n, line[1:])); o += 1; n += 1
-    return rows
-
-
 def add_inline_diffs(tree: dict, checkouts: list[str], max_lines: int = 300) -> dict:
-    """Give each added, removed or changed node of a `diff_trees` overlay the slice of the git diff behind it.
+    """Give each added, removed or changed node of a `diff_trees` overlay its own lines of the code diff.
 
-    A node's span runs from its own line to just before the next node's line
-    in the same file (or the file's end), on the new side for added and changed
-    nodes and the old side for removed ones. Its ``inline_diff`` is that span's
-    lines from ``git diff`` between the two commits its ``diff_url`` compares,
-    as ``[kind, line, text]`` rows (kind ``+``, ``-``, `` `` or ``@`` for a gap),
-    capped at `max_lines`; nodes whose span holds no changed line get none.
+    They come from the two commits its ``diff_url`` compares. A Python
+    function, class or variable has the lines that belong to it and a module
+    those outside of these (`emc2p.tree_changes.own_lines`); a node that links to
+    any other file as a whole has all of its lines. Anything else, such as an entry of a YAML
+    file, has the lines from its own to just before the next node's in the same file.
+    Its ``inline_diff`` is ``[kind, line, text]`` rows (kind ``+``, ``-``, `` `` or ``@`` for a gap),
+    numbered as in the new file, or the old one for a removed node, and
+    capped at `max_lines`; nodes without a changed line get none.
     `checkouts` are local clones of the repositories the links point to.
 
     Components
@@ -1121,28 +1060,35 @@ def add_inline_diffs(tree: dict, checkouts: list[str], max_lines: int = 300) -> 
         m = _BLOB_URL.match(d.get("source_url") or "")
         if m and m[4]:
             starts.setdefault((m[1], m[2], m[3]), set()).add(int(m[4]))
-    cache: dict = {}
+    compared: dict = {}
     for d in tree["nodes"].values():
         m = _BLOB_URL.match(d.get("source_url") or "") if d.get("change") else None
         c = re.match(r"^(.+)/compare/([0-9a-f]+)\.\.\.([0-9a-f]+)#", d.get("diff_url") or "")
-        if not (m and m[4] and c and m[1] in roots):
+        if not (m and c and m[1] in roots):
             continue
-        repo, sha, path, start = m[1], m[2], m[3], int(m[4])
-        later = [s for s in starts[(repo, sha, path)] if s > start]
-        end = min(later) - 1 if later else float("inf")
-        key = (repo, c[2], c[3], path)
-        if key not in cache:
-            cache[key] = _diff_rows(roots[repo], c[2], c[3], path)
-        old_side = d["change"] == "removed"
-        rows, out, gap = cache[key], [], False
-        for kind, o, n, text in rows:
-            at = o if old_side else n
-            if kind == "@" or not start <= at <= end:
+        repo, sha, path, line = m.groups()
+        if (key := (repo, c[2], c[3])) not in compared:
+            compared[key] = CodeChanges(Path(roots[repo]), c[2], c[3])
+        code, gone = compared[key], d["change"] == "removed"
+        if not code.differs(path):
+            continue
+        at = 1 if gone else 2  # where a row has its line on the side of the node
+        name = code.name_at(path, int(line), now=not gone) if line else "" if d.get("kind") == "module" else None
+        if name is not None:
+            rows = code.rows(path, name, context=3) or []
+        else:
+            first = int(line or 0)
+            last = min((s for s in starts[repo, sha, path] if s > first), default=math.inf) if line else math.inf
+            rows = [r for r in code.file_rows(path) if r[0] == "@" or r[0] and first <= r[at] < last]
+        out, gap = [], False
+        for r in rows:
+            if r[0] == "@":
                 gap = bool(out)
                 continue
             if gap:
-                out.append(["@", at, ""]); gap = False
-            out.append([kind, at, text])
+                out.append(["@", r[at], ""])
+                gap = False
+            out.append([r[0], r[at], r[3]])
         if any(r[0] in "+-" for r in out):
             d["inline_diff"] = out[:max_lines] + ([["@", 0, f"... {len(out) - max_lines} more lines"]] if len(out) > max_lines else [])
     return tree
@@ -1213,7 +1159,7 @@ def diff_trees(old: dict, new: dict) -> dict:
     back under its old parents. Each node gets a ``change``: ``"added"``
     (only in `new`), ``"removed"`` (only in `old`), ``"changed"`` (its
     question, description, note, location, components or parents
-    differ), or None. A changed node's ``was`` holds the old value of each
+    differ; see `emc2p.tree_changes.node_changes`), or None. A changed node's ``was`` holds the old value of each
     field that differs (components as the list of changed types, parents
     as names). Nodes are matched by id, so a renamed or moved file shows
     as a removal plus an addition; a different ``path`` alone is not a
@@ -1228,34 +1174,13 @@ def diff_trees(old: dict, new: dict) -> dict:
     - how_parent: emc2p_change_views
     """
     on, nn = old["nodes"], new["nodes"]
-    op, np_ = _tree_parents(old), _tree_parents(new)
-    nodes: dict = {}
-    for i, n in nn.items():
-        d = dict(n, children=list(n["children"]), change=None)
-        if i not in on:
-            d["change"] = "added"
-        else:
-            was = {}
-            for f in _DIFF_FIELDS:
-                a, b = _diff_value(on[i], f), _diff_value(n, f)
-                if f == "components":
-                    a, b = a or {}, b or {}
-                    types = sorted(t for t in set(a) | set(b) if a.get(t) != b.get(t))
-                    if types:
-                        was[f] = types
-                elif a != b:
-                    was[f] = a
-            if sorted(op.get(i, [])) != sorted(np_.get(i, [])):
-                was["parents"] = [on[p]["name"] for p in op.get(i, []) if p in on]
-            if was:
-                d["change"], d["was"] = "changed", was
-        if d["change"]:
-            d["change_sig"] = change_signature(d["change"], on.get(i), n, op.get(i, []), np_.get(i, []))
-        nodes[i] = d
-    for i, n in on.items():
-        if i not in nn:
-            nodes[i] = dict(n, children=list(n["children"]), change="removed",
-                            change_sig=change_signature("removed", n, None, op.get(i, [])))
+    op, np_ = parents_of(on), parents_of(nn)
+    nodes = {i: dict(n, children=list(n["children"]), change=None) for i, n in [*nn.items(), *((i, n) for i, n in on.items() if i not in nn)]}
+    for i, (change, was) in node_changes(old, new).items():
+        nodes[i]["change"] = change
+        if was:
+            nodes[i]["was"] = was | ({"parents": [on[p]["name"] for p in was["parents"]]} if "parents" in was else {})
+        nodes[i]["change_sig"] = change_signature(change, on.get(i), nn.get(i), op.get(i, ()), np_.get(i, ()))
     for i, n in on.items():
         for c in n["children"]:
             if c not in nn and c not in nodes[i]["children"]:

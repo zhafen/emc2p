@@ -32,6 +32,7 @@ from pathlib import Path
 
 import yaml
 
+from emc2p.tree_changes import CodeChanges
 from emc2p.tree_games import build as games
 from emc2p.tree_games import city
 from emc2p.tree_games.pull_request import REST, copy_at
@@ -116,11 +117,11 @@ def add_unplaced(how: dict, old: dict, now: Path, base: str) -> None:
     at |= {f"{now.name}/{file.removesuffix('::')}": node for node in how["nodes"].values() for file in node.get("files", ()) if "::" in file}
     placed = at.keys() | {node["location"] for node in old["nodes"].values() if node.get("location")}
     placed |= {f"{now.name}/{file}" for node in how["nodes"].values() for file in node.get("files", ())}
-    snapshot = games._Snapshot(now, base)
-    for rel in sorted(file for file in snapshot.changed if file.endswith(".py")):
-        was, new = (snapshot.sources(rel, now=side) or {} for side in (False, True))
+    code = CodeChanges(now, base)
+    for rel in sorted(file for file in code.changed if file.endswith(".py")):
+        was, new = ({name: [*lines.values()] for name, lines in (code.own(rel, side) or {}).items()} for side in (False, True))
         for name in dict.fromkeys([*new, *was]):
-            text, place = new.get(name) or was.get(name) or "", f"{now.name}/{rel}"
+            text, place = "\n".join(new.get(name) or was.get(name) or ()), f"{now.name}/{rel}"
             if not name or was.get(name) == new.get(name) or f"{place}::{name}" in placed or not re.match(r"\s*(@|def |class |async def )", text):
                 continue
             above = name.rpartition(".")[0]

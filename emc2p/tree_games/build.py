@@ -32,17 +32,16 @@ Components
 from __future__ import annotations
 
 import argparse
-import ast
-import difflib
 import hashlib
 import html
 import json
 import re
 import shlex
-import subprocess
 import sys
 from itertools import zip_longest
 from pathlib import Path
+
+from emc2p.tree_changes import CodeChanges, Row, diff_rows, git, node_changes, own_sources, parents_of
 
 TREE_TEMPLATE = Path(__file__).resolve().with_name("tree_builder.html")
 DRAWING = TREE_TEMPLATE.with_name("llw_tree.js")  # what draws the tree; goes in where a template says /*LLW*/
@@ -55,21 +54,13 @@ MARK_TEXT = 420  # the same for the words of a bookmark
 OUTLINE_STEPS, OUTLINE_WIDTH = 12, 90  # the outline of a file, drawn as a building: at most this many steps, and the characters past which a line counts as no longer
 DIFF_LINES = (1000, 850, 700, 550, 400, 150, 60, 40, 24, 16, 12, 8, 6)  # most lines of one piece's diff in the review builder: the first that keeps a repository's diffs within its share
 DIFF_WIDTH = 160  # longest line of a diff, in characters
+REASONS = {"parents": "moved", "question": "reworded", "description": "described"}  # the differences in a node that put it in the pile of the review builder, and what the page calls each
 DIFF_BUDGET = 720_000  # characters of diff in one page, all repositories together: with them the page stays near 2 MB
 
 
 def _clip(text: str | None, most: int) -> str:
     text = " ".join((text or "").strip().split("\n\n")[0].split())  # the first paragraph says what the thing is
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " …"
-
-
-def _parents(nodes: dict) -> dict[str, list[str]]:
-    parents: dict[str, list[str]] = {}
-    for node_id, node in nodes.items():
-        for child in node.get("children", ()):
-            if child in nodes:
-                parents.setdefault(child, []).append(node_id)
-    return parents
 
 
 def tree_branches(nodes: dict, mission: str, stop: set[str]) -> list[str]:
@@ -269,7 +260,7 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
         views.append(view)
     if grow and sum("only" in v for v in views) != 1:
         raise ValueError(f"{sum('only' in v for v in views)} repositories have a branch named {grow}, not one")
-    parents, files, bases = _parents(nodes), {}, {}
+    parents, files, bases = parents_of(nodes), {}, {}
     packed = {i: tree_node(nodes[i], parents.get(i, []), files, bases) for i in sorted(used)}
     folder = [any(path.is_dir() for repo in repos for path in (Path(repo).parent / file, Path(repo) / file)) for file in files]
     for entry in packed.values():
@@ -281,130 +272,10 @@ def build_tree_data(how: dict, repos: list[Path], grow: str | None = None) -> di
     return dict(repos=views, nodes=packed, files=list(files), bases=list(bases))
 
 
-def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, errors="replace")
-
-
-def own_sources(text: str) -> dict[str, str] | None:
-    """The text of each object in a Python file, by qualified name: every function, class and method
-    (``Map.nearest``) with its decorators, every name assigned at the top of the file, and the file
-    itself under ``""``. A class or the file owns only the lines outside the functions and classes
-    defined there, so a change inside a method is the method's and nobody else's. Runs of blank lines
-    count as one, since taking a function out leaves a gap. None for text that does not parse.
-
-    Components
-    ----------
-    - how: How is the text that belongs to one function, class or file told apart from the text of the others?
-    - how_parent: emc2p.tree_games.build.code_changes
-    """
-    try:
-        tree = ast.parse(text)
-    except (SyntaxError, ValueError):
-        return None
-    lines, out = text.splitlines(), {}
-    defs = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-
-    def span(node: ast.AST) -> tuple[int, int]:
-        return min([node.lineno, *(d.lineno for d in getattr(node, "decorator_list", ()))]) - 1, node.end_lineno
-
-    def own(body: list, name: str, start: int, end: int) -> None:
-        inner = []
-        for child in body:
-            if isinstance(child, defs):
-                a, b = span(child)
-                inner.append((a, b))
-                if isinstance(child, ast.ClassDef):
-                    own(child.body, f"{name}.{child.name}".lstrip("."), a, b)
-                else:
-                    out[f"{name}.{child.name}".lstrip(".")] = "\n".join(lines[a:b])
-            elif not name and isinstance(child, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
-                for target in child.targets if isinstance(child, ast.Assign) else [child.target]:
-                    if isinstance(target, ast.Name):
-                        out.setdefault(target.id, "\n".join(lines[child.lineno - 1:child.end_lineno]))
-        kept, blank = [], True
-        for i in range(start, end):
-            if any(a <= i < b for a, b in inner):
-                continue
-            line = lines[i].rstrip()
-            if line or not blank:
-                kept.append(line)
-            blank = not line
-        out[name] = "\n".join(kept).rstrip()
-
-    own(tree.body, "", 0, len(lines))
-    return out
-
-
-def _diff(old: str | None, new: str | None) -> list[str]:
-    """Lines of a unified diff without its header. The places in the hunk headers are left out: they
-    would count lines of one object's own text, which no reader can look up."""
-    if old is None or new is None:
-        return [("+" if old is None else "-") + line for line in (new if old is None else old).splitlines()]
-    out = difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=2)
-    return ["@@" if line.startswith("@@") else line for line in list(out)[2:]]
-
-
-class _Snapshot:
-    """One repository compared with a commit: which paths differ, and the text of a file then and now.
-    The commit is read with ``git show`` and ``git ls-tree``, so the checkout is never touched.
-
-    Components
-    ----------
-    - how: How is a file read as of a commit that is not checked out?
-    - how_parent: emc2p.tree_games.build.code_changes
-    """
-
-    def __init__(self, repo: Path, commit: str):
-        self.repo, self.commit, self._sources, self._rel = repo, commit, {}, {}
-        self.then = set(_git(repo, "ls-tree", "-r", "--name-only", commit).stdout.splitlines())
-        names = _git(repo, "diff", "--name-only", commit).stdout + _git(repo, "ls-files", "--others", "--exclude-standard").stdout
-        self.changed = {line for line in names.splitlines() if line}
-
-    def rel(self, path: str) -> str:
-        """A location's file relative to the repository: some locations start with the repository's name, some don't."""
-        if path not in self._rel:
-            short = path.removeprefix(self.repo.name + "/")
-            self._rel[path] = short if short != path and (self.exists(short) or not self.exists(path)) else path
-        return self._rel[path]
-
-    def exists(self, rel: str) -> bool:
-        return (self.repo / rel).exists() or rel in self.then or any(f.startswith(rel + "/") for f in self.then)
-
-    def differs(self, rel: str) -> bool:
-        return rel in self.changed or any(f.startswith(rel.rstrip("/") + "/") for f in self.changed)
-
-    def text(self, rel: str, now: bool) -> str | None:
-        if now:
-            path = self.repo / rel
-            return path.read_text(errors="replace") if path.is_file() else None
-        return _git(self.repo, "show", f"{self.commit}:{rel}").stdout if rel in self.then else None
-
-    def sources(self, rel: str, now: bool) -> dict[str, str] | None:
-        """:func:`own_sources` of a file then or now; an empty dict for a file that isn't there."""
-        if (rel, now) not in self._sources:
-            text = self.text(rel, now)
-            self._sources[rel, now] = {} if text is None else own_sources(text)
-        return self._sources[rel, now]
-
-    def file_diff(self, rel: str) -> list[str]:
-        """What git says of a file or folder that is no Python object: the lines of one file, a summary of a folder."""
-        new = sorted(f for f in _git(self.repo, "ls-files", "--others", "--exclude-standard", "--", rel).stdout.splitlines() if f)
-        if (self.repo / rel).is_dir() or (rel not in self.then and self.exists(rel) and not (self.repo / rel).is_file()):
-            stat = _git(self.repo, "diff", "--stat=72", self.commit, "--", rel).stdout.splitlines()
-            return [line.strip() for line in stat] + [f"new file: {f}" for f in new]
-        if new:
-            text = self.text(rel, True) or ""
-            return ["new file, not text"] if "\0" in text else _diff(None, text)
-        body = _git(self.repo, "diff", self.commit, "--", rel).stdout.splitlines()
-        start = next((i for i, line in enumerate(body) if line.startswith(("@@", "Binary "))), len(body))
-        return ["@@" if line.startswith("@@") else line for line in body[start:]]
-
-
-def code_changes(nodes: dict, refs: dict[str, _Snapshot], gone: bool = False) -> dict[str, list[str]]:
+def code_changes(nodes: dict, refs: dict[str, CodeChanges], gone: bool = False) -> dict[str, list[str]]:
     """For each node whose own code differs between a commit and the checkout: the lines of the diff.
-    A function, class, method or assigned name is compared by its own text (:func:`own_sources`), found
-    by qualified name, so one that was renamed is one gone and one new. Anything else with a location
-    (a file or folder that a branch stands for) is compared as git compares the path. A node that stands
+    A function, class, method or assigned name is compared by its own text (:meth:`emc2p.tree_changes.CodeChanges.rows`).
+    Anything else with a location (a file or folder that a branch stands for) is compared as git compares the path. A node that stands
     for several things lists them in ``files``, where ``file.py::name`` is one function or class of a
     file and ``file.py::`` the file's own lines outside of those. ``refs`` maps a
     repository's name to its comparison; a node of any other repository has no change. With ``gone``
@@ -421,18 +292,14 @@ def code_changes(nodes: dict, refs: dict[str, _Snapshot], gone: bool = False) ->
         ref = refs.get(file.partition("/")[0]) or refs.get(_owner(node))  # the graph's repository may not be the code's
         if not file or ref is None:
             continue
-        if len(node.get("files", ())) > 1:  # a branch that stands for several files, all in one repository
+        several = [entry.partition("::") for entry in node.get("files", ())]
+        if len(several) > 1:  # a branch that stands for several files, all in one repository
             lines = []
-            for path, mark, owned in (entry.partition("::") for entry in node["files"]):
+            for path, mark, owned in several:
                 rel = ref.rel(path)
-                if not gone and not ref.differs(rel):
-                    continue
-                if mark:
-                    before, after = ((ref.sources(rel, now) or {}).get(owned) for now in (False, True))
-                    part = _diff(before, None if gone else after) if before != after or gone and before else []
-                else:
-                    part = ref.file_diff(rel)
-                lines += [f"  {rel}{mark and owned and '::' + owned}", *part] if part else []
+                if gone or ref.differs(rel):
+                    part = ref.rows(rel, owned, gone) if mark else ref.file_rows(rel)
+                    lines += [f"  {rel}{mark and owned and '::' + owned}", *_as_text(part)] if part else []
             if lines or gone:
                 found[node_id] = lines
             continue
@@ -440,49 +307,22 @@ def code_changes(nodes: dict, refs: dict[str, _Snapshot], gone: bool = False) ->
         if not gone and not ref.differs(rel):
             continue
         if rel.endswith(".py") and (symbol or node.get("kind") == "module"):
-            old, new = ref.sources(rel, False), {} if gone else ref.sources(rel, True)
-            if old is None or new is None:  # a file that doesn't parse: only the whole of it can be compared
-                old, new = ({} if symbol or (now and gone) else {"": ref.text(rel, now)} for now in (False, True))
-            before, after = old.get(symbol), new.get(symbol)
-            if before != after:
-                found[node_id] = _diff(before, after)
-        elif gone or ref.differs(rel):
-            lines = ref.file_diff(rel)
-            if lines or gone:
-                found[node_id] = lines
+            if (rows := ref.rows(rel, symbol, gone)) is not None:
+                found[node_id] = _as_text(rows)
+        elif (rows := ref.file_rows(rel)) or gone:
+            found[node_id] = _as_text(rows)
     return found
+
+
+def _as_text(rows: list[Row]) -> list[str]:
+    """The lines of a diff as the page holds them. The places in the hunk headers are left out: they
+    would count lines of one object's own text, which no reader can look up."""
+    return ["@@" if kind == "@" else kind + text for kind, _, _, text in rows]
 
 
 def _owner(node: dict) -> str:
     path = node.get("path") or ""
     return path.partition("/")[0] if "/" in path else ""
-
-
-def how_changes(old: dict, new: dict) -> dict[str, list[str]]:
-    """For each node of the new tree that differs from the old tree as a part of the how tree: why.
-    ``new`` for a node the old tree lacks, ``moved`` for other parents, ``reworded`` for another
-    question, ``described`` for another description. Nodes are matched by id.
-
-    Components
-    ----------
-    - how: How are the branches found whose question or place differs from an earlier how tree?
-    - how_parent: emc2p.tree_games.build.build_review_data
-    """
-    was, now = _parents(old["nodes"]), _parents(new["nodes"])
-    found = {}
-    for node_id, node in new["nodes"].items():
-        before = old["nodes"].get(node_id)
-        if before is None:
-            why = ["new"]
-        else:
-            why = [reason for reason, differs in (
-                ("moved", sorted(was.get(node_id, ())) != sorted(now.get(node_id, ()))),
-                ("reworded", (before.get("question") or "") != (node.get("question") or "")),
-                ("described", " ".join((before.get("description") or "").split()) != " ".join((node.get("description") or "").split())),
-            ) if differs]
-        if why:
-            found[node_id] = why
-    return found
 
 
 def cut_diffs(diffs: dict[str, list[str]], budget: int = DIFF_BUDGET) -> tuple[dict[str, tuple[str, int]], dict]:
@@ -506,25 +346,6 @@ def cut_diffs(diffs: dict[str, list[str]], budget: int = DIFF_BUDGET) -> tuple[d
     return out, dict(lines=most, width=DIFF_WIDTH, pieces=len(lost), more=sum(lost), size=size)
 
 
-def gone_pieces(old: dict, new: dict, names: set[str]) -> dict[str, list[str]]:
-    """Ids of the nodes of the old tree that the new tree lacks, by repository, for the repositories
-    named, in the order of file and name. Nothing can be hung where such a piece was, so the page
-    lists them apart.
-
-    Components
-    ----------
-    - how: How are the branches found that left the how tree since a git ref?
-    - how_parent: emc2p.tree_games.build.build_review_data
-    """
-    lists: dict[str, list[str]] = {}
-    for node_id, node in old["nodes"].items():
-        owner = _owner(node)
-        if node_id not in new["nodes"] and owner in names:
-            lists.setdefault(owner, []).append(node_id)
-    key = lambda i: (old["nodes"][i].get("location") or "", old["nodes"][i].get("name") or "", i)
-    return {name: sorted(ids, key=key) for name, ids in lists.items()}
-
-
 def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", old_how: dict | None = None,
                       commits: dict[str, str] | None = None, notes: dict[str, str] | None = None) -> dict:
     """The tree builder's data (:func:`build_tree_data`) with a ``review`` block, which turns the page
@@ -543,7 +364,7 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
       nothing in its pile. The repository with the least to show is cut first and passes on what
       it leaves of its share of DIFF_BUDGET, so a small change keeps long diffs beside a huge one.
     - ``pieces``: per node that differs, ``r`` the reasons (``new``, ``moved``, ``reworded``,
-      ``described`` from :func:`how_changes`; ``code`` from :func:`code_changes`), ``h`` a mark of all
+      ``described`` from :func:`emc2p.tree_changes.node_changes`; ``code`` from :func:`code_changes`), ``h`` a mark of all
       of that and the diff, ``x`` the diff and ``m`` the lines left out of it, ``was`` the old parents
       of a moved piece that the page knows, ``wq`` the old question of a reworded piece, ``s`` its note.
       A note is no part of the mark, so rewording one takes no progress away.
@@ -563,14 +384,16 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
     dirs = {Path(r).resolve().name: Path(r).resolve() for r in repos}
     refs, about = {}, {}
     for name in dirs:
-        found = _git(dirs[name], "rev-parse", "--verify", "--quiet", f"{(commits or {}).get(name, since)}^{{commit}}")
+        found = git(dirs[name], "rev-parse", "--verify", "--quiet", f"{(commits or {}).get(name, since)}^{{commit}}")
         if found.returncode == 0 and found.stdout.strip():
-            refs[name] = _Snapshot(dirs[name], found.stdout.strip())
+            refs[name] = CodeChanges(dirs[name], found.stdout.strip())
             about[name] = dict(commit=found.stdout.strip()[:9])
         else:
             about[name] = dict(note=f"{name} has no {since} to compare with, so the whole tree stands and nothing is in the pile.")
     old = old_how or how
-    reasons = {i: why for i, why in how_changes(old, how).items() if _owner(how["nodes"][i]) in refs}
+    differs = node_changes(old, how)
+    reasons = {i: why for i, (change, before) in differs.items() if change != "removed" and _owner(how["nodes"][i]) in refs
+               and (why := ["new"] if change == "added" else [REASONS[field] for field in REASONS if field in before])}
     code = code_changes(how["nodes"], refs)
     for node_id, lines in code.items():
         why = reasons.setdefault(node_id, [])
@@ -582,8 +405,12 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
         if node_id not in texts and ("reworded" in why or "described" in why):
             before, after = old["nodes"][node_id], how["nodes"][node_id]
             texts[node_id] = [line for field in ("question", "description") if (before.get(field) or "") != (after.get(field) or "")
-                              for line in _diff(_wrap(before.get(field)), _wrap(after.get(field)))]
-    lost = gone_pieces(old, how, set(refs)) if old_how else {}
+                              for line in _as_text(diff_rows(_wrap(before.get(field)), _wrap(after.get(field))))]
+    lost: dict[str, list[str]] = {}  # the pieces that left the tree: nothing can be hung where one was, so the page lists them apart
+    for node_id in sorted((i for i, (change, _) in differs.items() if change == "removed"),
+                          key=lambda i: (old["nodes"][i].get("location") or "", old["nodes"][i].get("name") or "", i)):
+        if _owner(old["nodes"][node_id]) in refs:
+            lost.setdefault(_owner(old["nodes"][node_id]), []).append(node_id)
     lost_text = code_changes({i: old["nodes"][i] for ids in lost.values() for i in ids}, refs, gone=True)
     by_repo: dict[str, dict] = {name: {} for name in refs}
     for key, node, lines in [(i, how["nodes"][i], t) for i, t in texts.items()] + [("-" + i, old["nodes"][i], t) for i, t in lost_text.items()]:
@@ -594,7 +421,7 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
         part, about[name]["cut"] = cut_diffs(by_repo[name], budget // (len(by_repo) - n))
         budget -= about[name]["cut"].pop("size")
         cut.update(part)
-    was, pieces = _parents(old["nodes"]), {}
+    was, pieces = parents_of(old["nodes"]), {}
     for node_id in sorted(set(reasons) & set(data["nodes"])):
         why = [r for r in reasons[node_id] if not (r == "described" and "code" in reasons[node_id])]  # the diff shows the new words
         text, more = cut.get(node_id, ("", 0))
@@ -627,8 +454,8 @@ def build_review_data(how: dict, repos: list[Path], since: str = "origin/main", 
     return data
 
 
-def _wrap(text: str | None, width: int = 88) -> str:
-    """Text as lines of at most ``width`` characters, so two versions of one paragraph compare by line."""
+def _wrap(text: str | None, width: int = 88) -> dict[int, str]:
+    """Text as numbered lines of at most ``width`` characters, so two versions of one paragraph compare by line."""
     lines, line = [], ""
     for word in (text or "").split():
         if line and len(line) + 1 + len(word) > width:
@@ -636,7 +463,7 @@ def _wrap(text: str | None, width: int = 88) -> str:
             line = word
         else:
             line = f"{line} {word}".strip()
-    return "\n".join(lines + [line] if line else lines)
+    return dict(enumerate([*lines, line] if line else lines, 1))
 
 
 def embed(template: Path, data: dict, out: Path, others: dict[str, str] | None = None, variant: str | None = None,
@@ -735,8 +562,8 @@ def end_ref(repo: Path, ref: str = "HEAD") -> str:
     - how: How does a page say up to which commit the tree goes?
     - how_parent: emc2p.tree_games.build.write_starts
     """
-    commit = _git(repo, "rev-parse", "--short", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip()
-    branch = _git(repo, "rev-parse", "--abbrev-ref", ref).stdout.strip().removeprefix("origin/")
+    commit = git(repo, "rev-parse", "--short", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip()
+    branch = git(repo, "rev-parse", "--abbrev-ref", ref).stdout.strip().removeprefix("origin/")
     return commit and (f"{branch} at {commit}" if branch not in ("", "HEAD") else f"commit {commit}")
 
 
