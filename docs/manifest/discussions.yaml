@@ -8646,6 +8646,15 @@ gamified_review:
               from the fit to the reference data. Characters answer in free text and the host runs the tools. The six existing tools stay.
               To start from, in story-simulator: docs/combat/rules.md, docs/combat/tools_checklist.md (each rule against its tool, with
               the gaps), the constant-power part of docs/combat/jumping_movement.md, and the Jump explorer.
+    - topic:
+          prompt: What is the key takeaway for the movement rules?
+          prompt_time: '2027-01-02T04:36:00Z'
+          response: >
+              Movement can be described comprehensively, and usefully, with three numbers, an energy cap (600 J), a power refill rate
+              (900 W) and a maximum power spend rate (1500 W, fitted), and one rule, energy is spent at constant power. That gives what
+              is wanted most simply. From rest it is T = (9 m D^2 / (8 S))^(1/3) at spend rate S, for as long as the store lasts, and the
+              refill rate after that. Nothing is fitted in the formula itself, and with the hops' upkeep taken off it comes within about
+              4% of the hops. The same formula covers strikes, teleports and flight.
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
