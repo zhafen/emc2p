@@ -5810,6 +5810,21 @@ tree_builder:
               emc2p_review_builder to the branch for code review, if that one is made, and otherwise to emc2p_change_views.
           answer: null
           status: open
+    - topic:
+          prompt: Is there duplicate work between the how graph page and the tree builder?
+          prompt_time: '2027-01-02T14:35:30Z'
+          response: >
+              Yes, mostly in finding and showing what changed. Both start from the same how tree, but each then works out by
+              itself which nodes are new, moved or reworded (diff_trees; how_changes and gone_pieces) and which lines changed
+              in each (add_inline_diffs; code_changes). Each page also has its own code for diffs, bookmarks, copying and
+              opening a tree. The drawing, the game's rules and the how rules checks exist only once.
+    - question:
+          value: Should the how graph page and the tree builder share the code that finds what changed?
+          suggestion: >
+              Yes, one module for it that both pages use, and keep the two pages apart, since one is for looking things up
+              and the other for learning and reviewing. Compare code as the tree builder does, by each function's own text.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
