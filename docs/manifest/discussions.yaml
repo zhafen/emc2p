@@ -8529,8 +8529,8 @@ gamified_review:
           suggestion: >
               Only teleports and flight; strikes keep gamma = 0 in the same law. With -0.79 a 300 J cane swing falls from 0.20 s to
               0.12 s, below every normal reaction time, so guards and dodges would rarely be in time.
-          answer: null
-          status: open
+          answer: Superseded. The fitted power law gave way to constant power, derived from first principles.
+          status: answered
     - question:
           value: Should what the store refills during an action (P T) count toward it, as it does in the hops?
           suggestion: Yes for teleports and flight, no for strikes, whose energy is chosen beforehand and short enough that refill adds little at full store.
@@ -8544,6 +8544,25 @@ gamified_review:
               T = ([E0^1.5 + 1.5 P D sqrt(m/2)]^(2/3) - E0)/P, or (9 m D^2 / (8P))^(1/3) from rest. For 10 m: 2.11 s from rest, 1.68 s with
               the whole store put in first, 1.81 s with the hops' upkeep taken off too, against the hops' 1.85 s. It never overdraws the
               store. Added to the Jump explorer, with a spend rate that can be set.
+    - topic:
+          prompt: Can strikes, teleports and flight go in the Jump explorer at constant power too?
+          prompt_time: '2027-01-02T03:34:00Z'
+          response: >
+              Done: a table of every action and plots of any three. The user expects constant power to become the default for movement,
+              with the hops kept as a simulation of how it works underneath; the rules and code aren't changed yet. At 900 W alone a cane
+              swing only gathers 176 J in its reach, against 600 J now, so strikes need a faster spend rate out of the store.
+    - question:
+          value: How fast can a fighter put energy into motion, the spend rate, and is it one value for everything?
+          suggestion: >
+              One rate for everybody at the normal store, about 3000 W to start with. Then a cane swing keeps nearly today's time (0.13 s)
+              but carries 393 J, set by its mass and reach rather than chosen.
+          answer: null
+          status: open
+    - question:
+          value: Should constant power replace the hops as the default for movement in the rules and the code?
+          suggestion: Yes, once the spend rate is settled, with the hops kept as the simulation behind it.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
