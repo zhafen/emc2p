@@ -5773,6 +5773,24 @@ tree_builder:
               groups such as emc2p_planning_schema only where a flat list would have too many children for the how rules.
           answer: null
           status: open
+    - topic:
+          prompt: Should a code entity need a docstring to be in the how graph?
+          prompt_time: '2027-01-02T13:32:00Z'
+          response: >
+              No. Every class, function and method belongs in it, tests included, even if nobody pays attention to them.
+              Today about 1,070 of 1,800 are left out for having no docstring, about 990 of them in tests. A subagent is
+              adding them by rule on the branch how-graph-all-code. Functions inside other functions stay out for now.
+    - topic:
+          prompt: How can the code be reviewed without going through 1,025 branches, or more once every test is in?
+          prompt_time: '2027-01-02T13:32:00Z'
+          response: null
+    - question:
+          value: What should a review by tree builder ask the player to place?
+          suggestion: >
+              Only the ideas, about 170 branches, of which 19 are placed. Code and tests stay folded under their idea, and
+              a folded branch is opened only when its code changed since the last review, a check flags it, or the player asks.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
