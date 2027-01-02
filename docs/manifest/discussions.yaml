@@ -8484,6 +8484,18 @@ gamified_review:
           suggestion: Yes, since it was decided on 2026-12-27; it only matters for characters above the normal 600 J.
           answer: null
           status: open
+    - topic:
+          prompt: How does the time a movement takes differ from the general rule for strikes?
+          prompt_time: '2027-01-02T02:28:00Z'
+          response: >
+              Travel is a series of 0.15 s hops with the store refilling on the way, so speed builds up over the trip,
+              v(t) about sqrt(2(E + 629 W t)/m), rather than one even push. The rewritten rules.md had left this out; it is in now.
+              The code's walk instead holds one pace, T = D/v, at most 4 m/s from rest with 600 J.
+    - question:
+          value: Should walk follow the agreed hop model, speeding up over the trip, instead of holding one pace?
+          suggestion: Yes for sprints in a fight, where 10 m would take about 1.95 s instead of 2.55 s; a steady pace is fine for daily life.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
