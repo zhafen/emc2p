@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is the Registrar checked?
-- how_parent: emc2p_pipeline_tests
+- how_parent: tests.test_dataflows.__init__
 """
 
 from pathlib import Path

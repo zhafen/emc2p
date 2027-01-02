@@ -32,7 +32,7 @@ trace file.
 Components
 ----------
 - how: How do trace tests get a server to drive?
-- how_parent: emc2p_trace_tests
+- how_parent: emc2p_test_fixtures
 """
 
 from __future__ import annotations

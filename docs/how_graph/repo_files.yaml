@@ -81,10 +81,15 @@ emc2p_examples:
     - how_parent: emc2p_example_tests
 
 emc2p_test_fixtures:
-    - description: Sample manifests, MCP configs, expected dataflow outputs and stub dataflows the tests load.
+    - description: Sample manifests and MCP configs the tests load.
     - source_file: tests/data
     - source_file: tests/live_fixtures
-    - source_file: tests/test_dataflows/expected
-    - source_file: tests/test_dataflows/dags
     - how: How do tests get fixed inputs and known right answers?
     - how_parent: emc2p_test_support
+
+emc2p_dataflow_test_fixtures:
+    - description: Expected dataflow outputs and stub dataflows the pipeline tests load.
+    - source_file: tests/test_dataflows/expected
+    - source_file: tests/test_dataflows/dags
+    - how: How do the pipeline tests get small steps to run and known right answers?
+    - how_parent: tests.test_dataflows.__init__

@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is routing one repeated call to the right stage checked?
-- how_parent: emc2p_workflow_tests
+- how_parent: tests.workflows.__init__
 """
 
 from dataclasses import dataclass

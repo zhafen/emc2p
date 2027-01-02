@@ -126,24 +126,9 @@ emc2p_verification:
     - how: How is emc2p shown to work?
     - how_parent: emc2p_quality
 
-emc2p_pipeline_tests:
-    - description: Tests of the load, derive, validate and export dataflows and the Registrar.
-    - how: How is the data pipeline checked?
-    - how_parent: emc2p_verification
-
-emc2p_storage_tests:
-    - description: Tests of the Registry and the id/reference helpers.
-    - how: How is storage checked?
-    - how_parent: emc2p_verification
-
 emc2p_ai_access_tests:
     - description: Tests of the MCP tools, write checks, similarity search and tool loop, some live.
     - how: How is AI access checked?
-    - how_parent: emc2p_ai_facing_tests
-
-emc2p_testing_kit_tests:
-    - description: Tests of emc2p.testing itself.
-    - how: How is the live-AI toolkit checked?
     - how_parent: emc2p_ai_facing_tests
 
 emc2p_tooling_tests:
@@ -678,39 +663,27 @@ emc2p_ai_facing_tests:
 emc2p_load_tests:
     - description: Tests of reading manifests and Python source.
     - how: How is reading authored files checked?
-    - how_parent: emc2p_pipeline_tests
+    - how_parent: tests.test_dataflows.__init__
 emc2p_derive_tests:
     - description: Tests of the derive and validate dataflows.
     - how: How are the derivation and validation steps verified?
-    - how_parent: emc2p_pipeline_tests
+    - how_parent: tests.test_dataflows.__init__
 emc2p_example_tests:
     - description: Export and the hand-validated example manifests.
     - how: How are complete manifests and the written-back output verified end to end?
-    - how_parent: emc2p_pipeline_tests
-emc2p_registrar_state_tests:
-    - description: Registrar saving, updating and reading tests.
-    - how: How are saving, changing and reading through the one entry object verified?
-    - how_parent: emc2p_pipeline_tests
-emc2p_workflow_tests:
-    - description: Tests of the workflow actions -- step dispatch, the creative process and naming.
-    - how: How are the step-by-step agent actions verified?
-    - how_parent: emc2p_ai_facing_tests
-emc2p_tool_loop_tests:
-    - description: Tests of the in-process tool-calling loop and its tracing.
-    - how: How is the in-process model loop verified?
-    - how_parent: emc2p_ai_access_tests
-emc2p_live_write_tests:
-    - description: Live tests of how accurately an AI writes, with their shared setup.
-    - how: How is a live AI's writing accuracy measured?
-    - how_parent: emc2p_ai_access_tests
+    - how_parent: tests.test_dataflows.__init__
 emc2p_driver_tests:
     - description: Tests of the session drivers and responder choice.
     - how: How are the ways of talking to an AI verified?
-    - how_parent: emc2p_testing_kit_tests
+    - how_parent: tests.testing.__init__
+emc2p_registrar_state_tests:
+    - description: Registrar saving, updating and reading tests.
+    - how: How are saving, changing and reading through the one entry object verified?
+    - how_parent: test_dataflows.test_registrar
 emc2p_trace_tests:
     - description: Tests of trace rendering and of tracing across responder paths.
     - how: How is session logging and display verified?
-    - how_parent: emc2p_testing_kit_tests
+    - how_parent: tests.testing.__init__
 
 emc2p_source_reading_tests:
     - description: Tests of finding and reading YAML and Python sources.
@@ -798,10 +771,6 @@ emc2p_registry_overview_tests:
     - description: Tests of listings and result formatting.
     - how: How are listings and result formatting verified?
     - how_parent: ecs_system.test_registry
-emc2p_write_log_tests:
-    - description: Tests of the write log, retraction and rewind.
-    - how: How are logging, retracting and rewinding writes verified?
-    - how_parent: emc2p_storage_tests
 emc2p_write_order_tie_tests:
     - description: The sequence column that breaks ties between same-time rows.
     - how: How are ties between same-time rows settled?

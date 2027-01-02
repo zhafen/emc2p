@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How is the draw, judge and keep cycle checked end to end?
-- how_parent: emc2p_workflow_tests
+- how_parent: tests.workflows.__init__
 """
 
 import pytest

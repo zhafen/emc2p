@@ -13,7 +13,7 @@ guaranteed to match write order.
 Components
 ----------
 - how: How are the registry checks checked?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: tests.testing.__init__
 """
 
 import pytest

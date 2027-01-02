@@ -4,7 +4,7 @@
 Components
 ----------
 - how: How are the write log, retraction and rewind checked?
-- how_parent: emc2p_storage_tests
+- how_parent: tests.ecs_system.__init__
 """
 import ibis
 import pandas as pd
@@ -64,7 +64,7 @@ class TestWriteLog:
 
     Components
     ----------
-    - how_parent: emc2p_write_log_tests
+    - how_parent: ecs_system.test_write_log
     """
 
     def test_each_merge_is_one_entry(self, registry):
@@ -125,7 +125,7 @@ class TestRetraction:
 
     Components
     ----------
-    - how_parent: emc2p_write_log_tests
+    - how_parent: ecs_system.test_write_log
     """
 
     def test_retracted_row_leaves_current_state_but_not_history(self, registry):
@@ -189,7 +189,7 @@ class TestRewind:
 
     Components
     ----------
-    - how_parent: emc2p_write_log_tests
+    - how_parent: ecs_system.test_write_log
     """
 
     def test_rewind_hides_later_writes(self, registry):
@@ -228,7 +228,7 @@ class TestRegistrarWriteLog:
 
     Components
     ----------
-    - how_parent: emc2p_write_log_tests
+    - how_parent: ecs_system.test_write_log
     """
 
     _SCHEMA = (

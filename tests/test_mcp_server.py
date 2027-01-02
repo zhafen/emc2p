@@ -355,7 +355,7 @@ class TestWriteLogTools:
 
     Components
     ----------
-    - how_parent: emc2p_write_log_tests
+    - how_parent: tests.test_mcp_server
     """
 
     pytestmark = pytest.mark.slow

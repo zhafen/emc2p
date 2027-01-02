@@ -9,7 +9,7 @@ motivating case) but kept deterministic and API-cost-free.
 Components
 ----------
 - how: How are live trials checked?
-- how_parent: emc2p_testing_kit_tests
+- how_parent: tests.testing.__init__
 """
 
 import csv

@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How are word blending, picking a label and recording the label checked?
-- how_parent: emc2p_workflow_tests
+- how_parent: tests.workflows.__init__
 """
 
 import numpy as np

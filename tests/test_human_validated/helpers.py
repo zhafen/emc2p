@@ -7,7 +7,7 @@ directly. Always the "mcp_client" driver; DeepSeek by default.
 Components
 ----------
 - how: How do the live write tests share setup?
-- how_parent: emc2p_live_write_tests
+- how_parent: tests.test_human_validated.__init__
 """
 
 from pathlib import Path

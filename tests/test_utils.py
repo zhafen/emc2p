@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How are the id and reference helpers checked?
-- how_parent: emc2p_storage_tests
+- how_parent: tests.ecs_system.__init__
 """
 import pandas as pd
 import pytest
