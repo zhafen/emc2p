@@ -5849,6 +5849,15 @@ tree_builder:
               Yes, behind a filter. The review builder counts those (17 nodes since main) and the change views don't.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              Why does the entity graph's init file sit apart from apps/entity_graph/build.py, and should the file be split?
+          prompt_time: '2027-01-02T17:05:00Z'
+          response: >
+              Split it. Only three of its roughly 40 functions draw the entity graph; the others build the how graph,
+              drill-down trees, how checks and change views. A subagent is moving each group to its own file on the
+              branch split-entity-graph, and the init file stays as a thin front door so imports keep working. In the
+              tree city review the file went back in the pile until then.
 
 how_graph:
     - work_state:
