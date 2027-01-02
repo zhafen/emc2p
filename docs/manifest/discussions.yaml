@@ -5826,6 +5826,15 @@ tree_builder:
           answer: >
               Yes, do it now. A subagent is combining it on the branch shared-change-finding, and the play goes on meanwhile.
           status: answered
+    - topic:
+          prompt: >
+              Make the Commons its own branch below visualization, as the page that unites the others, with the how graph and
+              the drill-down trees as neighbors hosted on it.
+          prompt_time: '2027-01-02T14:49:16Z'
+          response: >
+              Agreed, and next in line for the subagent that is combining the change-finding code, on the branch
+              commons-branch. It came up in play over where apps/entity_graph/build_commons.py goes, which waits for this.
+              Change views are to move below the Commons too, and the code shared by all views stays below visualization.
 
 how_graph:
     - work_state:
