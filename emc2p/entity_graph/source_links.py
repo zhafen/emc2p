@@ -7,7 +7,7 @@ older commit).
 
 Components
 ----------
-- how: How does a reader jump from a node to the code or file behind the node?
+- how: How does a reader get from a node to the code, file or picture behind the node?
 - how_parent: render_tree_html
 """
 
@@ -134,6 +134,10 @@ def _python_line(tree: ast.Module, parts: list[str]) -> int | None:
 
     Looks through ``if``/``try``/``with`` blocks of each scope; a name is a
     class or function's own name or a plain assignment target.
+
+    Components
+    ----------
+    - how_parent: source_links.definition_line
     """
     def scope(body):
         for s in body:
@@ -250,7 +254,7 @@ def add_images(registry, tree: dict) -> dict:
     Components
     ----------
     - how: How does a page hosted alone still show pictures kept as files?
-    - how_parent: render_tree_html
+    - how_parent: entity_graph.source_links
     """
     files = {r.value: _clean(r.filepath) for r in registry.get("entity_id").to_pandas().itertuples()}
     for i, n in tree["nodes"].items():

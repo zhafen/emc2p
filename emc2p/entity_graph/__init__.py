@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do people browse what a registry holds?
-- how_parent: emc2p_viewer_foundations
+- how_parent: emc2p_visualization
 """
 
 from .change_views import (  # noqa: F401

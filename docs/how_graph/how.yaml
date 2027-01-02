@@ -107,7 +107,7 @@ emc2p_commons:
           branches, a tower of the code. A new drill-down tree of this project gets a tab here by
           default, by an entry in apps/entity_graph/commons.yaml, not a page apart.
     - how: How does a reader find everything about a project in one place?
-    - how_parent: emc2p_visualization
+    - how_parent: entity_graph.__init__
 
 emc2p_how_graph:
     - description: >
@@ -572,10 +572,6 @@ emc2p_similarity_search:
     - how_parent: emc2p.similarity
 
 # Visualization
-emc2p_viewer_foundations:
-    - description: The viewer package and the HTML page templates every view uses.
-    - how: How do all the browser views share one code base and one layout?
-    - how_parent: emc2p_visualization
 emc2p_entity_graph_view:
     - description: The whole registry as a network of nodes and links.
     - how: How is a whole registry drawn as one network of linked nodes?
@@ -621,7 +617,7 @@ emc2p_change_views:
 emc2p_change_code_views:
     - description: Each change tied to its code lines, inline and on GitHub.
     - how: How does a reader get from a change to the code lines behind the change?
-    - how_parent: emc2p_change_views
+    - how_parent: entity_graph.change_views
 emc2p_how_checks:
     - description: >
           The how rules (question form, no pronouns, no self- or child-reference,
@@ -632,7 +628,7 @@ emc2p_how_checks:
 emc2p_how_neighbour_rules:
     - description: The word matching behind the self- and child-reference rules.
     - how: How does a question avoid naming the answer or a child?
-    - how_parent: emc2p_how_checks
+    - how_parent: entity_graph.how_checks
 emc2p_how_tree_views:
     - description: The how graph turned into a drill-down tree and page.
     - how: How does the graph become a browsable page?
@@ -640,7 +636,7 @@ emc2p_how_tree_views:
 emc2p_how_node_details:
     - description: Each node's kind, location and validated flag.
     - how: How is each node's kind, location and checked status worked out?
-    - how_parent: emc2p_how_tree_views
+    - how_parent: entity_graph.how_tree
 
 # Live testing kit
 emc2p_session_drivers:

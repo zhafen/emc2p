@@ -3,7 +3,7 @@
 Components
 ----------
 - how: How do all views treat empty values and page data alike?
-- how_parent: emc2p_viewer_foundations
+- how_parent: entity_graph.__init__
 """
 
 from __future__ import annotations
