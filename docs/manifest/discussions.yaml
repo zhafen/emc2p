@@ -8585,6 +8585,20 @@ gamified_review:
               store can still strike at 900 W.
           answer: null
           status: open
+    - topic:
+          prompt: Before assembling the constant-power rules as tools, how is the existing setup arranged to use Concordia?
+          prompt_time: '2027-01-02T04:18:00Z'
+          response: >
+              Concordia decides who acts next and when; the registry keeps the world; the connected host judges each turn and writes the
+              result; the rows written become Concordia events. The combat rules are already six MCP tools over plain calculation modules,
+              called by the host while it judges. Concordia never calls them. The built-in judge (keyed_subagent) doesn't have them either.
+    - question:
+          value: Should the constant-power tools replace the insides of the six combat tools there are, or be a new set?
+          suggestion: >
+              Replace the insides. The layering already fits, and the callers keep their tools. Start with the plain calculation of
+              constant power, tested against the explorer, then the store, then the tools.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
