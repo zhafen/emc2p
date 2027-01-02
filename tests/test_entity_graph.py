@@ -79,6 +79,15 @@ def test_render_embeds_data_and_escapes_script_close():
     assert "<\\/script>" in html and '"id": "x"' in html
 
 
+def test_embedded_comment_opener_cannot_hide_the_end_of_the_data():
+    from emc2p.entity_graph import _script_json
+
+    data = {"name": "<!--ONLY <script>", "end": "</script>"}
+    text = _script_json(data)
+    assert "<!--" not in text and "</script" not in text
+    assert json.loads(text) == data
+
+
 def test_write_graph_json_vs_html(tmp_path):
     j = write_graph(_registry(), tmp_path / "g.json")
     assert set(json.loads(j.read_text())) == {"nodes", "edges"}

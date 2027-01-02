@@ -71,6 +71,17 @@ def registry_to_graph(registry) -> dict:
     return dict(nodes=list(nodes.values()), edges=edges)
 
 
+def _script_json(data) -> str:
+    """`data` as JSON that is safe inside a ``<script>``: neither ``</script`` nor ``<!--``, after which a ``<script`` hides the end.
+
+    Components
+    ----------
+    - how: How can text that looks like markup be shown without breaking the page?
+    - how_parent: emc2p.entity_graph.render_tree_html
+    """
+    return json.dumps(data, default=str).replace("</", "<\\/").replace("<!--", "\\u003c!--")
+
+
 def render_graph_html(graph: dict) -> str:
     """Embed `graph` into the viewer template, returning standalone HTML.
 
@@ -79,7 +90,7 @@ def render_graph_html(graph: dict) -> str:
     - how: How is the entity graph viewed?
     - how_parent: emc2p_entity_graph_view
     """
-    data = json.dumps(graph, default=str).replace("</", "<\\/")
+    data = _script_json(graph)
     return TEMPLATE_PATH.read_text().replace(DATA_PLACEHOLDER, data)
 
 
@@ -892,7 +903,7 @@ def render_tree_html(tree: dict, title: str = "Tree") -> str:
     """
     tree = {**tree, "views": [{**v, "tree": styled_tree(v["tree"])} for v in tree["views"]]} if "views" in tree \
         else styled_tree(tree)
-    data = json.dumps(tree, default=str).replace("</", "<\\/")
+    data = _script_json(tree)
     html = HOW_TREE_TEMPLATE_PATH.read_text().replace(MATH_PLACEHOLDER, math_assets_html() if has_math(tree) else "", 1)
     html = html.replace(DATA_VIEWER_PLACEHOLDER, data_viewer_js(), 1).replace(DATA_PLACEHOLDER, data)
     return html.replace("<title>How Chain</title>", f"<title>{title}</title>")
