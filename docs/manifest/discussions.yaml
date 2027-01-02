@@ -8638,3 +8638,13 @@ private_thoughts:
           suggestion: Their own, since they pile up fast, with the ones worth keeping made into memories.
           answer: A component of their own.
           status: answered
+historical_events:
+    - description: Turning points of the repository, tied to the moment in the story at which they took hold.
+    - topic:
+          prompt: Can key changes in the repo be traced to the point in the narration where they happened, starting with DeepSeek, back again, and Concordia?
+          prompt_time: '2027-01-02T17:00:00Z'
+          response: >
+              Yes, as a new component, historical_event, in story-simulator's docs/manifest/history.yaml. It holds the commit, the time, the save,
+              the world time and the first turn played with the change. DeepSeek began choosing for the gods on 25 December, at 264.17 s in the
+              sparring bout; Claude took over again on 29 December, at 878.68 s; Concordia became the engine on 30 December, as the player
+              first arrived in Shore.
