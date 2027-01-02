@@ -5894,9 +5894,17 @@ tree_builder:
               Is the drafted combined shape right, with a new access branch and testing below function instead of quality?
           suggestion: >
               Yes to both. People, programs and AI all reach the same records, and other projects use the testing kit, so
-              the kit is something emc2p does rather than how emc2p itself is kept reliable.
+              the kit is something emc2p does rather than how emc2p itself is kept reliable. The user had it merged into the
+              branch city-review and will review the shape while building out the tree.
           answer: null
           status: open
+    - topic:
+          prompt: >
+              In the tree, make the entity's alias the title and its how question the subtitle, as the how graph page does.
+          prompt_time: '2027-01-02T17:53:00Z'
+          response: >
+              In progress by a subagent on the branch tree-titles. It also makes folders that took the place of ideas, such as
+              dataflows, stand as branches in the tree city instead of being buildings to place.
 
 how_graph:
     - work_state:
