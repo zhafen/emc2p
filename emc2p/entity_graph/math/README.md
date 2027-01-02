@@ -1,6 +1,6 @@
 # Math for the drill-down pages
 
-`math_assets_html()` (emc2p/entity_graph/__init__.py) inlines these into a
+`math_assets_html()` (emc2p/entity_graph/tree_page.py) inlines these into a
 page whose data holds math, so `DataViewer.richText` can typeset `$...$` and
 `$$...$$` offline, with nothing fetched:
 

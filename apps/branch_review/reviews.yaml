@@ -128,7 +128,7 @@ page-variants:
         - title: "Graph viewer: styles, pictures, math"
           changes:
               emc2p_viewer_pages: The viewer page now shows each component as a box with filters above, and its data viewer is a script that other pages can use.
-              emc2p.entity_graph.__init__: The file gains the paths and patterns for the data viewer, the math fonts and work states.
+              emc2p.entity_graph.__init__: The file is now only the front door to the modules next to it, which hold the code it held before.
               emc2p.entity_graph.component_styles: New module that keeps how each kind of component looks as data instead of code.
               component_styles.styled_tree: New function that works out every component's look before the page opens.
               component_styles.check_styles: New check that stops the build when a style rule has a misspelled key or value.
@@ -152,24 +152,24 @@ page-variants:
               whiteboard.read_board: New function that reads the boxes, labels and lines of a drawing from a manifest.
               whiteboard.render_board: New function that turns a drawing into a page in the style of the Commons page.
               registry_to_tree: Each node now has its full path to copy, and entities without children can stand at the top.
-              entity_graph.__init__._root_ids: The function now has its own place in the how graph. Its code is the same.
-              entity_graph.__init__._attach_components: A node now holds all its components, with their position in the file, instead of leaving some types out.
-              entity_graph.__init__._own_indexes: New helper that numbers a component as a reader would count it in the file.
-              entity_graph.__init__._mark_current_state: New helper that sets a topic's current state from its latest state row.
+              entity_graph.drilldown_trees._root_ids: The function now has its own place in the how graph. Its code is the same.
+              entity_graph.drilldown_trees._attach_components: A node now holds all its components, with their position in the file, instead of leaving some types out.
+              entity_graph.drilldown_trees._own_indexes: New helper that numbers a component as a reader would count it in the file.
+              entity_graph.drilldown_trees._mark_current_state: New helper that sets a topic's current state from its latest state row.
               apps.entity_graph.build_tree: The command now also puts pictures into the page.
         - title: "How graph: rules, definitions and diffs"
           changes:
               registry_to_how_tree: Every component type's definition now has a place in the how graph, and each node has its full path to copy.
-              entity_graph.__init__._definitions: New helper that finds the entities that define a component type.
-              entity_graph.__init__._place_definitions: New helper that hangs a definition without a place under what surrounds it in the file.
-              entity_graph.__init__.audit_how: The audit now also reports a how question on an option among candidates.
-              entity_graph.__init__._option_hows: New helper that finds those options, apart from the ones allowed to ask.
+              entity_graph.how_tree._definitions: New helper that finds the entities that define a component type.
+              entity_graph.how_tree._place_definitions: New helper that hangs a definition without a place under what surrounds it in the file.
+              entity_graph.how_checks.audit_how: The audit now also reports a how question on an option among candidates.
+              entity_graph.how_checks._option_hows: New helper that finds those options, apart from the ones allowed to ask.
               audit_how_tree: Only the description changed. It says that the new rule is checked elsewhere.
               emc2p_how_checks: The description now names each rule, the new one among them.
               apps.entity_graph.build_how_tree: The command can now use another version's builtins and puts pictures into the page.
-              entity_graph.__init__.diff_trees: A different path alone no longer counts as a change.
+              entity_graph.change_views.diff_trees: A different path alone no longer counts as a change.
               change_signature: The mark of a change now compares content only, without fields that a page adds for itself.
-              entity_graph.__init__._how_lines_only: The function now has its own place in the how graph. Its code is the same.
+              entity_graph.change_views._how_lines_only: The function now has its own place in the how graph. Its code is the same.
               apps.entity_graph.diff_trees: The help text names the new command build_commons.py.
         - title: "Topic auditor and agent instructions"
           changes:

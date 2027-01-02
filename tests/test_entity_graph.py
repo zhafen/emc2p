@@ -414,7 +414,7 @@ def test_undocumented_code_is_in_the_how_tree_and_breaks_no_rule(tmp_path, monke
     Components
     ----------
     - how: How is the place of code that says nothing checked?
-    - how_parent: __init__._place_modules
+    - how_parent: how_tree._place_modules
     """
     from emc2p.entity_graph import audit_how, is_undocumented, registry_to_how_tree
     from emc2p.registrar import Registrar
@@ -473,7 +473,7 @@ def test_every_definition_in_this_repo_is_in_the_how_tree(monkeypatch):
     Components
     ----------
     - how: How is the graph held to covering all code, tests included?
-    - how_parent: __init__.registry_to_how_tree
+    - how_parent: how_tree.registry_to_how_tree
     """
     import ast
     from pathlib import Path

@@ -22,7 +22,9 @@ import subprocess
 from functools import cache
 from pathlib import Path
 
-from . import _clean, _py_module, _repo_root
+from .common import _clean
+from .how_checks import _repo_root
+from .how_tree import _py_module
 
 _PACKAGE_PREFIX = re.compile(r"^(\w[\w.-]*):(?!:)(.+)$")  # "emc2p:emc2p/x.py::Name"
 IMAGE_TYPES = {".svg": "svg+xml", ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".gif": "gif", ".webp": "webp"}

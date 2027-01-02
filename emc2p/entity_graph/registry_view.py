@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from . import registry_to_tree
+from .drilldown_trees import registry_to_tree
 from .source_links import add_images, add_source_urls
 
 _YAML = ("*.yaml", "*.yml")
