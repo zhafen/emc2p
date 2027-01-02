@@ -8583,8 +8583,9 @@ gamified_review:
           suggestion: >
               Wholly from the store, as now. Otherwise a bare strike needs only 87 J saved instead of 216 J, and a fighter with an empty
               store can still strike at 900 W.
-          answer: null
-          status: open
+          answer: >
+              Wholly from the store. Travel still counts the refill along the way.
+          status: answered
     - topic:
           prompt: Before assembling the constant-power rules as tools, how is the existing setup arranged to use Concordia?
           prompt_time: '2027-01-02T04:18:00Z'
@@ -8597,8 +8598,9 @@ gamified_review:
           suggestion: >
               Replace the insides. The layering already fits, and the callers keep their tools. Start with the plain calculation of
               constant power, tested against the explorer, then the store, then the tools.
-          answer: null
-          status: open
+          answer: >
+              Keep the existing tools. Go through rules.md rule by rule, make sure each has a fitting tool, and sign each off.
+          status: answered
     - topic:
           prompt: Do the agents answer to a data model, with something like Pydantic validation?
           prompt_time: '2027-01-02T04:29:00Z'
@@ -8618,6 +8620,18 @@ gamified_review:
     - question:
           value: Should a registry write with a wrong value or a missing field be rejected, rather than let in?
           suggestion: Yes, for writes made during play, with a message saying what to correct.
+          answer: null
+          status: open
+    - topic:
+          prompt: Go through the combat rules and make sure each has an appropriate tool, signing off on each one carefully.
+          prompt_time: '2027-01-02T04:33:00Z'
+          response: >
+              Under way, in docs/combat/tools_checklist.md of story-simulator, one section of the rules at a time. Section 1 (a fighter's
+              energy) mostly works. Two gaps, a beaten fighter can still spend energy and walk, and no tool tells the host somebody's
+              store and binding energy at a given moment.
+    - question:
+          value: Section 1, a fighter. Refuse actions by a beaten fighter, and add a read-only check_fighter tool?
+          suggestion: Yes to both.
           answer: null
           status: open
 combat_and_daily_timescales:
