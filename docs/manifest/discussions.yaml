@@ -8611,8 +8611,10 @@ gamified_review:
           value: Should a character's choice be a typed action that is checked, with free text beside it for speech and description?
           suggestion: >
               Yes, for the actions the combat tools cover. A bad one goes back to be corrected, and a good one goes straight to the tool.
-          answer: null
-          status: open
+          answer: >
+              No. Characters keep answering in free text and the host runs the combat tools, as now: the models playing characters may well
+              be weaker, and the host gets practised at using the tools well. So the checking belongs on the host's tool calls.
+          status: answered
     - question:
           value: Should a registry write with a wrong value or a missing field be rejected, rather than let in?
           suggestion: Yes, for writes made during play, with a message saying what to correct.
