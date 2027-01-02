@@ -5553,6 +5553,21 @@ commons_page:
           response: >
               Yes. An agent_working component on a topic shows "agent working" beside its name, says what the agent is
               doing, and has a filter. It goes on when an agent starts and comes off when the result is recorded.
+    - topic:
+          prompt: >
+              Cleanup, first item: make the tree builder part of the emc2p Commons.
+          prompt_time: '2027-01-02T18:14:00Z'
+          response: >
+              In progress by a subagent on the branch commons-tree-builder: a tab on the Commons that opens the tree builder
+              with its review and city pages.
+    - topic:
+          prompt: >
+              Cleanup, second item: the tree branches that buildings stand on don't need to be flat, as long as they can hold
+              the building.
+          prompt_time: '2027-01-02T18:14:00Z'
+          response: >
+              In progress by a subagent on the branch sloped-branches: branches keep their natural slope and curve, and each
+              building still stands upright on its branch.
 
 tree_builder:
     - description: 'The tree builder games: growing a how graph branch by branch, and reviewing a pull request the same way.'
@@ -5840,7 +5855,8 @@ tree_builder:
           value: Which of the views not on the Commons should get a tab there?
           suggestion: >
               The tree builder with its review and city pages first, since it is in use now. Then the entity graph view. Leave out
-              the whiteboard, and the how graph of iacs until it is needed.
+              the whiteboard, and the how graph of iacs until it is needed. The user has since asked for the tree builder
+              (see commons_page); the entity graph view is still undecided.
           answer: null
           status: open
     - question:
