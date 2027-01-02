@@ -8517,6 +8517,25 @@ gamified_review:
               10 m and more then overdraw the store on the way, so those need a cap or splitting.
           answer: No. The hops stay the rule for travel; the power law is not meant to replace them.
           status: answered
+    - topic:
+          prompt: How can teleporting, flight and striking be calibrated to follow the same kind of rules as the hops?
+          prompt_time: '2027-01-02T03:19:00Z'
+          response: >
+              Proposed, not built: one law, (gamma+2)^2 m D^2 / (2 T^2) = k (E + P T), with m what moves, D how far, k the work per joule
+              (1, or 10 for a specialty) and gamma the force's shape, -0.79 from the hops. Today's rule is the same law with gamma = 0
+              and no P T. Gamma changes only the time, not the speed or damage at the end; P T adds both speed and energy.
+    - question:
+          value: Should strikes take the hops' gamma (-0.79), or only teleports and flight?
+          suggestion: >
+              Only teleports and flight; strikes keep gamma = 0 in the same law. With -0.79 a 300 J cane swing falls from 0.20 s to
+              0.12 s, below every normal reaction time, so guards and dodges would rarely be in time.
+          answer: null
+          status: open
+    - question:
+          value: Should what the store refills during an action (P T) count toward it, as it does in the hops?
+          suggestion: Yes for teleports and flight, no for strikes, whose energy is chosen beforehand and short enough that refill adds little at full store.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
