@@ -8632,8 +8632,20 @@ gamified_review:
     - question:
           value: Section 1, a fighter. Refuse actions by a beaten fighter, and add a read-only check_fighter tool?
           suggestion: Yes to both.
-          answer: null
-          status: open
+          answer: >
+              Not signed off, and neither is anything else on the checklist. The tools are to be assembled carefully together first.
+          status: answered
+    - topic:
+          prompt: Where did the combat tools stop for the night, and how do they go on tomorrow?
+          prompt_time: '2027-01-02T04:36:00Z'
+          response: >
+              Next, the tools are assembled carefully together, probably with the tree builder, which the user has to finish merging
+              first. Nothing is signed off or built; the rules and the game code are as they were.
+              Decided so far. Movement runs at constant power, with the hops kept as the simulation behind it. Travel counts the 900 W
+              refill along the way; strikes are paid wholly from the store and have no windup. There is a maximum spend rate, 1500 W
+              from the fit to the reference data. Characters answer in free text and the host runs the tools. The six existing tools stay.
+              To start from, in story-simulator: docs/combat/rules.md, docs/combat/tools_checklist.md (each rule against its tool, with
+              the gaps), the constant-power part of docs/combat/jumping_movement.md, and the Jump explorer.
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
