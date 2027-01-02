@@ -5886,6 +5886,17 @@ tree_builder:
               the draft.
               The user then widened it: combine the how graph and the code into one new form that makes the most sense, with
               either side changing. The draft changes only the graph, and lists the code moves as a proposal.
+              The draft is ready for review. Top package: emc2p_function. Below it: data model, access (new, holding program
+              access, AI access and visualization), dataflows and testing. Folders with no entry went from 23 to 10 and
+              misplaced places from 80 to 8, tests included. Four small code moves are proposed.
+    - question:
+          value: >
+              Is the drafted combined shape right, with a new access branch and testing below function instead of quality?
+          suggestion: >
+              Yes to both. People, programs and AI all reach the same records, and other projects use the testing kit, so
+              the kit is something emc2p does rather than how emc2p itself is kept reliable.
+          answer: null
+          status: open
 
 how_graph:
     - work_state:
