@@ -8536,6 +8536,14 @@ gamified_review:
           suggestion: Yes for teleports and flight, no for strikes, whose energy is chosen beforehand and short enough that refill adds little at full store.
           answer: null
           status: open
+    - topic:
+          prompt: Instead of a fitted power law, can travel time be derived from a constant rate at which energy can be spent?
+          prompt_time: '2027-01-02T03:23:00Z'
+          response: >
+              Yes. dE/dt = P gives E = E0 + P t (linear; exponential only if the rate went as E, which is not meant), and
+              T = ([E0^1.5 + 1.5 P D sqrt(m/2)]^(2/3) - E0)/P, or (9 m D^2 / (8P))^(1/3) from rest. For 10 m: 2.11 s from rest, 1.68 s with
+              the whole store put in first, 1.81 s with the hops' upkeep taken off too, against the hops' 1.85 s. It never overdraws the
+              store. Added to the Jump explorer, with a spend rate that can be set.
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
