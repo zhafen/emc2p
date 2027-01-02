@@ -5866,6 +5866,9 @@ tree_builder:
               A subagent is building it on the branch how-structure-check. It starts from three comparisons: whether a file's
               functions sit together in the graph, whether a folder's files share a branch, and whether folders or files of the
               same name sit near each other. It only reports at first and does not fail the how audit.
+              The user then set the main rule: every folder has its own how entry, and what is inside a folder sits at or
+              below that entry in the how graph, so the file structure forms the tips of the tree. It is not one to one:
+              ideas may sit above and between. A file whose parents in the two structures disagree is flagged.
     - question:
           value: Should a mismatch between the how graph and the file structure fail the how audit, or only be reported?
           suggestion: Only report until the first findings have been looked through, then decide.
