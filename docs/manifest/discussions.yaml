@@ -8466,6 +8466,24 @@ gamified_review:
               organized pile to build from.
           prompt_time: '2026-12-30T13:46:00Z'
           response: null
+    - topic:
+          prompt: Can the findings from the combat rules be formalized into one clear set of rules?
+          prompt_time: '2027-01-02T01:55:00Z'
+          response: >
+              Yes. story-simulator's docs/combat/rules.md, until now a v0 draft with dated amendments on top, states each rule in
+              force once: fighter, time, attacks, damage, contests, movement, perception, magic, special cases. No rule was changed.
+              A bare-limb parry is settled as a contest first, and only if it holds does its raised restitution apply; a bare-handed
+              striker takes their own share of the damage. Both follow the code. Three open points are listed at its end.
+    - question:
+          value: Should the code's bare reaches (punch 0.7 m, kick 1.0 m) become the one fixed reach per character decided on 2026-12-25?
+          suggestion: Yes, 1.0 m for every bare strike, which is already the default for an unnamed one.
+          answer: null
+          status: open
+    - question:
+          value: Should play use the reaction time that scales with the store cap? It is written and coded, but check-ins draw their own.
+          suggestion: Yes, since it was decided on 2026-12-27; it only matters for characters above the normal 600 J.
+          answer: null
+          status: open
 combat_and_daily_timescales:
     - description: How fights and daily life share one world, and what the player gains from playing in it.
     - topic:
